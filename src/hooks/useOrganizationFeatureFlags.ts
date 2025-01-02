@@ -1,0 +1,30 @@
+import { useQuery } from "@tanstack/react-query";
+import useUserStore from "./useUserStore";
+import { API } from "@/lib/services/api";
+
+export type FeatureFlags = Record<string, boolean>;
+
+function useOrganizationFeatureFlags() {
+  const { _id: userId, currentOrganization } = useUserStore();
+  const { data } = useQuery({
+    queryKey: ["organizations", userId],
+    queryFn: () => API.getOrganizations(),
+    enabled: !!userId,
+    select: (data) => {
+      const curOrg = data.items?.find(
+        (org) => org._id === currentOrganization?._id
+      );
+      const flags = curOrg?.features || [];
+
+      return flags.reduce((acc, flag) => {
+        acc[flag.name] = flag.toggle;
+
+        return acc;
+      }, {} as FeatureFlags);
+    },
+  });
+
+  return data || {};
+}
+
+export default useOrganizationFeatureFlags;

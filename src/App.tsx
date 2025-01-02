@@ -1,0 +1,56 @@
+import { BrowserRouter, Route, Routes } from 'react-router'
+import Home from './pages/Home'
+import AuthPagesLayout from './layouts/AuthPages'
+import { Login } from './pages/auth/Login'
+import { AuthProvider } from './contexts/Auth'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Register } from './pages/auth/Register'
+import { RegisterInfo } from './pages/auth/RegisterInfo'
+import { OAuth } from './pages/auth/OAuth'
+import { FreeTrial } from './pages/auth/FreeTrial'
+import { FreeTrialSuccess } from './pages/auth/FreeTrialSuccess'
+import { FreeTrialDenied } from './pages/auth/FreeTrialDenied'
+import { RequestFreeTrial } from './pages/RequestFreeTrial'
+import { RequestEnterprise } from './pages/RequestEnterprise'
+import { RequestEnterpriseSuccess } from './pages/RequestEnterpriseSuccess'
+import { TrialExpired } from './pages/TrialExpired'
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnReconnect: false,
+      retry: 2,
+    },
+  },
+})
+
+function App() {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <BrowserRouter>
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/oauth" element={<OAuth />} />
+              <Route path="/request-free-trial" element={<RequestFreeTrial />} />
+              <Route path="/request-enterprise" element={<RequestEnterprise />} />
+              <Route path="/request-enterprise/success" element={<RequestEnterpriseSuccess />} />
+              <Route path="/trial-expired" element={<TrialExpired />} />
+              <Route element={<AuthPagesLayout />}>
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/register/info" element={<RegisterInfo />} />
+                <Route path="/free-trial" element={<FreeTrial />} />
+                <Route path="/free-trial/success" element={<FreeTrialSuccess />} />
+                <Route path="/free-trial/denied" element={<FreeTrialDenied />} />
+              </Route>
+            </Routes>
+          </AuthProvider>
+        </QueryClientProvider>
+      </BrowserRouter>
+    </div>
+  )
+}
+
+export default App
