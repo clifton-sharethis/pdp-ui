@@ -1,6 +1,6 @@
 import { ComponentProps, useCallback, useRef } from "react";
 
-import useOnClickOutside from "@/hooks/useOnClickOutside";
+import useOnClickOutside from "../hooks/useOnClickOutside";
 import IconButton from "./IconButton";
 import { twMerge } from "tailwind-merge";
 import { Pencil } from "lucide-react";

@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function downloadCSV(headers: string[], data: any[][], title?: string) {
   const csv = [headers.join(","), ...data.map((d) => d.join(","))].join("\n");
 

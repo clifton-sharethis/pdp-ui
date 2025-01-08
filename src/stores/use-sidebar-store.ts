@@ -1,4 +1,4 @@
-import { create } from "@/lib/zustand-wrappers";
+import { create } from "../lib/zustand-wrappers";
 import { persist } from "zustand/middleware";
 
 interface SidebarState {
@@ -18,7 +18,7 @@ interface SidebarActions {
 
 type SidebarStore = SidebarState & SidebarActions;
 
-const useSidebarStore = create(
+export const useSidebarStore = create(
   persist<SidebarStore>(
     (set) => ({
       isOpen: true,
@@ -46,8 +46,6 @@ const useSidebarStore = create(
         }),
       setIsMobile: (isMobile) => set({ isMobile }),
     }),
-    { name: "@apa/sidebar" },
-  ),
+    { name: "@apa/sidebar" }
+  )
 );
-
-export default useSidebarStore;

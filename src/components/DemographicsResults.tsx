@@ -1,6 +1,6 @@
-import { DemographicsChart } from "@/contexts/chatbot-conversation/contract/types";
-import MaleIcon from "@/icons/male.svg";
-import FemaleIcon from "@/icons/female.svg";
+import { DemographicsChart } from "../lib/legacyTypes";
+import MaleIcon from "../icons/male.svg";
+import FemaleIcon from "../icons/female.svg";
 import BarChartComponent from "./charts/BarChart";
 import MetricHighlightCard from "./charts/MetricHighlightCard";
 import StackedRatioBarChart from "./charts/StackedRatioBarChart";

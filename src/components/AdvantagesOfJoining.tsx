@@ -1,6 +1,4 @@
-import Image from "next/image";
 import CheckIcon from "./CheckIcon";
-import robotGlasses from "@/public/robot-glasses.svg";
 
 const AdvantagesOfJoining = () => {
   return (

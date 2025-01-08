@@ -1,16 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import IconButton from "../IconButton";
 import { twMerge } from "tailwind-merge";
 import {
   ArrowDownUp,
   ChevronLeft,
   ChevronRight,
+  Loader2,
   SortAsc,
   SortDesc,
 } from "lucide-react";
 import Checkbox from "../Checkbox";
-import LoadingSpinner from "../LoadingSpinner";
-import { GRAPH_TYPES } from "@/lib/pptx-export/types";
+import { GRAPH_TYPES } from "../../lib/pptx-export/types";
 
 const SortButton = ({
   currentSort,
@@ -44,6 +44,7 @@ const SortButton = ({
 
 interface Datum {
   key: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [x: string]: any;
 }
 
@@ -53,6 +54,7 @@ interface TableDataProps<T extends Datum> {
   headers: {
     label: string;
     key: keyof T;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     format?: (value: any) => string;
   }[];
   data: T[];
@@ -78,7 +80,8 @@ const TableData = <T extends Datum>({
     }
 
     const [sortKey, direction] = sort.split(",");
-    return data.toSorted((a, b) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return [...data].sort((a: any, b: any) => {
       if (a[sortKey] < b[sortKey]) {
         return direction === "-1" ? 1 : -1;
       }
@@ -179,7 +182,7 @@ const TableData = <T extends Datum>({
             <tr>
               <td colSpan={headers.length + 1}>
                 <span className="py-24 grid place-items-center px-4 w-full h-full">
-                  <LoadingSpinner />
+                  <Loader2 className="animate-spin text-royal" />
                 </span>
               </td>
             </tr>

@@ -1,9 +1,9 @@
-import { create } from "@/lib/zustand-wrappers";
+import { create } from "../lib/zustand-wrappers";
 
-import { API } from "@/lib/services/api";
-import { HistoryItem } from "@/models/HistoryItem";
-import { Conversation } from "@/models/Conversation";
-import { ShowGraph } from "@/models/HistoryItem/Graph";
+import { API } from "../lib/services/api";
+import { HistoryItem } from "../models/HistoryItem";
+import { Conversation } from "../models/Conversation";
+import { ShowGraph } from "../models/HistoryItem/Graph";
 import { toast } from "sonner";
 
 interface StreamedStep {
@@ -33,9 +33,13 @@ interface ConversationActions {
   refreshConversation: (conversation: Conversation) => Promise<void>;
   loadConversation: () => Promise<void>;
   updateConversation: (conversation: Conversation) => Promise<void>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   updateStreamedMessage: (data: any) => void;
   resetStreamedMessage: () => void;
-  updateEntryGraph: <T extends ShowGraph>(historyIndex: string, newGraph: Partial<T["graph"]>) => Promise<void>;
+  updateEntryGraph: <T extends ShowGraph>(
+    historyIndex: string,
+    newGraph: Partial<T["graph"]>
+  ) => Promise<void>;
 }
 
 export type ConversationUIStore = ConversationState & ConversationActions;
@@ -60,10 +64,12 @@ const createConversationUIStore = (id: string) =>
         (entry: HistoryItem, historyIndex: number) => ({
           ...entry,
           historyIndex: `${historyIndex}`,
-        }),
+        })
       );
 
-      const entries = normalizedEntries.filter((entry) => entry.displayArea !== "RIGHT_PANEL");
+      const entries = normalizedEntries.filter(
+        (entry) => entry.displayArea !== "RIGHT_PANEL"
+      );
 
       const lastEntry = conversation.history?.[normalizedEntries.length - 1];
       let nextStepEntry: HistoryItem | null = null;
@@ -91,9 +97,13 @@ const createConversationUIStore = (id: string) =>
       get().refreshConversation(conversation);
     },
     updateConversation: async (newConversation: Conversation) => {
-      const conversation = await API.updateConversation(get().id, newConversation);
+      const conversation = await API.updateConversation(
+        get().id,
+        newConversation
+      );
       get().refreshConversation(conversation);
     },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     updateStreamedMessage: (data: any) => {
       set((state) => {
         if (data.historyItem !== undefined) {
@@ -110,7 +120,9 @@ const createConversationUIStore = (id: string) =>
         }
 
         const newStep = { ...data, loading: true };
-        const newSteps = state.streamedMessage.steps.map((step) => ({ ...step, loading: false })).concat(newStep);
+        const newSteps = state.streamedMessage.steps
+          .map((step) => ({ ...step, loading: false }))
+          .concat(newStep);
 
         return {
           ...state,
@@ -150,11 +162,16 @@ const createConversationUIStore = (id: string) =>
     // },
 
     updateEntryGraph: async (historyIndex, newGraph) => {
-      const { entries, conversation, refreshConversation, updateConversation } = get();
+      const { entries, conversation, refreshConversation } = get();
 
-      const entry = entries.find((entry) => entry.historyIndex === historyIndex) as ShowGraph;
+      const entry = entries.find(
+        (entry) => entry.historyIndex === historyIndex
+      ) as ShowGraph;
 
-      if (!entry) throw new Error("There was a problem updating the message, please contact support");
+      if (!entry)
+        throw new Error(
+          "There was a problem updating the message, please contact support"
+        );
 
       if (!conversation) return;
 
@@ -163,7 +180,9 @@ const createConversationUIStore = (id: string) =>
         graph: { ...entry.graph, ...newGraph },
       };
 
-      const newEntries = conversation.history.map((entry) => (entry.historyIndex === historyIndex ? newEntry : entry));
+      const newEntries = conversation.history.map((entry) =>
+        entry.historyIndex === historyIndex ? newEntry : entry
+      );
 
       const newConversation = {
         ...conversation,

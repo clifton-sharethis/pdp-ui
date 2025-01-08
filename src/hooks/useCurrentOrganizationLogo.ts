@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import useUserStore from "./useUserStore";
-import { API } from "@/lib/services/api";
-import predactivLogo from "@/public/predactiv-square-logo.webp";
+import { API } from "../lib/services/api";
+import { useUserStore } from "../stores/use-user-store";
 
 function useCurrentOrganizationLogo() {
   const { _id: userId, currentOrganization } = useUserStore();
@@ -13,7 +12,7 @@ function useCurrentOrganizationLogo() {
       const curOrg = data.items?.find((org) => org._id === currentOrganization?._id);
 
       if (!curOrg || !curOrg.logo) {
-        return predactivLogo.src;
+        return "/predactiv-square-logo.webp";
       }
 
       return curOrg.logo;

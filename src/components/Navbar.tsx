@@ -1,6 +1,6 @@
 "use client";
 import IconButton from "./IconButton";
-import useSidebarStore from "@/hooks/useSidebarStore";
+import { useSidebarStore } from "../stores/use-sidebar-store";
 import { Menu } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
@@ -16,10 +16,15 @@ const Navbar = ({ children, className }: NavbarProps) => {
     <div
       className={twMerge(
         "h-[54px] min-h-[54px] flex-0 shadow-md bg-white z-10 px-4 py-2 flex items-center gap-2",
-        className,
+        className
       )}
     >
-      <IconButton className="md:hidden flex-0" onClick={openSidebar} tooltip="Open sidebar" aria-label="Open sidebar">
+      <IconButton
+        className="md:hidden flex-0"
+        onClick={openSidebar}
+        tooltip="Open sidebar"
+        aria-label="Open sidebar"
+      >
         <Menu />
       </IconButton>
       {children}

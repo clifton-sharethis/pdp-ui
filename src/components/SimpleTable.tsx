@@ -1,13 +1,24 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { ArrowDownNarrowWide, ArrowDownUp, ArrowUpNarrowWide } from "lucide-react";
+import {
+  ArrowDownNarrowWide,
+  ArrowDownUp,
+  ArrowUpNarrowWide,
+} from "lucide-react";
 import get from "lodash.get";
 
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/ui/Table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./Table";
 import { Button, ButtonProps } from "./ShadcnButton";
 import SimpleTooltip from "./SimpleTooltip";
 import { Skeleton } from "./Skeleton";
-import { cn } from "@/lib/utils";
+import { cn } from "../lib/utils";
 
 interface Column {
   key: string;
@@ -67,12 +78,18 @@ export default function SimpleTable({
 }: SimpleTableProps) {
   return (
     <Table className={className} data-testid="simple-table">
-      <TableHeader className={twMerge(stickyHeader && "sticky z-10 top-0 bg-white")} data-testid="simple-table-header">
+      <TableHeader
+        className={twMerge(stickyHeader && "sticky z-10 top-0 bg-white")}
+        data-testid="simple-table-header"
+      >
         <TableRow className="group/row hover:!bg-inherit">
           {columns.map((column) => (
             <TableHead
               key={column.key}
-              className={twMerge("font-semibold whitespace-nowrap", column.headClassName)}
+              className={twMerge(
+                "font-semibold whitespace-nowrap",
+                column.headClassName
+              )}
               data-testid={`column-header-${column.key}`}
             >
               <div className="flex items-center gap-2">
@@ -146,7 +163,9 @@ export default function SimpleTable({
                 );
               })}
               <TableCell className="flex gap-2">
-                {actions?.map((_action, index) => <Skeleton key={index} className="w-8 h-8" />)}
+                {actions?.map((_action, index) => (
+                  <Skeleton key={index} className="w-8 h-8" />
+                ))}
               </TableCell>
             </TableRow>
           ))
@@ -170,10 +189,17 @@ export default function SimpleTable({
             >
               {columns.map((column) => {
                 const formatFn = column.format || ((value) => value);
-                const renderFn = column.render || ((_value, formatted) => formatted);
+                const renderFn =
+                  column.render || ((_value, formatted) => formatted);
                 const columnValue = get(row, column.key);
                 return (
-                  <TableCell key={column.key} className={twMerge("whitespace-nowrap", column.cellClassName)}>
+                  <TableCell
+                    key={column.key}
+                    className={twMerge(
+                      "whitespace-nowrap",
+                      column.cellClassName
+                    )}
+                  >
                     {renderFn(columnValue, formatFn(columnValue), row)}
                   </TableCell>
                 );
@@ -181,7 +207,8 @@ export default function SimpleTable({
               {actions && (
                 <TableCell className="flex gap-2">
                   {actions.map((action, index) => {
-                    if (loading) return <Skeleton key={index} className="w-8 h-8" />;
+                    if (loading)
+                      return <Skeleton key={index} className="w-8 h-8" />;
 
                     if (action.hidden?.(row)) return null;
 
@@ -220,7 +247,12 @@ export default function SimpleTable({
 
 function SimpleTableButton({ children, className, ...props }: ButtonProps) {
   return (
-    <Button className={twMerge("w-8 h-8 p-1.5", className)} variant="outline" size="icon" {...props}>
+    <Button
+      className={twMerge("w-8 h-8 p-1.5", className)}
+      variant="outline"
+      size="icon"
+      {...props}
+    >
       {children}
     </Button>
   );

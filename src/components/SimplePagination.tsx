@@ -9,7 +9,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@/ui/ShadcnPagination";
+} from "./ShadcnPagination";
 
 interface SimplePaginationProps {
   className?: string;

@@ -1,15 +1,18 @@
 import pptx from "pptxgenjs";
 
-import getDataFromAttributes from "@/lib/pptx-export/getDataFromAttributes";
-import getHorizontalBarChartOptions from "@/lib/pptx-export/getHorizontalBarChartOptions";
-import getLineChartOptions from "@/lib/pptx-export/getLineChartOptions";
-import { GRAPH_TYPES } from "@/lib/pptx-export/types";
-import predactivLogo from "@/public/logo.webp";
-import { getImageBuffer } from "./getImageBuffer";
+import getDataFromAttributes from "./getDataFromAttributes";
+import getHorizontalBarChartOptions from "./getHorizontalBarChartOptions";
+import getLineChartOptions from "./getLineChartOptions";
+import { GRAPH_TYPES } from "./types";
 
 async function exportCustomInsights(
   el: HTMLElement,
-  metadata: { conversationName: string; userName: string; email: string; orgName: string },
+  metadata: {
+    conversationName: string;
+    userName: string;
+    email: string;
+    orgName: string;
+  }
 ) {
   const presentation = new pptx();
   const graphs = el.querySelectorAll("[data-graph-component='container']");
@@ -17,12 +20,12 @@ async function exportCustomInsights(
   const introSlide = presentation.addSlide();
 
   const logoImage = document.querySelector("[data-company-logo]");
-  let currentLogo = predactivLogo.src;
+  let currentLogo = "/logo.webp";
 
   let companyLogoAspectRatio = 16 / 9;
 
   if (logoImage instanceof HTMLImageElement) {
-    currentLogo = logoImage?.src || predactivLogo.src;
+    currentLogo = logoImage?.src || "/logo.webp";
     companyLogoAspectRatio = logoImage.naturalWidth / logoImage.naturalHeight;
   }
 
@@ -33,9 +36,8 @@ async function exportCustomInsights(
   const logoXEnd = logoX + logoWidth;
 
   if (currentLogo) {
-    currentLogo = await getImageBuffer(currentLogo);
     introSlide.addImage({
-      data: currentLogo,
+      path: currentLogo,
       x: logoX,
       y: logoY,
       w: logoWidth,
@@ -80,9 +82,13 @@ async function exportCustomInsights(
 
     const slide = presentation.addSlide();
 
-    const title = graph.querySelector("[data-graph-title]")?.getAttribute("data-graph-title");
+    const title = graph
+      .querySelector("[data-graph-title]")
+      ?.getAttribute("data-graph-title");
 
-    const description = graph.querySelector("[data-graph-description]")?.getAttribute("data-graph-description");
+    const description = graph
+      .querySelector("[data-graph-description]")
+      ?.getAttribute("data-graph-description");
 
     let lastElementYPosition = 0.5;
 
@@ -142,7 +148,7 @@ async function exportCustomInsights(
           h: remainingHeight,
           y: lastElementYPosition,
           yTitle,
-        }),
+        })
       );
     }
 
@@ -158,7 +164,7 @@ async function exportCustomInsights(
           xTitle,
           hasLegend,
           colors: chartData.colors,
-        }),
+        })
       );
     }
   }
@@ -171,7 +177,7 @@ async function exportCustomInsights(
   const outroLogoY = 2.61 - outroLogoHeight;
 
   outroSlide.addImage({
-    data: currentLogo,
+    path: currentLogo,
     x: outroLogoX,
     y: outroLogoY,
     w: outroLogoWidth,

@@ -1,4 +1,4 @@
-import Modal, { ModalProps } from "@/ui/Modal";
+import Modal, { ModalProps } from "./Modal";
 import UploadBox, { UploadBoxProps } from "./UploadBox";
 
 type Parent = ModalProps & UploadBoxProps;

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import createTypeGuard from "@/lib/createTypeGuard";
+import createTypeGuard from "../../lib/createTypeGuard";
 import CommonSchema from "./Common";
 import { SelectSchema } from "./Component";
 

@@ -15,6 +15,6 @@ export const formatPhoneNumber = (value: string) => {
 
   return `(${phoneNumber.slice(0, 3)}) ${phoneNumber.slice(
     3,
-    6,
+    6
   )}-${phoneNumber.slice(6, 10)}`;
 };

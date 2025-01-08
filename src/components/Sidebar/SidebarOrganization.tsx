@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { ChevronsUpDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -6,27 +5,35 @@ import { twMerge } from "tailwind-merge";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 
-import useUserStore from "@/hooks/useUserStore";
-import { API } from "@/lib/services/api";
-import { getUserToken } from "@/lib/services/request";
-import { User } from "@/models/User";
-import { ClickCard, ClickCardTrigger, ClickCardContent } from "@/ui/ClickCard";
-import { Organization } from "@/models/Organization";
-import useSidebarStore from "@/hooks/useSidebarStore";
+import { useUserStore } from "../../stores/use-user-store";
+import { API } from "../../lib/services/api";
+import { getUserToken } from "../../lib/services/request";
+import { User } from "../../models/User";
+import { ClickCard, ClickCardTrigger, ClickCardContent } from "../ClickCard";
+import { Organization } from "../../models/Organization";
+import { useSidebarStore } from "../../stores/use-sidebar-store";
 
 interface SidebarOrganizationProps {
   logoSrc: string;
   isOpen: boolean;
 }
 
-const CardSeparator = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+const CardSeparator = ({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) => (
   <div className={twMerge("-mx-1 my-1 h-px bg-muted", className)} {...props} />
 );
 
 const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
   const [isCardOpen, setIsCardOpen] = useState(false);
   const queryClient = useQueryClient();
-  const { _id: userId, currentOrganization, name: userName, setUser } = useUserStore();
+  const {
+    _id: userId,
+    currentOrganization,
+    name: userName,
+    setUser,
+  } = useUserStore();
   const { closeSidebar, isMobile } = useSidebarStore();
 
   useEffect(() => {
@@ -86,7 +93,7 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
     "overflow-hidden whitespace-nowrap outline-none ring-royal-100 focus-visible:ring-2",
     "data-[state=closed]:justify-center",
     "transition-all duration-200",
-    !isOpen && "p-0",
+    !isOpen && "p-0"
   );
 
   const formatOrgName = (name: string) => {
@@ -94,20 +101,23 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
   };
 
   const organizationButton = (
-    <button className={buttonClasses} data-state={isOpen ? "open" : "closed"} type="button">
+    <button
+      className={buttonClasses}
+      data-state={isOpen ? "open" : "closed"}
+      type="button"
+    >
       <div className="flex items-center gap-3 w-full">
         <div
           className={twMerge(
             "h-[44px] w-[44px] relative flex-shrink-0 bg-white rounded border border-transparent",
             !isOpen && "overflow-hidden rounded-lg",
-            isOpen && "overflow-hidden",
+            isOpen && "overflow-hidden"
           )}
         >
-          <Image
+          <img
             src={logoSrc}
             alt="Logo"
             className="object-contain object-center"
-            fill
             data-company-logo
             loading="eager"
           />
@@ -124,13 +134,17 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
             >
               <div className="flex-1 min-w-0">
                 <div className="text-base font-medium truncate">
-                  {currentOrganization?.name ? formatOrgName(currentOrganization.name) : "Select Organization"}
+                  {currentOrganization?.name
+                    ? formatOrgName(currentOrganization.name)
+                    : "Select Organization"}
                 </div>
                 <div className="text-xs text-neutral-200 group-hover:text-neutral-100 truncate">
                   {userName || "Unknown User"}
                 </div>
               </div>
-              {hasMultipleOrgs && <ChevronsUpDown size={20} className="flex-shrink-0 ml-2" />}
+              {hasMultipleOrgs && (
+                <ChevronsUpDown size={20} className="flex-shrink-0 ml-2" />
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -153,7 +167,9 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
         className="w-[280px]"
       >
         <div className="space-y-2">
-          <div className="px-2 pb-0.5 pt-2 text-sm font-semibold">Switch Organization</div>
+          <div className="px-2 pb-0.5 pt-2 text-sm font-semibold">
+            Switch Organization
+          </div>
           <CardSeparator />
           <div className="space-y-1">
             {organizations.map((org) => (
@@ -163,14 +179,20 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
                 className={twMerge(
                   "relative flex w-full select-none items-center justify-between rounded-md px-2 py-2 text-sm outline-none transition-colors cursor-pointer",
                   "hover:bg-neutral-500 hover:text-neutral-100",
-                  org._id === currentOrganization?._id && "bg-neutral-500 text-neutral-100",
+                  org._id === currentOrganization?._id &&
+                    "bg-neutral-500 text-neutral-100"
                 )}
-                disabled={updateUser.isPending && updateUser.variables?.currentOrganization?._id === org._id}
+                disabled={
+                  updateUser.isPending &&
+                  updateUser.variables?.currentOrganization?._id === org._id
+                }
               >
                 <span className="truncate">{formatOrgName(org.name)}</span>
-                {updateUser.isPending && updateUser.variables?.currentOrganization?._id === org._id && (
-                  <Loader2 size={16} className="animate-spin ml-2" />
-                )}
+                {updateUser.isPending &&
+                  updateUser.variables?.currentOrganization?._id ===
+                    org._id && (
+                    <Loader2 size={16} className="animate-spin ml-2" />
+                  )}
               </button>
             ))}
           </div>

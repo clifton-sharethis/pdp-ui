@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { twMerge } from "tailwind-merge";
 
-export const FieldContainer: React.FC<{
-  children: React.ReactNode;
-  label: string;
-  highlight?: boolean;
-} & React.HTMLAttributes<HTMLDivElement>> = ({ label, children, highlight, ...props }) => {
+export const FieldContainer: React.FC<
+  {
+    children: React.ReactNode;
+    label: string;
+    highlight?: boolean;
+  } & React.HTMLAttributes<HTMLDivElement>
+> = ({ label, children, highlight, ...props }) => {
   const [animateGradientBorder, setAnimateGradientBorder] = useState(false);
 
   useEffect(() => {

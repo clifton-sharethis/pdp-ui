@@ -20,6 +20,7 @@ import { Tooltip as ReactTooltip } from "react-tooltip";
 interface GeoChartProps extends ComposableMapProps {
   className?: string;
   scoreKey: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: any[];
   viewport?: string;
 }
@@ -39,10 +40,6 @@ const GeoChoroplethChart: React.FC<GeoChartProps> = ({
   className,
   scoreKey,
   data = [],
-  projectionConfig = {
-    rotate: [-10, 0, 0],
-    scale: 147,
-  },
   viewport,
   ...props
 }) => {
@@ -52,6 +49,7 @@ const GeoChoroplethChart: React.FC<GeoChartProps> = ({
   const [geoData, setGeoData] = useState({});
 
   const domain = useMemo(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     () => data.map((geo: any) => geo[scoreKey] as number),
     [data, scoreKey]
   );
@@ -80,13 +78,15 @@ const GeoChoroplethChart: React.FC<GeoChartProps> = ({
   }, [viewport]);
 
   const getGeographyStrokeWidth = useCallback(
-    (geoData: any, hovered: boolean) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (_: any, hovered: boolean) => {
       return hovered ? 1 : 0.5;
     },
     []
   );
 
   const getGeographyFill = useCallback(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (geoData: any) => {
       return geoData ? colorScale(geoData[scoreKey]) : "lightgray";
     },
@@ -94,6 +94,7 @@ const GeoChoroplethChart: React.FC<GeoChartProps> = ({
   );
 
   const getGeographyStyle = useCallback(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (data: any, hovered: boolean) => {
       const fill = getGeographyFill(data);
       return {
@@ -111,7 +112,8 @@ const GeoChoroplethChart: React.FC<GeoChartProps> = ({
     [getGeographyStrokeWidth, getGeographyFill]
   );
 
-  const handleMouseEnterGeography = (evt: MouseEvent, geo: any) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const handleMouseEnterGeography = (_: MouseEvent, geo: any) => {
     setHoverGeoIsoA2(geo.properties.ISO_A2);
   };
 

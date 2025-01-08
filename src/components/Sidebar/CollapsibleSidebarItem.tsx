@@ -1,6 +1,10 @@
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../Collapsible";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "../Collapsible";
 import SidebarItem from "./SidebarItem";
 
 interface CollapsibleSidebarItemProps {

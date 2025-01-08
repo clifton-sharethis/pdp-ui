@@ -78,6 +78,7 @@ export const SSO = {
     });
   },
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   redirect(path: string, data?: { [x: string]: any }) {
     const url = new URL(window.location.href);
     const params = new URLSearchParams(url.search);

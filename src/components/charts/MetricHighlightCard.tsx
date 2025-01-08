@@ -1,5 +1,4 @@
 import classNames from "classnames";
-import Image from "next/image";
 
 interface MetricHighlightCardProps {
   value: string;
@@ -22,7 +21,7 @@ const MetricHighlightCard = ({
       )}
     >
       <div className="w-14 h-14 grid place-items-center rounded-full border-2 border-dashed border-currentColor">
-        <Image width={24} height={24} src={icon} alt={`${label} symbol`} />
+        <img width={24} height={24} src={icon} alt={`${label} symbol`} />
       </div>
 
       <div className="">

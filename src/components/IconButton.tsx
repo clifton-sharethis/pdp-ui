@@ -1,4 +1,3 @@
-"use client";
 import { HTMLAttributes, useState } from "react";
 import { usePopper } from "react-popper";
 import { twMerge } from "tailwind-merge";

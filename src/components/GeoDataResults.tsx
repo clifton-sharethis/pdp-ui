@@ -1,7 +1,7 @@
-import { GeoChoroplethChart as TGeoChoroplethChart } from "@/contexts/chatbot-conversation/contract/types";
+import { GeoChoroplethChart as TGeoChoroplethChart } from "../lib/legacyTypes";
 import TopDataInfoPanel, { TopDataInfoPanelItem } from "./TopDataInfoPanel";
 import GeoChoroplethChart from "./charts/GeoChoroplethChart";
-import { formatValue } from "@/lib/valueFormatters";
+import { formatValue } from "../lib/valueFormatters";
 import { CircleOff } from "lucide-react";
 
 type GeoDataResults = { compact?: boolean } & TGeoChoroplethChart;

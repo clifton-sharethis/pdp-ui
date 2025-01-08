@@ -39,13 +39,13 @@ export default function getHorizontalBarChartOptions({
     valAxisTitleFontSize: 8,
     valAxisTitleColor: "666666",
     valAxisMinVal: 0,
-    valAxisLabelFormatCode: !!xTitle
+    valAxisLabelFormatCode: xTitle
       ? NUMBER_FORMATS[xTitle as keyof typeof NUMBER_FORMATS]
       : "",
 
     showValue: true,
     dataLabelPosition: "r",
-    dataLabelFormatCode: !!xTitle
+    dataLabelFormatCode: xTitle
       ? NUMBER_FORMATS[xTitle as keyof typeof NUMBER_FORMATS]
       : "",
     dataLabelColor: "717171",

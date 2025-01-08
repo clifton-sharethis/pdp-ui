@@ -1,6 +1,6 @@
 export default function sortObjectPropsAlphabetically(
-  obj: Record<string, any>
-): Record<string, any> {
+  obj: Record<string, unknown>
+): Record<string, unknown> {
   const sortedKeys = Object.keys(obj).sort((a, b) => {
     if (a === "id") return -1; // 'id' comes first
     if (b === "id") return 1; // 'id' comes first
@@ -8,7 +8,7 @@ export default function sortObjectPropsAlphabetically(
     if (b === "type") return 1; // 'type' comes second
     return a.localeCompare(b); // Sort alphabetically for other properties
   });
-  const sortedObj: Record<string, any> = {};
+  const sortedObj: Record<string, unknown> = {};
 
   for (const key of sortedKeys) {
     sortedObj[key] = obj[key];

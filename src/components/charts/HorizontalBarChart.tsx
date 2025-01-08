@@ -5,10 +5,10 @@ import { scaleBand, scaleLinear } from "@visx/scale";
 import { GridColumns } from "@visx/grid";
 import { withTooltip, defaultStyles, Tooltip } from "@visx/tooltip";
 import { WithTooltipProvidedProps } from "@visx/tooltip/lib/enhancers/withTooltip";
-import { formatCategories } from "@/lib/categories";
-import { uppercaseFirstLetter } from "@/lib/valueFormatters";
-import formatMetric from "@/lib/formatMetric";
-import { GRAPH_TYPES } from "@/lib/pptx-export/types";
+import { formatCategories } from "../../lib/categories";
+import { uppercaseFirstLetter } from "../../lib/valueFormatters";
+import formatMetric from "../../lib/formatMetric";
+import { GRAPH_TYPES } from "../../lib/pptx-export/types";
 
 export interface Datum {
   name: string;
@@ -17,6 +17,7 @@ export interface Datum {
   percentage: number;
   backgroundColor?: string;
   key: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 }
 
@@ -31,7 +32,7 @@ export type HorizontalBarChartProps = {
       dy: string;
       fill: string;
       className: string;
-    },
+    }
   ) => React.ReactNode;
   data: Datum[];
   shouldFormatLabels?: boolean;
@@ -40,7 +41,7 @@ export type HorizontalBarChartProps = {
 
 const margin = { top: 0, left: 20, right: 20, bottom: 30 };
 
-export default withTooltip<HorizontalBarChartProps, any>(
+export const HorizontalBarChart = withTooltip<HorizontalBarChartProps, Datum>(
   ({
     width,
     height,
@@ -54,7 +55,7 @@ export default withTooltip<HorizontalBarChartProps, any>(
     tooltipData,
     hideTooltip,
     showTooltip,
-  }: HorizontalBarChartProps & WithTooltipProvidedProps<any>) => {
+  }: HorizontalBarChartProps & WithTooltipProvidedProps<Datum>) => {
     const chartData = data.sort((a, b) => a[metric] - b[metric]);
 
     const totals = chartData.map((d) => d[metric]);
@@ -79,7 +80,9 @@ export default withTooltip<HorizontalBarChartProps, any>(
     return width < 10 ? null : (
       <div
         data-graph-type={GRAPH_TYPES.BAR_HORIZONTAL}
-        data-graph-x-title={uppercaseFirstLetter(metric === "overindex" ? "index" : metric)}
+        data-graph-x-title={uppercaseFirstLetter(
+          metric === "overindex" ? "index" : metric
+        )}
       >
         <svg width={width} height={height}>
           <GridColumns
@@ -98,7 +101,9 @@ export default withTooltip<HorizontalBarChartProps, any>(
             {chartData.map((datum) => (
               <Group
                 key={datum.name}
-                data-graph-label={shouldFormatLabels ? formatCategories(datum.name) : datum.name}
+                data-graph-label={
+                  shouldFormatLabels ? formatCategories(datum.name) : datum.name
+                }
                 data-graph-value={datum[metric]}
                 data-graph-group={datum.group}
                 data-graph-color={datum.backgroundColor}
@@ -156,8 +161,16 @@ export default withTooltip<HorizontalBarChartProps, any>(
                     className: "text-small font-medium",
                   })
                 ) : (
-                  <text x={0} y={yScale(datum.name)! + 2} fill="#555" dy={"-0.5em"} className="text-small font-medium">
-                    {shouldFormatLabels ? formatCategories(datum.name) : datum.name}
+                  <text
+                    x={0}
+                    y={yScale(datum.name)! + 2}
+                    fill="#555"
+                    dy={"-0.5em"}
+                    className="text-small font-medium"
+                  >
+                    {shouldFormatLabels
+                      ? formatCategories(datum.name)
+                      : datum.name}
                   </text>
                 )}
               </Group>
@@ -202,12 +215,16 @@ export default withTooltip<HorizontalBarChartProps, any>(
             data-testid="horizontal-bar-chart-tooltip"
           >
             <div className="text-pink-200 mb-1">
-              <strong>{shouldFormatLabels ? formatCategories(tooltipData.name, true) : tooltipData.name}</strong>
+              <strong>
+                {shouldFormatLabels
+                  ? formatCategories(tooltipData.name, true)
+                  : tooltipData.name}
+              </strong>
             </div>
             <div>{formatMetric(tooltipData[metric], metric)}</div>
           </Tooltip>
         )}
       </div>
     );
-  },
+  }
 );

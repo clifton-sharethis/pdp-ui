@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from "react";
+import React, { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
@@ -21,18 +21,15 @@ export interface SelectSwitchOption {
 }
 
 const SelectSwitch = React.forwardRef<HTMLInputElement, SelectSwitchProps>(
-  (
-    {
-      className,
-      selectClassName,
-      children,
-      options,
-      value,
-      disabled,
-      onChange,
-    },
-    ref
-  ) => {
+  ({
+    className,
+    selectClassName,
+    children,
+    options,
+    value,
+    disabled,
+    onChange,
+  }) => {
     const handleSelection = (option: SelectSwitchOption) => {
       onChange?.(option);
     };

@@ -1,5 +1,3 @@
-"use client";
-
 import React, { ComponentProps, forwardRef } from "react";
 import TextareaAutosize from "react-textarea-autosize";
 import { twMerge } from "tailwind-merge";

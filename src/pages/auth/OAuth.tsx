@@ -1,9 +1,9 @@
 import { getNextAuthStep, useAuth } from "../../contexts/Auth";
 import { useUserStore } from "../../stores/use-user-store";
-import LoadingSpinner from "../../components/LoadingSpinner";
 import { useNavigate, useSearchParams } from "react-router";
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 
 export const OAuth = () => {
   const navigate = useNavigate();
@@ -21,7 +21,7 @@ export const OAuth = () => {
 
           const nextStep = await getNextAuthStep(user);
           navigate(nextStep);
-        } catch (error) {
+        } catch {
           toast.error("There was an error logging in, please try again");
           navigate("/");
         }
@@ -35,8 +35,7 @@ export const OAuth = () => {
 
   return (
     <div className="w-screen h-screen grid place-items-center">
-      <LoadingSpinner />
+      <Loader2 className="animate-spin text-royal" />
     </div>
   );
 };
-

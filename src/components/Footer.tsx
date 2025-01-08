@@ -9,7 +9,11 @@ export default function Footer() {
           <br />
         </div>
         <div className="flex items-center text-[10px] gap-4">
-          <a href="https://www.predactiv.com/privacy" className="text-gray-400" target="_blank">
+          <a
+            href="https://www.predactiv.com/privacy"
+            className="text-gray-400"
+            target="_blank"
+          >
             Privacy Policy
           </a>
           <Link to="/changelog" className="text-gray-400">

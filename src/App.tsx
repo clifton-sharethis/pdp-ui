@@ -17,6 +17,9 @@ import { TrialExpired } from "./pages/TrialExpired";
 import { ConfirmDialogProvider } from "./contexts/ConfirmDialog";
 import { Toaster } from "sonner";
 import { AlertCircle, CheckCircle } from "lucide-react";
+import { RecoverPassword } from "./pages/auth/RecoverPassword";
+import { ResetPassword } from "./pages/auth/ResetPassword";
+import { Invitations } from "./pages/auth/Invitations";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -74,6 +77,9 @@ function App() {
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
                   <Route path="/register/info" element={<RegisterInfo />} />
+                  <Route path="/recover-password" element={<RecoverPassword />} />
+                  <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route path="/invitations" element={<Invitations />} />
                   <Route path="/free-trial" element={<FreeTrial />} />
                   <Route
                     path="/free-trial/success"

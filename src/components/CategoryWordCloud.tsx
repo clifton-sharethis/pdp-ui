@@ -1,5 +1,5 @@
-import { API } from "@/lib/services/api";
-import LoadingSpinner from "./LoadingSpinner";
+import { Loader2 } from "lucide-react";
+import { API } from "../lib/services/api";
 import WordCloudChart from "./charts/WordCloudChart";
 import { useQuery } from "@tanstack/react-query";
 
@@ -28,7 +28,7 @@ const CategoryWorldCloud = ({
           height: height,
         }}
       >
-        <LoadingSpinner />
+        <Loader2 className="animate-spin text-royal" />
       </div>
     );
   }

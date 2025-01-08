@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { twMerge } from "tailwind-merge";
-import { usePathname, useRouter } from "next/navigation";
+import { useLocation, useNavigate } from "react-router";
 import {
   Clipboard,
   Clock,
@@ -15,26 +15,34 @@ import {
   CircleHelp,
 } from "lucide-react";
 import IconButton from "../IconButton";
-import { selectDataSource, useAuth } from "@/contexts/auth";
-import useUserStore from "@/hooks/useUserStore";
-import useSidebarStore from "@/hooks/useSidebarStore";
-import useWindowSize from "@/hooks/useWindowSize";
-import { API } from "@/lib/services/api";
-import useRecentConversations from "@/hooks/useRecentConversations";
-import useOrganizationFeatureFlags, { FeatureFlags } from "@/hooks/useOrganizationFeatureFlags";
+import { selectDataSource, useAuth } from "../../contexts/Auth";
+import { useUserStore } from "../../stores/use-user-store";
+import { useSidebarStore } from "../../stores/use-sidebar-store";
+import useWindowSize from "../../hooks/useWindowSize";
+import { API } from "../../lib/services/api";
+import useRecentConversations from "../../hooks/useRecentConversations";
+import useOrganizationFeatureFlags, {
+  FeatureFlags,
+} from "../../hooks/useOrganizationFeatureFlags";
 import CollapsibleSidebarItem from "./CollapsibleSidebarItem";
 import SidebarItem, { SidebarItemProps } from "./SidebarItem";
-import { SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from "./SidebarGroup";
+import { SidebarGroup, SidebarGroupContent } from "./SidebarGroup";
 import SidebarButton from "./SidebarButton";
 import SidebarOrganization from "./SidebarOrganization";
 
-interface SidebarGroupItemProps extends SidebarItemProps {}
-
-const SidebarGroupItem = ({ children, className, href, ...props }: SidebarGroupItemProps) => {
+const SidebarGroupItem = ({
+  children,
+  className,
+  href,
+  ...props
+}: SidebarItemProps) => {
   return (
     <SidebarItem
       onClick={props.onClick}
-      className={twMerge("text-sm h-7 px-2 py-1.5 rounded-md font-normal min-h-0 truncate", className)}
+      className={twMerge(
+        "text-sm h-7 px-2 py-1.5 rounded-md font-normal min-h-0 truncate",
+        className
+      )}
       href={href}
       {...props}
     >
@@ -43,7 +51,7 @@ const SidebarGroupItem = ({ children, className, href, ...props }: SidebarGroupI
   );
 };
 
-export const settingsConfig = [
+const settingsConfig = [
   {
     title: "Account",
     href: "/user",
@@ -52,30 +60,37 @@ export const settingsConfig = [
     title: "Data Sources",
     href: "/data-source",
     icon: <Database />,
-    checkPermissions: (featureFlags: FeatureFlags) => featureFlags.data_source_config,
+    checkPermissions: (featureFlags: FeatureFlags) =>
+      featureFlags.data_source_config,
   },
   {
     title: "Destinations",
     href: "/destination",
     icon: <LandPlot />,
-    checkPermissions: (featureFlags: FeatureFlags) => featureFlags.audience_delivery_destination,
+    checkPermissions: (featureFlags: FeatureFlags) =>
+      featureFlags.audience_delivery_destination,
   },
   {
     title: "Organizations",
     href: "/organization",
-    checkPermissions: (featureFlags: FeatureFlags) => featureFlags.show_my_organization,
+    checkPermissions: (featureFlags: FeatureFlags) =>
+      featureFlags.show_my_organization,
   },
 ];
 
 const Sidebar = ({ logoSrc = "" }) => {
-  const { currentOrganization, name: userName } = useUserStore();
+  const { currentOrganization } = useUserStore();
   const { data: tokenData } = useAuth();
-  const { mode, isOpen, openSidebar, closeSidebar, isMobile, setIsMobile } = useSidebarStore();
-  const { data: recentConversations, isLoading: isRecentLoading } = useRecentConversations();
+  const { mode, isOpen, openSidebar, closeSidebar, isMobile, setIsMobile } =
+    useSidebarStore();
+  const { data: recentConversations, isLoading: isRecentLoading } =
+    useRecentConversations();
   const { logout } = useAuth();
-  const router = useRouter();
-  const pathname = usePathname();
-  const [settingsOpen, setSettingsOpen] = useState(!!settingsConfig.find((setting) => setting.href === pathname));
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [settingsOpen, setSettingsOpen] = useState(
+    !!settingsConfig.find((setting) => setting.href === location.pathname)
+  );
   const [isCreateLoading, setIsCreateLoading] = useState(false);
   const [recentConversationsOpen, setRecentConversationsOpen] = useState(true);
 
@@ -101,7 +116,7 @@ const Sidebar = ({ logoSrc = "" }) => {
       setIsCreateLoading(false);
     });
 
-    router.push(`/chat/${conversation._id}/assistant`);
+    navigate(`/chat/${conversation._id}/assistant`);
     maybeClose();
   };
 
@@ -145,7 +160,7 @@ const Sidebar = ({ logoSrc = "" }) => {
   const sidebarClassName = twMerge(
     classes.base,
     isOpen ? classes.open : classes.closed,
-    "grid grid-rows-[auto_1fr_auto] bg-white text-neutral-100 border-r overflow-hidden",
+    "grid grid-rows-[auto_1fr_auto] bg-white text-neutral-100 border-r overflow-hidden"
   );
 
   return (
@@ -156,7 +171,11 @@ const Sidebar = ({ logoSrc = "" }) => {
       data-cy="sidebar"
     >
       {isMobile && isOpen && (
-        <IconButton onClick={closeSidebar} className="z-30 absolute top-2 right-2" aria-label="Close sidebar">
+        <IconButton
+          onClick={closeSidebar}
+          className="z-30 absolute top-2 right-2"
+          aria-label="Close sidebar"
+        >
           <X size={24} />
         </IconButton>
       )}
@@ -165,7 +184,9 @@ const Sidebar = ({ logoSrc = "" }) => {
         <SidebarOrganization logoSrc={logoSrc} isOpen={isOpen} />
       </div>
       <div
-        className={twMerge("flex-1 overflow-auto flex flex-col px-2 py-2 gap-2 min-h-0")}
+        className={twMerge(
+          "flex-1 overflow-auto flex flex-col px-2 py-2 gap-2 min-h-0"
+        )}
         data-state={isOpen ? "open" : "closed"}
       >
         <SidebarButton
@@ -176,47 +197,73 @@ const Sidebar = ({ logoSrc = "" }) => {
           onClick={handleCreateNewAudience}
         />
 
-        {!isRecentLoading && recentConversations && recentConversations.length > 0 && (
-          <CollapsibleSidebarItem
-            icon={<Clock size={24} />}
-            label="Recent Conversations"
-            isOpen={isOpen}
-            open={recentConversationsOpen}
-            onOpenChange={setRecentConversationsOpen}
-          >
-            <SidebarGroup>
-              <SidebarGroupContent>
-                {recentConversations.map((conversation) => (
-                  <SidebarGroupItem
-                    key={conversation._id}
-                    href={`/chat/${conversation._id}/assistant`}
-                    onClick={maybeClose}
-                  >
-                    {conversation.name || "Untitled"}
-                  </SidebarGroupItem>
-                ))}
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </CollapsibleSidebarItem>
-        )}
+        {!isRecentLoading &&
+          recentConversations &&
+          recentConversations.length > 0 && (
+            <CollapsibleSidebarItem
+              icon={<Clock size={24} />}
+              label="Recent Conversations"
+              isOpen={isOpen}
+              open={recentConversationsOpen}
+              onOpenChange={setRecentConversationsOpen}
+            >
+              <SidebarGroup>
+                <SidebarGroupContent>
+                  {recentConversations.map((conversation) => (
+                    <SidebarGroupItem
+                      key={conversation._id}
+                      href={`/chat/${conversation._id}/assistant`}
+                      onClick={maybeClose}
+                    >
+                      {conversation.name || "Untitled"}
+                    </SidebarGroupItem>
+                  ))}
+                </SidebarGroupContent>
+              </SidebarGroup>
+            </CollapsibleSidebarItem>
+          )}
 
-        <SidebarItem href="/chat/all" onClick={maybeClose} icon={<Clipboard size={24} />} label="All conversations" />
+        <SidebarItem
+          href="/chat/all"
+          onClick={maybeClose}
+          icon={<Clipboard size={24} />}
+          label="All conversations"
+        />
 
         {featureFlags.audience_delivery_destination && (
-          <SidebarItem href="/audience" onClick={maybeClose} icon={<PackageCheck size={24} />} label="Audiences" />
+          <SidebarItem
+            href="/audience"
+            onClick={maybeClose}
+            icon={<PackageCheck size={24} />}
+            label="Audiences"
+          />
         )}
       </div>
 
-      <div className={twMerge("flex flex-col pb-4 px-2 gap-2")} data-state={isOpen ? "open" : "closed"}>
+      <div
+        className={twMerge("flex flex-col pb-4 px-2 gap-2")}
+        data-state={isOpen ? "open" : "closed"}
+      >
         {featureFlags.show_upgrade_plan === true && (
           <SidebarItem
             href="/upgrade-plan"
-            icon={<Crown size={24} className="text-yellow-100" fill="currentColor" />}
+            icon={
+              <Crown
+                size={24}
+                className="text-yellow-100"
+                fill="currentColor"
+              />
+            }
             label="Upgrade Plan"
           />
         )}
 
-        <SidebarItem href="/help" onClick={maybeClose} icon={<CircleHelp size={24} />} label="Help" />
+        <SidebarItem
+          href="/help"
+          onClick={maybeClose}
+          icon={<CircleHelp size={24} />}
+          label="Help"
+        />
 
         <CollapsibleSidebarItem
           icon={<Settings size={24} />}
@@ -228,17 +275,31 @@ const Sidebar = ({ logoSrc = "" }) => {
           <SidebarGroup>
             <SidebarGroupContent>
               {settingsConfig
-                .filter((setting) => !setting.checkPermissions || setting.checkPermissions(featureFlags))
+                .filter(
+                  (setting) =>
+                    !setting.checkPermissions ||
+                    setting.checkPermissions(featureFlags)
+                )
                 .map((setting) => (
-                  <SidebarGroupItem onClick={maybeClose} key={setting.href} href={setting.href}>
-                    <span className="flex-1 truncate font-normal">{setting.title}</span>
+                  <SidebarGroupItem
+                    onClick={maybeClose}
+                    key={setting.href}
+                    href={setting.href}
+                  >
+                    <span className="flex-1 truncate font-normal">
+                      {setting.title}
+                    </span>
                   </SidebarGroupItem>
                 ))}
             </SidebarGroupContent>
           </SidebarGroup>
         </CollapsibleSidebarItem>
 
-        <SidebarItem onClick={logout} icon={<LogOut size={24} />} label="Logout" />
+        <SidebarItem
+          onClick={logout}
+          icon={<LogOut size={24} />}
+          label="Logout"
+        />
       </div>
     </aside>
   );

@@ -4,7 +4,7 @@ import { Bar } from "@visx/shape";
 import { AxisBottom, AxisLeft } from "@visx/axis";
 import { scaleBand, scaleLinear } from "@visx/scale";
 import { ParentSize } from "@visx/responsive";
-import { formatHumanReadableNumber } from "@/lib/valueFormatters";
+import { formatHumanReadableNumber } from "../../lib/valueFormatters";
 import { GridRows } from "@visx/grid";
 
 const margin = { top: 20, bottom: 50, left: 70, right: 20 };
@@ -22,7 +22,11 @@ interface BarChartComponentProps {
   order?: string[];
 }
 
-const BarChartComponent: React.FC<BarChartComponentProps> = ({ data, labelMapping, order }) => {
+const BarChartComponent: React.FC<BarChartComponentProps> = ({
+  data,
+  labelMapping,
+  order,
+}) => {
   const normalizedData = useMemo(() => {
     return Object.entries(data)
       .map(([key, value]) => ({
@@ -32,7 +36,9 @@ const BarChartComponent: React.FC<BarChartComponentProps> = ({ data, labelMappin
       }))
       .sort((a, b) => {
         if (order) {
-          return order.indexOf(a.originalLabel) - order.indexOf(b.originalLabel);
+          return (
+            order.indexOf(a.originalLabel) - order.indexOf(b.originalLabel)
+          );
         }
         return 0;
       });
@@ -51,7 +57,7 @@ const BarChartComponent: React.FC<BarChartComponentProps> = ({ data, labelMappin
           ...yScale
             .domain()
             .map((d) => formatHumanReadableNumber(d))
-            .map((d) => d.length),
+            .map((d) => d.length)
         );
 
         const yAxisLabelWidth = maxLengthFormattedY * 12 + 11;
@@ -77,7 +83,13 @@ const BarChartComponent: React.FC<BarChartComponentProps> = ({ data, labelMappin
             />
             <Group>
               {(!data || Object.keys(data).length === 0) && (
-                <text x="50%" y="50%" textAnchor="middle" fontSize={12} fill="#666">
+                <text
+                  x="50%"
+                  y="50%"
+                  textAnchor="middle"
+                  fontSize={12}
+                  fill="#666"
+                >
                   No data
                 </text>
               )}
@@ -101,12 +113,26 @@ const BarChartComponent: React.FC<BarChartComponentProps> = ({ data, labelMappin
               stroke="#A1A1A1"
               tickStroke="#A1A1A1"
               tickComponent={({ x, y, formattedValue }) => (
-                <text x={x} y={y} dy={"0.25em"} textAnchor="middle" width={xScale.bandwidth()}>
-                  {splitLabel(formattedValue || "").map((line: string, index: number) => (
-                    <tspan x={x} dy={index === 0 ? "0.25em" : "1em"} className="text-small" fill="#666" key={index}>
-                      {line}
-                    </tspan>
-                  ))}
+                <text
+                  x={x}
+                  y={y}
+                  dy={"0.25em"}
+                  textAnchor="middle"
+                  width={xScale.bandwidth()}
+                >
+                  {splitLabel(formattedValue || "").map(
+                    (line: string, index: number) => (
+                      <tspan
+                        x={x}
+                        dy={index === 0 ? "0.25em" : "1em"}
+                        className="text-small"
+                        fill="#666"
+                        key={index}
+                      >
+                        {line}
+                      </tspan>
+                    )
+                  )}
                 </text>
               )}
             />

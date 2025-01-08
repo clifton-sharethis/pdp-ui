@@ -1,14 +1,14 @@
 import { twMerge } from "tailwind-merge";
 import { motion } from "framer-motion";
 import Button, { getButtonClasses } from "../Button";
-import useSidebarStore from "@/hooks/useSidebarStore";
+import { useSidebarStore } from "../../stores/use-sidebar-store";
 
 interface SidebarButtonProps extends React.ComponentProps<typeof Button> {
   icon: React.ReactNode;
   label: string;
 }
 
-const SidebarButton = ({ icon, label, className, ...props }: SidebarButtonProps) => {
+const SidebarButton = ({ icon, label, ...props }: SidebarButtonProps) => {
   const { isOpen } = useSidebarStore();
 
   return (
@@ -16,7 +16,7 @@ const SidebarButton = ({ icon, label, className, ...props }: SidebarButtonProps)
       <motion.button
         className={twMerge(
           getButtonClasses({ preset: "royal" }),
-          "flex items-center justify-start p-2 rounded-full h-10 transition-all duration-200 relative overflow-hidden",
+          "flex items-center justify-start p-2 rounded-full h-10 transition-all duration-200 relative overflow-hidden"
         )}
         data-cy="add-audience-button"
         animate={{
@@ -38,7 +38,9 @@ const SidebarButton = ({ icon, label, className, ...props }: SidebarButtonProps)
             ease: "easeInOut",
           }}
         >
-          <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">{icon}</div>
+          <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+            {icon}
+          </div>
           <motion.div
             className="ml-2 whitespace-nowrap overflow-hidden"
             animate={{

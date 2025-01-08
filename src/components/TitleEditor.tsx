@@ -1,9 +1,9 @@
-import { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { twMerge } from "tailwind-merge";
 
 import { Check, Pencil } from "lucide-react";
-import { Input } from "@/ui/Input";
-import useOnClickOutside from "@/hooks/useOnClickOutside";
+import { Input } from "./Input";
+import useOnClickOutside from "../hooks/useOnClickOutside";
 import IconButton from "./IconButton";
 import { toast } from "sonner";
 

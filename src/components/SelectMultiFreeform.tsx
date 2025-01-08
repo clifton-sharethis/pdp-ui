@@ -1,12 +1,18 @@
 import { ClipboardEvent, useEffect, useMemo, useRef } from "react";
 import classNames from "classnames";
 
-import {
-  Value,
-  SelectOption,
-} from "@/contexts/chatbot-conversation/contract/types";
 import InputContainer, { InputContainerProps } from "./InputContainer";
 import Select from "./Select";
+
+type Value = string | number;
+
+interface SelectOption {
+  type: "select-option";
+  label: string;
+  value: Value;
+  promptDecorator?: string;
+  selected?: boolean;
+}
 
 interface SelectMultiFreeformProps extends InputContainerProps {
   reverseControls?: boolean;

@@ -1,4 +1,4 @@
-import useOnClickOutside from "@/hooks/useOnClickOutside";
+import useOnClickOutside from "../hooks/useOnClickOutside";
 import { HTMLAttributes, MouseEvent, useRef } from "react";
 
 const OnClickOutside = ({

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import Modal, { ModalProps } from "@/ui/Modal";
+import Modal, { ModalProps } from "./Modal";
 import { Pencil } from "lucide-react";
 import Button from "./Button";
 import Cropper, { Point, Area } from "react-easy-crop";
@@ -10,7 +10,12 @@ type ImageUploadModalProps = {
   isLoading: boolean;
 } & ModalProps;
 
-const ImageUploadModal: React.FC<ImageUploadModalProps> = ({ onOpenChange, onSelect, isLoading, ...props }) => {
+const ImageUploadModal: React.FC<ImageUploadModalProps> = ({
+  onOpenChange,
+  onSelect,
+  isLoading,
+  ...props
+}) => {
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string>("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -58,7 +63,7 @@ const ImageUploadModal: React.FC<ImageUploadModalProps> = ({ onOpenChange, onSel
     }
   };
 
-  const onCropComplete = (croppedArea: Area, croppedAreaPixels: Area) => {
+  const onCropComplete = (_: Area, croppedAreaPixels: Area) => {
     setCroppedAreaPixels(croppedAreaPixels);
   };
 
@@ -85,7 +90,7 @@ const ImageUploadModal: React.FC<ImageUploadModalProps> = ({ onOpenChange, onSel
           0,
           0,
           croppedAreaPixels.width,
-          croppedAreaPixels.height,
+          croppedAreaPixels.height
         );
 
         canvas.toBlob((blob) => {
@@ -103,13 +108,11 @@ const ImageUploadModal: React.FC<ImageUploadModalProps> = ({ onOpenChange, onSel
 
   const handleSubmit = async () => {
     if (file) {
-      try {
-        const croppedFile = await createCroppedFile();
-        if (croppedFile) {
-          await onSelect(croppedFile);
-          onOpenChange(false);
-        }
-      } catch {}
+      const croppedFile = await createCroppedFile();
+      if (croppedFile) {
+        await onSelect(croppedFile);
+        onOpenChange(false);
+      }
     }
   };
 
@@ -136,7 +139,8 @@ const ImageUploadModal: React.FC<ImageUploadModalProps> = ({ onOpenChange, onSel
             onZoomChange={setZoom}
             classes={{
               containerClassName: "relative w-full h-full !bg-white",
-              cropAreaClassName: "border-2 border-white shadow-[0_0_0_9999em_rgba(0,0,0,0.5)]",
+              cropAreaClassName:
+                "border-2 border-white shadow-[0_0_0_9999em_rgba(0,0,0,0.5)]",
             }}
           />
           <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-10 w-48 bg-neutral-800/80 p-2 rounded">
@@ -186,7 +190,11 @@ const ImageUploadModal: React.FC<ImageUploadModalProps> = ({ onOpenChange, onSel
       )}
 
       <div className="mt-4 w-full flex justify-end">
-        <Button onClick={handleSubmit} disabled={!file || isLoading} loading={isLoading}>
+        <Button
+          onClick={handleSubmit}
+          disabled={!file || isLoading}
+          loading={isLoading}
+        >
           Submit
         </Button>
       </div>

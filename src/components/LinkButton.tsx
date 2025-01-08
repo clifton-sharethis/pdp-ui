@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
 import { ButtonPreset, getButtonClasses } from "./Button";
+import { Link } from "react-router";
 
 type LinkButtonProps = {
   preset?: ButtonPreset;

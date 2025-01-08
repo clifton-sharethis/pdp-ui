@@ -1,4 +1,3 @@
-import classNames from "classnames";
 import { Dialog, Transition } from "@headlessui/react";
 import { twMerge } from "tailwind-merge";
 import IconButton from "./IconButton";
@@ -24,7 +23,11 @@ const Modal: React.FC<ModalProps> = ({
 }) => {
   return (
     <Transition appear show={open}>
-      <Dialog open={open} onClose={() => onOpenChange(false)} className="fixed inset-0 z-50 overflow-y-auto">
+      <Dialog
+        open={open}
+        onClose={() => onOpenChange(false)}
+        className="fixed inset-0 z-50 overflow-y-auto"
+      >
         <div className="flex items-center justify-center min-h-screen">
           <Transition.Child
             enter="ease-out duration-300 transition-all"
@@ -47,15 +50,22 @@ const Modal: React.FC<ModalProps> = ({
           >
             <Dialog.Panel className="w-full bg-white rounded-md shadow-lg transform transition-all max-h-[80vh] flex flex-col relative">
               <div className="p-4 border-b space-y-2">
-                <Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title>
-                <Dialog.Description className="text-sm text-neutral-300">{description}</Dialog.Description>
+                <Dialog.Title className="text-lg font-semibold">
+                  {title}
+                </Dialog.Title>
+                <Dialog.Description className="text-sm text-neutral-300">
+                  {description}
+                </Dialog.Description>
               </div>
               <IconButton className="absolute top-4 right-4">
                 <X size={20} onClick={() => onOpenChange(false)} />
               </IconButton>
 
               <Dialog.Panel
-                className={twMerge("overflow-y-auto custom-scrollbar w-full max-w-5xl flex-1 p-4", contentClassName)}
+                className={twMerge(
+                  "overflow-y-auto custom-scrollbar w-full max-w-5xl flex-1 p-4",
+                  contentClassName
+                )}
               >
                 {children}
               </Dialog.Panel>

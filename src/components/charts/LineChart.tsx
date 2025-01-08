@@ -1,18 +1,21 @@
-import React from "react";
 import { LinePath } from "@visx/shape";
 import { Group } from "@visx/group";
 import { curveMonotoneX } from "@visx/curve";
 import { AxisBottom, AxisLeft } from "@visx/axis";
 import { GridRows } from "@visx/grid";
 import { scaleTime, scaleLinear } from "@visx/scale";
-import { formatHumanReadableNumber, formatValue } from "@/lib/valueFormatters";
+import {
+  formatHumanReadableNumber,
+  formatValue,
+} from "../../lib/valueFormatters";
 import { withTooltip, TooltipWithBounds, defaultStyles } from "@visx/tooltip";
 import { timeDay, timeMonth } from "d3-time";
-import { GRAPH_TYPES } from "@/lib/pptx-export/types";
+import { GRAPH_TYPES } from "../../lib/pptx-export/types";
 
 const margin = { top: 20, bottom: 50, left: 10, right: 30 };
 
 interface LineChartProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: Array<{ [key: string]: any }>;
   lines: Array<{ dataKey: string; color?: string }>;
   xAxis: { dataKey: string; format?: string; interval?: string };
@@ -36,8 +39,12 @@ const LineChart = withTooltip<LineChartProps, { value: string; index: number }>(
     width,
     height,
   }) => {
-    const minimalY = Math.min(...lines.flatMap((line) => data.map((d) => d[line.dataKey])));
-    const maximumY = Math.max(...lines.flatMap((line) => data.map((d) => d[line.dataKey])));
+    const minimalY = Math.min(
+      ...lines.flatMap((line) => data.map((d) => d[line.dataKey]))
+    );
+    const maximumY = Math.max(
+      ...lines.flatMap((line) => data.map((d) => d[line.dataKey]))
+    );
 
     const yScale = scaleLinear({
       range: [height - margin.bottom, margin.top],
@@ -49,14 +56,18 @@ const LineChart = withTooltip<LineChartProps, { value: string; index: number }>(
       ...yScale
         .domain()
         .map((d) => formatHumanReadableNumber(d))
-        .map((d) => d.length),
+        .map((d) => d.length)
     );
 
     const yAxisLabelWidth = maxLengthFormattedY * 12 + 28;
 
-    const minDate = new Date(Math.min(...data.map((d) => new Date(d[xAxis.dataKey]).getTime())));
+    const minDate = new Date(
+      Math.min(...data.map((d) => new Date(d[xAxis.dataKey]).getTime()))
+    );
 
-    const maxDate = new Date(Math.max(...data.map((d) => new Date(d[xAxis.dataKey]).getTime())));
+    const maxDate = new Date(
+      Math.max(...data.map((d) => new Date(d[xAxis.dataKey]).getTime()))
+    );
 
     const xScale = scaleTime({
       range: [yAxisLabelWidth + margin.left, width - margin.right],
@@ -122,6 +133,7 @@ const LineChart = withTooltip<LineChartProps, { value: string; index: number }>(
           <AxisBottom
             top={height - margin.bottom}
             scale={xScale}
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             tickFormat={(value) => formatValue(value as any, xAxis.format)}
             stroke="#a1a1a1"
             tickStroke="#a1a1a1"
@@ -206,6 +218,7 @@ const LineChart = withTooltip<LineChartProps, { value: string; index: number }>(
                     if (tooltipTimeout) clearTimeout(tooltipTimeout);
                     showTooltip({
                       tooltipData: {
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         value: `${formatValue(d.date as any, xAxis.format)}: ${formatValue(d.events, "number")}`,
                         index,
                       },
@@ -248,7 +261,7 @@ const LineChart = withTooltip<LineChartProps, { value: string; index: number }>(
         ) : null}
       </div>
     );
-  },
+  }
 );
 
 export default LineChart;

@@ -1,7 +1,7 @@
 import { formatPhoneNumber } from "../lib/formatPhoneNumber";
 import { EnterpriseRequest } from "../models/EnterpriseRequest";
 import { useEffect, useState } from "react";
-import { Input } from "./Input"
+import { Input } from "./Input";
 import { countries } from "../models/Audience/constants";
 import DynamicInput from "./DynamicInput";
 import Button from "./Button";
@@ -13,7 +13,12 @@ interface Props {
   initialValues?: Partial<EnterpriseRequest>;
 }
 
-const EnterpriseRequestForm: React.FC<Props> = ({ error, isLoading, onSubmit, initialValues }) => {
+const EnterpriseRequestForm: React.FC<Props> = ({
+  error,
+  isLoading,
+  onSubmit,
+  initialValues,
+}) => {
   const [form, setForm] = useState<EnterpriseRequest>({
     email: "",
     name: "",
@@ -27,9 +32,9 @@ const EnterpriseRequestForm: React.FC<Props> = ({ error, isLoading, onSubmit, in
 
   useEffect(() => {
     if (initialValues) {
-      setForm(prev => ({ ...prev, ...initialValues }))
+      setForm((prev) => ({ ...prev, ...initialValues }));
     }
-  }, [initialValues])
+  }, [initialValues]);
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.name === "phone") {
@@ -58,14 +63,11 @@ const EnterpriseRequestForm: React.FC<Props> = ({ error, isLoading, onSubmit, in
 
   const handleRequest = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    onSubmit(form)
-  }
+    onSubmit(form);
+  };
 
   return (
-    <form
-      className="grid sm:grid-cols-2 gap-4 w-full"
-      onSubmit={handleRequest}
-    >
+    <form className="grid sm:grid-cols-2 gap-4 w-full" onSubmit={handleRequest}>
       <label className="flex flex-col gap-2 sm:col-span-2">
         <span className="text-small">Work Email</span>
         <Input
@@ -186,8 +188,8 @@ const EnterpriseRequestForm: React.FC<Props> = ({ error, isLoading, onSubmit, in
 
       <div className="space-y-4 sm:col-span-2">
         <p className="text-small">
-          By clicking &quot;Request Enterprise Plan&quot; you agree to our
-          Terms and Conditions and confirm you have read our privacy policy.
+          By clicking &quot;Request Enterprise Plan&quot; you agree to our Terms
+          and Conditions and confirm you have read our privacy policy.
         </p>
 
         {error && (
@@ -204,7 +206,7 @@ const EnterpriseRequestForm: React.FC<Props> = ({ error, isLoading, onSubmit, in
         </Button>
       </div>
     </form>
-  )
-}
+  );
+};
 
 export default EnterpriseRequestForm;

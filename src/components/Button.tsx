@@ -1,10 +1,8 @@
-"use client";
-
 import { ComponentProps, useState } from "react";
 import { twMerge } from "tailwind-merge";
 
-import LoadingSpinner from "./LoadingSpinner";
 import { usePopper } from "react-popper";
+import { Loader2 } from "lucide-react";
 
 export type ButtonPreset =
   | "purple"
@@ -65,11 +63,14 @@ const Button: React.FC<ButtonProps> = ({
       onPointerLeave={() => setShowTooltip(false)}
       {...props}
     >
-      {loading ? (
-        <LoadingSpinner className="scale-50 -my-[30px] convert-neutral-white" />
-      ) : (
-        children
-      )}
+      <div className="relative flex items-center justify-center">
+        <div className={loading ? "opacity-0" : "opacity-100"}>{children}</div>
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-inherit">
+            <Loader2 className="animate-spin" />
+          </div>
+        )}
+      </div>
       <span
         ref={setPopperElement}
         style={{ ...styles.popper, zIndex: 50 }}
@@ -98,44 +99,44 @@ export function getButtonClasses({
     "flex items-center justify-center min-h-[32px]",
     "rounded-full px-3 py-1 font-semibold text-p text-sm transition-all",
     preset === "green" &&
-    twMerge(
-      "bg-mint text-neutral-white",
-      !noHoverForDisabled && "hover:bg-mint-50"
-    ),
+      twMerge(
+        "bg-mint text-neutral-white",
+        !noHoverForDisabled && "hover:bg-mint-50"
+      ),
     preset === "royal" &&
-    twMerge(
-      "bg-royal text-neutral-white",
-      !noHoverForDisabled && "hover:bg-royal-50"
-    ),
+      twMerge(
+        "bg-royal text-neutral-white",
+        !noHoverForDisabled && "hover:bg-royal-50"
+      ),
     preset === "error" &&
-    twMerge(
-      "bg-error text-neutral-white",
-      !noHoverForDisabled && "hover:bg-error-50"
-    ),
+      twMerge(
+        "bg-error text-neutral-white",
+        !noHoverForDisabled && "hover:bg-error-50"
+      ),
     preset === "blue" &&
-    twMerge(
-      "bg-blue-100 text-neutral-white",
-      !noHoverForDisabled && "hover:bg-blue-50"
-    ),
+      twMerge(
+        "bg-blue-100 text-neutral-white",
+        !noHoverForDisabled && "hover:bg-blue-50"
+      ),
     preset === "pink" &&
-    twMerge(
-      "bg-pink-100 text-neutral-white",
-      !noHoverForDisabled && "hover:bg-pink-50"
-    ),
+      twMerge(
+        "bg-pink-100 text-neutral-white",
+        !noHoverForDisabled && "hover:bg-pink-50"
+      ),
     preset === "purple" &&
-    twMerge(
-      "bg-purple-100 text-neutral-white",
-      !noHoverForDisabled && "hover:bg-purple-50"
-    ),
+      twMerge(
+        "bg-purple-100 text-neutral-white",
+        !noHoverForDisabled && "hover:bg-purple-50"
+      ),
     preset === "yellow" &&
-    twMerge(
-      "bg-yellow-100 text-neutral-white",
-      !noHoverForDisabled && "hover:bg-yellow-50"
-    ),
+      twMerge(
+        "bg-yellow-100 text-neutral-white",
+        !noHoverForDisabled && "hover:bg-yellow-50"
+      ),
     preset === "ghost" &&
-    twMerge("bg-transparent", !noHoverForDisabled && "hover:underline"),
+      twMerge("bg-transparent", !noHoverForDisabled && "hover:underline"),
     preset === "gray" &&
-    twMerge("bg-transparent", !noHoverForDisabled && "hover:bg-gray-100"),
+      twMerge("bg-transparent", !noHoverForDisabled && "hover:bg-gray-100"),
     disabled && !selected && "grayscale opacity-50",
     className
   );

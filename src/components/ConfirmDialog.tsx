@@ -1,4 +1,3 @@
-"use client";
 import { Dialog, Transition } from "@headlessui/react";
 import Button from "./Button";
 
@@ -50,10 +49,18 @@ const ConfirmDialog: React.FC<{
               </Dialog.Description>
 
               <div className="mt-4 flex justify-end gap-3">
-                <Button data-cy="confirm-dialog-cancel" preset="ghost" onClick={onClose}>
+                <Button
+                  data-cy="confirm-dialog-cancel"
+                  preset="ghost"
+                  onClick={onClose}
+                >
                   Cancel
                 </Button>
-                <Button data-cy="confirm-dialog-submit" onClick={onSubmit} loading={isLoading}>
+                <Button
+                  data-cy="confirm-dialog-submit"
+                  onClick={onSubmit}
+                  loading={isLoading}
+                >
                   Confirm
                 </Button>
               </div>

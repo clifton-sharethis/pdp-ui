@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { scaleLog } from "@visx/scale";
 import Wordcloud from "@visx/wordcloud/lib/Wordcloud";
 import { Text } from "@visx/text";
-import { GRAPH_TYPES } from "@/lib/pptx-export/types";
+import { GRAPH_TYPES } from "../../lib/pptx-export/types";
 
 interface CustomWordcloudProps {
   width: number;
@@ -13,19 +13,35 @@ interface CustomWordcloudProps {
   }[];
 }
 
-export const colors: string[] = ["#493382", "#593F9F", "#6B4DB9", "#846BC4", "#9C88D0", "#B4A5DC", "#C0B4E1"];
+const colors: string[] = [
+  "#493382",
+  "#593F9F",
+  "#6B4DB9",
+  "#846BC4",
+  "#9C88D0",
+  "#B4A5DC",
+  "#C0B4E1",
+];
 
-const WordCloudChart: React.FC<CustomWordcloudProps> = ({ width, height, data }) => {
+const WordCloudChart: React.FC<CustomWordcloudProps> = ({
+  width,
+  height,
+  data,
+}) => {
   const fontScale = useMemo(
     () =>
       scaleLog({
-        domain: [Math.min(...data.map((w) => w.value)), Math.max(...data.map((w) => w.value))],
+        domain: [
+          Math.min(...data.map((w) => w.value)),
+          Math.max(...data.map((w) => w.value)),
+        ],
         range: [10, 100],
       }),
-    [data],
+    [data]
   );
 
-  const fontSizeSetter = (datum: { text: string; value: number }) => fontScale(datum.value);
+  const fontSizeSetter = (datum: { text: string; value: number }) =>
+    fontScale(datum.value);
 
   return (
     <Wordcloud

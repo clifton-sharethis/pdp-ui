@@ -1,6 +1,6 @@
-import { API } from "@/lib/services/api";
+import { API } from "../lib/services/api";
 import { useQuery } from "@tanstack/react-query";
-import useUserStore from "./useUserStore";
+import { useUserStore } from "../stores/use-user-store";
 
 function useOrganizationDestinations() {
   const { _id: userId, currentOrganization } = useUserStore();

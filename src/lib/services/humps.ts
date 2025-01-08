@@ -4,7 +4,10 @@ import {
   HumpsProcessor,
 } from "humps";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type JsonObject = { [key: string]: any };
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type JsonArray = any[];
 
 const exceptions: string[] = ["apa_token"];
@@ -34,6 +37,7 @@ function customCamelizeKeys(
   if (obj && typeof obj === "object" && !Array.isArray(obj)) {
     const result: JsonObject = {};
     for (const key in obj) {
+      // eslint-disable-next-line no-prototype-builtins
       if (obj.hasOwnProperty(key)) {
         if (key === "data" || key === "audience") {
           result[key] = obj[key]; // Do not transform the 'data' key
@@ -56,6 +60,7 @@ function customDecamelizeKeys(
   if (obj && typeof obj === "object" && !Array.isArray(obj)) {
     const result: JsonObject = {};
     for (const key in obj) {
+      // eslint-disable-next-line no-prototype-builtins
       if (obj.hasOwnProperty(key)) {
         if (key === "data") {
           result[key] = obj[key]; // Do not transform the 'data' key
