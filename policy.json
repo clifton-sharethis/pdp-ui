@@ -21,7 +21,7 @@
 				"cloudfront:CreateInvalidation"
 			],
 			"Resource": [
-				"arn:aws:cloudfront::992173438675:distribution/E18084X9Y8H43V"
+				"arn:aws:cloudfront::992173438675:distribution/<CLOUDFRONT_DISTRIBUTION_ID>"
 			]
 		}
 	]
