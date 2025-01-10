@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { destinationSchema } from "./Destination";
 
 export const ROLE_ADMIN = "ADMIN" as const;

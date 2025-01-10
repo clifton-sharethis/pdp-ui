@@ -1,7 +1,8 @@
-import { Loader2 } from "lucide-react";
-import { API } from "../lib/services/api";
-import WordCloudChart from "./charts/WordCloudChart";
 import { useQuery } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
+
+import WordCloudChart from "./charts/WordCloudChart";
+import { API } from "../lib/services/api";
 
 const CategoryWorldCloud = ({
   category,

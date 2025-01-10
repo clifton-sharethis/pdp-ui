@@ -1,5 +1,7 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
+import { Loader2, SendHorizontal, Upload } from "lucide-react";
 import {
   Fragment,
   ChangeEvent,
@@ -8,20 +10,18 @@ import {
   useState,
   useEffect,
 } from "react";
-import { Loader2, SendHorizontal, Upload } from "lucide-react";
+import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
-import UploadModal from "../../../../components/UploadModal";
-import { useConversationUIStore } from "../../../../contexts/Conversation";
+import AnimatedPlaceholder from "../../../../components/AnimatedPlaceholder";
 import DynamicInput from "../../../../components/DynamicInput";
 import IconButton from "../../../../components/IconButton";
-import { useQueryClient } from "@tanstack/react-query";
-import { API } from "../../../../lib/services/api";
-import { toast } from "sonner";
-import { CommonHistoryItem } from "../../../../models/HistoryItem/Common";
-import { Conversation } from "../../../../models/Conversation";
+import UploadModal from "../../../../components/UploadModal";
+import { useConversationUIStore } from "../../../../contexts/Conversation";
 import useRecentConversations from "../../../../hooks/useRecentConversations";
-import AnimatedPlaceholder from "../../../../components/AnimatedPlaceholder";
+import { API } from "../../../../lib/services/api";
+import { Conversation } from "../../../../models/Conversation";
+import { CommonHistoryItem } from "../../../../models/HistoryItem/Common";
 import { getConversationQueryKey } from "../../../../queries/conversation";
 
 interface ConversationPrompt {

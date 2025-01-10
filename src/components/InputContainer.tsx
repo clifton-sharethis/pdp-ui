@@ -1,9 +1,9 @@
-import { ComponentProps, useCallback, useRef } from "react";
-
-import useOnClickOutside from "../hooks/useOnClickOutside";
-import IconButton from "./IconButton";
-import { twMerge } from "tailwind-merge";
 import { Pencil } from "lucide-react";
+import { ComponentProps, useCallback, useRef } from "react";
+import { twMerge } from "tailwind-merge";
+
+import IconButton from "./IconButton";
+import useOnClickOutside from "../hooks/useOnClickOutside";
 
 export interface InputContainerProps extends ComponentProps<"div"> {
   className?: string;

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { useUserStore } from "../stores/use-user-store";
+
 import { API } from "../lib/services/api";
+import { useUserStore } from "../stores/use-user-store";
 
 export type FeatureFlags = Record<string, boolean>;
 

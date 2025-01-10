@@ -1,21 +1,22 @@
-import React, { useState } from "react";
 import { AlbersUsa } from "@visx/geo";
-import { geoCentroid } from "d3-geo";
-import * as topojson from "topojson-client";
-import topology from "../../../../../lib/usa-topo.json";
-import stateAbbrs from "../../../../../lib/us-abbr.json";
 import { ParentSize } from "@visx/responsive";
-import { SubISOGraph } from "../../../../../models/HistoryItem/Graph";
+import { geoCentroid } from "d3-geo";
 import { scaleQuantize } from "d3-scale";
+import React, { useState } from "react";
+import * as topojson from "topojson-client";
+
+import Graph from "./Graph";
+import useEntryDataHandling from "./useEntryDataHandling";
+import TableData from "../../../../../components/charts/TableData";
 import TopDataInfoPanel, {
   TopDataInfoPanelItem,
 } from "../../../../../components/TopDataInfoPanel";
-import formatMetric from "../../../../../lib/formatMetric";
-import { getMetricName } from "../../../../../models/USStatesData";
-import Graph from "./Graph";
-import TableData from "../../../../../components/charts/TableData";
 import useWindowSize from "../../../../../hooks/useWindowSize";
-import useEntryDataHandling from "./useEntryDataHandling";
+import formatMetric from "../../../../../lib/formatMetric";
+import stateAbbrs from "../../../../../lib/us-abbr.json";
+import topology from "../../../../../lib/usa-topo.json";
+import { SubISOGraph } from "../../../../../models/HistoryItem/Graph";
+import { getMetricName } from "../../../../../models/USStatesData";
 
 export const background = "#EBF4F3";
 

@@ -1,6 +1,3 @@
-import { useMemo, useState } from "react";
-import IconButton from "../IconButton";
-import { twMerge } from "tailwind-merge";
 import {
   ArrowDownUp,
   ChevronLeft,
@@ -9,8 +6,12 @@ import {
   SortAsc,
   SortDesc,
 } from "lucide-react";
-import Checkbox from "../Checkbox";
+import { useMemo, useState } from "react";
+import { twMerge } from "tailwind-merge";
+
 import { GRAPH_TYPES } from "../../lib/pptx-export/types";
+import Checkbox from "../Checkbox";
+import IconButton from "../IconButton";
 
 const SortButton = ({
   currentSort,

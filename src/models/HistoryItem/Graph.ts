@@ -1,11 +1,12 @@
-import createTypeGuard from "../../lib/createTypeGuard";
 import { z } from "zod";
-import { DatumSchema } from "../Datum";
-import { GeoMapDataSchema } from "../GeoMapData";
-import { USStatesDataSchema } from "../USStatesData";
-import { LineDataSchema } from "../LineData";
+
+import createTypeGuard from "../../lib/createTypeGuard";
 import { CategoryDataSchema } from "../CategoryData";
+import { DatumSchema } from "../Datum";
 import { DemographicsDataSchema } from "../DemographicsData";
+import { GeoMapDataSchema } from "../GeoMapData";
+import { LineDataSchema } from "../LineData";
+import { USStatesDataSchema } from "../USStatesData";
 import CommonSchema from "./Common";
 
 const DataErrorSchema = z.object({

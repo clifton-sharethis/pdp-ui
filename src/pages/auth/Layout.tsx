@@ -1,7 +1,8 @@
-import Logo from "../../components/Logo";
-import WhiteLogo from "../../components/WhiteLogo";
-import Footer from "../../components/Footer";
 import { Outlet } from "react-router";
+
+import Footer from "@/components/Footer";
+import Logo from "@/components/Logo";
+import WhiteLogo from "@/components/WhiteLogo";
 
 export function AuthPagesLayout() {
   return (

@@ -1,5 +1,5 @@
-import { ClipboardEvent, useEffect, useMemo, useRef } from "react";
 import classNames from "classnames";
+import { ClipboardEvent, useEffect, useMemo, useRef } from "react";
 
 import InputContainer, { InputContainerProps } from "./InputContainer";
 import Select from "./Select";

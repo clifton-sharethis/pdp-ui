@@ -1,5 +1,5 @@
-import { twMerge } from "tailwind-merge";
 import { ArrowDownUp, SortAsc, SortDesc } from "lucide-react";
+import { twMerge } from "tailwind-merge";
 
 import IconButton from "./IconButton";
 

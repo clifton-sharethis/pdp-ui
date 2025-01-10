@@ -1,8 +1,8 @@
+import { Loader2 } from "lucide-react";
 import { ComponentProps, useState } from "react";
+import { usePopper } from "react-popper";
 import { twMerge } from "tailwind-merge";
 
-import { usePopper } from "react-popper";
-import { Loader2 } from "lucide-react";
 
 export type ButtonPreset =
   | "purple"

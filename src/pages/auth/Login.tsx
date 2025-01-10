@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 
-import Button, { getButtonClasses } from "../../components/Button";
-import { Input } from "../../components/Input";
-import GoogleLoginButton from "../../components/GoogleLoginButton";
-import AppleLoginButton from "../../components/AppleLoginButton";
-import { useUserStore } from "../../stores/use-user-store";
-import { getNextAuthStep, useAuth } from "../../contexts/Auth";
+import AppleLoginButton from "@/components/AppleLoginButton";
+import Button, { getButtonClasses } from "@/components/Button";
+import GoogleLoginButton from "@/components/GoogleLoginButton";
+import { Input } from "@/components/Input";
+import { getNextAuthStep, useAuth } from "@/contexts/Auth";
+import { useUserStore } from "@/stores/use-user-store";
 
 export const Login = () => {
   const navigate = useNavigate();

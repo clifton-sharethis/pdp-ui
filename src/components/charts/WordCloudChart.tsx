@@ -1,7 +1,8 @@
-import React, { useMemo } from "react";
 import { scaleLog } from "@visx/scale";
-import Wordcloud from "@visx/wordcloud/lib/Wordcloud";
 import { Text } from "@visx/text";
+import Wordcloud from "@visx/wordcloud/lib/Wordcloud";
+import React, { useMemo } from "react";
+
 import { GRAPH_TYPES } from "../../lib/pptx-export/types";
 
 interface CustomWordcloudProps {

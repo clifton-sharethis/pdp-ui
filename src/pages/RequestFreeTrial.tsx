@@ -1,8 +1,9 @@
-import { getButtonClasses } from "../components/Button";
 import { Check } from "lucide-react";
-import Logo from "../components/Logo";
 import { Link } from "react-router";
+
+import { getButtonClasses } from "../components/Button";
 import Footer from "../components/Footer";
+import Logo from "../components/Logo";
 
 const CHECKLIST_ITEMS = [
   "AI assistant for generating complex insights effortlessly.",

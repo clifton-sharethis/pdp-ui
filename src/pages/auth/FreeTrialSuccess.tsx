@@ -1,6 +1,6 @@
 import { CircleCheckBig } from "lucide-react";
 
-import { useAuth } from "../../contexts/Auth";
+import { useAuth } from "@/contexts/Auth";
 
 export const FreeTrialSuccess = () => {
   const { logout } = useAuth();

@@ -1,7 +1,8 @@
 import { Dialog, Transition } from "@headlessui/react";
-import { twMerge } from "tailwind-merge";
-import IconButton from "./IconButton";
 import { X } from "lucide-react";
+import { twMerge } from "tailwind-merge";
+
+import IconButton from "./IconButton";
 
 export interface ModalProps {
   className?: string;

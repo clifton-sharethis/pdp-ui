@@ -1,6 +1,3 @@
-import { useState, useEffect } from "react";
-import { twMerge } from "tailwind-merge";
-import { useLocation, useNavigate } from "react-router";
 import {
   Clipboard,
   Clock,
@@ -14,21 +11,25 @@ import {
   X,
   CircleHelp,
 } from "lucide-react";
-import IconButton from "../IconButton";
+import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { twMerge } from "tailwind-merge";
+
+import CollapsibleSidebarItem from "./CollapsibleSidebarItem";
+import SidebarButton from "./SidebarButton";
+import { SidebarGroup, SidebarGroupContent } from "./SidebarGroup";
+import SidebarItem, { SidebarItemProps } from "./SidebarItem";
+import SidebarOrganization from "./SidebarOrganization";
 import { selectDataSource, useAuth } from "../../contexts/Auth";
-import { useUserStore } from "../../stores/use-user-store";
-import { useSidebarStore } from "../../stores/use-sidebar-store";
-import useWindowSize from "../../hooks/useWindowSize";
-import { API } from "../../lib/services/api";
-import useRecentConversations from "../../hooks/useRecentConversations";
 import useOrganizationFeatureFlags, {
   FeatureFlags,
 } from "../../hooks/useOrganizationFeatureFlags";
-import CollapsibleSidebarItem from "./CollapsibleSidebarItem";
-import SidebarItem, { SidebarItemProps } from "./SidebarItem";
-import { SidebarGroup, SidebarGroupContent } from "./SidebarGroup";
-import SidebarButton from "./SidebarButton";
-import SidebarOrganization from "./SidebarOrganization";
+import useRecentConversations from "../../hooks/useRecentConversations";
+import useWindowSize from "../../hooks/useWindowSize";
+import { API } from "../../lib/services/api";
+import { useSidebarStore } from "../../stores/use-sidebar-store";
+import { useUserStore } from "../../stores/use-user-store";
+import IconButton from "../IconButton";
 
 const SidebarGroupItem = ({
   children,

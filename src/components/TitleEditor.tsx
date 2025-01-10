@@ -1,11 +1,12 @@
+import { Check, Pencil } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
+import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
-import { Check, Pencil } from "lucide-react";
+import IconButton from "./IconButton";
 import { Input } from "./Input";
 import useOnClickOutside from "../hooks/useOnClickOutside";
-import IconButton from "./IconButton";
-import { toast } from "sonner";
+
 
 const TitleEditor = ({
   initialValue,

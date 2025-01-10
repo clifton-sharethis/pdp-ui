@@ -1,19 +1,19 @@
+import { Transition } from "@headlessui/react";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
+import { MoreVertical, Trash } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
-import { useConfirmDialog } from "../../../../contexts/ConfirmDialog";
-import { Conversation } from "../../../../models/Conversation";
+import ConversationNameEditor from "./ConversationNameEditor";
 import Button, { ButtonPreset } from "../../../../components/Button";
 import IconButton from "../../../../components/IconButton";
 import Navbar from "../../../../components/Navbar";
 import OnClickOutside from "../../../../components/OnClickOutside";
-import { Transition } from "@headlessui/react";
-import { MoreVertical, Trash } from "lucide-react";
-import ConversationNameEditor from "./ConversationNameEditor";
-import { API } from "../../../../lib/services/api";
+import { useConfirmDialog } from "../../../../contexts/ConfirmDialog";
 import useRecentConversations from "../../../../hooks/useRecentConversations";
+import { API } from "../../../../lib/services/api";
+import { Conversation } from "../../../../models/Conversation";
 
 interface ConversationNavbarProps {
   conversation: Conversation;

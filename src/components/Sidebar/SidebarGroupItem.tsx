@@ -1,4 +1,5 @@
 import { twMerge } from "tailwind-merge";
+
 import SidebarItem, { SidebarItemProps } from "./SidebarItem";
 
 export const SidebarGroupItem = ({

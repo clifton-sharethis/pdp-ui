@@ -1,12 +1,13 @@
 import { CircleOff } from "lucide-react";
-import MaleIcon from "../../../../../components/MaleIcon";
-import FemaleIcon from "../../../../../components/FemaleIcon";
+
+import Graph from "./Graph";
+import useEntryDataHandling from "./useEntryDataHandling";
 import BarChartComponent from "../../../../../components/charts/BarChart";
 import MetricHighlightCard from "../../../../../components/charts/MetricHighlightCard";
 import StackedRatioBarChart from "../../../../../components/charts/StackedRatioBarChart";
+import FemaleIcon from "../../../../../components/FemaleIcon";
+import MaleIcon from "../../../../../components/MaleIcon";
 import { DemographicsGraph } from "../../../../../models/HistoryItem/Graph";
-import Graph from "./Graph";
-import useEntryDataHandling from "./useEntryDataHandling";
 
 type DemographicsAtomProps = {
   historyIndex?: string;

@@ -1,13 +1,14 @@
-import { LineGraph } from "../../../../../models/HistoryItem/Graph";
-import LineChart from "../../../../../components/charts/LineChart";
-import TableData from "../../../../../components/charts/TableData";
+import { ParentSize } from "@visx/responsive";
 import dayjs from "dayjs";
 import { useState } from "react";
+
 import Graph from "./Graph";
-import formatMetric from "../../../../../lib/formatMetric";
-import { ParentSize } from "@visx/responsive";
-import Select from "../../../../../components/Select";
 import useEntryDataHandling from "./useEntryDataHandling";
+import LineChart from "../../../../../components/charts/LineChart";
+import TableData from "../../../../../components/charts/TableData";
+import Select from "../../../../../components/Select";
+import formatMetric from "../../../../../lib/formatMetric";
+import { LineGraph } from "../../../../../models/HistoryItem/Graph";
 
 type LineGraphAtomProps = {
   historyIndex?: string;

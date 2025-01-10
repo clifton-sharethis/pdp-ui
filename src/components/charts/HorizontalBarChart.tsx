@@ -1,14 +1,15 @@
-import React from "react";
-import { Group } from "@visx/group";
 import { AxisBottom } from "@visx/axis";
-import { scaleBand, scaleLinear } from "@visx/scale";
 import { GridColumns } from "@visx/grid";
+import { Group } from "@visx/group";
+import { scaleBand, scaleLinear } from "@visx/scale";
 import { withTooltip, defaultStyles, Tooltip } from "@visx/tooltip";
 import { WithTooltipProvidedProps } from "@visx/tooltip/lib/enhancers/withTooltip";
+import React from "react";
+
 import { formatCategories } from "../../lib/categories";
-import { uppercaseFirstLetter } from "../../lib/valueFormatters";
 import formatMetric from "../../lib/formatMetric";
 import { GRAPH_TYPES } from "../../lib/pptx-export/types";
+import { uppercaseFirstLetter } from "../../lib/valueFormatters";
 
 export interface Datum {
   name: string;

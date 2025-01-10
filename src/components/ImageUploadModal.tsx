@@ -1,8 +1,10 @@
-import { useState, useEffect } from "react";
-import Modal, { ModalProps } from "./Modal";
 import { Pencil } from "lucide-react";
-import Button from "./Button";
+import { useState, useEffect } from "react";
 import Cropper, { Point, Area } from "react-easy-crop";
+
+import Button from "./Button";
+import Modal, { ModalProps } from "./Modal";
+
 
 type ImageUploadModalProps = {
   onOpenChange: (isOpen: boolean) => void;

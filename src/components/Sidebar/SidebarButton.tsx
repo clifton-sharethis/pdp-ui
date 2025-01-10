@@ -1,7 +1,8 @@
-import { twMerge } from "tailwind-merge";
 import { motion } from "framer-motion";
-import Button, { getButtonClasses } from "../Button";
+import { twMerge } from "tailwind-merge";
+
 import { useSidebarStore } from "../../stores/use-sidebar-store";
+import Button, { getButtonClasses } from "../Button";
 
 interface SidebarButtonProps extends React.ComponentProps<typeof Button> {
   icon: React.ReactNode;

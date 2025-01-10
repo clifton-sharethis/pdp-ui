@@ -1,11 +1,12 @@
-import Button from "../../components/Button";
-import { Input } from "../../components/Input";
+import { CheckCircle2, XCircle } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { twMerge } from "tailwind-merge";
-import { SSO } from "../../lib/services/sso";
-import { validatePassword } from "../../lib/validatePassword";
-import { CheckCircle2, XCircle } from "lucide-react";
+
+import Button from "@/components/Button";
+import { Input } from "@/components/Input";
+import { SSO } from "@/lib/services/sso";
+import { validatePassword } from "@/lib/validatePassword";
 
 export const ResetPassword = () => {
   const navigate = useNavigate();

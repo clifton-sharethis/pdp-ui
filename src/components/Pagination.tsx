@@ -1,8 +1,8 @@
 import classNames from "classnames";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Select from "react-select";
 
 import IconButton from "./IconButton";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface PaginationProps {
   className?: string;

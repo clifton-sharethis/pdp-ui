@@ -1,10 +1,11 @@
-import { formatPhoneNumber } from "../lib/formatPhoneNumber";
-import { EnterpriseRequest } from "../models/EnterpriseRequest";
 import { useEffect, useState } from "react";
-import { Input } from "./Input";
-import { countries } from "../models/Audience/constants";
-import DynamicInput from "./DynamicInput";
+
 import Button from "./Button";
+import DynamicInput from "./DynamicInput";
+import { Input } from "./Input";
+import { formatPhoneNumber } from "../lib/formatPhoneNumber";
+import { countries } from "../models/Audience/constants";
+import { EnterpriseRequest } from "../models/EnterpriseRequest";
 
 interface Props {
   onSubmit: (form: EnterpriseRequest) => void;

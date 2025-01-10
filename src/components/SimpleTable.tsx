@@ -1,12 +1,15 @@
-import React from "react";
-import { twMerge } from "tailwind-merge";
+import get from "lodash.get";
 import {
   ArrowDownNarrowWide,
   ArrowDownUp,
   ArrowUpNarrowWide,
 } from "lucide-react";
-import get from "lodash.get";
+import React from "react";
+import { twMerge } from "tailwind-merge";
 
+import { Button, ButtonProps } from "./ShadcnButton";
+import SimpleTooltip from "./SimpleTooltip";
+import { Skeleton } from "./Skeleton";
 import {
   Table,
   TableBody,
@@ -15,9 +18,6 @@ import {
   TableHeader,
   TableRow,
 } from "./Table";
-import { Button, ButtonProps } from "./ShadcnButton";
-import SimpleTooltip from "./SimpleTooltip";
-import { Skeleton } from "./Skeleton";
 import { cn } from "../lib/utils";
 
 interface Column {

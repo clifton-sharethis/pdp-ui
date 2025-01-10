@@ -1,24 +1,24 @@
-import { User } from "../../models/User";
-import { EnterpriseRequest } from "../../models/EnterpriseRequest";
-import { QueryOptions } from "../../models/QueryOptions";
 import { StreamCallbacks, getApiUrl, request, streamRequest } from "./request";
-import deleteUndefinedProps from "../deleteUndefinedProps";
 import { Conversation, ConversationSchema } from "../../models/Conversation";
-import { GeoMapData } from "../../models/GeoMapData";
-import { InterestOverTimeData } from "../../models/InterestOverTimeData";
 import { DemographicsData } from "../../models/DemographicsData";
-import { validate } from "../validate";
-import { DataTypes } from "../../models/HistoryItem/Graph";
+import { EnterpriseRequest } from "../../models/EnterpriseRequest";
 import { EntryData } from "../../models/EntryData";
-import { QueryResult } from "../../models/QueryResult";
+import { FreeTrialRequest } from "../../models/FreeTrialRequest";
+import { FreeTrialResponse } from "../../models/FreeTrialResponse";
+import { GeoMapData } from "../../models/GeoMapData";
+import { DataTypes } from "../../models/HistoryItem/Graph";
+import { InterestOverTimeData } from "../../models/InterestOverTimeData";
 import {
   Member,
   Organization,
   OrganizationInvitation,
   OrganizationInvitationCreate,
 } from "../../models/Organization";
-import { FreeTrialResponse } from "../../models/FreeTrialResponse";
-import { FreeTrialRequest } from "../../models/FreeTrialRequest";
+import { QueryOptions } from "../../models/QueryOptions";
+import { QueryResult } from "../../models/QueryResult";
+import { User } from "../../models/User";
+import deleteUndefinedProps from "../deleteUndefinedProps";
+import { validate } from "../validate";
 
 const baseUrl = getApiUrl();
 // const baseUrl = "http://localhost:7010";

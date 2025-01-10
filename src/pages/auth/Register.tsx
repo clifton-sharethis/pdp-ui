@@ -1,17 +1,17 @@
+import { CheckCircle2, XCircle } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-import Button from "../../components/Button";
-import { Input } from "../../components/Input";
-import AppleLoginButton from "../../components/AppleLoginButton";
-import GoogleLoginButton from "../../components/GoogleLoginButton";
-import { useState } from "react";
-import SliderCircles from "../../components/SliderCircles";
-import { useAuth } from "../../contexts/Auth";
-import { useUserStore } from "../../stores/use-user-store";
-import { validatePassword } from "../../lib/validatePassword";
-import { CheckCircle2, XCircle } from "lucide-react";
+import AppleLoginButton from "@/components/AppleLoginButton";
+import Button from "@/components/Button";
+import GoogleLoginButton from "@/components/GoogleLoginButton";
+import { Input } from "@/components/Input";
+import SliderCircles from "@/components/SliderCircles";
+import { useAuth } from "@/contexts/Auth";
+import { validatePassword } from "@/lib/validatePassword";
+import { useUserStore } from "@/stores/use-user-store";
 
 export const Register = () => {
   const navigate = useNavigate();

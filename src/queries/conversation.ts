@@ -1,5 +1,6 @@
-import { API } from "../lib/services/api";
 import { useQuery } from "@tanstack/react-query";
+
+import { API } from "@/lib/services/api";
 
 export const getConversationQueryKey = (conversationId: string) => [
   "conversation",

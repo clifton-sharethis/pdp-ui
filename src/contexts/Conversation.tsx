@@ -1,10 +1,11 @@
+import { createContext, useContext, useRef } from "react";
+import { useParams } from "react-router";
+import { StoreApi, UseBoundStore } from "zustand";
+import { useStoreWithEqualityFn } from "zustand/traditional";
+
 import createConversationUIStore, {
   ConversationUIStore,
 } from "../hooks/createConversationUIStore";
-import { useParams } from "react-router";
-import { createContext, useContext, useRef } from "react";
-import { StoreApi, UseBoundStore } from "zustand";
-import { useStoreWithEqualityFn } from "zustand/traditional";
 
 type ConversationStoreContextValue = UseBoundStore<
   StoreApi<ConversationUIStore>

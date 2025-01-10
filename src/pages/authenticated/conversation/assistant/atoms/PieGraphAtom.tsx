@@ -1,17 +1,17 @@
-import React, { useState } from "react";
-import { Pie } from "@visx/shape";
 import { Group } from "@visx/group";
-import { scaleOrdinal } from "@visx/scale";
 import { LegendOrdinal, LegendItem, LegendLabel } from "@visx/legend";
+import { scaleOrdinal } from "@visx/scale";
+import { Pie } from "@visx/shape";
+import React, { useState } from "react";
 
-import { PieGraph } from "../../../../../models/HistoryItem/Graph";
-import { formatCategories } from "../../../../../lib/categories";
-import { uppercaseFirstLetter } from "../../../../../lib/valueFormatters";
-import formatMetric from "../../../../../lib/formatMetric";
-import TableData from "../../../../../components/charts/TableData";
 import Graph from "./Graph";
 import useEntryDataHandling from "./useEntryDataHandling";
+import TableData from "../../../../../components/charts/TableData";
 import useWindowSize from "../../../../../hooks/useWindowSize";
+import { formatCategories } from "../../../../../lib/categories";
+import formatMetric from "../../../../../lib/formatMetric";
+import { uppercaseFirstLetter } from "../../../../../lib/valueFormatters";
+import { PieGraph } from "../../../../../models/HistoryItem/Graph";
 
 const legendGlyphSize = 15;
 

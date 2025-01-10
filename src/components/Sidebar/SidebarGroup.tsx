@@ -1,6 +1,6 @@
+import { Slot } from "@radix-ui/react-slot";
 import { forwardRef } from "react";
 import { twMerge } from "tailwind-merge";
-import { Slot } from "@radix-ui/react-slot";
 
 const SidebarGroup = forwardRef<
   HTMLDivElement,

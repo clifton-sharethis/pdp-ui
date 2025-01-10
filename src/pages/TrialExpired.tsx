@@ -1,16 +1,16 @@
-import { toast } from "sonner";
-import { CircleCheckBig, Loader2 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CircleCheckBig, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
-import EnterpriseInfo from "../components/EnterpriseInfo";
-import { API } from "../lib/services/api";
-import { EnterpriseRequest } from "../models/EnterpriseRequest";
-import EnterpriseRequestForm from "../components/EnterpriseRequestForm";
-import Footer from "../components/Footer";
-import { useAuth } from "../contexts/Auth";
+import EnterpriseInfo from "@/components/EnterpriseInfo";
+import EnterpriseRequestForm from "@/components/EnterpriseRequestForm";
+import Footer from "@/components/Footer";
+import { useAuth } from "@/contexts/Auth";
+import { API } from "@/lib/services/api";
+import { EnterpriseRequest } from "@/models/EnterpriseRequest";
 
 export const TrialExpired = () => {
-  const { logout } = useAuth()
+  const { logout } = useAuth();
   const queryClient = useQueryClient();
   const enterpriseRequests = useQuery({
     queryKey: ["enterprise-requests"],
@@ -52,8 +52,13 @@ export const TrialExpired = () => {
             </div>
           ) : !enterpriseRequests.data?._id ? (
             <div className="max-w-md mx-auto">
-              <h2 className="text-h3 sb text-gray-900 mb-4 text-center">Your trial has expired!</h2>
-              <p className="text-p mb-8">To continue using our platform, please apply for an enterprise account.</p>
+              <h2 className="text-h3 sb text-gray-900 mb-4 text-center">
+                Your trial has expired!
+              </h2>
+              <p className="text-p mb-8">
+                To continue using our platform, please apply for an enterprise
+                account.
+              </p>
               {/* Add success message and request enterprise plans too */}
               <EnterpriseRequestForm
                 error={
@@ -73,11 +78,13 @@ export const TrialExpired = () => {
                 size={60}
                 strokeWidth={2}
               />
-              <h2 className="text-h3 sb text-gray-900 mb-4 text-center">Your trial has expired!</h2>
+              <h2 className="text-h3 sb text-gray-900 mb-4 text-center">
+                Your trial has expired!
+              </h2>
 
               <p className="text-p text-center">
-                Your request for an enterprise plan has been sent successfully. We will contact you
-                soon.{" "}
+                Your request for an enterprise plan has been sent successfully.
+                We will contact you soon.{" "}
               </p>
               <button
                 onClick={logout}

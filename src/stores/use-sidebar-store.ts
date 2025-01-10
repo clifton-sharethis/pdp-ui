@@ -1,5 +1,6 @@
-import { create } from "../lib/zustand-wrappers";
 import { persist } from "zustand/middleware";
+
+import { create } from "@/lib/zustand-wrappers";
 
 interface SidebarState {
   isOpen: boolean;

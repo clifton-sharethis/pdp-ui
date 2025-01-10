@@ -1,4 +1,7 @@
 "use client";
+import { Transition } from "@headlessui/react";
+import classNames from "classnames";
+import { Loader2 } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -7,16 +10,14 @@ import {
   useRef,
   useState,
 } from "react";
-import classNames from "classnames";
 import { twMerge } from "tailwind-merge";
 
-import { useConversationUIStore } from "../../../../contexts/Conversation";
 import { Entry } from "./Entry";
 import StreamedMessage from "./StreamedMessage";
-import { Transition } from "@headlessui/react";
+import { useConversationUIStore } from "../../../../contexts/Conversation";
 import { scaleOpacitySlow } from "../../../../lib/transitions";
 import { Conversation } from "../../../../models/Conversation";
-import { Loader2 } from "lucide-react";
+
 
 interface ConversationEntriesProps {
   className?: string;

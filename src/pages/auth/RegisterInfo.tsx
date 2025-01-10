@@ -1,12 +1,13 @@
-import Button from "../../components/Button";
-import { Input } from "../../components/Input";
-import SliderCircles from "../../components/SliderCircles";
-import { useNavigate } from "react-router";
 import { useState } from "react";
-import { API } from "../../lib/services/api";
-import { useUserStore } from "../../stores/use-user-store";
-import { formatPhoneNumber } from "../../lib/formatPhoneNumber";
-import { getNextAuthStep } from "../../contexts/Auth";
+import { useNavigate } from "react-router";
+
+import Button from "@/components/Button";
+import { Input } from "@/components/Input";
+import SliderCircles from "@/components/SliderCircles";
+import { getNextAuthStep } from "@/contexts/Auth";
+import { formatPhoneNumber } from "@/lib/formatPhoneNumber";
+import { API } from "@/lib/services/api";
+import { useUserStore } from "@/stores/use-user-store";
 
 export const RegisterInfo = () => {
   const navigate = useNavigate();

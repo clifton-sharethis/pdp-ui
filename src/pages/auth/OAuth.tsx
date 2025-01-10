@@ -1,9 +1,10 @@
-import { getNextAuthStep, useAuth } from "../../contexts/Auth";
-import { useUserStore } from "../../stores/use-user-store";
-import { useNavigate, useSearchParams } from "react-router";
-import { useEffect } from "react";
-import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router";
+import { toast } from "sonner";
+
+import { getNextAuthStep, useAuth } from "@/contexts/Auth";
+import { useUserStore } from "@/stores/use-user-store";
 
 export const OAuth = () => {
   const navigate = useNavigate();

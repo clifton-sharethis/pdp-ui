@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import createTypeGuard from "../../lib/createTypeGuard";
 import CommonSchema from "./Common";
 import { SelectSchema } from "./Component";
+import createTypeGuard from "../../lib/createTypeGuard";
 
 const GetInsightsSchema = SelectSchema.extend({
   action: z.literal("GET_INSIGHTS"),

@@ -1,3 +1,18 @@
+import { Transition } from "@headlessui/react";
+import { useMemo } from "react";
+
+import BarGraphAtom from "./atoms/BarGraphAtom";
+import CategoryBarGraphAtom from "./atoms/CategoryBarGraphAtom";
+import DemographicsAtom from "./atoms/DemographicsAtom";
+import GeoMapGraphAtom from "./atoms/GeoMapGraphAtom";
+import LineGraphAtom from "./atoms/LineGraphAtom";
+import PieGraphAtom from "./atoms/PieGraphAtom";
+import TextAtom from "./atoms/TextAtom";
+import USStatesGraphAtom from "./atoms/USStatesGraphAtom";
+import SparklesCheckedIcon from "../../../../components/SparklesCheckedIcon";
+import { scaleOpacitySlow } from "../../../../lib/transitions";
+import { HistoryItem } from "../../../../models/HistoryItem";
+import { isCommon } from "../../../../models/HistoryItem/Common";
 import {
   isBarGraph,
   isCategoryBarGraph,
@@ -10,20 +25,6 @@ import {
   isSubISOGraph,
   isWorldMapGraph,
 } from "../../../../models/HistoryItem/Graph";
-import LineGraphAtom from "./atoms/LineGraphAtom";
-import BarGraphAtom from "./atoms/BarGraphAtom";
-import USStatesGraphAtom from "./atoms/USStatesGraphAtom";
-import PieGraphAtom from "./atoms/PieGraphAtom";
-import CategoryBarGraphAtom from "./atoms/CategoryBarGraphAtom";
-import GeoMapGraphAtom from "./atoms/GeoMapGraphAtom";
-import DemographicsAtom from "./atoms/DemographicsAtom";
-import { HistoryItem } from "../../../../models/HistoryItem";
-import TextAtom from "./atoms/TextAtom";
-import { isCommon } from "../../../../models/HistoryItem/Common";
-import { useMemo } from "react";
-import { scaleOpacitySlow } from "../../../../lib/transitions";
-import { Transition } from "@headlessui/react";
-import SparklesCheckedIcon from "../../../../components/SparklesCheckedIcon";
 
 export function Entry(entry: HistoryItem) {
   const MessageComponent = useMemo(

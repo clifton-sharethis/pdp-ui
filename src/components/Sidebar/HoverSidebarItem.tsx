@@ -1,6 +1,7 @@
-import { twMerge } from "tailwind-merge";
-import { HoverCard, HoverCardTrigger, HoverCardContent } from "../HoverCard";
 import { Link } from "react-router";
+import { twMerge } from "tailwind-merge";
+
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "../HoverCard";
 
 interface HoverSidebarItemProps {
   icon: React.ReactNode;

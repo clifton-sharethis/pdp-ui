@@ -1,16 +1,17 @@
-import { LinePath } from "@visx/shape";
-import { Group } from "@visx/group";
-import { curveMonotoneX } from "@visx/curve";
 import { AxisBottom, AxisLeft } from "@visx/axis";
+import { curveMonotoneX } from "@visx/curve";
 import { GridRows } from "@visx/grid";
+import { Group } from "@visx/group";
 import { scaleTime, scaleLinear } from "@visx/scale";
+import { LinePath } from "@visx/shape";
+import { withTooltip, TooltipWithBounds, defaultStyles } from "@visx/tooltip";
+import { timeDay, timeMonth } from "d3-time";
+
+import { GRAPH_TYPES } from "../../lib/pptx-export/types";
 import {
   formatHumanReadableNumber,
   formatValue,
 } from "../../lib/valueFormatters";
-import { withTooltip, TooltipWithBounds, defaultStyles } from "@visx/tooltip";
-import { timeDay, timeMonth } from "d3-time";
-import { GRAPH_TYPES } from "../../lib/pptx-export/types";
 
 const margin = { top: 20, bottom: 50, left: 10, right: 30 };
 

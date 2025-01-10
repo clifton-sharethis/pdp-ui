@@ -1,5 +1,6 @@
-import { ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { ChevronDown } from "lucide-react";
+
 import {
   Collapsible,
   CollapsibleContent,

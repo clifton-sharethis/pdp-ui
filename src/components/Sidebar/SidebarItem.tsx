@@ -1,9 +1,10 @@
-import { useLocation, NavLink } from "react-router";
-import { forwardRef } from "react";
-import { twMerge } from "tailwind-merge";
-import { useSidebarStore } from "../../stores/use-sidebar-store";
 import { motion, AnimatePresence } from "framer-motion";
+import { forwardRef } from "react";
+import { useLocation, NavLink } from "react-router";
+import { twMerge } from "tailwind-merge";
+
 import { cn } from "../../lib/utils";
+import { useSidebarStore } from "../../stores/use-sidebar-store";
 
 interface SidebarItemProps {
   className?: string;

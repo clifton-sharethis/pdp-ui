@@ -1,14 +1,15 @@
-import { API } from "../../lib/services/api";
-import { OrganizationInvitation } from "../../models/Organization";
-import Button from "../../components/Button";
-import { useEffect, useState } from "react";
-import Checkbox from "../../components/Checkbox";
-import { twMerge } from "tailwind-merge";
 import { Loader2 } from "lucide-react";
-import { useUserStore } from "../../stores/use-user-store";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { getUserToken } from "../../lib/services/request";
-import { getNextAuthStep } from "../../contexts/Auth";
+import { twMerge } from "tailwind-merge";
+
+import Button from "@/components/Button";
+import Checkbox from "@/components/Checkbox";
+import { getNextAuthStep } from "@/contexts/Auth";
+import { API } from "@/lib/services/api";
+import { getUserToken } from "@/lib/services/request";
+import { OrganizationInvitation } from "@/models/Organization";
+import { useUserStore } from "@/stores/use-user-store";
 
 export const Invitations = () => {
   const navigate = useNavigate();

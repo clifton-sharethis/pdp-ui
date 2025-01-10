@@ -1,6 +1,7 @@
 import { Menu, Transition } from "@headlessui/react";
-import { getIconButtonStyles } from "./IconButton";
 import { MoreVertical } from "lucide-react";
+
+import { getIconButtonStyles } from "./IconButton";
 
 const IconDropdown = ({
   options,

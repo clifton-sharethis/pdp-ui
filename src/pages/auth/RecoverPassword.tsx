@@ -1,7 +1,8 @@
-import Button from "../../components/Button";
-import { Input } from "../../components/Input";
 import { useState } from "react";
-import { SSO } from "../../lib/services/sso";
+
+import Button from "@/components/Button";
+import { Input } from "@/components/Input";
+import { SSO } from "@/lib/services/sso";
 
 export const RecoverPassword = () => {
   const [error, setError] = useState("");

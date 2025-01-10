@@ -1,6 +1,7 @@
-import { create } from "../lib/zustand-wrappers";
-import { User } from "../models/User";
 import { persist } from "zustand/middleware";
+
+import { create } from "@/lib/zustand-wrappers";
+import { User } from "@/models/User";
 
 type UserState = User & {
   setUser: (user: User) => void;
@@ -29,4 +30,3 @@ export const useUserStore = create(
     { name: "@apa/user" }
   )
 );
-

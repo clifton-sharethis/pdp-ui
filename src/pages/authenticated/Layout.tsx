@@ -1,16 +1,17 @@
+import { useQuery } from "@tanstack/react-query";
+import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { useEffect } from "react";
-import Sidebar from "../../components/Sidebar";
-import { useUserStore } from "../../stores/use-user-store";
-import { useSidebarStore } from "../../stores/use-sidebar-store";
 import { Outlet, useNavigate } from "react-router";
 import { Toaster } from "sonner";
-import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { API } from "../../lib/services/api";
-import { getNextAuthStep, useAuth } from "../../contexts/Auth";
-import { User } from "../../models/User";
-import useCurrentOrganizationLogo from "../../hooks/useCurrentOrganizationLogo";
 import { twMerge } from "tailwind-merge";
+
+import Sidebar from "../../components/Sidebar";
+import { getNextAuthStep, useAuth } from "../../contexts/Auth";
+import useCurrentOrganizationLogo from "../../hooks/useCurrentOrganizationLogo";
+import { API } from "../../lib/services/api";
+import { User } from "../../models/User";
+import { useSidebarStore } from "../../stores/use-sidebar-store";
+import { useUserStore } from "../../stores/use-user-store";
 
 export function AuthenticatedLayout() {
   const navigate = useNavigate();

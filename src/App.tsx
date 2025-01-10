@@ -1,29 +1,30 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AlertCircle, CheckCircle } from "lucide-react";
 import { BrowserRouter, Route, Routes } from "react-router";
-import Home from "./pages/Home";
+import { Toaster } from "sonner";
+
+import { AuthProvider } from "./contexts/Auth";
+import { ConfirmDialogProvider } from "./contexts/ConfirmDialog";
+import { FreeTrial } from "./pages/auth/FreeTrial";
+import { FreeTrialDenied } from "./pages/auth/FreeTrialDenied";
+import { FreeTrialSuccess } from "./pages/auth/FreeTrialSuccess";
+import { Invitations } from "./pages/auth/Invitations";
 import { AuthPagesLayout } from "./pages/auth/Layout";
 import { Login } from "./pages/auth/Login";
-import { AuthProvider } from "./contexts/Auth";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { OAuth } from "./pages/auth/OAuth";
+import { RecoverPassword } from "./pages/auth/RecoverPassword";
 import { Register } from "./pages/auth/Register";
 import { RegisterInfo } from "./pages/auth/RegisterInfo";
-import { OAuth } from "./pages/auth/OAuth";
-import { FreeTrial } from "./pages/auth/FreeTrial";
-import { FreeTrialSuccess } from "./pages/auth/FreeTrialSuccess";
-import { FreeTrialDenied } from "./pages/auth/FreeTrialDenied";
-import { RequestFreeTrial } from "./pages/RequestFreeTrial";
+import { ResetPassword } from "./pages/auth/ResetPassword";
+import { Assistant } from "./pages/authenticated/conversation/assistant";
+import ConversationLayout from "./pages/authenticated/conversation/layout";
+import { Conversations } from "./pages/authenticated/Conversations";
+import { AuthenticatedLayout } from "./pages/authenticated/Layout";
+import Home from "./pages/Home";
 import { RequestEnterprise } from "./pages/RequestEnterprise";
 import { RequestEnterpriseSuccess } from "./pages/RequestEnterpriseSuccess";
+import { RequestFreeTrial } from "./pages/RequestFreeTrial";
 import { TrialExpired } from "./pages/TrialExpired";
-import { ConfirmDialogProvider } from "./contexts/ConfirmDialog";
-import { Toaster } from "sonner";
-import { AlertCircle, CheckCircle } from "lucide-react";
-import { RecoverPassword } from "./pages/auth/RecoverPassword";
-import { ResetPassword } from "./pages/auth/ResetPassword";
-import { Invitations } from "./pages/auth/Invitations";
-import { AuthenticatedLayout } from "./pages/authenticated/Layout";
-import { Conversations } from "./pages/authenticated/Conversations";
-import ConversationLayout from "./pages/authenticated/conversation/layout";
-import { Assistant } from "./pages/authenticated/conversation/assistant";
 
 const queryClient = new QueryClient({
   defaultOptions: {

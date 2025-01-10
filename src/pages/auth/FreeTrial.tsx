@@ -1,16 +1,17 @@
-import Button from "../../components/Button";
-import { Input } from "../../components/Input";
-import SliderCircles from "../../components/SliderCircles";
-import { useEffect, useState } from "react";
-import { API } from "../../lib/services/api";
-import { useUserStore } from "../../stores/use-user-store";
-import { formatPhoneNumber } from "../../lib/formatPhoneNumber";
-import { countries } from "../../models/Audience/constants";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { FreeTrialRequest } from "../../models/FreeTrialRequest";
-import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
+
+import Button from "@/components/Button";
+import { Input } from "@/components/Input";
+import SliderCircles from "@/components/SliderCircles";
+import { formatPhoneNumber } from "@/lib/formatPhoneNumber";
+import { API } from "@/lib/services/api";
+import { countries } from "@/models/Audience/constants";
+import { FreeTrialRequest } from "@/models/FreeTrialRequest";
+import { useUserStore } from "@/stores/use-user-store";
 
 export const FreeTrial = () => {
   const navigate = useNavigate();

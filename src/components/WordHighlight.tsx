@@ -1,5 +1,5 @@
-import { ComponentProps } from "react";
 import classNames from "classnames";
+import { ComponentProps } from "react";
 
 interface WordHighlightProps extends ComponentProps<"span"> {
   type?: "royal" | "yellow";

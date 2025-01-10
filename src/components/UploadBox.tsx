@@ -1,7 +1,7 @@
+import { Upload } from "lucide-react";
 import { ChangeEvent, DragEvent, ReactNode, useRef, useState } from "react";
 
 import Button from "./Button";
-import { Upload } from "lucide-react";
 
 export interface UploadBoxProps {
   children?: ReactNode;

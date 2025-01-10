@@ -1,3 +1,7 @@
+import {
+  TooltipContentProps,
+  TooltipProviderProps,
+} from "@radix-ui/react-tooltip";
 import React from "react";
 
 import {
@@ -7,10 +11,6 @@ import {
   TooltipTrigger,
 } from "./Tooltip";
 import { cn } from "../lib/utils";
-import {
-  TooltipContentProps,
-  TooltipProviderProps,
-} from "@radix-ui/react-tooltip";
 
 type Props = {
   children: React.ReactNode;

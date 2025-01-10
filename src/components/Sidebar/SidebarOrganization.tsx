@@ -1,17 +1,17 @@
-import { ChevronsUpDown, Loader2 } from "lucide-react";
-import { toast } from "sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { twMerge } from "tailwind-merge";
 import { motion, AnimatePresence } from "framer-motion";
+import { ChevronsUpDown, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { toast } from "sonner";
+import { twMerge } from "tailwind-merge";
 
-import { useUserStore } from "../../stores/use-user-store";
 import { API } from "../../lib/services/api";
 import { getUserToken } from "../../lib/services/request";
-import { User } from "../../models/User";
-import { ClickCard, ClickCardTrigger, ClickCardContent } from "../ClickCard";
 import { Organization } from "../../models/Organization";
+import { User } from "../../models/User";
 import { useSidebarStore } from "../../stores/use-sidebar-store";
+import { useUserStore } from "../../stores/use-user-store";
+import { ClickCard, ClickCardTrigger, ClickCardContent } from "../ClickCard";
 
 interface SidebarOrganizationProps {
   logoSrc: string;

@@ -1,11 +1,13 @@
-import React, { useMemo } from "react";
-import { Group } from "@visx/group";
-import { Bar } from "@visx/shape";
 import { AxisBottom, AxisLeft } from "@visx/axis";
-import { scaleBand, scaleLinear } from "@visx/scale";
-import { ParentSize } from "@visx/responsive";
-import { formatHumanReadableNumber } from "../../lib/valueFormatters";
 import { GridRows } from "@visx/grid";
+import { Group } from "@visx/group";
+import { ParentSize } from "@visx/responsive";
+import { scaleBand, scaleLinear } from "@visx/scale";
+import { Bar } from "@visx/shape";
+import React, { useMemo } from "react";
+
+import { formatHumanReadableNumber } from "../../lib/valueFormatters";
+
 
 const margin = { top: 20, bottom: 50, left: 70, right: 20 };
 

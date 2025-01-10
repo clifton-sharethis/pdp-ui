@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { DatumSchema } from "./Datum";
 
 export const CategoryDataSchema = z.record(

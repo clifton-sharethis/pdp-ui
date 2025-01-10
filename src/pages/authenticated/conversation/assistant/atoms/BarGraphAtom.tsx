@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from "react";
 
+import Graph from "./Graph";
+import useEntryDataHandling from "./useEntryDataHandling";
+import { HorizontalBarChart } from "../../../../../components/charts/HorizontalBarChart";
+import TableData from "../../../../../components/charts/TableData";
 import { formatCategories } from "../../../../../lib/categories";
 import formatMetric from "../../../../../lib/formatMetric";
 import { BarGraph } from "../../../../../models/HistoryItem/Graph";
-import { HorizontalBarChart } from "../../../../../components/charts/HorizontalBarChart";
-import TableData from "../../../../../components/charts/TableData";
-import Graph from "./Graph";
-import useEntryDataHandling from "./useEntryDataHandling";
 
 type BarGraphAtomProps = {
   historyIndex?: string;

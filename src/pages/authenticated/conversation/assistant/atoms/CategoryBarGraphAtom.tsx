@@ -1,20 +1,25 @@
-import { formatCategories } from "../../../../../lib/categories";
-import { useMemo, useState } from "react";
 import { ArrowLeft, Cloudy } from "lucide-react";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { twMerge } from "tailwind-merge";
+
+import Graph from "./Graph";
+import useEntryDataHandling from "./useEntryDataHandling";
+import CategoryWorldCloud from "../../../../../components/CategoryWordCloud";
 import {
   HorizontalBarChart,
   Datum as ChartDatum,
 } from "../../../../../components/charts/HorizontalBarChart";
 import TableData from "../../../../../components/charts/TableData";
-import Graph from "./Graph";
-import formatMetric from "../../../../../lib/formatMetric";
 import Checkbox from "../../../../../components/Checkbox";
-import { CategoryBarGraph } from "../../../../../models/HistoryItem/Graph";
-import { toast } from "sonner";
-import useEntryDataHandling from "./useEntryDataHandling";
 import IconButton from "../../../../../components/IconButton";
-import { twMerge } from "tailwind-merge";
-import CategoryWorldCloud from "../../../../../components/CategoryWordCloud";
+import { formatCategories } from "../../../../../lib/categories";
+import formatMetric from "../../../../../lib/formatMetric";
+import { CategoryBarGraph } from "../../../../../models/HistoryItem/Graph";
+
+
+
+
 
 type CategoryBarGraphAtom = {
   className?: string;

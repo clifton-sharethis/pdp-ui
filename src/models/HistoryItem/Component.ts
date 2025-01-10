@@ -1,5 +1,6 @@
-import createTypeGuard from "../../lib/createTypeGuard";
 import { z } from "zod";
+
+import createTypeGuard from "../../lib/createTypeGuard";
 
 const ComponentTypesSchema = z.enum([
   "SELECT",

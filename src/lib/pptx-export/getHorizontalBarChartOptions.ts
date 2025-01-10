@@ -1,5 +1,6 @@
-import { NUMBER_FORMATS } from "./types";
 import pptx from "pptxgenjs";
+
+import { NUMBER_FORMATS } from "./types";
 
 export default function getHorizontalBarChartOptions({
   y,

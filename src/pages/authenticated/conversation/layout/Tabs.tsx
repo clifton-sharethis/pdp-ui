@@ -1,4 +1,3 @@
-import InfoIcon from "../../../../components/InfoIcon";
 import {
   BarChartHorizontalBig,
   MessagesSquare,
@@ -6,6 +5,8 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+
+import InfoIcon from "../../../../components/InfoIcon";
 
 export type TTab = "assistant" | "custom-insights" | "audience-delivery";
 

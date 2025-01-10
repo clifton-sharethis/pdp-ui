@@ -1,8 +1,10 @@
-import { GeoChoroplethChart as TGeoChoroplethChart } from "../lib/legacyTypes";
+import { CircleOff } from "lucide-react";
+
 import TopDataInfoPanel, { TopDataInfoPanelItem } from "./TopDataInfoPanel";
+import { GeoChoroplethChart as TGeoChoroplethChart } from "../lib/legacyTypes";
 import GeoChoroplethChart from "./charts/GeoChoroplethChart";
 import { formatValue } from "../lib/valueFormatters";
-import { CircleOff } from "lucide-react";
+
 
 type GeoDataResults = { compact?: boolean } & TGeoChoroplethChart;
 

@@ -1,3 +1,5 @@
+import classNames from "classnames";
+import { scaleQuantile } from "d3-scale";
 import React, {
   Fragment,
   MouseEvent,
@@ -13,8 +15,6 @@ import {
   Geographies,
   Geography,
 } from "react-simple-maps";
-import { scaleQuantile } from "d3-scale";
-import classNames from "classnames";
 import { Tooltip as ReactTooltip } from "react-tooltip";
 
 interface GeoChartProps extends ComposableMapProps {

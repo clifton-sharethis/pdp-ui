@@ -1,21 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useParams } from "react-router";
-import { useMemo } from "react";
-import { toast } from "sonner";
 import debouncePromise from "debounce-promise";
+import { useMemo } from "react";
+import { useParams } from "react-router";
+import { toast } from "sonner";
 
-import { API } from "../../../../../lib/services/api";
-import { Conversation } from "../../../../../models/Conversation";
+import downloadCSV from "@/lib/downloadCSV";
+import { API } from "@/lib/services/api";
+import { Conversation } from "@/models/Conversation";
 import {
   GraphMetric,
   ShowGraph,
   isShowGraph,
-} from "../../../../../models/HistoryItem/Graph";
-import downloadCSV from "../../../../../lib/downloadCSV";
+} from "@/models/HistoryItem/Graph";
 import {
   getConversationQueryKey,
   useConversationQuery,
-} from "../../../../../queries/conversation";
+} from "@/queries/conversation";
 
 function updateConversationEntryGraph<TEntryGraph extends ShowGraph["graph"]>(
   conversation: Conversation,

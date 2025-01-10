@@ -1,3 +1,5 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import cookies from "js-cookie";
 import {
   createContext,
   useContext,
@@ -5,18 +7,17 @@ import {
   useCallback,
   useTransition,
 } from "react";
-import { z } from "zod";
-import cookies from "js-cookie";
 import { useNavigate } from "react-router";
+import { z } from "zod";
 
-import { SSO } from "../lib/services/sso";
 import { API } from "../lib/services/api";
-
-import { User } from "../models/User";
-import { resetAllStores } from "../lib/zustand-wrappers";
 import { getUserToken } from "../lib/services/request";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { SSO } from "../lib/services/sso";
+import { resetAllStores } from "../lib/zustand-wrappers";
 import { dataSourceSchema } from "../models/Conversation";
+import { User } from "../models/User";
+
+
 
 const tokenDataSchema = z
   .object({
