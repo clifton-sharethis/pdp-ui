@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { Repeat } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
@@ -16,13 +15,7 @@ const TextAtom = ({
   failed,
 }: Partial<CommonHistoryItem>) => {
   const { name, currentOrganization } = useUserStore();
-
-  const feedbackDisabled = useMemo(
-    () =>
-      currentOrganization?._id !==
-      process.env.NEXT_PUBLIC_EYEOTA_ORGANIZATION_ID,
-    [currentOrganization]
-  );
+  const feedbackDisabled = currentOrganization?.name !== "Predactiv";
 
   if (!content) return null;
 

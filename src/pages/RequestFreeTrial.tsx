@@ -15,7 +15,7 @@ const CHECKLIST_ITEMS = [
 
 export const RequestFreeTrial = () => {
   return (
-    <div className="flex flex-col flex-1">
+    <div className="flex flex-col flex-1 h-full">
       <div className="flex-1 bg-neutral-600 pt-16">
         <div className="flex flex-col gap-2 justify-start items-center mx-auto max-w-md ">
           <Logo className="mb-8 mx-auto" />
@@ -34,7 +34,10 @@ export const RequestFreeTrial = () => {
               </li>
             ))}
           </ul>
-          <Link to="/register" className={getButtonClasses({ preset: "royal", className: "mt-6" })}>
+          <Link
+            to="/register"
+            className={getButtonClasses({ preset: "royal", className: "mt-6" })}
+          >
             Request Free Trial
           </Link>
         </div>

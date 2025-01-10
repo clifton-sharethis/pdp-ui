@@ -36,7 +36,7 @@ const queryClient = new QueryClient({
 
 function App() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="h-full">
       <BrowserRouter>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>

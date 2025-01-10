@@ -44,9 +44,9 @@ export const RegisterInfo = () => {
       setUser(response);
 
       const nextStep = await getNextAuthStep(response);
-      navigate(nextStep)
-    } catch (error: any) {
-      if (error.hasOwnProperty("message")) {
+      navigate(nextStep);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
         setError(error.message);
       }
     } finally {

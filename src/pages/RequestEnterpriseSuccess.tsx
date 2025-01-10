@@ -5,7 +5,7 @@ import { Link } from "react-router";
 
 export const RequestEnterpriseSuccess = () => {
   return (
-    <div className="flex flex-col flex-1">
+    <div className="flex flex-col flex-1 h-full">
       <div className="grid place-items-center flex-1">
         <div className="max-w-sm mx-auto space-y-4">
           <Logo className="mx-auto mb-8" />
@@ -16,7 +16,10 @@ export const RequestEnterpriseSuccess = () => {
           />
           <p className="text-p text-center">
             Your request has been sent successfully. We will contact you soon.{" "}
-            <Link to="/login" className="text-royal hover:underline font-semibold">
+            <Link
+              to="/login"
+              className="text-royal hover:underline font-semibold"
+            >
               Back to login.
             </Link>
           </p>
@@ -26,4 +29,3 @@ export const RequestEnterpriseSuccess = () => {
     </div>
   );
 };
-

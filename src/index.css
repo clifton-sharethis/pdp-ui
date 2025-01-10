@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+body, html, #root {
+  height: 100%;
+}
+
 body {
   @apply text-neutral-100;
   font-family: "Poppins", "Helvetica Neue", 'Franklin Gothic Medium', 'Arial Narrow', Helvetica,Arial, sans-serif;

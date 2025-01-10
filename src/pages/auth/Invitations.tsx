@@ -24,8 +24,10 @@ export const Invitations = () => {
       try {
         const response = await API.getPendingInvitations();
         setInvitations(response);
-      } catch (error: any) {
-        setError(error.message);
+      } catch (error: unknown) {
+        if (error instanceof Error) {
+          setError(error.message);
+        }
       } finally {
         setLoading(false);
       }
@@ -58,8 +60,10 @@ export const Invitations = () => {
 
       const nextStep = await getNextAuthStep(user);
       navigate(nextStep);
-    } catch (error: any) {
-      setError(error.message);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        setError(error.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -79,8 +83,10 @@ export const Invitations = () => {
       await getUserToken();
 
       navigate("/conversations");
-    } catch (error: any) {
-      setError(error.message);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        setError(error.message);
+      }
     } finally {
       setLoading(false);
     }

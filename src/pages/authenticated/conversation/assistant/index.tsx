@@ -10,7 +10,7 @@ import { useConversationQuery } from "../../../../queries/conversation";
 export const Assistant: React.FC = () => {
   useSchema();
   const params = useParams();
-  const conversationId = params.conversationId as string;
+  const conversationId = params.id as string;
   const { data: conversation } = useConversationQuery(conversationId);
 
   if (!conversation) {

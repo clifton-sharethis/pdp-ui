@@ -24,8 +24,8 @@ export const RequestEnterprise = () => {
     try {
       await API.postEnterpriseRequest(form);
       navigate("/request-enterprise-success");
-    } catch (error: any) {
-      if (error.hasOwnProperty("message")) {
+    } catch (error: unknown) {
+      if (error instanceof Error) {
         setError(error.message);
       }
     } finally {
@@ -34,7 +34,7 @@ export const RequestEnterprise = () => {
   };
 
   return (
-    <div className="flex flex-col flex-1">
+    <div className="flex flex-col flex-1 h-full">
       <div className="flex flex-1 max-md:flex-wrap">
         <EnterpriseInfo />
 

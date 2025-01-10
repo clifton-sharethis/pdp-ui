@@ -48,12 +48,14 @@ export const Register = () => {
       setUser(user);
 
       navigate("/register/info");
-    } catch (error: any) {
-      if (error.message === "WEAK_PASSWORD") {
-        setPasswordError(true);
-        return;
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        if (error.message === "WEAK_PASSWORD") {
+          setPasswordError(true);
+          return;
+        }
+        setError(error.message);
       }
-      setError(error.message);
     } finally {
       setIsLoading(false);
     }
@@ -96,15 +98,20 @@ export const Register = () => {
             ) : (
               <CheckCircle2 size={16} className="mr-2" />
             )}
-            <span className={twMerge("text-xs", passwordError && "text-red-700")}>
-              Your password should have at least 8 characters, 1 small letter, 1 capital letter, 1 number and a symbol.
-              Allowed symbols are !, @, #, $, %, ^, & and *.
+            <span
+              className={twMerge("text-xs", passwordError && "text-red-700")}
+            >
+              Your password should have at least 8 characters, 1 small letter, 1
+              capital letter, 1 number and a symbol. Allowed symbols are !, @,
+              #, $, %, ^, & and *.
             </span>
           </div>
-          {error && <p className="text-red-700 text-small text-center">{error}</p>}
+          {error && (
+            <p className="text-red-700 text-small text-center">{error}</p>
+          )}
           <p className="text-small">
-            By clicking create account you agree to our Terms and Conditions and confirm you have read our Privacy
-            Policy.
+            By clicking create account you agree to our Terms and Conditions and
+            confirm you have read our Privacy Policy.
           </p>
           <Button type="submit" className="py-2" loading={isLoading}>
             Create Account

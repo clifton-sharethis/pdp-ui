@@ -36,8 +36,8 @@ export const Login = () => {
 
       const nextStep = await getNextAuthStep(user);
       navigate(nextStep);
-    } catch (error: any) {
-      if (error.hasOwnProperty("message")) {
+    } catch (error: unknown) {
+      if (error instanceof Error) {
         setError(error.message);
       }
     } finally {
@@ -64,7 +64,11 @@ export const Login = () => {
         <div className="h-[1px] bg-gray-300 w-full grow"></div>
       </div>
 
-      <form className="flex flex-col gap-4 w-full" onSubmit={handleLogin} method="POST">
+      <form
+        className="flex flex-col gap-4 w-full"
+        onSubmit={handleLogin}
+        method="POST"
+      >
         <label className="flex flex-col gap-2">
           <span className="text-small">Work Email</span>
           <Input
@@ -87,10 +91,15 @@ export const Login = () => {
             required
           />
         </label>
-        <Link to="/recover-password" className="text-small sb text-royal hover:underline">
+        <Link
+          to="/recover-password"
+          className="text-small sb text-royal hover:underline"
+        >
           Forgot your password?
         </Link>
-        {error && <p className="text-red-700 text-small text-center">{error}</p>}
+        {error && (
+          <p className="text-red-700 text-small text-center">{error}</p>
+        )}
         <Button type="submit" loading={isLoading}>
           Log In
         </Button>
@@ -106,7 +115,8 @@ export const Login = () => {
         <Link
           to="/request-free-trial"
           className={getButtonClasses({
-            className: "bg-white border border-royal text-royal w-full flex-1 hover:bg-royal-300",
+            className:
+              "bg-white border border-royal text-royal w-full flex-1 hover:bg-royal-300",
           })}
         >
           Request Free Trial
@@ -124,4 +134,3 @@ export const Login = () => {
     </div>
   );
 };
-

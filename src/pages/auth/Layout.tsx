@@ -5,7 +5,7 @@ import { Outlet } from "react-router";
 
 export function AuthPagesLayout() {
   return (
-    <div className="flex flex-col flex-1">
+    <div className="flex flex-col flex-1 h-full">
       <div className="flex flex-1 max-md:flex-wrap">
         <div className="max-md:w-full md:flex-1 px-4 bg-white py-12">
           <Logo className="mt-8 mb-12 mx-auto" />
