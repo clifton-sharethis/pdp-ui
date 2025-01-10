@@ -1,0 +1,133 @@
+import { CircleOff } from "lucide-react";
+import MaleIcon from "../../../../../components/MaleIcon";
+import FemaleIcon from "../../../../../components/FemaleIcon";
+import BarChartComponent from "../../../../../components/charts/BarChart";
+import MetricHighlightCard from "../../../../../components/charts/MetricHighlightCard";
+import StackedRatioBarChart from "../../../../../components/charts/StackedRatioBarChart";
+import { DemographicsGraph } from "../../../../../models/HistoryItem/Graph";
+import Graph from "./Graph";
+import useEntryDataHandling from "./useEntryDataHandling";
+
+type DemographicsAtomProps = {
+  historyIndex?: string;
+} & DemographicsGraph;
+
+const INCOMES_LABELS = {
+  lt_30k: "Less than $30k",
+  "30k_50k": "$30k - $50k",
+  "50k_74k": "$50k - $74k",
+  "75k_99k": "$75k - $99k",
+  "100k_150k": "$100k - $150k",
+  gt_150k: "More than $150k",
+};
+
+const INCOMES_ORDER = [
+  "lt_30k",
+  "30k_50k",
+  "50k_74k",
+  "75k_99k",
+  "100k_150k",
+  "gt_150k",
+];
+
+const AGES_LABELS = {
+  "18_24": "18 to 24",
+  "25_34": "25 to 34",
+  "35_44": "35 to 44",
+  "45_54": "45 to 54",
+  "55_64": "55 to 64",
+  gt65: "65+",
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function isEmpty(obj: any) {
+  return Object.values(obj).every((v) => typeof v === "undefined");
+}
+
+const DemographicsAtom = ({
+  data,
+  title,
+  description,
+  historyIndex,
+}: DemographicsAtomProps) => {
+  const { onChangeTitle, onChangeDescription, isPending } =
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    useEntryDataHandling<DemographicsGraph, any>({
+      data,
+      historyIndex: historyIndex as string,
+      getIterableData: () => [],
+    });
+
+  return (
+    <Graph isLoading={isPending}>
+      <Graph.Header
+        title={title || "Demographics"}
+        description={description || ""}
+        onChangeTitle={onChangeTitle}
+        onChangeDescription={onChangeDescription}
+      />
+      <Graph.Actions className="justify-end">
+        <Graph.CapturePNG />
+      </Graph.Actions>
+      <Graph.Content>
+        {() => (
+          <div className="grid grid-cols-12 gap-4 p-2">
+            <div className="col-span-6">
+              <MetricHighlightCard
+                icon={<FemaleIcon />}
+                value={`${Math.round((data.genders.female?.percentage || 0) * 100)}%`}
+                label="Female"
+                className="text-royal"
+              />
+            </div>
+            <div className="col-span-6">
+              <MetricHighlightCard
+                icon={<MaleIcon />}
+                value={`${Math.round((data.genders.male?.percentage || 0) * 100)}%`}
+                label="Male"
+                className="text-mint"
+              />
+            </div>
+            <div className="col-span-12 xl:col-span-8">
+              <h2 className="text-p sb text-center mb-4">User&apos;s Income</h2>
+              {isEmpty(data.incomes) ? (
+                <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
+                  <CircleOff size={60} className="text-gray-300" />
+                  <p className="text-p text-center">
+                    No data available for incomes in this audience, try changing
+                    your keywords.
+                  </p>
+                </div>
+              ) : (
+                <BarChartComponent
+                  data={data.incomes}
+                  labelMapping={INCOMES_LABELS}
+                  order={INCOMES_ORDER}
+                />
+              )}
+            </div>
+            <div className="col-span-12  xl:col-span-4 bg-neutral-600 rounded-2xl py-4 px-4">
+              <h2 className="text-p sb text-center mb-4">Age distribution</h2>
+              {isEmpty(data.ages) ? (
+                <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
+                  <CircleOff size={60} className="text-gray-300" />
+                  <p className="text-p text-center">
+                    No data available for ages in this audience, try changing
+                    your keywords.
+                  </p>
+                </div>
+              ) : (
+                <StackedRatioBarChart
+                  data={data.ages}
+                  labelMapping={AGES_LABELS}
+                />
+              )}
+            </div>
+          </div>
+        )}
+      </Graph.Content>
+    </Graph>
+  );
+};
+
+export default DemographicsAtom;

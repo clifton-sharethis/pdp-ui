@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
 import { twMerge } from "tailwind-merge";
 
 import { Check, Loader2, Pencil } from "lucide-react";
@@ -51,7 +51,7 @@ const ConversationNameEditor = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sizeRef = useRef<HTMLSpanElement | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (conversation?.name) {
       setName(conversation.name);
     }
@@ -112,7 +112,7 @@ const ConversationNameEditor = () => {
     }
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     // Calculate size of input value based on name
     if (sizeRef.current && inputRef.current) {
       const size = sizeRef.current.getBoundingClientRect().width;

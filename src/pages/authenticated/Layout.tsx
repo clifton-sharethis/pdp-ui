@@ -32,7 +32,7 @@ export function AuthenticatedLayout() {
   useEffect(() => {
     async function redirectToAuth(user: User) {
       const authStep = await getNextAuthStep(user);
-      const isOnAuth = authStep !== "/chat";
+      const isOnAuth = authStep !== "/conversations";
 
       if (isOnAuth) {
         navigate(authStep);

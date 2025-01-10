@@ -11,7 +11,12 @@ import { validate } from "../validate";
 import { DataTypes } from "../../models/HistoryItem/Graph";
 import { EntryData } from "../../models/EntryData";
 import { QueryResult } from "../../models/QueryResult";
-import { Member, Organization, OrganizationInvitation, OrganizationInvitationCreate } from "../../models/Organization";
+import {
+  Member,
+  Organization,
+  OrganizationInvitation,
+  OrganizationInvitationCreate,
+} from "../../models/Organization";
 import { FreeTrialResponse } from "../../models/FreeTrialResponse";
 import { FreeTrialRequest } from "../../models/FreeTrialRequest";
 
@@ -74,7 +79,7 @@ export const API = {
       `${baseUrl}/invitations/organization-pending?organization=${organizationId}&status=PENDING`,
       {
         method: "GET",
-      },
+      }
     );
   },
 
@@ -96,7 +101,13 @@ export const API = {
     });
   },
 
-  async updateOrganizationMemberRole({ userId, role }: { userId: string; role: string }) {
+  async updateOrganizationMemberRole({
+    userId,
+    role,
+  }: {
+    userId: string;
+    role: string;
+  }) {
     return request<any>(`${baseUrl}/organizations/user-role/${userId}`, {
       method: "PUT",
       body: {
@@ -122,15 +133,21 @@ export const API = {
       fields: fields.join(","),
     });
 
-    return request<QueryResult<Organization>>(`${baseUrl}/organizations?${queryParams.toString()}`, {
-      method: "GET",
-    });
+    return request<QueryResult<Organization>>(
+      `${baseUrl}/organizations?${queryParams.toString()}`,
+      {
+        method: "GET",
+      }
+    );
   },
 
   async getOrganization(orgId: string) {
-    const org = await request<Organization>(`${baseUrl}/organizations/${orgId}`, {
-      method: "GET",
-    });
+    const org = await request<Organization>(
+      `${baseUrl}/organizations/${orgId}`,
+      {
+        method: "GET",
+      }
+    );
     return org;
   },
 
@@ -142,9 +159,12 @@ export const API = {
   },
 
   async updateOrganizationDefaultDataSource(dataSourceId: string) {
-    return request<any>(`${baseUrl}/organizations/default-data-source/${dataSourceId}`, {
-      method: "PUT",
-    });
+    return request<any>(
+      `${baseUrl}/organizations/default-data-source/${dataSourceId}`,
+      {
+        method: "PUT",
+      }
+    );
   },
 
   async getOrganizationMembers() {
@@ -159,20 +179,26 @@ export const API = {
       `${baseUrl}/${endpoint}?${new URLSearchParams(cleanOptions).toString()}`,
       {
         method: "GET",
-      },
+      }
     );
   },
 
   async getAudienceCreatedByOptions() {
-    return request<string[]>(`${baseUrl}/organizations/audiences/enum/created_by.email`, {
-      method: "GET",
-    });
+    return request<string[]>(
+      `${baseUrl}/organizations/audiences/enum/created_by.email`,
+      {
+        method: "GET",
+      }
+    );
   },
 
   async getAudienceTagOptions() {
-    return request<string[]>(`${baseUrl}/organizations/audiences/enum/apa.tags`, {
-      method: "GET",
-    });
+    return request<string[]>(
+      `${baseUrl}/organizations/audiences/enum/apa.tags`,
+      {
+        method: "GET",
+      }
+    );
   },
 
   async getConversations(options: QueryOptions) {
@@ -181,7 +207,7 @@ export const API = {
       `${baseUrl}/conversations?${new URLSearchParams(cleanOptions).toString()}`,
       {
         method: "GET",
-      },
+      }
     );
   },
 
@@ -192,9 +218,12 @@ export const API = {
   },
 
   async loadConversation(id: string) {
-    const response = await request<Conversation>(`${baseUrl}/conversations/${id}`, {
-      method: "GET",
-    });
+    const response = await request<Conversation>(
+      `${baseUrl}/conversations/${id}`,
+      {
+        method: "GET",
+      }
+    );
 
     const conversation = await validate(ConversationSchema, response);
 
@@ -207,7 +236,11 @@ export const API = {
     };
   },
 
-  async createConversation({ dataSource }: { dataSource: Conversation["dataSource"] | null }) {
+  async createConversation({
+    dataSource,
+  }: {
+    dataSource: Conversation["dataSource"] | null;
+  }) {
     const response = await request<Conversation>(`${baseUrl}/conversations`, {
       method: "POST",
       body: {
@@ -226,10 +259,13 @@ export const API = {
   },
 
   async updateConversation(id: string, conversation: Conversation) {
-    const response = await request<Conversation>(`${baseUrl}/conversations/${id}`, {
-      method: "PUT",
-      body: conversation,
-    });
+    const response = await request<Conversation>(
+      `${baseUrl}/conversations/${id}`,
+      {
+        method: "PUT",
+        body: conversation,
+      }
+    );
 
     const newConversation = await validate(ConversationSchema, response);
 
@@ -251,7 +287,7 @@ export const API = {
       reply: { content: string };
       gptVersion: string;
     },
-    callbacks: StreamCallbacks,
+    callbacks: StreamCallbacks
   ) {
     const body = {
       reply,
@@ -264,17 +300,20 @@ export const API = {
         method: "PUT",
         body,
       },
-      callbacks,
+      callbacks
     );
 
     return stream;
   },
 
   async getConversationTrainingArgumentsSchemaData() {
-    return request<any>(`${baseUrl}/conversation_training_data/arguments-schema`, {
-      method: "GET",
-      transformPayload: false,
-    });
+    return request<any>(
+      `${baseUrl}/conversation_training_data/arguments-schema`,
+      {
+        method: "GET",
+        transformPayload: false,
+      }
+    );
   },
 
   async postConversationTrainingData(data: any) {
@@ -291,15 +330,21 @@ export const API = {
   },
 
   async getInterestOverTime(id: string) {
-    return request<InterestOverTimeData>(`${baseUrl}/conversations/${id}/interest-over-time`, {
-      method: "GET",
-    });
+    return request<InterestOverTimeData>(
+      `${baseUrl}/conversations/${id}/interest-over-time`,
+      {
+        method: "GET",
+      }
+    );
   },
 
   async getDemographics(id: string) {
-    return request<DemographicsData>(`${baseUrl}/conversations/${id}/demographics`, {
-      method: "GET",
-    });
+    return request<DemographicsData>(
+      `${baseUrl}/conversations/${id}/demographics`,
+      {
+        method: "GET",
+      }
+    );
   },
 
   async getScale(id: string) {
@@ -321,7 +366,7 @@ export const API = {
       field: string;
       metric?: string;
       type: string;
-    },
+    }
   ) {
     const query = new URLSearchParams();
     query.set("field", field);
@@ -331,9 +376,12 @@ export const API = {
       query.set("metric", metric);
     }
 
-    return request<DataTypes>(`${baseUrl}/conversations/${id}/query?${query.toString()}`, {
-      method: "GET",
-    });
+    return request<DataTypes>(
+      `${baseUrl}/conversations/${id}/query?${query.toString()}`,
+      {
+        method: "GET",
+      }
+    );
   },
 
   async getEnhancedQuery(
@@ -346,7 +394,7 @@ export const API = {
       field: string;
       metric?: string;
       type: string;
-    },
+    }
   ) {
     const query = new URLSearchParams();
     query.set("field", field);
@@ -366,12 +414,21 @@ export const API = {
     });
   },
 
-  async getEntryData<Data>({ conversationId, historyIndex }: { conversationId: string; historyIndex: string }) {
+  async getEntryData<Data>({
+    conversationId,
+    historyIndex,
+  }: {
+    conversationId: string;
+    historyIndex: string;
+  }) {
     const response = await request<{
       items: EntryData<Data>[];
-    }>(`${baseUrl}/graph_data?conversation_id=${conversationId}&history_index=${historyIndex}`, {
-      method: "GET",
-    });
+    }>(
+      `${baseUrl}/graph_data?conversation_id=${conversationId}&history_index=${historyIndex}`,
+      {
+        method: "GET",
+      }
+    );
 
     if (response.items.length === 0) {
       return null;
@@ -399,12 +456,18 @@ export const API = {
     });
   },
 
-  async getTrainingData({ conversationId, historyIndex }: { conversationId: string; historyIndex: string }) {
+  async getTrainingData({
+    conversationId,
+    historyIndex,
+  }: {
+    conversationId: string;
+    historyIndex: string;
+  }) {
     const response = await request<any>(
       `${baseUrl}/conversation_training_data?conversation_id=${conversationId}&history_index=${historyIndex}`,
       {
         method: "GET",
-      },
+      }
     );
 
     if (response.items?.length === 0) {

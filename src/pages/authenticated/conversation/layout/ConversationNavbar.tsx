@@ -47,9 +47,9 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
           );
 
           if (otherConversations.length !== 0) {
-            navigate(`/chat/${otherConversations[0]._id}/assistant`);
+            navigate(`/conversations/${otherConversations[0]._id}/assistant`);
           } else {
-            navigate(`/chat`);
+            navigate(`/conversations`);
           }
 
           toast.success("Conversation deleted successfully");

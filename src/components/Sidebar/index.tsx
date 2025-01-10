@@ -116,7 +116,7 @@ const Sidebar = ({ logoSrc = "" }) => {
       setIsCreateLoading(false);
     });
 
-    navigate(`/chat/${conversation._id}/assistant`);
+    navigate(`/conversations/${conversation._id}/assistant`);
     maybeClose();
   };
 
@@ -212,7 +212,7 @@ const Sidebar = ({ logoSrc = "" }) => {
                   {recentConversations.map((conversation) => (
                     <SidebarGroupItem
                       key={conversation._id}
-                      href={`/chat/${conversation._id}/assistant`}
+                      href={`/conversations/${conversation._id}/assistant`}
                       onClick={maybeClose}
                     >
                       {conversation.name || "Untitled"}
@@ -224,7 +224,7 @@ const Sidebar = ({ logoSrc = "" }) => {
           )}
 
         <SidebarItem
-          href="/chat/all"
+          href="/conversations"
           onClick={maybeClose}
           icon={<Clipboard size={24} />}
           label="All conversations"

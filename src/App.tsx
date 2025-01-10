@@ -79,13 +79,17 @@ function App() {
                 <Route path="/trial-expired" element={<TrialExpired />} />
 
                 <Route element={<AuthenticatedLayout />}>
-                  <Route path="/conversations" element={<Conversations />} />
-                  <Route
-                    path="/conversations/:id"
-                    element={<ConversationLayout />}
-                  >
-                    <Route path="assistant" element={<Assistant />} />
-                    {/* <Route path="/conversations/:id" element={<Conversation />} /> */}
+                  <Route path="/conversations">
+                    <Route index element={<Conversations />} />
+                    <Route
+                      path="/conversations/:id"
+                      element={<ConversationLayout />}
+                    >
+                      <Route
+                        path="/conversations/:id/assistant"
+                        element={<Assistant />}
+                      />
+                    </Route>
                   </Route>
                 </Route>
 

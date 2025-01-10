@@ -2,7 +2,7 @@ import classNames from "classnames";
 
 interface MetricHighlightCardProps {
   value: string;
-  icon: string;
+  icon: React.ReactNode;
   label?: string;
   className?: string;
 }
@@ -21,7 +21,7 @@ const MetricHighlightCard = ({
       )}
     >
       <div className="w-14 h-14 grid place-items-center rounded-full border-2 border-dashed border-currentColor">
-        <img width={24} height={24} src={icon} alt={`${label} symbol`} />
+        {icon}
       </div>
 
       <div className="">

@@ -183,10 +183,10 @@ export function Conversations() {
 
     switch (actionId) {
       case "go-conversation":
-        navigate(`/chat/${_id}/assistant`);
+        navigate(`/conversations/${_id}/assistant`);
         break;
       case "go-custom-insights":
-        navigate(`/chat/${_id}/custom-insights`);
+        navigate(`/conversations/${_id}/custom-insights`);
         break;
       case "delete-conversation":
         confirm({
@@ -312,7 +312,9 @@ export function Conversations() {
             >
               <div
                 className="p-4 cursor-pointer"
-                onClick={() => navigate(`/chat/${conversation._id}/assistant`)}
+                onClick={() =>
+                  navigate(`/conversations/${conversation._id}/assistant`)
+                }
               >
                 <ConversationContent
                   name={conversation.name}
@@ -362,7 +364,9 @@ export function Conversations() {
             sortedBy={sortBy}
             onSortedByChange={handleSortByChange}
             onActionTrigger={handleRowAction}
-            onRowClick={(row) => navigate(`/chat/${row._id}/assistant`)}
+            onRowClick={(row) =>
+              navigate(`/conversations/${row._id}/assistant`)
+            }
           />
         </div>
       </ListViewPageLayout>

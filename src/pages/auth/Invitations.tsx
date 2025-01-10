@@ -57,7 +57,7 @@ export const Invitations = () => {
       );
 
       const nextStep = await getNextAuthStep(user);
-      navigate(nextStep)
+      navigate(nextStep);
     } catch (error: any) {
       setError(error.message);
     } finally {
@@ -78,7 +78,7 @@ export const Invitations = () => {
 
       await getUserToken();
 
-      navigate("/chat");
+      navigate("/conversations");
     } catch (error: any) {
       setError(error.message);
     } finally {

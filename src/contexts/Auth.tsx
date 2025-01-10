@@ -1,4 +1,10 @@
-import { createContext, useContext, useEffect, useCallback, useTransition } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useCallback,
+  useTransition,
+} from "react";
 import { z } from "zod";
 import cookies from "js-cookie";
 import { useNavigate } from "react-router";
@@ -27,7 +33,7 @@ const tokenDataSchema = z
                 name: z.string().optional(),
                 type: z.string().optional(),
               })
-              .optional(),
+              .optional()
           )
           .default([]),
         data_sources: z.array(dataSourceSchema).default([]),
@@ -42,7 +48,7 @@ const tokenDataSchema = z
             name: z.string().optional(),
             role: z.string().optional(),
           })
-          .optional(),
+          .optional()
       )
       .default([]),
   })
@@ -50,7 +56,9 @@ const tokenDataSchema = z
 
 type TokenData = z.infer<typeof tokenDataSchema>;
 
-export function selectDataSource(tokenData: TokenData | undefined): z.infer<typeof dataSourceSchema> | null {
+export function selectDataSource(
+  tokenData: TokenData | undefined
+): z.infer<typeof dataSourceSchema> | null {
   if (!tokenData?.current_organization) return null;
 
   if (tokenData.current_organization?.default_data_source) {
@@ -107,7 +115,7 @@ type AuthStep =
   // When user has no invitations and organizations or declines pending invitation and has no organization
   | "/free-trial"
   // When user has organization and no pending invitations
-  | "/chat"
+  | "/conversations"
   // When user trial has expired and he has no organization
   | "/trial-expired";
 
@@ -130,15 +138,15 @@ export async function getNextAuthStep(user: User): Promise<AuthStep> {
     return "/free-trial";
   }
 
-  return "/chat";
+  return "/conversations";
 }
 
 export const authEvents = new EventTarget();
 
 export const AUTH_EVENTS = {
-  TOKEN_UPDATED: 'tokenUpdated',
-  APA_USER_TOKEN_UPDATED: 'apaUserTokenUpdated',
-  LOGOUT: 'logout'
+  TOKEN_UPDATED: "tokenUpdated",
+  APA_USER_TOKEN_UPDATED: "apaUserTokenUpdated",
+  LOGOUT: "logout",
 } as const;
 
 export const useAuth = () => useContext(AuthContext);
@@ -170,13 +178,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     authEvents.addEventListener(AUTH_EVENTS.TOKEN_UPDATED, updateToken);
-    authEvents.addEventListener(AUTH_EVENTS.APA_USER_TOKEN_UPDATED, updateToken);
+    authEvents.addEventListener(
+      AUTH_EVENTS.APA_USER_TOKEN_UPDATED,
+      updateToken
+    );
 
     updateToken();
 
     return () => {
       authEvents.removeEventListener(AUTH_EVENTS.TOKEN_UPDATED, updateToken);
-      authEvents.removeEventListener(AUTH_EVENTS.APA_USER_TOKEN_UPDATED, updateToken);
+      authEvents.removeEventListener(
+        AUTH_EVENTS.APA_USER_TOKEN_UPDATED,
+        updateToken
+      );
     };
   }, [queryClient]);
 
@@ -226,7 +240,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const register = async (email: string, password: string) => {
-    const response = await SSO.register({ email: email.toLowerCase(), password });
+    const response = await SSO.register({
+      email: email.toLowerCase(),
+      password,
+    });
     setAuth(response.apa_token);
     const data = await handleSuccessfulAuth(email);
     return data;
@@ -292,5 +309,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     data,
   };
 
-  return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
+  );
 };
