@@ -1,9 +1,9 @@
-import Logo from "../components/Logo";
-import WhiteLogo from "../components/WhiteLogo";
-import Footer from "../components/Footer";
+import Logo from "../../components/Logo";
+import WhiteLogo from "../../components/WhiteLogo";
+import Footer from "../../components/Footer";
 import { Outlet } from "react-router";
 
-export default function AuthPagesLayout() {
+export function AuthPagesLayout() {
   return (
     <div className="flex flex-col flex-1">
       <div className="flex flex-1 max-md:flex-wrap">

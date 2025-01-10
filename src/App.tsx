@@ -1,6 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 import Home from "./pages/Home";
-import AuthPagesLayout from "./layouts/AuthPages";
+import { AuthPagesLayout } from "./pages/auth/Layout";
 import { Login } from "./pages/auth/Login";
 import { AuthProvider } from "./contexts/Auth";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -20,6 +20,10 @@ import { AlertCircle, CheckCircle } from "lucide-react";
 import { RecoverPassword } from "./pages/auth/RecoverPassword";
 import { ResetPassword } from "./pages/auth/ResetPassword";
 import { Invitations } from "./pages/auth/Invitations";
+import { AuthenticatedLayout } from "./pages/authenticated/Layout";
+import { Conversations } from "./pages/authenticated/Conversations";
+import ConversationLayout from "./pages/authenticated/conversation/layout";
+import { Assistant } from "./pages/authenticated/conversation/assistant";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -73,11 +77,26 @@ function App() {
                   element={<RequestEnterpriseSuccess />}
                 />
                 <Route path="/trial-expired" element={<TrialExpired />} />
+
+                <Route element={<AuthenticatedLayout />}>
+                  <Route path="/conversations" element={<Conversations />} />
+                  <Route
+                    path="/conversations/:id"
+                    element={<ConversationLayout />}
+                  >
+                    <Route path="assistant" element={<Assistant />} />
+                    {/* <Route path="/conversations/:id" element={<Conversation />} /> */}
+                  </Route>
+                </Route>
+
                 <Route element={<AuthPagesLayout />}>
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
                   <Route path="/register/info" element={<RegisterInfo />} />
-                  <Route path="/recover-password" element={<RecoverPassword />} />
+                  <Route
+                    path="/recover-password"
+                    element={<RecoverPassword />}
+                  />
                   <Route path="/reset-password" element={<ResetPassword />} />
                   <Route path="/invitations" element={<Invitations />} />
                   <Route path="/free-trial" element={<FreeTrial />} />
