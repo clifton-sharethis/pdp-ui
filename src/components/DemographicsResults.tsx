@@ -1,12 +1,12 @@
 import { CircleOff } from "lucide-react";
 
+import { DemographicsChart } from "@/lib/legacyTypes";
+
 import FemaleIcon from "../icons/female.svg";
 import MaleIcon from "../icons/male.svg";
-import { DemographicsChart } from "../lib/legacyTypes";
 import BarChartComponent from "./charts/BarChart";
 import MetricHighlightCard from "./charts/MetricHighlightCard";
 import StackedRatioBarChart from "./charts/StackedRatioBarChart";
-
 
 type DemographicsResults = {
   compact?: boolean;

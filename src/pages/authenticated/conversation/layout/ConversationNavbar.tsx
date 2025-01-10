@@ -5,15 +5,16 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import Button, { ButtonPreset } from "@/components/Button";
+import IconButton from "@/components/IconButton";
+import Navbar from "@/components/Navbar";
+import OnClickOutside from "@/components/OnClickOutside";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import useRecentConversations from "@/hooks/useRecentConversations";
+import { API } from "@/lib/services/api";
+import { Conversation } from "@/models/Conversation";
+
 import ConversationNameEditor from "./ConversationNameEditor";
-import Button, { ButtonPreset } from "../../../../components/Button";
-import IconButton from "../../../../components/IconButton";
-import Navbar from "../../../../components/Navbar";
-import OnClickOutside from "../../../../components/OnClickOutside";
-import { useConfirmDialog } from "../../../../contexts/ConfirmDialog";
-import useRecentConversations from "../../../../hooks/useRecentConversations";
-import { API } from "../../../../lib/services/api";
-import { Conversation } from "../../../../models/Conversation";
 
 interface ConversationNavbarProps {
   conversation: Conversation;

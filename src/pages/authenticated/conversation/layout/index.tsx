@@ -2,17 +2,18 @@ import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation, Outlet } from "react-router";
 
+import Navbar from "@/components/Navbar";
+import OnClickOutside from "@/components/OnClickOutside";
+import { ConversationUIStoreProvider } from "@/contexts/Conversation";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import useWindowSize from "@/hooks/useWindowSize";
+import { useConversationQuery } from "@/queries/conversation";
+import { useSidebarStore } from "@/stores/use-sidebar-store";
+import { useUserStore } from "@/stores/use-user-store";
+
 import AudienceDefinition from "./AudienceDefinition";
 import ConversationNavbar from "./ConversationNavbar";
 import { TTab, Tabs } from "./Tabs";
-import Navbar from "../../../../components/Navbar";
-import OnClickOutside from "../../../../components/OnClickOutside";
-import { ConversationUIStoreProvider } from "../../../../contexts/Conversation";
-import useOrganizationFeatureFlags from "../../../../hooks/useOrganizationFeatureFlags";
-import useWindowSize from "../../../../hooks/useWindowSize";
-import { useConversationQuery } from "../../../../queries/conversation";
-import { useSidebarStore } from "../../../../stores/use-sidebar-store";
-import { useUserStore } from "../../../../stores/use-user-store";
 
 function ConversationLayout() {
   const size = useWindowSize();

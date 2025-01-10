@@ -2,13 +2,14 @@ import { Dices, SendHorizonal } from "lucide-react";
 import { useState } from "react";
 import { twMerge } from "tailwind-merge";
 
+import IconButton from "@/components/IconButton";
+import InterestsIcon from "@/components/InterestsIcon";
+import PopularityIcon from "@/components/PopularityIcon";
+import TopBrandsIcon from "@/components/TopBrandsIcon";
+import TopDomainsIcon from "@/components/TopDomainsIcon";
+import { Conversation } from "@/models/Conversation";
+
 import { useReplyMessage } from "./ConversationPrompt";
-import IconButton from "../../../../components/IconButton";
-import InterestsIcon from "../../../../components/InterestsIcon";
-import PopularityIcon from "../../../../components/PopularityIcon";
-import TopBrandsIcon from "../../../../components/TopBrandsIcon";
-import TopDomainsIcon from "../../../../components/TopDomainsIcon";
-import { Conversation } from "../../../../models/Conversation";
 
 interface ConversationInitialStateProps {
   className?: string;

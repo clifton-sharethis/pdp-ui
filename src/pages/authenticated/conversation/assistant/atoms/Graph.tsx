@@ -12,15 +12,13 @@ import {
 import React, { useRef } from "react";
 import { twMerge } from "tailwind-merge";
 
-import Button from "../../../../../components/Button";
-import DescriptionEditor from "../../../../../components/DescriptionEditor";
-import IconButton from "../../../../../components/IconButton";
-import Select from "../../../../../components/Select";
-import TitleEditor from "../../../../../components/TitleEditor";
-import useOrganizationFeatureFlags from "../../../../../hooks/useOrganizationFeatureFlags";
-import { GraphMetric } from "../../../../../models/HistoryItem/Graph";
-
-
+import Button from "@/components/Button";
+import DescriptionEditor from "@/components/DescriptionEditor";
+import IconButton from "@/components/IconButton";
+import Select from "@/components/Select";
+import TitleEditor from "@/components/TitleEditor";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import { GraphMetric } from "@/models/HistoryItem/Graph";
 
 const GraphContext = React.createContext<{
   containerRef: React.RefObject<HTMLDivElement>;

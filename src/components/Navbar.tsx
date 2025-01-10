@@ -2,8 +2,9 @@
 import { Menu } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
+import { useSidebarStore } from "@/stores/use-sidebar-store";
+
 import IconButton from "./IconButton";
-import { useSidebarStore } from "../stores/use-sidebar-store";
 
 interface NavbarProps {
   className?: string;

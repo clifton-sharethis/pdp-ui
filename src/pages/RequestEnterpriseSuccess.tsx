@@ -1,8 +1,8 @@
 import { CircleCheckBig } from "lucide-react";
 import { Link } from "react-router";
 
-import Footer from "../components/Footer";
-import Logo from "../components/Logo";
+import Footer from "@/components/Footer";
+import Logo from "@/components/Logo";
 
 export const RequestEnterpriseSuccess = () => {
   return (

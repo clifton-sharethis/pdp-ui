@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-import { API } from "../lib/services/api";
+import { API } from "@/lib/services/api";
 
 interface SchemaState {
   schema: any;

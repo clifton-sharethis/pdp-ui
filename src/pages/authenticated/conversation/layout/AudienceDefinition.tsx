@@ -3,21 +3,21 @@ import { Loader2, Plus, SlidersHorizontal, Users } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
-import { FieldContainer } from "../../../../components/FieldContainer";
-import Select from "../../../../components/Select";
-import SelectMultiFreeform from "../../../../components/SelectMultiFreeform";
-import SparklesIcon from "../../../../components/SparklesIcon";
-import Toggle from "../../../../components/Toggle";
-import { selectDataSource, useAuth } from "../../../../contexts/Auth";
-import useOrganizationFeatureFlags from "../../../../hooks/useOrganizationFeatureFlags";
-import { API } from "../../../../lib/services/api";
+import { FieldContainer } from "@/components/FieldContainer";
+import Select from "@/components/Select";
+import SelectMultiFreeform from "@/components/SelectMultiFreeform";
+import SparklesIcon from "@/components/SparklesIcon";
+import Toggle from "@/components/Toggle";
+import { selectDataSource, useAuth } from "@/contexts/Auth";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import { API } from "@/lib/services/api";
 import {
   countryIsoA2ToName,
   formatHumanReadableNumber,
-} from "../../../../lib/valueFormatters";
-import { countries } from "../../../../models/Audience/constants";
-import { Conversation } from "../../../../models/Conversation";
-import { getConversationQueryKey } from "../../../../queries/conversation";
+} from "@/lib/valueFormatters";
+import { countries } from "@/models/Audience/constants";
+import { Conversation } from "@/models/Conversation";
+import { getConversationQueryKey } from "@/queries/conversation";
 
 interface AudienceDefinitionProps {
   conversation: Conversation;

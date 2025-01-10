@@ -1,11 +1,10 @@
 import { toast } from "sonner";
 
-import { API } from "../lib/services/api";
-import { create } from "../lib/zustand-wrappers";
-import { Conversation } from "../models/Conversation";
-import { HistoryItem } from "../models/HistoryItem";
-import { ShowGraph } from "../models/HistoryItem/Graph";
-
+import { API } from "@/lib/services/api";
+import { create } from "@/lib/zustand-wrappers";
+import { Conversation } from "@/models/Conversation";
+import { HistoryItem } from "@/models/HistoryItem";
+import { ShowGraph } from "@/models/HistoryItem/Graph";
 
 interface StreamedStep {
   status: "error" | "finished" | "success";

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import createTypeGuard from "@/lib/createTypeGuard";
+
 import CommonSchema from "./Common";
 import ComponentTypesSchema, {
   FreeformMultiSelectSchema,
@@ -7,7 +9,6 @@ import ComponentTypesSchema, {
   SelectSchema,
   TextInputSchema,
 } from "./Component";
-import createTypeGuard from "../../lib/createTypeGuard";
 
 const SetAudienceAgesSchema = MultiSelectSchema.extend({
   action: z.literal("SET_AUDIENCE_AGES"),

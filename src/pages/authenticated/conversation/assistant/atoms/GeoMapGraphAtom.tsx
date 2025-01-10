@@ -1,20 +1,17 @@
 import { useState } from "react";
 
-import Graph from "./Graph";
-import useEntryDataHandling from "./useEntryDataHandling";
-import GeoChoroplethChart from "../../../../../components/charts/GeoChoroplethChart";
-import TableData from "../../../../../components/charts/TableData";
+import GeoChoroplethChart from "@/components/charts/GeoChoroplethChart";
+import TableData from "@/components/charts/TableData";
 import TopDataInfoPanel, {
   TopDataInfoPanelItem,
-} from "../../../../../components/TopDataInfoPanel";
-import useWindowSize from "../../../../../hooks/useWindowSize";
-import formatMetric from "../../../../../lib/formatMetric";
-import {
-  countryIsoA2ToName,
-  formatValue,
-} from "../../../../../lib/valueFormatters";
-import { WorldMapGraph } from "../../../../../models/HistoryItem/Graph";
+} from "@/components/TopDataInfoPanel";
+import useWindowSize from "@/hooks/useWindowSize";
+import formatMetric from "@/lib/formatMetric";
+import { countryIsoA2ToName, formatValue } from "@/lib/valueFormatters";
+import { WorldMapGraph } from "@/models/HistoryItem/Graph";
 
+import Graph from "./Graph";
+import useEntryDataHandling from "./useEntryDataHandling";
 
 type GeoMapGraphProps = {
   historyIndex?: string;

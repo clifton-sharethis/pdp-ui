@@ -9,7 +9,8 @@ import {
 import { useMemo, useState } from "react";
 import { twMerge } from "tailwind-merge";
 
-import { GRAPH_TYPES } from "../../lib/pptx-export/types";
+import { GRAPH_TYPES } from "@/lib/pptx-export/types";
+
 import Checkbox from "../Checkbox";
 import IconButton from "../IconButton";
 

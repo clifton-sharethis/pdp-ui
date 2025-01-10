@@ -1,7 +1,8 @@
+import { DateFormat } from "@/lib/valueFormatters";
+import { CategoryData } from "@/models/CategoryData";
+import { DemographicsData } from "@/models/DemographicsData";
+
 import { expandObjectValues } from "./typeInferring";
-import { DateFormat } from "../lib/valueFormatters";
-import { CategoryData } from "../models/CategoryData";
-import { DemographicsData } from "../models/DemographicsData";
 
 export const TYPES = {
   MESSAGE: {

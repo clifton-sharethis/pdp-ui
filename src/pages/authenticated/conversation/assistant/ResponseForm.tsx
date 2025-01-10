@@ -1,8 +1,9 @@
 import React, { useMemo } from "react";
 
+import useSchema from "@/hooks/useSchema";
+import { Value } from "@/lib/legacyTypes";
+
 import ArgumentsForm, { ArgumentsFormProps } from "./ArgumentsForm";
-import useSchema from "../../../../hooks/useSchema";
-import { Value } from "../../../../lib/legacyTypes";
 
 interface ResponseFormProps extends ArgumentsFormProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

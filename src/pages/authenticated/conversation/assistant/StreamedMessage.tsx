@@ -1,7 +1,7 @@
 import { Check, Loader2 } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
-import { useConversationUIStore } from "../../../../contexts/Conversation";
+import { useConversationUIStore } from "@/contexts/Conversation";
 
 function StreamedMessage() {
   const { streamedMessage } = useConversationUIStore();

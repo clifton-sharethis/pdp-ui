@@ -5,7 +5,7 @@ import { useStoreWithEqualityFn } from "zustand/traditional";
 
 import createConversationUIStore, {
   ConversationUIStore,
-} from "../hooks/createConversationUIStore";
+} from "@/hooks/createConversationUIStore";
 
 type ConversationStoreContextValue = UseBoundStore<
   StoreApi<ConversationUIStore>

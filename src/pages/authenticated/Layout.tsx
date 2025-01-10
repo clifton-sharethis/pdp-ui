@@ -5,13 +5,13 @@ import { Outlet, useNavigate } from "react-router";
 import { Toaster } from "sonner";
 import { twMerge } from "tailwind-merge";
 
-import Sidebar from "../../components/Sidebar";
-import { getNextAuthStep, useAuth } from "../../contexts/Auth";
-import useCurrentOrganizationLogo from "../../hooks/useCurrentOrganizationLogo";
-import { API } from "../../lib/services/api";
-import { User } from "../../models/User";
-import { useSidebarStore } from "../../stores/use-sidebar-store";
-import { useUserStore } from "../../stores/use-user-store";
+import Sidebar from "@/components/Sidebar";
+import { getNextAuthStep, useAuth } from "@/contexts/Auth";
+import useCurrentOrganizationLogo from "@/hooks/useCurrentOrganizationLogo";
+import { API } from "@/lib/services/api";
+import { User } from "@/models/User";
+import { useSidebarStore } from "@/stores/use-sidebar-store";
+import { useUserStore } from "@/stores/use-user-store";
 
 export function AuthenticatedLayout() {
   const navigate = useNavigate();

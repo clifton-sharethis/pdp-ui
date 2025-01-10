@@ -4,18 +4,18 @@ import { useState, useRef, useLayoutEffect } from "react";
 import { useParams } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-import { Input } from "../../../../components/Input";
-import useOnClickOutside from "../../../../hooks/useOnClickOutside";
-import useRecentConversations from "../../../../hooks/useRecentConversations";
-import { API } from "../../../../lib/services/api";
+import { Input } from "@/components/Input";
+import useOnClickOutside from "@/hooks/useOnClickOutside";
+import useRecentConversations from "@/hooks/useRecentConversations";
+import { API } from "@/lib/services/api";
 import {
   Conversation,
   Conversation as IConversation,
-} from "../../../../models/Conversation";
+} from "@/models/Conversation";
 import {
   getConversationQueryKey,
   useConversationQuery,
-} from "../../../../queries/conversation";
+} from "@/queries/conversation";
 
 const DEFAULT_NAME = "New Conversation";
 

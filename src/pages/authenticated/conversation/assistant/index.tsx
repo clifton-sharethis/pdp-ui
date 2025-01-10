@@ -1,11 +1,12 @@
 import { useParams } from "react-router";
 import { twMerge } from "tailwind-merge";
 
+import useSchema from "@/hooks/useSchema";
+import { useConversationQuery } from "@/queries/conversation";
+
 import ConversationEntries from "./ConversationEntries";
 import ConversationInitialState from "./ConversationInitialState";
 import ConversationPrompt from "./ConversationPrompt";
-import useSchema from "../../../../hooks/useSchema";
-import { useConversationQuery } from "../../../../queries/conversation";
 
 export const Assistant: React.FC = () => {
   useSchema();

@@ -12,12 +12,12 @@ import {
 } from "react";
 import { twMerge } from "tailwind-merge";
 
+import { useConversationUIStore } from "@/contexts/Conversation";
+import { scaleOpacitySlow } from "@/lib/transitions";
+import { Conversation } from "@/models/Conversation";
+
 import { Entry } from "./Entry";
 import StreamedMessage from "./StreamedMessage";
-import { useConversationUIStore } from "../../../../contexts/Conversation";
-import { scaleOpacitySlow } from "../../../../lib/transitions";
-import { Conversation } from "../../../../models/Conversation";
-
 
 interface ConversationEntriesProps {
   className?: string;

@@ -7,6 +7,8 @@ import {
 import React from "react";
 import { twMerge } from "tailwind-merge";
 
+import { cn } from "@/lib/utils";
+
 import { Button, ButtonProps } from "./ShadcnButton";
 import SimpleTooltip from "./SimpleTooltip";
 import { Skeleton } from "./Skeleton";
@@ -18,7 +20,6 @@ import {
   TableHeader,
   TableRow,
 } from "./Table";
-import { cn } from "../lib/utils";
 
 interface Column {
   key: string;

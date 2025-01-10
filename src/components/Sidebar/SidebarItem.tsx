@@ -3,8 +3,8 @@ import { forwardRef } from "react";
 import { useLocation, NavLink } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-import { cn } from "../../lib/utils";
-import { useSidebarStore } from "../../stores/use-sidebar-store";
+import { cn } from "@/lib/utils";
+import { useSidebarStore } from "@/stores/use-sidebar-store";
 
 interface SidebarItemProps {
   className?: string;

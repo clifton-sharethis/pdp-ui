@@ -6,7 +6,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
-import InfoIcon from "../../../../components/InfoIcon";
+import InfoIcon from "@/components/InfoIcon";
 
 export type TTab = "assistant" | "custom-insights" | "audience-delivery";
 

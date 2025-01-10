@@ -2,12 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useNavigate } from "react-router";
 
-import EnterpriseInfo from "../components/EnterpriseInfo";
-import EnterpriseRequestForm from "../components/EnterpriseRequestForm";
-import Footer from "../components/Footer";
-import Logo from "../components/Logo";
-import { API } from "../lib/services/api";
-import { EnterpriseRequest } from "../models/EnterpriseRequest";
+import EnterpriseInfo from "@/components/EnterpriseInfo";
+import EnterpriseRequestForm from "@/components/EnterpriseRequestForm";
+import Footer from "@/components/Footer";
+import Logo from "@/components/Logo";
+import { API } from "@/lib/services/api";
+import { EnterpriseRequest } from "@/models/EnterpriseRequest";
 
 export const RequestEnterprise = () => {
   const navigate = useNavigate();

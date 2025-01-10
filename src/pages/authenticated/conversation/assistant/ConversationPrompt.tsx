@@ -13,16 +13,16 @@ import {
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
-import AnimatedPlaceholder from "../../../../components/AnimatedPlaceholder";
-import DynamicInput from "../../../../components/DynamicInput";
-import IconButton from "../../../../components/IconButton";
-import UploadModal from "../../../../components/UploadModal";
-import { useConversationUIStore } from "../../../../contexts/Conversation";
-import useRecentConversations from "../../../../hooks/useRecentConversations";
-import { API } from "../../../../lib/services/api";
-import { Conversation } from "../../../../models/Conversation";
-import { CommonHistoryItem } from "../../../../models/HistoryItem/Common";
-import { getConversationQueryKey } from "../../../../queries/conversation";
+import AnimatedPlaceholder from "@/components/AnimatedPlaceholder";
+import DynamicInput from "@/components/DynamicInput";
+import IconButton from "@/components/IconButton";
+import UploadModal from "@/components/UploadModal";
+import { useConversationUIStore } from "@/contexts/Conversation";
+import useRecentConversations from "@/hooks/useRecentConversations";
+import { API } from "@/lib/services/api";
+import { Conversation } from "@/models/Conversation";
+import { CommonHistoryItem } from "@/models/HistoryItem/Common";
+import { getConversationQueryKey } from "@/queries/conversation";
 
 interface ConversationPrompt {
   className?: string;

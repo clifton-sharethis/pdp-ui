@@ -4,14 +4,15 @@ import { scaleOrdinal } from "@visx/scale";
 import { Pie } from "@visx/shape";
 import React, { useState } from "react";
 
+import TableData from "@/components/charts/TableData";
+import useWindowSize from "@/hooks/useWindowSize";
+import { formatCategories } from "@/lib/categories";
+import formatMetric from "@/lib/formatMetric";
+import { uppercaseFirstLetter } from "@/lib/valueFormatters";
+import { PieGraph } from "@/models/HistoryItem/Graph";
+
 import Graph from "./Graph";
 import useEntryDataHandling from "./useEntryDataHandling";
-import TableData from "../../../../../components/charts/TableData";
-import useWindowSize from "../../../../../hooks/useWindowSize";
-import { formatCategories } from "../../../../../lib/categories";
-import formatMetric from "../../../../../lib/formatMetric";
-import { uppercaseFirstLetter } from "../../../../../lib/valueFormatters";
-import { PieGraph } from "../../../../../models/HistoryItem/Graph";
 
 const legendGlyphSize = 15;
 

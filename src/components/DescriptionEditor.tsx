@@ -3,10 +3,10 @@ import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
+import useOnClickOutside from "@/hooks/useOnClickOutside";
+
 import DynamicInput from "./DynamicInput";
 import IconButton from "./IconButton";
-import useOnClickOutside from "../hooks/useOnClickOutside";
-
 
 const DescriptionEditor = ({
   initialValue,

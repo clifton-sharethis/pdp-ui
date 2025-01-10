@@ -16,20 +16,20 @@ import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
-import { Badge } from "../../components/Badge";
-import ListViewPageLayout from "../../components/ListViewPageLayout";
-import SimplePagination from "../../components/SimplePagination";
+import { Badge } from "@/components/Badge";
+import ListViewPageLayout from "@/components/ListViewPageLayout";
+import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
   SimpleTableProps,
   SortBy,
-} from "../../components/SimpleTable";
-import SimpleTooltip from "../../components/SimpleTooltip";
-import { useConfirmDialog } from "../../contexts/ConfirmDialog";
-import useCrudQuery from "../../hooks/useCrudQuery";
-import useOrganizationFeatureFlags from "../../hooks/useOrganizationFeatureFlags";
-import { API } from "../../lib/services/api";
-import { truncateArray } from "../../lib/utils/truncateArray";
-import { Conversation } from "../../models/Conversation";
+} from "@/components/SimpleTable";
+import SimpleTooltip from "@/components/SimpleTooltip";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import useCrudQuery from "@/hooks/useCrudQuery";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import { API } from "@/lib/services/api";
+import { truncateArray } from "@/lib/utils/truncateArray";
+import { Conversation } from "@/models/Conversation";
 
 dayjs.extend(RelativeTime);
 

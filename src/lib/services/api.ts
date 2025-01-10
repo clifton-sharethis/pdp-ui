@@ -1,22 +1,23 @@
-import { StreamCallbacks, getApiUrl, request, streamRequest } from "./request";
-import { Conversation, ConversationSchema } from "../../models/Conversation";
-import { DemographicsData } from "../../models/DemographicsData";
-import { EnterpriseRequest } from "../../models/EnterpriseRequest";
-import { EntryData } from "../../models/EntryData";
-import { FreeTrialRequest } from "../../models/FreeTrialRequest";
-import { FreeTrialResponse } from "../../models/FreeTrialResponse";
-import { GeoMapData } from "../../models/GeoMapData";
-import { DataTypes } from "../../models/HistoryItem/Graph";
-import { InterestOverTimeData } from "../../models/InterestOverTimeData";
+import { Conversation, ConversationSchema } from "@/models/Conversation";
+import { DemographicsData } from "@/models/DemographicsData";
+import { EnterpriseRequest } from "@/models/EnterpriseRequest";
+import { EntryData } from "@/models/EntryData";
+import { FreeTrialRequest } from "@/models/FreeTrialRequest";
+import { FreeTrialResponse } from "@/models/FreeTrialResponse";
+import { GeoMapData } from "@/models/GeoMapData";
+import { DataTypes } from "@/models/HistoryItem/Graph";
+import { InterestOverTimeData } from "@/models/InterestOverTimeData";
 import {
   Member,
   Organization,
   OrganizationInvitation,
   OrganizationInvitationCreate,
-} from "../../models/Organization";
-import { QueryOptions } from "../../models/QueryOptions";
-import { QueryResult } from "../../models/QueryResult";
-import { User } from "../../models/User";
+} from "@/models/Organization";
+import { QueryOptions } from "@/models/QueryOptions";
+import { QueryResult } from "@/models/QueryResult";
+import { User } from "@/models/User";
+
+import { StreamCallbacks, getApiUrl, request, streamRequest } from "./request";
 import deleteUndefinedProps from "../deleteUndefinedProps";
 import { validate } from "../validate";
 

@@ -3,7 +3,7 @@ import { Text } from "@visx/text";
 import Wordcloud from "@visx/wordcloud/lib/Wordcloud";
 import React, { useMemo } from "react";
 
-import { GRAPH_TYPES } from "../../lib/pptx-export/types";
+import { GRAPH_TYPES } from "@/lib/pptx-export/types";
 
 interface CustomWordcloudProps {
   width: number;

@@ -1,10 +1,10 @@
 import React, { useMemo } from "react";
 
-import DynamicInput from "../../../../components/DynamicInput";
-import InputContainer from "../../../../components/InputContainer";
-import SelectMultiFreeform from "../../../../components/SelectMultiFreeform";
-import { camelCaseToWords } from "../../../../lib/caseUtils";
-import { uppercaseWordsFirstLetter } from "../../../../lib/valueFormatters";
+import DynamicInput from "@/components/DynamicInput";
+import InputContainer from "@/components/InputContainer";
+import SelectMultiFreeform from "@/components/SelectMultiFreeform";
+import { camelCaseToWords } from "@/lib/caseUtils";
+import { uppercaseWordsFirstLetter } from "@/lib/valueFormatters";
 
 export interface ArgumentsFormProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -1,10 +1,11 @@
 import { Repeat } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
-import IconButton from "../../../../../components/IconButton";
-import { getInitials } from "../../../../../lib/getInitials";
-import { CommonHistoryItem } from "../../../../../models/HistoryItem/Common";
-import { useUserStore } from "../../../../../stores/use-user-store";
+import IconButton from "@/components/IconButton";
+import { getInitials } from "@/lib/getInitials";
+import { CommonHistoryItem } from "@/models/HistoryItem/Common";
+import { useUserStore } from "@/stores/use-user-store";
+
 import MessageActions from "../MessageActions";
 
 const TextAtom = ({

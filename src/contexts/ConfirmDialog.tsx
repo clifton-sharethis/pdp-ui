@@ -1,6 +1,6 @@
 import React from "react";
 
-import ConfirmDialog from "../components/ConfirmDialog";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 interface ConfirmOptions {
   title: string;

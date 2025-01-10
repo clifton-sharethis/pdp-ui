@@ -7,11 +7,8 @@ import { LinePath } from "@visx/shape";
 import { withTooltip, TooltipWithBounds, defaultStyles } from "@visx/tooltip";
 import { timeDay, timeMonth } from "d3-time";
 
-import { GRAPH_TYPES } from "../../lib/pptx-export/types";
-import {
-  formatHumanReadableNumber,
-  formatValue,
-} from "../../lib/valueFormatters";
+import { GRAPH_TYPES } from "@/lib/pptx-export/types";
+import { formatHumanReadableNumber, formatValue } from "@/lib/valueFormatters";
 
 const margin = { top: 20, bottom: 50, left: 10, right: 30 };
 

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import createTypeGuard from "../../lib/createTypeGuard";
+import createTypeGuard from "@/lib/createTypeGuard";
+
 import { CategoryDataSchema } from "../CategoryData";
 import { DatumSchema } from "../Datum";
 import { DemographicsDataSchema } from "../DemographicsData";

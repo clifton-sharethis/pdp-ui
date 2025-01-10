@@ -4,13 +4,14 @@ import {
 } from "@radix-ui/react-tooltip";
 import React from "react";
 
+import { cn } from "@/lib/utils";
+
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "./Tooltip";
-import { cn } from "../lib/utils";
 
 type Props = {
   children: React.ReactNode;

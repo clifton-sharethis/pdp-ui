@@ -5,18 +5,19 @@ import { scaleQuantize } from "d3-scale";
 import React, { useState } from "react";
 import * as topojson from "topojson-client";
 
-import Graph from "./Graph";
-import useEntryDataHandling from "./useEntryDataHandling";
-import TableData from "../../../../../components/charts/TableData";
+import TableData from "@/components/charts/TableData";
 import TopDataInfoPanel, {
   TopDataInfoPanelItem,
-} from "../../../../../components/TopDataInfoPanel";
-import useWindowSize from "../../../../../hooks/useWindowSize";
-import formatMetric from "../../../../../lib/formatMetric";
-import stateAbbrs from "../../../../../lib/us-abbr.json";
-import topology from "../../../../../lib/usa-topo.json";
-import { SubISOGraph } from "../../../../../models/HistoryItem/Graph";
-import { getMetricName } from "../../../../../models/USStatesData";
+} from "@/components/TopDataInfoPanel";
+import useWindowSize from "@/hooks/useWindowSize";
+import formatMetric from "@/lib/formatMetric";
+import stateAbbrs from "@/lib/us-abbr.json";
+import topology from "@/lib/usa-topo.json";
+import { SubISOGraph } from "@/models/HistoryItem/Graph";
+import { getMetricName } from "@/models/USStatesData";
+
+import Graph from "./Graph";
+import useEntryDataHandling from "./useEntryDataHandling";
 
 export const background = "#EBF4F3";
 

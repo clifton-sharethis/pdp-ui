@@ -3,23 +3,20 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
-import Graph from "./Graph";
-import useEntryDataHandling from "./useEntryDataHandling";
-import CategoryWorldCloud from "../../../../../components/CategoryWordCloud";
+import CategoryWorldCloud from "@/components/CategoryWordCloud";
 import {
   HorizontalBarChart,
   Datum as ChartDatum,
-} from "../../../../../components/charts/HorizontalBarChart";
-import TableData from "../../../../../components/charts/TableData";
-import Checkbox from "../../../../../components/Checkbox";
-import IconButton from "../../../../../components/IconButton";
-import { formatCategories } from "../../../../../lib/categories";
-import formatMetric from "../../../../../lib/formatMetric";
-import { CategoryBarGraph } from "../../../../../models/HistoryItem/Graph";
+} from "@/components/charts/HorizontalBarChart";
+import TableData from "@/components/charts/TableData";
+import Checkbox from "@/components/Checkbox";
+import IconButton from "@/components/IconButton";
+import { formatCategories } from "@/lib/categories";
+import formatMetric from "@/lib/formatMetric";
+import { CategoryBarGraph } from "@/models/HistoryItem/Graph";
 
-
-
-
+import Graph from "./Graph";
+import useEntryDataHandling from "./useEntryDataHandling";
 
 type CategoryBarGraphAtom = {
   className?: string;

@@ -6,10 +6,10 @@ import { withTooltip, defaultStyles, Tooltip } from "@visx/tooltip";
 import { WithTooltipProvidedProps } from "@visx/tooltip/lib/enhancers/withTooltip";
 import React from "react";
 
-import { formatCategories } from "../../lib/categories";
-import formatMetric from "../../lib/formatMetric";
-import { GRAPH_TYPES } from "../../lib/pptx-export/types";
-import { uppercaseFirstLetter } from "../../lib/valueFormatters";
+import { formatCategories } from "@/lib/categories";
+import formatMetric from "@/lib/formatMetric";
+import { GRAPH_TYPES } from "@/lib/pptx-export/types";
+import { uppercaseFirstLetter } from "@/lib/valueFormatters";
 
 export interface Datum {
   name: string;

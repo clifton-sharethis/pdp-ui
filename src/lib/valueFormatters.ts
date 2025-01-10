@@ -1,7 +1,8 @@
 import dayjs from "dayjs";
 
+import { Value } from "@/lib/legacyTypes";
+
 import isoA2map from "./ISO3166-1.alpha2.json";
-import { Value } from "../lib/legacyTypes";
 
 export type DateFormat = "month-day" | string;
 

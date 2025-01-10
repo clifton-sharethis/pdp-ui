@@ -6,17 +6,18 @@ import { useState } from "react";
 import { useParams } from "react-router";
 import { toast } from "sonner";
 
-import ResponseFeedbackModal, {
-  ResponseFeedbackSubmission,
-} from "./ResponseFeedbackModal";
-import IconButton from "../../../../components/IconButton";
-import { API } from "../../../../lib/services/api";
-import { Conversation } from "../../../../models/Conversation";
-import { HistoryItem } from "../../../../models/HistoryItem";
+import IconButton from "@/components/IconButton";
+import { API } from "@/lib/services/api";
+import { Conversation } from "@/models/Conversation";
+import { HistoryItem } from "@/models/HistoryItem";
 import {
   getConversationQueryKey,
   useConversationQuery,
-} from "../../../../queries/conversation";
+} from "@/queries/conversation";
+
+import ResponseFeedbackModal, {
+  ResponseFeedbackSubmission,
+} from "./ResponseFeedbackModal";
 
 interface MessageActionsProps {
   className?: string;

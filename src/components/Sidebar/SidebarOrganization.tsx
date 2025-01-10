@@ -5,12 +5,13 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
-import { API } from "../../lib/services/api";
-import { getUserToken } from "../../lib/services/request";
-import { Organization } from "../../models/Organization";
-import { User } from "../../models/User";
-import { useSidebarStore } from "../../stores/use-sidebar-store";
-import { useUserStore } from "../../stores/use-user-store";
+import { API } from "@/lib/services/api";
+import { getUserToken } from "@/lib/services/request";
+import { Organization } from "@/models/Organization";
+import { User } from "@/models/User";
+import { useSidebarStore } from "@/stores/use-sidebar-store";
+import { useUserStore } from "@/stores/use-user-store";
+
 import { ClickCard, ClickCardTrigger, ClickCardContent } from "../ClickCard";
 
 interface SidebarOrganizationProps {

@@ -24,11 +24,13 @@ export const AudienceSchema = z
           name: z.string(),
           _id: z.string(),
           slug: z.string(),
-        }),
+        })
       )
       .optional(),
     tags: z.array(z.string()).optional(),
-    status: z.enum(["draft", "approved", "submitted", "processed", "archived"]).optional(),
+    status: z
+      .enum(["draft", "approved", "submitted", "processed", "archived"])
+      .optional(),
     smart_definition: z.boolean().optional(),
     suggested_keywords: z.array(z.string()).optional(),
   })

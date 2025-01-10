@@ -2,7 +2,7 @@ import { useQuery, UseQueryOptions } from "@tanstack/react-query";
 import { decamelize } from "humps";
 import { useState } from "react";
 
-import { API } from "../lib/services/api";
+import { API } from "@/lib/services/api";
 
 interface SortBy {
   key: string;

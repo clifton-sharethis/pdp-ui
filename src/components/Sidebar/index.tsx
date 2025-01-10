@@ -15,20 +15,21 @@ import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 
+import { selectDataSource, useAuth } from "@/contexts/Auth";
+import useOrganizationFeatureFlags, {
+  FeatureFlags,
+} from "@/hooks/useOrganizationFeatureFlags";
+import useRecentConversations from "@/hooks/useRecentConversations";
+import useWindowSize from "@/hooks/useWindowSize";
+import { API } from "@/lib/services/api";
+import { useSidebarStore } from "@/stores/use-sidebar-store";
+import { useUserStore } from "@/stores/use-user-store";
+
 import CollapsibleSidebarItem from "./CollapsibleSidebarItem";
 import SidebarButton from "./SidebarButton";
 import { SidebarGroup, SidebarGroupContent } from "./SidebarGroup";
 import SidebarItem, { SidebarItemProps } from "./SidebarItem";
 import SidebarOrganization from "./SidebarOrganization";
-import { selectDataSource, useAuth } from "../../contexts/Auth";
-import useOrganizationFeatureFlags, {
-  FeatureFlags,
-} from "../../hooks/useOrganizationFeatureFlags";
-import useRecentConversations from "../../hooks/useRecentConversations";
-import useWindowSize from "../../hooks/useWindowSize";
-import { API } from "../../lib/services/api";
-import { useSidebarStore } from "../../stores/use-sidebar-store";
-import { useUserStore } from "../../stores/use-user-store";
 import IconButton from "../IconButton";
 
 const SidebarGroupItem = ({
