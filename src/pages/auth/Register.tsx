@@ -118,7 +118,7 @@ export const Register = () => {
           </Button>
           <p className="text-small">
             Already have an account?{" "}
-            <Link className="text-royal hover:underline" to="/">
+            <Link className="text-royal hover:underline" to="/login">
               Sign in
             </Link>
           </p>

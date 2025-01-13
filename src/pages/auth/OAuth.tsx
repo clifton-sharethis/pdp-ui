@@ -24,7 +24,7 @@ export const OAuth = () => {
           navigate(nextStep);
         } catch {
           toast.error("There was an error logging in, please try again");
-          navigate("/");
+          navigate("/login");
         }
       }
     };

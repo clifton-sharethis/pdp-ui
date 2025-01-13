@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import cookies from "js-cookie";
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { Outlet, useNavigate } from "react-router";
@@ -31,6 +32,12 @@ export function AuthenticatedLayout() {
   const isDynamic = mode === "dynamic";
 
   useEffect(() => {
+    const token = cookies.get("apa_token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
     async function redirectToAuth(user: User) {
       const authStep = await getNextAuthStep(user);
       const isOnAuth = authStep !== "/conversations";

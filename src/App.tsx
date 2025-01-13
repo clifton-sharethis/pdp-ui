@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle } from "lucide-react";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
 
 import { AuthProvider } from "./contexts/Auth";
@@ -17,10 +17,17 @@ import { Register } from "./pages/auth/Register";
 import { RegisterInfo } from "./pages/auth/RegisterInfo";
 import { ResetPassword } from "./pages/auth/ResetPassword";
 import { Assistant } from "./pages/authenticated/conversation/assistant";
-import ConversationLayout from "./pages/authenticated/conversation/layout";
+import { AudienceDelivery } from "./pages/authenticated/conversation/audience-delivery";
+import { CustomInsights } from "./pages/authenticated/conversation/custom-insights";
+import { ConversationLayout } from "./pages/authenticated/conversation/layout";
 import { Conversations } from "./pages/authenticated/Conversations";
+import { DataSources } from "./pages/authenticated/DataSources";
+import { Deliveries } from "./pages/authenticated/Deliveries";
+import { Destinations } from "./pages/authenticated/Destinations";
 import { AuthenticatedLayout } from "./pages/authenticated/Layout";
-import Home from "./pages/Home";
+import { OrganizationsPage } from "./pages/authenticated/organization";
+import { UpgradePlanLoggedIn } from "./pages/authenticated/UpgradePlan";
+import { User } from "./pages/authenticated/user";
 import { RequestEnterprise } from "./pages/RequestEnterprise";
 import { RequestEnterpriseSuccess } from "./pages/RequestEnterpriseSuccess";
 import { RequestFreeTrial } from "./pages/RequestFreeTrial";
@@ -63,7 +70,10 @@ function App() {
                 }}
               />
               <Routes>
-                <Route path="/" element={<Home />} />
+                <Route
+                  path="/"
+                  element={<Navigate to="/conversations" replace />}
+                />
                 <Route path="/oauth" element={<OAuth />} />
                 <Route
                   path="/request-free-trial"
@@ -90,8 +100,29 @@ function App() {
                         path="/conversations/:id/assistant"
                         element={<Assistant />}
                       />
+                      <Route
+                        path="/conversations/:id/audience-delivery"
+                        element={<AudienceDelivery />}
+                      />
+                      <Route
+                        path="/conversations/:id/custom-insights"
+                        element={<CustomInsights />}
+                      />
                     </Route>
                   </Route>
+                  <Route path="/organization" element={<OrganizationsPage />} />
+                  <Route path="/user" element={<User />} />
+                  <Route
+                    path="/upgrade-plan"
+                    element={<UpgradePlanLoggedIn />}
+                  />
+                  <Route path="/destination" element={<Destinations />} />
+                  <Route path="/data-source" element={<DataSources />} />
+                  <Route path="/deliveries" element={<Deliveries />} />
+                  <Route
+                    path="/audience"
+                    element={<Navigate to="/deliveries" replace />}
+                  />
                 </Route>
 
                 <Route element={<AuthPagesLayout />}>

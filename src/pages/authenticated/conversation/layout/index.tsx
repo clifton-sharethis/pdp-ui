@@ -15,7 +15,7 @@ import AudienceDefinition from "./AudienceDefinition";
 import ConversationNavbar from "./ConversationNavbar";
 import { TTab, Tabs } from "./Tabs";
 
-function ConversationLayout() {
+export function ConversationLayout() {
   const size = useWindowSize();
   const { mode, setMode } = useSidebarStore();
   const [definitionOpen, setDefinitionOpen] = useState(false);
@@ -183,5 +183,3 @@ function ConversationLayout() {
     </ConversationUIStoreProvider>
   );
 }
-
-export default ConversationLayout;

@@ -214,8 +214,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       queryClient.setQueryData(["apa_user_token"], userToken);
 
       return response;
-    } catch (error: any) {
-      if (error?.message === "User already exists") {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message === "User already exists") {
         const user = await API.getSelf();
 
         // keep this logic after you obtain a valid user to avoid impacting previous endpoints
@@ -227,7 +227,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       // In case this fails, we don't want to keep the token in the cookies, since the user is not created on the backend
       setAuth("");
-      throw new Error(error);
+      throw new Error(error as string);
     }
   };
 
@@ -253,7 +253,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       cookies.remove("apa_token");
       cookies.remove("apa_user_token");
       cookies.remove("source_path");
-      navigate("/");
+      navigate("/login");
     });
 
     const interval = setInterval(() => {
