@@ -5,6 +5,16 @@ import getHorizontalBarChartOptions from "./getHorizontalBarChartOptions";
 import getLineChartOptions from "./getLineChartOptions";
 import { GRAPH_TYPES } from "./types";
 
+function getBase64FromImg(img: HTMLImageElement): string {
+  const canvas = document.createElement("canvas");
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Could not get canvas context");
+  ctx.drawImage(img, 0, 0);
+  return canvas.toDataURL("image/png");
+}
+
 async function exportCustomInsights(
   el: HTMLElement,
   metadata: {
@@ -20,13 +30,19 @@ async function exportCustomInsights(
   const introSlide = presentation.addSlide();
 
   const logoImage = document.querySelector("[data-company-logo]");
-  let currentLogo = "/logo.webp";
 
-  let companyLogoAspectRatio = 16 / 9;
+  const currentLogo = "/predactiv-square-logo.webp";
+  let companyLogoAspectRatio = 1;
+  let logoData = currentLogo;
 
   if (logoImage instanceof HTMLImageElement) {
-    currentLogo = logoImage?.src || "/logo.webp";
-    companyLogoAspectRatio = logoImage.naturalWidth / logoImage.naturalHeight;
+    try {
+      logoData = getBase64FromImg(logoImage);
+      companyLogoAspectRatio = logoImage.naturalWidth / logoImage.naturalHeight;
+    } catch (error) {
+      console.error("Failed to convert logo to base64:", error);
+      logoData = currentLogo;
+    }
   }
 
   const logoWidth = 1;
@@ -35,14 +51,18 @@ async function exportCustomInsights(
   const logoY = 2.38 - logoHeight - 0.2;
   const logoXEnd = logoX + logoWidth;
 
-  if (currentLogo) {
-    introSlide.addImage({
-      path: currentLogo,
-      x: logoX,
-      y: logoY,
-      w: logoWidth,
-      h: logoHeight,
-    });
+  if (logoData) {
+    try {
+      introSlide.addImage({
+        path: logoData,
+        x: logoX,
+        y: logoY,
+        w: logoWidth,
+        h: logoHeight,
+      });
+    } catch (error) {
+      console.error("Failed to add logo to intro slide:", error);
+    }
   }
 
   introSlide.addText(metadata.orgName, {
@@ -176,13 +196,19 @@ async function exportCustomInsights(
   const outroLogoX = 5 - outroLogoWidth / 2;
   const outroLogoY = 2.61 - outroLogoHeight;
 
-  outroSlide.addImage({
-    path: currentLogo,
-    x: outroLogoX,
-    y: outroLogoY,
-    w: outroLogoWidth,
-    h: outroLogoHeight,
-  });
+  if (logoData) {
+    try {
+      outroSlide.addImage({
+        path: logoData,
+        x: outroLogoX,
+        y: outroLogoY,
+        w: outroLogoWidth,
+        h: outroLogoHeight,
+      });
+    } catch (error) {
+      console.error("Failed to add logo to outro slide:", error);
+    }
+  }
 
   outroSlide.addText("Thank you!", {
     y: 2.61,
