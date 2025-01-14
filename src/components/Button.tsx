@@ -3,7 +3,6 @@ import { ComponentProps, useState } from "react";
 import { usePopper } from "react-popper";
 import { twMerge } from "tailwind-merge";
 
-
 export type ButtonPreset =
   | "purple"
   | "pink"
@@ -94,7 +93,7 @@ export function getButtonClasses({
   noHoverForDisabled,
 }: Partial<ButtonProps>): string {
   return twMerge(
-    "flex items-center justify-center min-h-[32px]",
+    "flex items-center justify-center min-h-[32px] relative",
     "rounded-full px-3 py-1 font-semibold text-p text-sm transition-all",
     preset === "green" &&
       twMerge(
