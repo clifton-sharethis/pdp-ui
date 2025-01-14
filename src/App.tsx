@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle } from "lucide-react";
+import { HelmetProvider, Helmet } from "react-helmet-async";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
 
@@ -46,109 +47,536 @@ function App() {
   return (
     <div className="h-full">
       <BrowserRouter>
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <ConfirmDialogProvider>
-              <Toaster
-                className="toast group"
-                closeButton={true}
-                toastOptions={{
-                  classNames: {
-                    success: "border-2 border-royal-light",
-                    error: "border-2 border-red-500",
-                    closeButton:
-                      "group-[.toast]:bg-white border-2 border-[inherit] hover:!border-[inherit]",
-                  },
-                }}
-                icons={{
-                  success: (
-                    <CheckCircle size={20} className="text-royal-light mr-2" />
-                  ),
-                  error: (
-                    <AlertCircle size={20} className="text-red-500 mr-2" />
-                  ),
-                }}
-              />
-              <Routes>
-                <Route
-                  path="/"
-                  element={<Navigate to="/conversations" replace />}
+        <HelmetProvider>
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider>
+              <ConfirmDialogProvider>
+                <Toaster
+                  className="toast group"
+                  closeButton={true}
+                  toastOptions={{
+                    classNames: {
+                      success: "border-2 border-royal-light",
+                      error: "border-2 border-red-500",
+                      closeButton:
+                        "group-[.toast]:bg-white border-2 border-[inherit] hover:!border-[inherit]",
+                    },
+                  }}
+                  icons={{
+                    success: (
+                      <CheckCircle
+                        size={20}
+                        className="text-royal-light mr-2"
+                      />
+                    ),
+                    error: (
+                      <AlertCircle size={20} className="text-red-500 mr-2" />
+                    ),
+                  }}
                 />
-                <Route path="/oauth" element={<OAuth />} />
-                <Route
-                  path="/request-free-trial"
-                  element={<RequestFreeTrial />}
-                />
-                <Route
-                  path="/request-enterprise"
-                  element={<RequestEnterprise />}
-                />
-                <Route
-                  path="/request-enterprise/success"
-                  element={<RequestEnterpriseSuccess />}
-                />
-                <Route path="/trial-expired" element={<TrialExpired />} />
+                <Routes>
+                  <Route
+                    path="/"
+                    element={
+                      <>
+                        <Helmet>
+                          <title>Predactiv Data Platform - Home</title>
+                        </Helmet>
+                        <Navigate to="/conversations" replace />
+                      </>
+                    }
+                  />
+                  <Route
+                    path="/oauth"
+                    element={
+                      <>
+                        <Helmet>
+                          <title>
+                            Predactiv Data Platform - OAuth Authentication
+                          </title>
+                          <meta
+                            name="description"
+                            content="Authenticate with your preferred OAuth provider to access Predactiv Data Platform services."
+                          />
+                          <meta
+                            property="og:title"
+                            content="Predactiv Data Platform - OAuth Authentication"
+                          />
+                          <meta
+                            property="og:description"
+                            content="Authenticate with your preferred OAuth provider to access Predactiv Data Platform services."
+                          />
+                        </Helmet>
+                        <OAuth />
+                      </>
+                    }
+                  />
+                  <Route
+                    path="/request-free-trial"
+                    element={
+                      <>
+                        <Helmet>
+                          <title>
+                            Predactiv Data Platform - Request Free Trial
+                          </title>
+                          <meta
+                            name="description"
+                            content="Start your free trial with Predactiv Data Platform and explore our powerful features."
+                          />
+                          <meta
+                            property="og:title"
+                            content="Predactiv Data Platform - Request Free Trial"
+                          />
+                          <meta
+                            property="og:description"
+                            content="Start your free trial with Predactiv Data Platform and explore our powerful features."
+                          />
+                        </Helmet>
+                        <RequestFreeTrial />
+                      </>
+                    }
+                  />
+                  <Route
+                    path="/request-enterprise"
+                    element={
+                      <>
+                        <Helmet>
+                          <title>
+                            Predactiv Data Platform - Request Enterprise
+                          </title>
+                          <meta
+                            name="description"
+                            content="Discover Predactiv Data Platform's enterprise solutions for your business needs."
+                          />
+                          <meta
+                            property="og:title"
+                            content="Predactiv Data Platform - Request Enterprise"
+                          />
+                          <meta
+                            property="og:description"
+                            content="Discover Predactiv Data Platform's enterprise solutions for your business needs."
+                          />
+                        </Helmet>
+                        <RequestEnterprise />
+                      </>
+                    }
+                  />
+                  <Route
+                    path="/request-enterprise/success"
+                    element={
+                      <>
+                        <Helmet>
+                          <title>
+                            Predactiv Data Platform - Enterprise Request
+                            Submitted
+                          </title>
+                          <meta
+                            name="description"
+                            content="Thank you for your interest in Predactiv Data Platform Enterprise. We'll be in touch soon."
+                          />
+                          <meta
+                            property="og:title"
+                            content="Predactiv Data Platform - Enterprise Request Submitted"
+                          />
+                          <meta
+                            property="og:description"
+                            content="Thank you for your interest in Predactiv Data Platform Enterprise. We'll be in touch soon."
+                          />
+                        </Helmet>
+                        <RequestEnterpriseSuccess />
+                      </>
+                    }
+                  />
+                  <Route
+                    path="/trial-expired"
+                    element={
+                      <>
+                        <Helmet>
+                          <title>Predactiv Data Platform - Trial Expired</title>
+                          <meta
+                            name="description"
+                            content="Your trial period has ended. Upgrade your plan to continue using Predactiv Data Platform."
+                          />
+                          <meta
+                            property="og:title"
+                            content="Predactiv Data Platform - Trial Expired"
+                          />
+                          <meta
+                            property="og:description"
+                            content="Your trial period has ended. Upgrade your plan to continue using Predactiv Data Platform."
+                          />
+                        </Helmet>
+                        <TrialExpired />
+                      </>
+                    }
+                  />
 
-                <Route element={<AuthenticatedLayout />}>
-                  <Route path="/conversations">
-                    <Route index element={<Conversations />} />
-                    <Route
-                      path="/conversations/:id"
-                      element={<ConversationLayout />}
-                    >
+                  <Route element={<AuthenticatedLayout />}>
+                    <Route path="/conversations">
                       <Route
-                        path="/conversations/:id/assistant"
-                        element={<Assistant />}
+                        index
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Conversations
+                              </title>
+                            </Helmet>
+                            <Conversations />
+                          </>
+                        }
                       />
                       <Route
-                        path="/conversations/:id/audience-delivery"
-                        element={<AudienceDelivery />}
-                      />
-                      <Route
-                        path="/conversations/:id/custom-insights"
-                        element={<CustomInsights />}
-                      />
+                        path="/conversations/:id"
+                        element={<ConversationLayout />}
+                      >
+                        <Route
+                          path="/conversations/:id/assistant"
+                          element={
+                            <>
+                              <Helmet>
+                                <title>
+                                  Predactiv Data Platform - Assistant
+                                </title>
+                              </Helmet>
+                              <Assistant />
+                            </>
+                          }
+                        />
+                        <Route
+                          path="/conversations/:id/audience-delivery"
+                          element={
+                            <>
+                              <Helmet>
+                                <title>
+                                  Predactiv Data Platform - Audience Delivery
+                                </title>
+                              </Helmet>
+                              <AudienceDelivery />
+                            </>
+                          }
+                        />
+                        <Route
+                          path="/conversations/:id/custom-insights"
+                          element={
+                            <>
+                              <Helmet>
+                                <title>
+                                  Predactiv Data Platform - Custom Insights
+                                </title>
+                              </Helmet>
+                              <CustomInsights />
+                            </>
+                          }
+                        />
+                      </Route>
                     </Route>
+                    <Route
+                      path="/organization"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>
+                              Predactiv Data Platform - Organization
+                            </title>
+                          </Helmet>
+                          <OrganizationsPage />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/user"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>
+                              Predactiv Data Platform - User Profile
+                            </title>
+                          </Helmet>
+                          <User />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/upgrade-plan"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>
+                              Predactiv Data Platform - Upgrade Plan
+                            </title>
+                          </Helmet>
+                          <UpgradePlanLoggedIn />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/destination"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>
+                              Predactiv Data Platform - Destinations
+                            </title>
+                          </Helmet>
+                          <Destinations />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/data-source"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>
+                              Predactiv Data Platform - Data Sources
+                            </title>
+                          </Helmet>
+                          <DataSources />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/deliveries"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>Predactiv Data Platform - Deliveries</title>
+                          </Helmet>
+                          <Deliveries />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/audience"
+                      element={<Navigate to="/deliveries" replace />}
+                    />
                   </Route>
-                  <Route path="/organization" element={<OrganizationsPage />} />
-                  <Route path="/user" element={<User />} />
-                  <Route
-                    path="/upgrade-plan"
-                    element={<UpgradePlanLoggedIn />}
-                  />
-                  <Route path="/destination" element={<Destinations />} />
-                  <Route path="/data-source" element={<DataSources />} />
-                  <Route path="/deliveries" element={<Deliveries />} />
-                  <Route
-                    path="/audience"
-                    element={<Navigate to="/deliveries" replace />}
-                  />
-                </Route>
 
-                <Route element={<AuthPagesLayout />}>
-                  <Route path="/login" element={<Login />} />
-                  <Route path="/register" element={<Register />} />
-                  <Route path="/register/info" element={<RegisterInfo />} />
-                  <Route
-                    path="/recover-password"
-                    element={<RecoverPassword />}
-                  />
-                  <Route path="/reset-password" element={<ResetPassword />} />
-                  <Route path="/invitations" element={<Invitations />} />
-                  <Route path="/free-trial" element={<FreeTrial />} />
-                  <Route
-                    path="/free-trial/success"
-                    element={<FreeTrialSuccess />}
-                  />
-                  <Route
-                    path="/free-trial/denied"
-                    element={<FreeTrialDenied />}
-                  />
-                </Route>
-              </Routes>
-            </ConfirmDialogProvider>
-          </AuthProvider>
-        </QueryClientProvider>
+                  <Route element={<AuthPagesLayout />}>
+                    <Route
+                      path="/login"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>Predactiv Data Platform - Login</title>
+                            <meta
+                              name="description"
+                              content="Log in to your Predactiv Data Platform account to access your conversations and insights."
+                            />
+                            <meta
+                              property="og:title"
+                              content="Predactiv Data Platform - Login"
+                            />
+                            <meta
+                              property="og:description"
+                              content="Log in to your Predactiv Data Platform account to access your conversations and insights."
+                            />
+                          </Helmet>
+                          <Login />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/register"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>Predactiv Data Platform - Register</title>
+                            <meta
+                              name="description"
+                              content="Create your Predactiv Data Platform account and start exploring our powerful features."
+                            />
+                            <meta
+                              property="og:title"
+                              content="Predactiv Data Platform - Register"
+                            />
+                            <meta
+                              property="og:description"
+                              content="Create your Predactiv Data Platform account and start exploring our powerful features."
+                            />
+                          </Helmet>
+                          <Register />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/register/info"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>
+                              Predactiv Data Platform - Complete Registration
+                            </title>
+                            <meta
+                              name="description"
+                              content="Complete your Predactiv Data Platform account registration with additional information."
+                            />
+                            <meta
+                              property="og:title"
+                              content="Predactiv Data Platform - Complete Registration"
+                            />
+                            <meta
+                              property="og:description"
+                              content="Complete your Predactiv Data Platform account registration with additional information."
+                            />
+                          </Helmet>
+                          <RegisterInfo />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/recover-password"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>
+                              Predactiv Data Platform - Recover Password
+                            </title>
+                            <meta
+                              name="description"
+                              content="Reset your Predactiv Data Platform account password securely."
+                            />
+                            <meta
+                              property="og:title"
+                              content="Predactiv Data Platform - Recover Password"
+                            />
+                            <meta
+                              property="og:description"
+                              content="Reset your Predactiv Data Platform account password securely."
+                            />
+                          </Helmet>
+                          <RecoverPassword />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/reset-password"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>
+                              Predactiv Data Platform - Reset Password
+                            </title>
+                            <meta
+                              name="description"
+                              content="Set a new password for your Predactiv Data Platform account."
+                            />
+                            <meta
+                              property="og:title"
+                              content="Predactiv Data Platform - Reset Password"
+                            />
+                            <meta
+                              property="og:description"
+                              content="Set a new password for your Predactiv Data Platform account."
+                            />
+                          </Helmet>
+                          <ResetPassword />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/invitations"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>Predactiv Data Platform - Invitations</title>
+                            <meta
+                              name="description"
+                              content="View and manage your Predactiv Data Platform organization invitations."
+                            />
+                            <meta
+                              property="og:title"
+                              content="Predactiv Data Platform - Invitations"
+                            />
+                            <meta
+                              property="og:description"
+                              content="View and manage your Predactiv Data Platform organization invitations."
+                            />
+                          </Helmet>
+                          <Invitations />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/free-trial"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>Predactiv Data Platform - Free Trial</title>
+                            <meta
+                              name="description"
+                              content="Start your free trial with Predactiv Data Platform and explore our features."
+                            />
+                            <meta
+                              property="og:title"
+                              content="Predactiv Data Platform - Free Trial"
+                            />
+                            <meta
+                              property="og:description"
+                              content="Start your free trial with Predactiv Data Platform and explore our features."
+                            />
+                          </Helmet>
+                          <FreeTrial />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/free-trial/success"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>
+                              Predactiv Data Platform - Trial Activated
+                            </title>
+                            <meta
+                              name="description"
+                              content="Your Predactiv Data Platform free trial has been successfully activated."
+                            />
+                            <meta
+                              property="og:title"
+                              content="Predactiv Data Platform - Trial Activated"
+                            />
+                            <meta
+                              property="og:description"
+                              content="Your Predactiv Data Platform free trial has been successfully activated."
+                            />
+                          </Helmet>
+                          <FreeTrialSuccess />
+                        </>
+                      }
+                    />
+                    <Route
+                      path="/free-trial/denied"
+                      element={
+                        <>
+                          <Helmet>
+                            <title>
+                              Predactiv Data Platform - Trial Request Denied
+                            </title>
+                            <meta
+                              name="description"
+                              content="Unfortunately, your trial request could not be processed at this time."
+                            />
+                            <meta
+                              property="og:title"
+                              content="Predactiv Data Platform - Trial Request Denied"
+                            />
+                            <meta
+                              property="og:description"
+                              content="Unfortunately, your trial request could not be processed at this time."
+                            />
+                          </Helmet>
+                          <FreeTrialDenied />
+                        </>
+                      }
+                    />
+                  </Route>
+                </Routes>
+              </ConfirmDialogProvider>
+            </AuthProvider>
+          </QueryClientProvider>
+        </HelmetProvider>
       </BrowserRouter>
     </div>
   );
