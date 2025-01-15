@@ -36,7 +36,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' # Only deploy on push events, not PRs
+    if: github.event_name == 'push'
 
     steps:
       - name: Download Build Artifacts
@@ -53,6 +53,7 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
 
       - name: Deploy to S3
+        id: deploy-s3
         run: |
           echo "Deploying to dev environment..."
           if ! aws s3 sync dist/ s3://platform-dev.predactiv.com --delete; then
@@ -61,9 +62,54 @@ jobs:
           fi
 
       - name: Invalidate CloudFront
+        id: invalidate-cf
         run: |
           echo "Invalidating CloudFront distribution..."
           if ! aws cloudfront create-invalidation --distribution-id ${{ secrets.DEV_CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"; then
             echo "Failed to invalidate CloudFront"
             exit 1
           fi
+
+      - name: Send Slack Success Notification
+        if: success()
+        uses: slackapi/slack-github-action@v2.0.0
+        with:
+          payload: |
+            {
+              "text": "✅ Deployment to Dev Environment Successful!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+      - name: Send Slack Failure Notification
+        if: failure()
+        uses: slackapi/slack-github-action@v2.0.0
+        with:
+          payload: |
+            {
+              "text": "❌ Deployment to Dev Environment Failed!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}\nSee details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+      - name: Send Email Notification
+        if: always()
+        uses: dawidd6/action-send-mail@v4
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          username: ${{ secrets.EMAIL_USERNAME }}
+          password: ${{ secrets.EMAIL_PASSWORD }}
+          subject: ${{ job.status == 'success' && '✅ Dev Deployment Successful' || '❌ Dev Deployment Failed' }} - ${{ github.repository }}
+          to: growth-dev@sharethis.com
+          from: GitHub Actions
+          body: |
+            Deployment Status: ${{ job.status }}
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+            Triggered by: ${{ github.actor }}
+
+            ${{ job.status == 'success' && 'Deployment completed successfully.' || 'Deployment failed. Please check the logs for more details.' }}
+
+            View workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
