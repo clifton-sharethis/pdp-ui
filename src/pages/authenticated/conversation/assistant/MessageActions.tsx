@@ -32,7 +32,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({
 }) => {
   const queryClient = useQueryClient();
   const params = useParams();
-  const conversationId = params.conversationId as string;
+  const conversationId = params.id as string;
   const { data: conversation } = useConversationQuery(conversationId);
   const { data: trainingData } = useQuery({
     queryKey: ["conversationTrainingData", conversationId, historyIndex],
