@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Loader2 } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
 import { useSidebarStore } from "@/stores/use-sidebar-store";
@@ -8,9 +9,15 @@ import Button, { getButtonClasses } from "../Button";
 interface SidebarButtonProps extends React.ComponentProps<typeof Button> {
   icon: React.ReactNode;
   label: string;
+  loading?: boolean;
 }
 
-const SidebarButton = ({ icon, label, ...props }: SidebarButtonProps) => {
+const SidebarButton = ({
+  icon,
+  label,
+  loading,
+  ...props
+}: SidebarButtonProps) => {
   const { isOpen } = useSidebarStore();
 
   return (
@@ -41,7 +48,11 @@ const SidebarButton = ({ icon, label, ...props }: SidebarButtonProps) => {
           }}
         >
           <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
-            {icon}
+            {loading ? (
+              <Loader2 className="animate-spin text-white" size={24} />
+            ) : (
+              icon
+            )}
           </div>
           <motion.div
             className="ml-2 whitespace-nowrap overflow-hidden"
