@@ -234,7 +234,7 @@ const Sidebar = ({ logoSrc = "" }) => {
 
         {featureFlags.audience_delivery_destination && (
           <SidebarItem
-            href="/audience"
+            href="/deliveries"
             onClick={maybeClose}
             icon={<PackageCheck size={24} />}
             label="Audiences"

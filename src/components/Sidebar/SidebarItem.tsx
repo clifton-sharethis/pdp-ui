@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { forwardRef } from "react";
-import { useLocation, NavLink } from "react-router";
+import { NavLink } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 import { cn } from "@/lib/utils";
@@ -12,17 +12,14 @@ interface SidebarItemProps {
   icon?: React.ReactNode;
   label?: string;
   href?: string;
-  selected?: boolean;
   onClick?: () => void;
 }
 
 const SidebarItem = forwardRef<
   HTMLButtonElement | HTMLAnchorElement,
   SidebarItemProps
->(({ children, className, icon, label, href, selected, onClick }, ref) => {
-  const location = useLocation();
+>(({ children, className, icon, label, href, onClick }, ref) => {
   const { isOpen } = useSidebarStore();
-  selected = selected || location.pathname.startsWith(href || "nomatch");
 
   const content = (
     <div className="flex items-center w-full">
@@ -52,20 +49,21 @@ const SidebarItem = forwardRef<
     </div>
   );
 
-  const classes = twMerge(
-    "text-sm flex items-center p-2 rounded-md w-full h-10 min-h-[2.5rem]",
-    "text-left justify-start",
-    "hover:bg-neutral-500 hover:text-neutral-100",
-    "overflow-hidden whitespace-nowrap outline-none ring-royal-100 focus-visible:ring-2",
-    "data-[state=closed]:justify-center",
-    selected && "bg-neutral-500 font-medium text-neutral-100",
-    className
-  );
+  const getClasses = (selected: boolean) =>
+    twMerge(
+      "text-sm flex items-center p-2 rounded-md w-full h-10 min-h-[2.5rem]",
+      "text-left justify-start",
+      "hover:bg-neutral-500 hover:text-neutral-100",
+      "overflow-hidden whitespace-nowrap outline-none ring-royal-100 focus-visible:ring-2",
+      "data-[state=closed]:justify-center",
+      selected && "bg-neutral-500 font-medium text-neutral-100",
+      className
+    );
 
   if (!href) {
     return (
       <button
-        className={classes}
+        className={getClasses(false)}
         onClick={onClick}
         ref={ref as React.LegacyRef<HTMLButtonElement>}
         data-state={isOpen ? "open" : "closed"}
@@ -78,9 +76,10 @@ const SidebarItem = forwardRef<
 
   return (
     <NavLink
+      end
       to={href}
       onClick={onClick}
-      className={classes}
+      className={({ isActive }) => getClasses(isActive)}
       ref={ref as React.LegacyRef<HTMLAnchorElement>}
       data-state={isOpen ? "open" : "closed"}
     >
