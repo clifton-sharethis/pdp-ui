@@ -22,8 +22,8 @@ const DEFAULT_NAME = "New Conversation";
 const ConversationNameEditor = () => {
   const queryClient = useQueryClient();
 
-  const params = useParams<{ conversationId: string }>();
-  const conversationId = params.conversationId as string;
+  const params = useParams<{ id: string }>();
+  const conversationId = params.id as string;
 
   const { data: conversation } = useConversationQuery(conversationId);
 
