@@ -1,8 +1,16 @@
+import { Helmet } from "react-helmet-async";
 import { Link } from "react-router";
 
 const GuidePage = () => {
   return (
     <div>
+      <Helmet>
+        <title>Predactiv Data Platform - Help & Documentation</title>
+        <meta
+          name="description"
+          content="Get started with Predactiv Data Platform. Learn how to create audiences, customize insights, and manage your organization."
+        />
+      </Helmet>
       <h1>Getting Started</h1>
       <hr />
 

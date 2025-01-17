@@ -32,6 +32,8 @@ import { AuthenticatedLayout } from "./pages/authenticated/Layout";
 import { OrganizationsPage } from "./pages/authenticated/organization";
 import { UpgradePlanLoggedIn } from "./pages/authenticated/UpgradePlan";
 import { User } from "./pages/authenticated/user";
+import Changelog from "./pages/changelog/index.mdx";
+import { ChangelogLayout } from "./pages/changelog/Layout";
 import { RequestEnterprise } from "./pages/RequestEnterprise";
 import { RequestEnterpriseSuccess } from "./pages/RequestEnterpriseSuccess";
 import { RequestFreeTrial } from "./pages/RequestFreeTrial";
@@ -365,6 +367,10 @@ function App() {
                         path="/audience"
                         element={<Navigate to="/deliveries" replace />}
                       />
+                    </Route>
+
+                    <Route path="/changelog" element={<ChangelogLayout />}>
+                      <Route index element={<Changelog />} />
                     </Route>
 
                     <Route element={<AuthPagesLayout />}>

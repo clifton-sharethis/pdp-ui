@@ -1,15 +1,24 @@
 import { useEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { useParams } from "react-router";
 
 type MDXModule = {
-  default: React.ComponentType;
+  default: React.ComponentType<object>;
 };
 
 export default function Article() {
-  const [content, setContent] = useState<React.ComponentType | null>(null);
+  const [content, setContent] = useState<MDXModule | null>(null);
   const [error, setError] = useState<string | null>(null);
   const params = useParams();
   const helproute = params["*"] || "";
+
+  // Convert route to title
+  const pageTitle =
+    helproute
+      .split("/")
+      .pop()
+      ?.replace(/-/g, " ")
+      .replace(/\b\w/g, (char) => char.toUpperCase()) || "Help Article";
 
   useEffect(() => {
     async function loadContent() {
@@ -31,7 +40,7 @@ export default function Article() {
         }
 
         const module = await allFiles[filePath]();
-        setContent(() => module.default);
+        setContent(module);
         setError(null);
       } catch (error) {
         console.error("Failed to load help content:", error);
@@ -45,14 +54,22 @@ export default function Article() {
     }
   }, [helproute]);
 
-  if (error) {
-    return <div className="text-red-500">{error}</div>;
-  }
-
-  if (!content) {
-    return <div>Loading...</div>;
-  }
-
-  const ContentComponent = content;
-  return <ContentComponent />;
+  return (
+    <>
+      <Helmet>
+        <title>Predactiv Data Platform - {pageTitle}</title>
+        <meta
+          name="description"
+          content={`Learn about ${pageTitle} in Predactiv Data Platform's documentation.`}
+        />
+      </Helmet>
+      {error ? (
+        <div className="text-red-500">{error}</div>
+      ) : !content ? (
+        <div>Loading...</div>
+      ) : (
+        <content.default />
+      )}
+    </>
+  );
 }
