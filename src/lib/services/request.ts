@@ -242,12 +242,11 @@ export async function streamRequest(
 }
 
 export const getApiUrl = () => {
+  const hostname = window.location.hostname;
+
+  if (hostname.includes("platform-staging")) {
+    return "https://apa-api-staging-lb.global.unified-prod.sharethis.net";
+  }
+
   return "https://apa-api-dev-lb.global.unified-prod.sharethis.net";
-
-  // Cypress sets a global Cypress object when running tests
-  // if (typeof window !== "undefined" && (window as any).Cypress) {
-  //   return "https://apa-api-staging-lb.global.unified-prod.sharethis.net";
-  // }
-
-  return process.env.NEXT_PUBLIC_API_URL;
 };

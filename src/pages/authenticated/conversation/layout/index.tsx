@@ -22,7 +22,8 @@ export function ConversationLayout() {
   const navigate = useNavigate();
 
   const pathname = useLocation().pathname;
-  const currentTab = (pathname?.split("/").at(-1) || "assistant") as TTab;
+  const currentTab = (pathname?.split("/")[pathname?.split("/").length - 1] ||
+    "assistant") as TTab;
 
   const [notificationTab, setNotificationTab] = useState<TTab | null>(null);
 
