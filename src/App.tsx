@@ -370,7 +370,29 @@ function App() {
                     </Route>
 
                     <Route path="/changelog" element={<ChangelogLayout />}>
-                      <Route index element={<Changelog />} />
+                      <Route
+                        index
+                        element={
+                          <>
+                            <Helmet>
+                              <title>Predactiv Data Platform - Changelog</title>
+                              <meta
+                                name="description"
+                                content="View the latest updates and changes to the Predactiv Data Platform."
+                              />
+                              <meta
+                                property="og:title"
+                                content="Predactiv Data Platform - Changelog"
+                              />
+                              <meta
+                                property="og:description"
+                                content="View the latest updates and changes to the Predactiv Data Platform."
+                              />
+                            </Helmet>
+                            <Changelog />
+                          </>
+                        }
+                      />
                     </Route>
 
                     <Route element={<AuthPagesLayout />}>
