@@ -244,7 +244,7 @@ export async function streamRequest(
 export const getApiUrl = () => {
   const hostname = window.location.hostname;
 
-  if (hostname.includes("platform-staging")) {
+  if (hostname.includes("platform-demo")) {
     return "https://apa-api-staging-lb.global.unified-prod.sharethis.net";
   }
 
