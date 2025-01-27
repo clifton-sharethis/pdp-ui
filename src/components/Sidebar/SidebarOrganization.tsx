@@ -56,17 +56,19 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
       await getUserToken();
       return updatedUser;
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
+      // After successful update, refetch critical queries
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["organizations"] }),
+        queryClient.invalidateQueries({ queryKey: ["user"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["recentConversations"],
+        }),
+      ]);
+
       setUser(data);
       setIsCardOpen(false);
       closeSidebar();
-
-      queryClient.invalidateQueries({
-        queryKey: ["organizations"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["recentConversations"],
-      });
 
       toast.success(`Current organization switched to`, {
         description: data.currentOrganization!.name,
@@ -80,6 +82,10 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
   const handleOrganizationSwitch = async (org: Organization) => {
     if (org._id === currentOrganization?._id) return;
 
+    // First invalidate all queries to ensure fresh data
+    queryClient.invalidateQueries();
+
+    // Then update the user with new organization
     updateUser.mutate({
       currentOrganization: org as unknown as User["currentOrganization"],
     });

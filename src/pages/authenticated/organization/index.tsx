@@ -73,20 +73,20 @@ export function OrganizationsPage() {
 
   const updateUser = useMutation({
     mutationKey: ["user", userId],
-    mutationFn: (changes: Partial<User>) => API.updateUserById(userId, changes),
-    onSuccess: async (data) => {
+    mutationFn: async (changes: Partial<User>) => {
+      const updatedUser = await API.updateUserById(userId, changes);
       await getUserToken();
+      return updatedUser;
+    },
+    onSuccess: async (data) => {
+      // After successful update, refetch critical queries
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["organizations"] }),
+        queryClient.invalidateQueries({ queryKey: ["user"] }),
+        queryClient.invalidateQueries({ queryKey: ["recentConversations"] }),
+      ]);
 
       setUser(data);
-
-      queryClient.invalidateQueries({
-        queryKey: ["organizations"],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["recentConversations"],
-      });
-
       setActiveTab(TABS[0]);
 
       toast.success(`Current organization switched to`, {
@@ -208,8 +208,12 @@ export function OrganizationsPage() {
       return;
     }
 
+    // First invalidate all queries to ensure fresh data
+    queryClient.invalidateQueries();
+
+    // Then update the user with new organization
     updateUser.mutate({
-      currentOrganization: newOrg as unknown as User["currentOrganization"], // TODO: apply a proper type
+      currentOrganization: newOrg as unknown as User["currentOrganization"],
     });
   };
 
