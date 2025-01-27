@@ -8,7 +8,7 @@ import { twMerge } from "tailwind-merge";
 
 import Sidebar from "@/components/Sidebar";
 import { getNextAuthStep, useAuth } from "@/contexts/Auth";
-import useCurrentOrganizationLogo from "@/hooks/useCurrentOrganizationLogo";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
 import { User } from "@/models/User";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
@@ -25,9 +25,8 @@ export function AuthenticatedLayout() {
     queryFn: API.getSelf,
   });
   const { logout } = useAuth();
-  // TODO: Get rid of user store and use only query
   const { setUser } = useUserStore();
-  const currentOrg = useCurrentOrganizationLogo();
+  const { data: orgData, isLoading: isOrgLoading } = useCurrentOrganization();
   const { mode } = useSidebarStore();
   const isDynamic = mode === "dynamic";
 
@@ -54,7 +53,13 @@ export function AuthenticatedLayout() {
     }
   }, [data, setUser, navigate]);
 
-  if (isUserLoading || currentOrg.isLoading) {
+  useEffect(() => {
+    if (data) {
+      setUser(data);
+    }
+  }, [data, setUser]);
+
+  if (isUserLoading || isOrgLoading) {
     return (
       <div className="w-full h-full">
         <div className="grid place-items-center w-full h-full">
@@ -104,7 +109,7 @@ export function AuthenticatedLayout() {
         }}
       />
       <div className="relative flex h-full w-full">
-        <Sidebar logoSrc={currentOrg.data} />
+        <Sidebar logoSrc={orgData?.logo} />
         <main
           className={twMerge(
             "flex-1 h-full overflow-auto",

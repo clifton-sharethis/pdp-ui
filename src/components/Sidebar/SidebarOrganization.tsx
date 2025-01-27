@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
 import { getUserToken } from "@/lib/services/request";
 import { Organization } from "@/models/Organization";
@@ -29,13 +30,10 @@ const CardSeparator = ({
 const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
   const [isCardOpen, setIsCardOpen] = useState(false);
   const queryClient = useQueryClient();
-  const {
-    _id: userId,
-    currentOrganization,
-    name: userName,
-    setUser,
-  } = useUserStore();
+  const { _id: userId, name: userName, setUser } = useUserStore();
   const { closeSidebar, isMobile } = useSidebarStore();
+  const { data } = useCurrentOrganization();
+  const currentOrganization = data?.organization;
 
   useEffect(() => {
     if (!isOpen) {
@@ -61,9 +59,7 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["organizations"] }),
         queryClient.invalidateQueries({ queryKey: ["user"] }),
-        queryClient.invalidateQueries({
-          queryKey: ["recentConversations"],
-        }),
+        queryClient.invalidateQueries({ queryKey: ["recentConversations"] }),
       ]);
 
       setUser(data);
@@ -71,7 +67,8 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
       closeSidebar();
 
       toast.success(`Current organization switched to`, {
-        description: data.currentOrganization!.name,
+        description:
+          currentOrganization?.name || data.currentOrganization!.name,
       });
     },
     onError: () => {
