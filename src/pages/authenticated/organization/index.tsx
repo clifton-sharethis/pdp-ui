@@ -128,7 +128,6 @@ export function OrganizationsPage() {
       queryClient.invalidateQueries({
         queryKey: ["organizations"],
       });
-      data?.refetchLogo?.();
       toast.success("Organization updated successfully.");
     },
     onError: () => {
