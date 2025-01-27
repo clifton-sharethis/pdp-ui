@@ -8,22 +8,28 @@ import { useUserStore } from "@/stores/use-user-store";
 // Create a global event emitter for logo updates
 export const logoEvents = new EventTarget();
 export const LOGO_UPDATED = "logo_updated";
+const LOGO_VERSION_KEY = "logo_version";
 
 function useCurrentOrganization() {
   const { _id: userId, currentOrganization } = useUserStore();
-  const [logoVersion, setLogoVersion] = useState(0);
+  const [logoVersion, setLogoVersion] = useState(() => {
+    const savedVersion = localStorage.getItem(LOGO_VERSION_KEY);
+    return savedVersion ? parseInt(savedVersion, 10) : 0;
+  });
 
   // Listen for logo update events
   useEffect(() => {
     const handleLogoUpdate = () => {
-      setLogoVersion((v) => v + 1);
+      const newVersion = logoVersion + 1;
+      setLogoVersion(newVersion);
+      localStorage.setItem(LOGO_VERSION_KEY, newVersion.toString());
     };
 
     logoEvents.addEventListener(LOGO_UPDATED, handleLogoUpdate);
     return () => {
       logoEvents.removeEventListener(LOGO_UPDATED, handleLogoUpdate);
     };
-  }, []);
+  }, [logoVersion]);
 
   const query = useQuery({
     queryKey: ["organizations", "current", userId, currentOrganization?._id],
@@ -43,9 +49,7 @@ function useCurrentOrganization() {
 
       const logoUrl = org?.logo || "/predactiv-square-logo.webp";
       // Only add version to force reload for non-default logos
-      const logo = org?.logo
-        ? `${logoUrl}?v=${logoVersion}&t=${Date.now()}`
-        : logoUrl;
+      const logo = org?.logo ? `${logoUrl}?v=${logoVersion}` : logoUrl;
 
       return {
         organization: org,
