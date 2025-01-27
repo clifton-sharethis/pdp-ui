@@ -49,7 +49,9 @@ function useCurrentOrganization() {
 
       const logoUrl = org?.logo || "/predactiv-square-logo.webp";
       // Only add version to force reload for non-default logos
-      const logo = org?.logo ? `${logoUrl}?v=${logoVersion}` : logoUrl;
+      const logo = org?.logo
+        ? `${logoUrl}?v=${logoVersion}&t=${Date.now()}`
+        : logoUrl;
 
       return {
         organization: org,
