@@ -17,7 +17,7 @@ import Select from "@/components/Select";
 import SelectSwitch, { SelectSwitchOption } from "@/components/SelectSwitch";
 import SimpleTable from "@/components/SimpleTable";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
-import useCurrentOrganizationLogo from "@/hooks/useCurrentOrganizationLogo";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
 import { getUserToken } from "@/lib/services/request";
 import {
@@ -42,7 +42,11 @@ import OrganizationNameEditor from "./OrganizationNameEditor";
 export function OrganizationsPage() {
   const queryClient = useQueryClient();
   const confirm = useConfirmDialog();
-  const { _id: userId, currentOrganization, setUser } = useUserStore();
+  const {
+    _id: userId,
+    setUser,
+    currentOrganization: userCurrentOrg,
+  } = useUserStore();
   const [inviteMemberModalOpen, setInviteMemberModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabItem>(TABS[0]);
   const [isUploadImageOpen, setIsUploadImageOpen] = useState(false);
@@ -53,7 +57,9 @@ export function OrganizationsPage() {
     select: (data) => data.items || [],
   });
 
-  const { data: currentLogo } = useCurrentOrganizationLogo();
+  const { data } = useCurrentOrganization();
+  const currentOrganization = data?.organization;
+  const currentLogo = data?.logo;
 
   const members = useQuery({
     queryKey: ["organizations", "current", "members", currentOrganization?._id],
@@ -67,26 +73,25 @@ export function OrganizationsPage() {
     queryFn: () =>
       // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
       API.getOrganizationInvitationsPending(currentOrganization?._id!),
-    enabled:
-      !!currentOrganization?._id && currentOrganization?.role === ROLE_ADMIN,
+    enabled: !!currentOrganization?._id && userCurrentOrg?.role === ROLE_ADMIN,
   });
 
   const updateUser = useMutation({
     mutationKey: ["user", userId],
-    mutationFn: (changes: Partial<User>) => API.updateUserById(userId, changes),
-    onSuccess: async (data) => {
+    mutationFn: async (changes: Partial<User>) => {
+      const updatedUser = await API.updateUserById(userId, changes);
       await getUserToken();
+      return updatedUser;
+    },
+    onSuccess: async (data) => {
+      // After successful update, refetch critical queries
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["organizations"] }),
+        queryClient.invalidateQueries({ queryKey: ["user"] }),
+        queryClient.invalidateQueries({ queryKey: ["recentConversations"] }),
+      ]);
 
       setUser(data);
-
-      queryClient.invalidateQueries({
-        queryKey: ["organizations"],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["recentConversations"],
-      });
-
       setActiveTab(TABS[0]);
 
       toast.success(`Current organization switched to`, {
@@ -106,6 +111,9 @@ export function OrganizationsPage() {
       queryClient.invalidateQueries({
         queryKey: ["organizations"],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["user"],
+      });
       toast.success("Organization updated successfully.");
     },
     onError: () => {
@@ -120,6 +128,7 @@ export function OrganizationsPage() {
       queryClient.invalidateQueries({
         queryKey: ["organizations"],
       });
+      data?.refetchLogo?.();
       toast.success("Organization updated successfully.");
     },
     onError: () => {
@@ -208,8 +217,12 @@ export function OrganizationsPage() {
       return;
     }
 
+    // First invalidate all queries to ensure fresh data
+    queryClient.invalidateQueries();
+
+    // Then update the user with new organization
     updateUser.mutate({
-      currentOrganization: newOrg as unknown as User["currentOrganization"], // TODO: apply a proper type
+      currentOrganization: newOrg as unknown as User["currentOrganization"],
     });
   };
 
@@ -242,7 +255,7 @@ export function OrganizationsPage() {
     return null;
   }
 
-  const isAdmin = currentOrganization.role === ROLE_ADMIN;
+  const isAdmin = userCurrentOrg?.role === ROLE_ADMIN;
 
   const organizationOptions = organizations.data.map(({ _id, name }) => ({
     value: _id,

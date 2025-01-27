@@ -6,8 +6,8 @@ import { useUserStore } from "@/stores/use-user-store";
 function useCurrentOrganizationLogo() {
   const { _id: userId, currentOrganization } = useUserStore();
   const query = useQuery({
-    queryKey: ["organizations", userId],
-    queryFn: () => API.getOrganizations(),
+    queryKey: ["organizations", "logo", userId, currentOrganization?._id],
+    queryFn: API.getOrganizations,
     enabled: !!userId,
     select: (data) => {
       const curOrg = data.items?.find(
