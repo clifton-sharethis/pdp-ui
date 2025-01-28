@@ -1,0 +1,39 @@
+import { z } from "zod";
+
+import { activationIdFields } from "./constants";
+import { countries, mappingIds, types } from "./constants";
+
+const MappingIdSchema = z.enum(mappingIds);
+
+export type MappingId = z.infer<typeof MappingIdSchema>;
+
+const ActivationIdFieldsSchema = z.enum(activationIdFields);
+
+export type ActivationIdField = z.infer<typeof ActivationIdFieldsSchema>;
+
+export const AudienceSchema = z
+  .object({
+    type: z.enum(types).optional(),
+    keywords: z.array(z.string()).optional(),
+    urls: z.array(z.string()).optional(),
+    countries: z.array(z.enum(countries)).optional(),
+    name: z.string().optional().default(""),
+    destinations: z
+      .array(
+        z.object({
+          name: z.string(),
+          _id: z.string(),
+          slug: z.string(),
+        })
+      )
+      .optional(),
+    tags: z.array(z.string()).optional(),
+    status: z
+      .enum(["draft", "approved", "submitted", "processed", "archived"])
+      .optional(),
+    smart_definition: z.boolean().optional(),
+    suggested_keywords: z.array(z.string()).optional(),
+  })
+  .passthrough();
+
+export type Audience = z.infer<typeof AudienceSchema>;

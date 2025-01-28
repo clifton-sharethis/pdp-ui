@@ -1,0 +1,245 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import { Loader2, SendHorizontal, Upload } from "lucide-react";
+import {
+  Fragment,
+  ChangeEvent,
+  KeyboardEventHandler,
+  useRef,
+  useState,
+  useEffect,
+} from "react";
+import { toast } from "sonner";
+import { twMerge } from "tailwind-merge";
+
+import AnimatedPlaceholder from "@/components/AnimatedPlaceholder";
+import DynamicInput from "@/components/DynamicInput";
+import IconButton from "@/components/IconButton";
+import UploadModal from "@/components/UploadModal";
+import { useConversationUIStore } from "@/contexts/Conversation";
+import useRecentConversations from "@/hooks/useRecentConversations";
+import { API } from "@/lib/services/api";
+import { Conversation } from "@/models/Conversation";
+import { CommonHistoryItem } from "@/models/HistoryItem/Common";
+import { getConversationQueryKey } from "@/queries/conversation";
+
+interface ConversationPrompt {
+  className?: string;
+  conversation: Conversation;
+}
+
+const placeholders = [
+  "Popularity of energy drinks in United States",
+  "Interests of people engaging in gardening in United States",
+  "Top domains associated with coffee shops in United States",
+  "Top brands associated with music in United States",
+];
+
+export function useReplyMessage(conversation: Conversation) {
+  const { updateStreamedMessage, resetStreamedMessage } =
+    useConversationUIStore();
+  const { updateConversationName } = useRecentConversations();
+  const queryClient = useQueryClient();
+
+  const handleReply = async (content: string) => {
+    if (!conversation) return;
+
+    const gptVersion = localStorage.getItem("@apa/gpt-version");
+    const newUserHistoryItem: CommonHistoryItem = {
+      content,
+      role: "user",
+      historyIndex: `${conversation.history.length}`,
+    };
+
+    const optimisticUpdatedConversation = {
+      ...conversation,
+      history: [...conversation.history, newUserHistoryItem],
+    };
+
+    queryClient.setQueryData(getConversationQueryKey(conversation._id), () => {
+      return optimisticUpdatedConversation;
+    });
+
+    updateStreamedMessage({
+      message: "Sending message",
+      status: "success",
+    });
+
+    try {
+      await API.replyConversation(
+        conversation._id,
+        {
+          reply: { content },
+          gptVersion: gptVersion || "3.5",
+        },
+        {
+          onData: updateStreamedMessage,
+          onEnd: async () => {
+            try {
+              const newConversation = await API.loadConversation(
+                conversation._id
+              );
+              queryClient.setQueryData(
+                getConversationQueryKey(conversation._id),
+                () => {
+                  return newConversation;
+                }
+              );
+              updateConversationName(conversation._id, newConversation.name);
+            } finally {
+              resetStreamedMessage();
+            }
+          },
+        }
+      );
+    } catch {
+      toast.error(
+        "There was an error sending your message, pelase try again later"
+      );
+      queryClient.setQueryData(
+        getConversationQueryKey(conversation._id),
+        () => {
+          const lastEntry =
+            optimisticUpdatedConversation.history[
+              optimisticUpdatedConversation.history.length - 1
+            ];
+          lastEntry.failed = true;
+          return { ...optimisticUpdatedConversation };
+        }
+      );
+      resetStreamedMessage();
+    }
+  };
+
+  const handleRetry = (content: string) => {
+    resetStreamedMessage();
+
+    const optimisticUpdatedConversation = {
+      ...conversation!,
+      history: conversation!.history.filter(
+        (item) => !item.failed && item.role === "user"
+      ),
+    };
+
+    queryClient.setQueryData(getConversationQueryKey(conversation._id), () => {
+      return optimisticUpdatedConversation;
+    });
+
+    handleReply(content);
+  };
+
+  return { onReply: handleReply, onRetry: handleRetry };
+}
+
+const ConversationPrompt: React.FC<ConversationPrompt> = ({
+  className,
+  conversation,
+}) => {
+  const promptInput = useRef<HTMLInputElement>(null);
+  const [prompt, setPrompt] = useState<string>("");
+  const { streamedMessage } = useConversationUIStore();
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+
+  const { onReply } = useReplyMessage(conversation!);
+
+  const handleSubmitReply = async () => {
+    onReply(prompt);
+    setPrompt("");
+  };
+
+  const handleOpenUploadModal = () => {
+    setUploadModalOpen(true);
+  };
+
+  const handleKeyDown: KeyboardEventHandler = (e) => {
+    if (!e.shiftKey && e.key === "Enter") {
+      e.preventDefault();
+      handleSubmitReply();
+    }
+  };
+
+  const handleChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => setPrompt(`${event.target.value}`);
+
+  const handleSelectFile = async (file: File) => {
+    setUploadModalOpen(false);
+
+    const text = await file.text();
+    onReply(text);
+  };
+
+  useEffect(() => {
+    if (promptInput.current) {
+      promptInput.current.focus();
+    }
+  }, []);
+
+  return (
+    <Fragment>
+      <div
+        className={twMerge(
+          "relative pl-4 md:pl-6 rounded-[24px] lg:rounded-[32px] border-2 border-neutral-200 bg-white w-full flex items-center",
+          className
+        )}
+      >
+        {conversation.history.length < 2 && (
+          <AnimatedPlaceholder placeholders={placeholders} value={prompt} />
+        )}
+        <DynamicInput
+          ref={promptInput}
+          name="prompt"
+          className="text-h5 flex-1 outline-none text-neutral-200 placeholder:text-neutral-300 bg-transparent py-2 lg:py-4"
+          maxRows={6}
+          onKeyDown={handleKeyDown}
+          spellCheck={false}
+          value={prompt}
+          onChange={handleChange}
+          placeholder={
+            conversation.history.length < 2 ? "" : "Type your message here"
+          }
+        />
+        <div className="pl-2 pr-4">
+          {!streamedMessage.loading ? (
+            <div className="flex items-center gap-2">
+              {!prompt && (
+                <IconButton
+                  tooltip="Upload file"
+                  onClick={handleOpenUploadModal}
+                  disabled={streamedMessage.loading}
+                >
+                  <Upload />
+                </IconButton>
+              )}
+              <IconButton
+                tooltip="Send message"
+                disabled={!prompt.trim() || streamedMessage.loading}
+                onClick={handleSubmitReply}
+              >
+                <SendHorizontal />
+              </IconButton>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1 absolute top-1/2 right-0 -translate-y-1/2">
+              <Loader2 className="animate-spin text-royal" />
+            </div>
+          )}
+        </div>
+      </div>
+      {conversation!.history.length < 2 && (
+        <p className="self-start text-neutral-200 text-small ml-4 mt-2">
+          {`E.g., Learn about Marvel movies' audience.`}
+        </p>
+      )}
+
+      <UploadModal
+        open={uploadModalOpen}
+        onOpenChange={setUploadModalOpen}
+        onSelect={handleSelectFile}
+      />
+    </Fragment>
+  );
+};
+
+export default ConversationPrompt;

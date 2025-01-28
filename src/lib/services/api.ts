@@ -1,0 +1,530 @@
+import { Conversation, ConversationSchema } from "@/models/Conversation";
+import { DemographicsData } from "@/models/DemographicsData";
+import { EnterpriseRequest } from "@/models/EnterpriseRequest";
+import { EntryData } from "@/models/EntryData";
+import { FreeTrialRequest } from "@/models/FreeTrialRequest";
+import { FreeTrialResponse } from "@/models/FreeTrialResponse";
+import { GeoMapData } from "@/models/GeoMapData";
+import { DataTypes } from "@/models/HistoryItem/Graph";
+import { InterestOverTimeData } from "@/models/InterestOverTimeData";
+import {
+  Member,
+  Organization,
+  OrganizationInvitation,
+  OrganizationInvitationCreate,
+} from "@/models/Organization";
+import { QueryOptions } from "@/models/QueryOptions";
+import { QueryResult } from "@/models/QueryResult";
+import { User } from "@/models/User";
+
+import { StreamCallbacks, getApiUrl, request, streamRequest } from "./request";
+import deleteUndefinedProps from "../deleteUndefinedProps";
+import { validate } from "../validate";
+
+const baseUrl = getApiUrl();
+// const baseUrl = "http://localhost:7010";
+
+export const API = {
+  async getApiToken() {
+    return request<User>(`${baseUrl}/token`, {
+      method: "GET",
+    });
+  },
+
+  async getUser() {
+    return request<User>(`${baseUrl}/users/`, {
+      method: "GET",
+    });
+  },
+
+  async createUser({ email, name }: { email: string; name: string }) {
+    return request<User>(`${baseUrl}/users`, {
+      method: "POST",
+      body: {
+        email,
+        name,
+      },
+    });
+  },
+
+  async updateUserById(id: string, changes: Partial<User>) {
+    return request<User>(`${baseUrl}/users/${id}`, {
+      method: "PUT",
+      body: {
+        ...changes,
+      },
+    });
+  },
+
+  async inviteOrganizationMember(invitation: OrganizationInvitationCreate) {
+    return request<any>(`${baseUrl}/invitations`, {
+      method: "POST",
+      body: invitation,
+    });
+  },
+
+  async deleteOrganizationMemberInvitation(invitationId: string) {
+    return request<any>(`${baseUrl}/invitations/${invitationId}`, {
+      method: "DELETE",
+    });
+  },
+
+  async getPendingInvitations() {
+    return request<OrganizationInvitation[]>(`${baseUrl}/invitations/pending`, {
+      method: "GET",
+    });
+  },
+
+  async getOrganizationInvitationsPending(organizationId: string) {
+    return request<OrganizationInvitation[]>(
+      `${baseUrl}/invitations/organization-pending?organization=${organizationId}&status=PENDING`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async acceptInvitation(invitationId: string) {
+    return request<any>(`${baseUrl}/invitations/accept`, {
+      method: "POST",
+      body: {
+        invitationId,
+      },
+    });
+  },
+
+  async rejectInvitation(invitationId: string) {
+    return request<any>(`${baseUrl}/invitations/reject`, {
+      method: "POST",
+      body: {
+        invitationId,
+      },
+    });
+  },
+
+  async updateOrganizationMemberRole({
+    userId,
+    role,
+  }: {
+    userId: string;
+    role: string;
+  }) {
+    return request<any>(`${baseUrl}/organizations/user-role/${userId}`, {
+      method: "PUT",
+      body: {
+        role,
+      },
+    });
+  },
+
+  async removeOrganizationMember(userId: string) {
+    return request<any>(`${baseUrl}/organizations/remove-user/${userId}`, {
+      method: "PUT",
+    });
+  },
+
+  async getSelf() {
+    return request<User>(`${baseUrl}/users/self`, { method: "GET" });
+  },
+
+  async getOrganizations() {
+    const fields = ["_id", "name", "logo", "features", "destinations"];
+
+    const queryParams = new URLSearchParams({
+      fields: fields.join(","),
+    });
+
+    return request<QueryResult<Organization>>(
+      `${baseUrl}/organizations?${queryParams.toString()}`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async getOrganization(orgId: string) {
+    const org = await request<Organization>(
+      `${baseUrl}/organizations/${orgId}`,
+      {
+        method: "GET",
+      }
+    );
+    return org;
+  },
+
+  async updateOrganization(id: string, organization: Partial<Organization>) {
+    return request<Organization>(`${baseUrl}/organizations/${id}`, {
+      method: "PUT",
+      body: organization,
+    });
+  },
+
+  async updateOrganizationDefaultDataSource(dataSourceId: string) {
+    return request<any>(
+      `${baseUrl}/organizations/default-data-source/${dataSourceId}`,
+      {
+        method: "PUT",
+      }
+    );
+  },
+
+  async getOrganizationMembers() {
+    return request<{ users: Member[] }>(`${baseUrl}/organizations/users`, {
+      method: "GET",
+    });
+  },
+
+  async getCrud<T>(endpoint: string, options: QueryOptions) {
+    const cleanOptions = deleteUndefinedProps(options);
+    return request<{ items: T[]; count: number }>(
+      `${baseUrl}/${endpoint}?${new URLSearchParams(cleanOptions).toString()}`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async getAudienceCreatedByOptions() {
+    return request<string[]>(
+      `${baseUrl}/organizations/audiences/enum/created_by.email`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async getAudienceTagOptions() {
+    return request<string[]>(
+      `${baseUrl}/organizations/audiences/enum/apa.tags`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async getConversations(options: QueryOptions) {
+    const cleanOptions = deleteUndefinedProps(options);
+    return request<{ items: Conversation[]; count: number }>(
+      `${baseUrl}/conversations?${new URLSearchParams(cleanOptions).toString()}`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async removeConversation(id: string) {
+    return request(`${baseUrl}/conversations/${id}`, {
+      method: "DELETE",
+    });
+  },
+
+  async loadConversation(id: string) {
+    const response = await request<Conversation>(
+      `${baseUrl}/conversations/${id}`,
+      {
+        method: "GET",
+      }
+    );
+
+    const conversation = await validate(ConversationSchema, response);
+
+    return {
+      ...conversation,
+      history: conversation.history.map((item, index) => ({
+        ...item,
+        historyIndex: `${index}`,
+      })),
+    };
+  },
+
+  async createConversation({
+    dataSource,
+  }: {
+    dataSource: Conversation["dataSource"] | null;
+  }) {
+    const response = await request<Conversation>(`${baseUrl}/conversations`, {
+      method: "POST",
+      body: {
+        ...(dataSource ? { dataSource } : {}),
+      },
+    });
+    const conversation = await validate(ConversationSchema, response);
+
+    return {
+      ...conversation,
+      history: conversation.history.map((item, index) => ({
+        ...item,
+        historyIndex: `${index}`,
+      })),
+    };
+  },
+
+  async updateConversation(id: string, conversation: Conversation) {
+    const response = await request<Conversation>(
+      `${baseUrl}/conversations/${id}`,
+      {
+        method: "PUT",
+        body: conversation,
+      }
+    );
+
+    const newConversation = await validate(ConversationSchema, response);
+
+    return {
+      ...newConversation,
+      history: newConversation.history.map((item, index) => ({
+        ...item,
+        historyIndex: `${index}`,
+      })),
+    };
+  },
+
+  async replyConversation(
+    id: string,
+    {
+      reply,
+      gptVersion,
+    }: {
+      reply: { content: string };
+      gptVersion: string;
+    },
+    callbacks: StreamCallbacks
+  ) {
+    const body = {
+      reply,
+      gpt_version: gptVersion,
+    };
+
+    const stream = await streamRequest(
+      `${baseUrl}/conversations/stream/${id}`,
+      {
+        method: "PUT",
+        body,
+      },
+      callbacks
+    );
+
+    return stream;
+  },
+
+  async getConversationTrainingArgumentsSchemaData() {
+    return request<any>(
+      `${baseUrl}/conversation_training_data/arguments-schema`,
+      {
+        method: "GET",
+        transformPayload: false,
+      }
+    );
+  },
+
+  async postConversationTrainingData(data: any) {
+    return request<any>(`${baseUrl}/conversation_training_data`, {
+      method: "POST",
+      body: data,
+    });
+  },
+
+  async getGeoCountry(id: string) {
+    return request<GeoMapData>(`${baseUrl}/conversations/${id}/geo-country`, {
+      method: "GET",
+    });
+  },
+
+  async getInterestOverTime(id: string) {
+    return request<InterestOverTimeData>(
+      `${baseUrl}/conversations/${id}/interest-over-time`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async getDemographics(id: string) {
+    return request<DemographicsData>(
+      `${baseUrl}/conversations/${id}/demographics`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async getScale(id: string) {
+    return request<{
+      description: string;
+      value: number;
+    }>(`${baseUrl}/conversations/${id}/scale`, {
+      method: "GET",
+    });
+  },
+
+  async queryConversation(
+    id: string,
+    {
+      field,
+      metric,
+      type,
+    }: {
+      field: string;
+      metric?: string;
+      type: string;
+    }
+  ) {
+    const query = new URLSearchParams();
+    query.set("field", field);
+    query.set("type", type);
+
+    if (metric) {
+      query.set("metric", metric);
+    }
+
+    return request<DataTypes>(
+      `${baseUrl}/conversations/${id}/query?${query.toString()}`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async getEnhancedQuery(
+    id: string,
+    {
+      field,
+      metric,
+      type,
+    }: {
+      field: string;
+      metric?: string;
+      type: string;
+    }
+  ) {
+    const query = new URLSearchParams();
+    query.set("field", field);
+    query.set("type", type);
+
+    if (metric) {
+      query.set("metric", metric);
+    }
+
+    return request<{
+      data: DataTypes;
+      selectedData: string[];
+      title?: string;
+      description?: string;
+    }>(`${baseUrl}/conversations/${id}/enhanced-query?${query.toString()}`, {
+      method: "GET",
+    });
+  },
+
+  async getEntryData<Data>({
+    conversationId,
+    historyIndex,
+  }: {
+    conversationId: string;
+    historyIndex: string;
+  }) {
+    const response = await request<{
+      items: EntryData<Data>[];
+    }>(
+      `${baseUrl}/graph_data?conversation_id=${conversationId}&history_index=${historyIndex}`,
+      {
+        method: "GET",
+      }
+    );
+
+    if (response.items.length === 0) {
+      return null;
+    }
+
+    return response.items[0];
+  },
+
+  async createEntryData<Data>({
+    conversationId,
+    historyIndex,
+    data,
+  }: {
+    conversationId: string;
+    historyIndex: string;
+    data: Data;
+  }) {
+    return request<EntryData<Data>>(`${baseUrl}/graph_data`, {
+      method: "POST",
+      body: {
+        conversation_id: conversationId,
+        history_index: historyIndex,
+        data,
+      },
+    });
+  },
+
+  async getTrainingData({
+    conversationId,
+    historyIndex,
+  }: {
+    conversationId: string;
+    historyIndex: string;
+  }) {
+    const response = await request<any>(
+      `${baseUrl}/conversation_training_data?conversation_id=${conversationId}&history_index=${historyIndex}`,
+      {
+        method: "GET",
+      }
+    );
+
+    if (response.items?.length === 0) {
+      return null;
+    }
+
+    return response.items[0];
+  },
+
+  async getCategoryConcepts(category: string) {
+    return request<
+      Array<{
+        name: string;
+        size: number;
+      }>
+    >(`${baseUrl}/insights/category-word-cloud`, {
+      method: "POST",
+      body: {
+        category,
+      },
+    });
+  },
+
+  async postEnterpriseRequest(data: EnterpriseRequest) {
+    return request<any>(`${baseUrl}/enterprise_requests`, {
+      method: "POST",
+      body: data,
+    });
+  },
+
+  async requestFreeTrial(data: FreeTrialRequest) {
+    return request<any>(`${baseUrl}/free_trial_requests`, {
+      method: "POST",
+      body: data,
+    });
+  },
+
+  async getFreeTrials() {
+    return request<FreeTrialResponse>(`${baseUrl}/free_trial_requests/user`, {
+      method: "GET",
+    });
+  },
+
+  async getEnterpriseRequests() {
+    return request<EnterpriseRequest>(`${baseUrl}/enterprise_requests/user`, {
+      method: "GET",
+    });
+  },
+
+  async uploadOrgLogo(logo: File) {
+    const formData = new FormData();
+    formData.append("logo", logo);
+
+    return request<any>(`${baseUrl}/organizations/upload-logo`, {
+      method: "PUT",
+      body: formData,
+    });
+  },
+};

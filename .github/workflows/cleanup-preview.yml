@@ -1,0 +1,47 @@
+name: Cleanup Preview Environment
+
+on:
+  pull_request:
+    types: [closed]
+
+jobs:
+  cleanup:
+    if: false # This disables the entire workflow
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ secrets.AWS_REGION }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+      - name: Remove Preview Environment
+        run: |
+          # Create the same safe branch name used in preview deployment
+          SAFE_BRANCH=$(echo ${GITHUB_HEAD_REF} | tr -cd '[a-zA-Z0-9]-')
+
+          # Remove all files in the preview directory
+          echo "Removing preview environment for PR-${PR_NUMBER}/${SAFE_BRANCH}..."
+          aws s3 rm s3://preview.predactiv.com/pr-${PR_NUMBER}/${SAFE_BRANCH} --recursive
+
+          # Optional: Invalidate CloudFront cache
+          if [ ! -z "${{ secrets.PREVIEW_CLOUDFRONT_DISTRIBUTION_ID }}" ]; then
+            aws cloudfront create-invalidation \
+              --distribution-id ${{ secrets.PREVIEW_CLOUDFRONT_DISTRIBUTION_ID }} \
+              --paths "/pr-${PR_NUMBER}/${SAFE_BRANCH}/*"
+          fi
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+
+      - name: Comment PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `🧹 Preview environment has been cleaned up.`
+            });

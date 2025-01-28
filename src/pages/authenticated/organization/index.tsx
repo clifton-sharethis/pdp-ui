@@ -1,0 +1,457 @@
+"use client";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import dayjs from "dayjs";
+import { Loader2, Pencil, Trash } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import Button from "@/components/Button";
+import ImageUploadModal from "@/components/ImageUploadModal";
+import Navbar from "@/components/Navbar";
+import Select from "@/components/Select";
+import SelectSwitch, { SelectSwitchOption } from "@/components/SelectSwitch";
+import SimpleTable from "@/components/SimpleTable";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import useCurrentOrganizationLogo from "@/hooks/useCurrentOrganizationLogo";
+import { API } from "@/lib/services/api";
+import { getUserToken } from "@/lib/services/request";
+import {
+  Member,
+  Organization,
+  ROLE_ADMIN,
+  ROLE_OPTIONS,
+} from "@/models/Organization";
+import { User } from "@/models/User";
+import { useUserStore } from "@/stores/use-user-store";
+
+import InviteOrganizationMemberModal from "./InviteOrganizationMemberModal";
+import {
+  OrganizationMemberStatusTabs,
+  TABS,
+  TAB_ACTIVE_MEMBERS,
+  TAB_PENDING_INVITATION,
+  TabItem,
+} from "./OrganizationMemberStatusTabs";
+import OrganizationNameEditor from "./OrganizationNameEditor";
+
+export function OrganizationsPage() {
+  const queryClient = useQueryClient();
+  const confirm = useConfirmDialog();
+  const { _id: userId, currentOrganization, setUser } = useUserStore();
+  const [inviteMemberModalOpen, setInviteMemberModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabItem>(TABS[0]);
+  const [isUploadImageOpen, setIsUploadImageOpen] = useState(false);
+
+  const organizations = useQuery({
+    queryKey: ["organizations", userId],
+    queryFn: () => API.getOrganizations(),
+    select: (data) => data.items || [],
+  });
+
+  const { data: currentLogo } = useCurrentOrganizationLogo();
+
+  const members = useQuery({
+    queryKey: ["organizations", "current", "members", currentOrganization?._id],
+    queryFn: () => API.getOrganizationMembers(),
+    enabled: !!currentOrganization?._id,
+    placeholderData: keepPreviousData,
+  });
+
+  const pendingMembers = useQuery({
+    queryKey: ["organizations", "current", "pending", currentOrganization?._id],
+    queryFn: () =>
+      // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+      API.getOrganizationInvitationsPending(currentOrganization?._id!),
+    enabled:
+      !!currentOrganization?._id && currentOrganization?.role === ROLE_ADMIN,
+  });
+
+  const updateUser = useMutation({
+    mutationKey: ["user", userId],
+    mutationFn: (changes: Partial<User>) => API.updateUserById(userId, changes),
+    onSuccess: async (data) => {
+      await getUserToken();
+
+      setUser(data);
+
+      queryClient.invalidateQueries({
+        queryKey: ["organizations"],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["recentConversations"],
+      });
+
+      setActiveTab(TABS[0]);
+
+      toast.success(`Current organization switched to`, {
+        description: data.currentOrganization!.name,
+      });
+    },
+    onError: () => {
+      toast.error("Failed to switch organization");
+    },
+  });
+
+  const updateOrg = useMutation({
+    mutationKey: ["organization", currentOrganization?._id],
+    mutationFn: (changes: Partial<Organization>) =>
+      API.updateOrganization(currentOrganization!._id, changes),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["organizations"],
+      });
+      toast.success("Organization updated successfully.");
+    },
+    onError: () => {
+      toast.error("Failed to update organization, please try again.");
+    },
+  });
+
+  const updateOrgImage = useMutation({
+    mutationKey: ["organization", currentOrganization?._id, "image"],
+    mutationFn: API.uploadOrgLogo,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["organizations"],
+      });
+      toast.success("Organization updated successfully.");
+    },
+    onError: () => {
+      toast.error("Failed to update organization, please try again.");
+    },
+  });
+
+  const removeMember = useMutation({
+    mutationKey: ["organization", "remove-member", currentOrganization?._id],
+    mutationFn: API.removeOrganizationMember,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["organizations", "current"],
+      });
+      toast.success("Member deleted successfully.");
+    },
+    onError: () => {
+      toast.error("Failed to delete member, please try again.");
+    },
+  });
+
+  const removeInvitation = useMutation({
+    mutationKey: [
+      "organization",
+      "remove-invitation",
+      currentOrganization?._id,
+    ],
+    mutationFn: API.deleteOrganizationMemberInvitation,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["organizations", "current", "pending"],
+      });
+      toast.success("Invitation was removed successfully");
+    },
+    onError: () => {
+      toast.error("Failed to update organization member");
+    },
+  });
+
+  const updateRole = useMutation({
+    mutationKey: ["organization", "update-member"],
+    mutationFn: API.updateOrganizationMemberRole,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["organizations", "current", "members"],
+      });
+      toast.success("Member role updated successfully.");
+    },
+    onError: () => {
+      toast.error("Failed to update member role. Please contact support.");
+    },
+  });
+
+  const handleMemberAction = (actionId: string, member: Member) => {
+    if (actionId === "delete-org-member") {
+      confirm({
+        title: "Delete member",
+        description: `Are you sure you want to delete this member of the organization?`,
+        onConfirm: async () => {
+          await removeMember.mutateAsync(member._id);
+        },
+      });
+    }
+  };
+
+  const handlePendingInvitationAction = (
+    _: string,
+    { _id }: { _id: string }
+  ) => {
+    confirm({
+      title: "Delete pending invitation",
+      description: `Are you sure you want to delete this invitation?`,
+      onConfirm: async () => {
+        return await removeInvitation.mutateAsync(_id);
+      },
+    });
+  };
+
+  const handleOrganizationSwitch = async ({ value }: SelectSwitchOption) => {
+    const newOrg = organizations.data!.find((org) => org._id === value);
+
+    if (!newOrg) {
+      toast.error(
+        "There was an issue trying to switch organization. Please contact support."
+      );
+      return;
+    }
+
+    updateUser.mutate({
+      currentOrganization: newOrg as unknown as User["currentOrganization"], // TODO: apply a proper type
+    });
+  };
+
+  const handleOrganizationRename = async (name: string) => {
+    updateOrg.mutate({
+      name,
+    });
+  };
+
+  const handleInviteMemberModalOpen = () => {
+    setInviteMemberModalOpen(true);
+  };
+
+  const handleMemberChange = (newMember: Member) => {
+    updateRole.mutate({
+      userId: newMember._id,
+      role: newMember.role,
+    });
+  };
+
+  const handleEditImage = () => {
+    setIsUploadImageOpen(true);
+  };
+
+  const handleUpdateImage = (file: File) => {
+    return updateOrgImage.mutateAsync(file);
+  };
+
+  if (!currentOrganization || !organizations.data) {
+    return null;
+  }
+
+  const isAdmin = currentOrganization.role === ROLE_ADMIN;
+
+  const organizationOptions = organizations.data.map(({ _id, name }) => ({
+    value: _id,
+    label: name,
+  }));
+
+  const memberColumns = [
+    {
+      label: "Team member",
+      key: "name",
+    },
+    {
+      label: "Email",
+      key: "email",
+    },
+    {
+      label: "Role",
+      key: "role",
+      render: (value: string, _formatted: string, row: Member) => {
+        return (
+          <div className="w-32">
+            <Select
+              className="border border-neutral-200 !rounded-md"
+              value={ROLE_OPTIONS.find((option) => option.value === value)}
+              onChange={({ value }: { value: string }) =>
+                handleMemberChange({ ...row, role: value })
+              }
+              options={ROLE_OPTIONS}
+            />
+          </div>
+        );
+      },
+    },
+  ];
+
+  const memberActions = isAdmin
+    ? [
+        {
+          id: "delete-org-member",
+          icon: <Trash />,
+          tooltip: "Delete organization member",
+          hidden: (member: Member) => member._id === userId,
+        },
+      ]
+    : undefined;
+
+  const pendingInvitationsColumns = [
+    {
+      label: "Email",
+      key: "invitedUser",
+    },
+    {
+      label: "Role",
+      key: "organization",
+      format: ({ role }: { role: string }) =>
+        ROLE_OPTIONS.find((option) => option.value === `${role}`)?.label ||
+        `${role}`,
+    },
+    {
+      label: "Invited By",
+      key: "invitingUser",
+    },
+    {
+      label: "Invitation Date",
+      key: "createdAt",
+      format: (value: string | Date) =>
+        dayjs(value).format("DD, MMM YYYY HH:mm"),
+    },
+  ];
+
+  const pendingInvitationsActions = [
+    {
+      id: "delete-pending-invitation",
+      icon: <Trash />,
+      tooltip: "Delete invitation",
+    },
+  ];
+
+  return (
+    <>
+      <Navbar>
+        <h2 className="text-h5 sb">My Organization</h2>
+      </Navbar>
+
+      <div className="px-7 py-8 space-y-4">
+        {/* Organization profile */}
+        <div className="px-20 py-12 bg-royal rounded-lg flex flex-row items-center overflow-hidden max-md:flex-col max-md:gap-16">
+          <div className="flex-1 flex flex-row items-center gap-8">
+            <div className="rounded-full overflow-hidden w-[100px] h-[100px] grid place-items-center relative bg-white">
+              {isAdmin && (
+                <div
+                  onClick={handleEditImage}
+                  className="cursor-pointer text-white absolute top-0 left-0 w-full h-full bg-black/20 z-10 opacity-0 hover:opacity-100 grid place-items-center"
+                >
+                  <Pencil size={32} />
+                </div>
+              )}
+              <img
+                src={currentLogo || ""}
+                alt=""
+                className="object-contain object-center"
+              />
+            </div>
+            {isAdmin ? (
+              <OrganizationNameEditor
+                value={currentOrganization.name}
+                onChange={handleOrganizationRename}
+              />
+            ) : (
+              <div className="h-[32px] !text-lg font-semibold text-neutral-white">
+                {currentOrganization.name}
+              </div>
+            )}
+          </div>
+          <div className="relative">
+            {organizations.data.length > 1 && (
+              <SelectSwitch
+                className="bg-mint rounded-full w-[200px] flex flex-row items-center justify-start"
+                options={organizationOptions}
+                value={organizationOptions.find(
+                  (option) => option.value === currentOrganization?._id
+                )}
+                onChange={handleOrganizationSwitch}
+                disabled={
+                  organizationOptions.length <= 1 &&
+                  currentOrganization?._id === organizationOptions[0].value
+                }
+              >
+                {updateUser.isPending ? (
+                  <div className="relative">
+                    <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                      <Loader2 className="animate-spin text-white" />
+                    </span>
+                    <span className="opacity-0">Switch organization</span>
+                  </div>
+                ) : (
+                  "Switch organization"
+                )}
+              </SelectSwitch>
+            )}
+          </div>
+        </div>
+
+        <div className="border border-neutral-400 rounded-lg p-6 space-y-4">
+          <div className="flex flex-row gap-8 items-center">
+            <h2 className="text-h5 sb">Members</h2>
+            <div className="flex-1" />
+            <div className="flex flex-row items-center gap-2">
+              {isAdmin && (
+                <Button preset="green" onClick={handleInviteMemberModalOpen}>
+                  Invite Member
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <OrganizationMemberStatusTabs
+            hidden={!isAdmin ? TAB_PENDING_INVITATION : undefined}
+            active={activeTab}
+            onClick={setActiveTab}
+          />
+
+          {/* ACTIVE MEMBERS */}
+          <div className="w-full overflow-auto">
+            {activeTab === TAB_ACTIVE_MEMBERS && (
+              <SimpleTable
+                columns={memberColumns}
+                data={members.data?.users || []}
+                actions={memberActions}
+                loading={members.isPending}
+                error={
+                  members.isError
+                    ? "There was an error while fetching the members."
+                    : undefined
+                }
+                emptyMessage="No members"
+                onActionTrigger={handleMemberAction}
+              />
+            )}
+
+            {/* PENDING INVITATIONS */}
+            {activeTab === TAB_PENDING_INVITATION && (
+              <SimpleTable
+                columns={pendingInvitationsColumns}
+                actions={pendingInvitationsActions}
+                data={pendingMembers.data}
+                loading={pendingMembers.isPending}
+                error={
+                  pendingMembers.isError
+                    ? "There was an error while fetching the pending invitations."
+                    : undefined
+                }
+                emptyMessage="No pending members"
+                onActionTrigger={handlePendingInvitationAction}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+      <InviteOrganizationMemberModal
+        open={inviteMemberModalOpen}
+        onOpenChange={(newOpenValue) => setInviteMemberModalOpen(newOpenValue)}
+      />
+      <ImageUploadModal
+        open={isUploadImageOpen}
+        onOpenChange={setIsUploadImageOpen}
+        onSelect={handleUpdateImage}
+        isLoading={updateOrgImage.isPending}
+      />
+    </>
+  );
+}

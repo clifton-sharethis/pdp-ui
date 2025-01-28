@@ -1,0 +1,155 @@
+import React, { useEffect, useState } from "react";
+
+import { HorizontalBarChart } from "@/components/charts/HorizontalBarChart";
+import TableData from "@/components/charts/TableData";
+import { formatCategories } from "@/lib/categories";
+import formatMetric from "@/lib/formatMetric";
+import { BarGraph } from "@/models/HistoryItem/Graph";
+
+import useDashboardDataHandling from "./useDashboardDataHandling";
+import Graph from "../assistant/atoms/Graph";
+
+type BarGraphAtomProps = {
+  selectedData: string[];
+} & BarGraph;
+
+interface Datum {
+  name: string;
+  key: string;
+  total: number;
+  overindex: number;
+  percentage: number;
+}
+
+const BarGraphTile: React.FC<BarGraphAtomProps> = ({
+  data,
+  selectedData,
+  title,
+  description,
+  field,
+  metric,
+}) => {
+  const shouldFormatLabels = !(field === "domain" || field === "url");
+  const tableHeaders = [
+    {
+      label: "Name",
+      key: "name" as const,
+      format: (value: string) =>
+        shouldFormatLabels
+          ? value.split("/").map(formatCategories).join(" > ")
+          : value,
+    },
+    {
+      label: "Total",
+      key: "total" as const,
+      format: (value: number) => formatMetric(value, "total"),
+    },
+    {
+      label: "Index",
+      key: "overindex" as const,
+      format: (value: number) => formatMetric(value, "overindex"),
+    },
+    {
+      label: "Percentage",
+      key: "percentage" as const,
+      format: (value: number) => formatMetric(value, "percentage"),
+    },
+  ];
+
+  const {
+    chartData,
+    dataIterator,
+    selectedKeys,
+    onSelectKeys,
+    onChangeMetric,
+    onDownloadCSV,
+    onClearFilters,
+    selectedMetric = metric,
+    isEmpty,
+  } = useDashboardDataHandling<BarGraph["data"], Datum>({
+    data,
+    selectedData,
+    getIterableData: (data) => {
+      if (!data) return [];
+      if (typeof data === "string") return [];
+
+      return Object.entries(data)
+        .map(([label, value]) => ({
+          name: label,
+          key: label,
+          total: value.total,
+          overindex: value.overindex,
+          percentage: value.percentage,
+        }))
+        .sort((a, b) => b[metric] - a[metric])
+        .filter((d) => !(d.name.length === 0 || d.name === "nodata"));
+    },
+    csvHeaders: tableHeaders,
+    metric,
+  });
+  const [showTable, setShowTable] = useState(false);
+
+  const height = chartData.length * 40 + 80;
+  const [newTitle, setNewTitle] = useState(title);
+  const [newDescription, setNewDescription] = useState(description);
+
+  useEffect(() => {
+    setNewTitle(title);
+    setNewDescription(description);
+  }, [title, description]);
+
+  return (
+    <Graph>
+      <Graph.Header
+        title={newTitle || ""}
+        description={newDescription || ""}
+        onChangeTitle={setNewTitle}
+        onChangeDescription={setNewDescription}
+      />
+      <Graph.Actions className="justify-end">
+        <Graph.CapturePNG />
+        <Graph.DownloadCSV onClick={onDownloadCSV} />
+        {selectedKeys.length > 0 && (
+          <Graph.ClearFilters onClick={onClearFilters} />
+        )}
+        {!showTable && (
+          <Graph.SelectMetric
+            metric={selectedMetric}
+            metrics={["total", "percentage", "overindex"]}
+            onChange={onChangeMetric}
+          />
+        )}
+        <Graph.ToggleTable
+          show={showTable}
+          onToggle={() => setShowTable(!showTable)}
+        />
+      </Graph.Actions>
+      <Graph.Content>
+        {({ width }) =>
+          showTable ? (
+            <TableData<Datum>
+              width={width}
+              height={10 * 40 + 80}
+              data={dataIterator}
+              headers={tableHeaders}
+              selectedKeys={selectedKeys}
+              onSelectKeys={onSelectKeys}
+            />
+          ) : isEmpty ? (
+            <Graph.EmptyMessage />
+          ) : (
+            <HorizontalBarChart
+              width={width}
+              data={chartData}
+              height={height}
+              metric={selectedMetric}
+              shouldFormatLabels={shouldFormatLabels}
+            />
+          )
+        }
+      </Graph.Content>
+    </Graph>
+  );
+};
+
+export default BarGraphTile;
