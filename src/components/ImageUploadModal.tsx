@@ -5,7 +5,6 @@ import Cropper, { Point, Area } from "react-easy-crop";
 import Button from "./Button";
 import Modal, { ModalProps } from "./Modal";
 
-
 type ImageUploadModalProps = {
   onOpenChange: (isOpen: boolean) => void;
   onSelect: (file: File) => Promise<void>;
@@ -25,16 +24,63 @@ const ImageUploadModal: React.FC<ImageUploadModalProps> = ({
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
 
+  const createSquareImage = (
+    originalImage: HTMLImageElement
+  ): Promise<string> => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement("canvas");
+      const maxSize = Math.max(originalImage.width, originalImage.height);
+      canvas.width = maxSize;
+      canvas.height = maxSize;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return resolve(originalImage.src);
+
+      // Make background transparent
+      ctx.clearRect(0, 0, maxSize, maxSize);
+
+      // Calculate position to center the image
+      const x = (maxSize - originalImage.width) / 2;
+      const y = (maxSize - originalImage.height) / 2;
+
+      // Draw the image centered
+      ctx.drawImage(originalImage, x, y);
+
+      // Convert to blob and then to object URL
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const squareImageUrl = URL.createObjectURL(blob);
+          resolve(squareImageUrl);
+        } else {
+          resolve(originalImage.src);
+        }
+      }, "image/png");
+    });
+  };
+
   useEffect(() => {
     if (file) {
+      const image = new Image();
       const objectUrl = URL.createObjectURL(file);
-      setPreviewUrl(objectUrl);
 
-      return () => URL.revokeObjectURL(objectUrl);
+      image.onload = async () => {
+        const squareImageUrl = await createSquareImage(image);
+        setPreviewUrl(squareImageUrl);
+        URL.revokeObjectURL(objectUrl); // Clean up the original object URL
+      };
+
+      image.src = objectUrl;
+
+      return () => {
+        URL.revokeObjectURL(objectUrl);
+        if (previewUrl) {
+          URL.revokeObjectURL(previewUrl);
+        }
+      };
     } else {
       setPreviewUrl(null);
     }
-  }, [file]);
+  }, [file, previewUrl]);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
@@ -131,6 +177,18 @@ const ImageUploadModal: React.FC<ImageUploadModalProps> = ({
     >
       {previewUrl ? (
         <div className="relative w-full h-[350px] rounded-lg overflow-hidden mb-4">
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `linear-gradient(45deg, #808080 25%, transparent 25%), 
+                               linear-gradient(-45deg, #808080 25%, transparent 25%), 
+                               linear-gradient(45deg, transparent 75%, #808080 75%), 
+                               linear-gradient(-45deg, transparent 75%, #808080 75%)`,
+              backgroundSize: "20px 20px",
+              backgroundPosition: "0 0, 0 10px, 10px -10px, -10px 0px",
+              opacity: 0.2,
+            }}
+          />
           <Cropper
             image={previewUrl}
             crop={crop}
@@ -140,16 +198,24 @@ const ImageUploadModal: React.FC<ImageUploadModalProps> = ({
             onCropComplete={onCropComplete}
             onZoomChange={setZoom}
             classes={{
-              containerClassName: "relative w-full h-full !bg-white",
+              containerClassName: "relative w-full h-full !bg-transparent",
               cropAreaClassName:
-                "border-2 border-white shadow-[0_0_0_9999em_rgba(0,0,0,0.5)]",
+                "!border-2 !border-white !shadow-[0_0_0_9999em_rgba(0,0,0,0.5)]",
+              mediaClassName: "max-w-none",
+            }}
+            style={{
+              containerStyle: {
+                width: "100%",
+                height: "100%",
+                backgroundColor: "transparent",
+              },
             }}
           />
           <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-10 w-48 bg-neutral-800/80 p-2 rounded">
             <input
               type="range"
-              min={1}
-              max={3}
+              min={0.5}
+              max={4}
               step={0.1}
               value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))}
