@@ -15,6 +15,16 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        environment: [dev, staging, prod]
+        include:
+          - environment: dev
+            branch: dev
+          - environment: staging
+            branch: staging
+          - environment: prod
+            branch: master
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -28,13 +38,26 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      - name: Set API URL
+        id: set-api-url
+        run: |
+          if [ "${{ matrix.environment }}" = "dev" ]; then
+            echo "api_url=${{ secrets.DEV_API_URL }}" >> $GITHUB_ENV
+          elif [ "${{ matrix.environment }}" = "staging" ]; then
+            echo "api_url=${{ secrets.STAGING_API_URL }}" >> $GITHUB_ENV
+          else
+            echo "api_url=${{ secrets.PROD_API_URL }}" >> $GITHUB_ENV
+          fi
+
       - name: Build SPA Project
+        env:
+          VITE_API_URL: ${{ env.api_url }}
         run: npm run build
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: build-artifacts
+          name: build-artifacts-${{ matrix.environment }}
           path: dist
 
   deploy-dev:
@@ -46,7 +69,7 @@ jobs:
       - name: Download Build Artifacts
         uses: actions/download-artifact@v4
         with:
-          name: build-artifacts
+          name: build-artifacts-dev
           path: dist
 
       - name: Configure AWS credentials with Github Secrets
@@ -82,6 +105,7 @@ jobs:
             {
               "text": "✅ Deployment to Dev Environment Successful!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}"
             }
+          webhook-type: incoming-webhook
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
@@ -93,6 +117,7 @@ jobs:
             {
               "text": "❌ Deployment to Dev Environment Failed!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}\nSee details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             }
+          webhook-type: incoming-webhook
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
@@ -105,7 +130,7 @@ jobs:
       - name: Download Build Artifacts
         uses: actions/download-artifact@v4
         with:
-          name: build-artifacts
+          name: build-artifacts-staging
           path: dist
 
       - name: Configure AWS credentials with Github Secrets
@@ -141,6 +166,7 @@ jobs:
             {
               "text": "✅ Deployment to Staging Environment Successful!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}"
             }
+          webhook-type: incoming-webhook
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
@@ -152,6 +178,7 @@ jobs:
             {
               "text": "❌ Deployment to Staging Environment Failed!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}\nSee details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             }
+          webhook-type: incoming-webhook
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
@@ -164,7 +191,7 @@ jobs:
       - name: Download Build Artifacts
         uses: actions/download-artifact@v4
         with:
-          name: build-artifacts
+          name: build-artifacts-prod
           path: dist
 
       - name: Configure AWS credentials with Github Secrets
@@ -200,6 +227,7 @@ jobs:
             {
               "text": "✅ Deployment to Production Environment Successful!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}"
             }
+          webhook-type: incoming-webhook
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
@@ -211,5 +239,6 @@ jobs:
             {
               "text": "❌ Deployment to Production Environment Failed!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}\nSee details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             }
+          webhook-type: incoming-webhook
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
