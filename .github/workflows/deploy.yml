@@ -15,6 +15,19 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        environment: [dev, staging, prod]
+        include:
+          - environment: dev
+            api_url: ${{ secrets.DEV_API_URL }}
+            branch: dev
+          - environment: staging
+            api_url: ${{ secrets.STAGING_API_URL }}
+            branch: staging
+          - environment: prod
+            api_url: ${{ secrets.PROD_API_URL }}
+            branch: master
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -29,12 +42,14 @@ jobs:
         run: npm ci
 
       - name: Build SPA Project
+        env:
+          VITE_API_URL: ${{ matrix.api_url }}
         run: npm run build
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: build-artifacts
+          name: build-artifacts-${{ matrix.environment }}
           path: dist
 
   deploy-dev:
@@ -46,7 +61,7 @@ jobs:
       - name: Download Build Artifacts
         uses: actions/download-artifact@v4
         with:
-          name: build-artifacts
+          name: build-artifacts-dev
           path: dist
 
       - name: Configure AWS credentials with Github Secrets
@@ -105,7 +120,7 @@ jobs:
       - name: Download Build Artifacts
         uses: actions/download-artifact@v4
         with:
-          name: build-artifacts
+          name: build-artifacts-staging
           path: dist
 
       - name: Configure AWS credentials with Github Secrets
@@ -164,7 +179,7 @@ jobs:
       - name: Download Build Artifacts
         uses: actions/download-artifact@v4
         with:
-          name: build-artifacts
+          name: build-artifacts-prod
           path: dist
 
       - name: Configure AWS credentials with Github Secrets

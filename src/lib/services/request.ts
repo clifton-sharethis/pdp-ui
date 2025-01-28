@@ -242,11 +242,5 @@ export async function streamRequest(
 }
 
 export const getApiUrl = () => {
-  const hostname = window.location.hostname;
-
-  if (hostname.includes("platform-demo")) {
-    return "https://apa-api-staging-lb.global.unified-prod.sharethis.net";
-  }
-
-  return "https://apa-api-dev-lb.global.unified-prod.sharethis.net";
+  return import.meta.env.VITE_API_URL;
 };
