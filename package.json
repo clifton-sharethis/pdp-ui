@@ -25,7 +25,6 @@
     "@radix-ui/react-tooltip": "^1.1.2",
     "@tailwindcss/typography": "^0.5.14",
     "@tanstack/react-query": "^5.40.0",
-    "@tanstack/react-query-devtools": "^5.40.1",
     "@visx/tooltip": "^3.3.0",
     "@visx/visx": "^3.5.1",
     "class-variance-authority": "^0.7.0",
@@ -64,6 +63,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
+    "@tanstack/react-query-devtools": "^5.40.1",
     "@types/debounce-promise": "^3.1.9",
     "@types/humps": "^2.0.6",
     "@types/js-cookie": "^3.0.6",
