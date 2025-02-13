@@ -1,4 +1,3 @@
-"use client";
 import { Transition } from "@headlessui/react";
 import classNames from "classnames";
 import { Loader2 } from "lucide-react";
