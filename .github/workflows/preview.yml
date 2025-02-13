@@ -1,0 +1,117 @@
+name: Deploy Preview Environment
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  deploy-preview:
+    if: false # This disables the entire workflow
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20.x"
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build SPA Project
+        run: npm run build
+
+      - name: Check Build Size
+        run: |
+          MAX_SIZE_MB=50
+          ACTUAL_SIZE_MB=$(du -sm dist/ | cut -f1)
+          if [ $ACTUAL_SIZE_MB -gt $MAX_SIZE_MB ]; then
+            echo "Build size ($ACTUAL_SIZE_MB MB) exceeds maximum allowed size ($MAX_SIZE_MB MB)"
+            exit 1
+          fi
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ secrets.AWS_REGION }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+      # Create a unique path for this branch
+      - name: Deploy to S3 Preview Bucket
+        run: |
+          SAFE_BRANCH=$(echo ${GITHUB_HEAD_REF} | tr -cd '[a-zA-Z0-9]-')
+          aws s3 sync dist/ s3://preview.predactiv.com/pr-${PR_NUMBER}/${SAFE_BRANCH} \
+            --delete \
+            --cache-control "public, max-age=3600" \
+            --exclude "index.html" \
+            --exclude "*.html"
+
+          # Set no-cache for HTML files
+          aws s3 sync dist/ s3://preview.predactiv.com/pr-${PR_NUMBER}/${SAFE_BRANCH} \
+            --delete \
+            --cache-control "no-cache" \
+            --include "*.html"
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+
+      - name: Invalidate CloudFront
+        run: |
+          SAFE_BRANCH=$(echo ${GITHUB_HEAD_REF} | tr -cd '[a-zA-Z0-9]-')
+          echo "Invalidating CloudFront cache..."
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.PREVIEW_CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/pr-${PR_NUMBER}/${SAFE_BRANCH}/*"
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+
+      # Comment the preview URL on the PR
+      - name: Comment PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const safeBranch = process.env.GITHUB_HEAD_REF.replace(/[^a-zA-Z0-9-]/g, '');
+            const previewUrl = `https://${process.env.CLOUDFRONT_DOMAIN}/pr-${context.issue.number}/${safeBranch}`;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `🚀 Preview deployment is ready!\n\nPreview URL: ${previewUrl}`
+            });
+        env:
+          CLOUDFRONT_DOMAIN: ${{ secrets.PREVIEW_CLOUDFRONT_DOMAIN }}
+
+      # Add after deploy steps
+      - name: Notify on Failure
+        if: failure()
+        uses: slackapi/slack-github-action@v2.0.0
+        with:
+          payload: |
+            {
+              "text": "❌ Preview deployment failed for PR #${{ github.event.pull_request.number }}\nBranch: ${{ github.head_ref }}\nSee: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+      - name: Health Check
+        run: |
+          SAFE_BRANCH=$(echo ${GITHUB_HEAD_REF} | tr -cd '[a-zA-Z0-9]-')
+          PREVIEW_URL="https://${{ secrets.PREVIEW_CLOUDFRONT_DOMAIN }}/pr-${PR_NUMBER}/${SAFE_BRANCH}"
+
+          # Wait for deployment to be available
+          for i in {1..30}; do
+            if curl -s -f -o /dev/null "$PREVIEW_URL"; then
+              echo "Preview is accessible!"
+              exit 0
+            fi
+            echo "Waiting for preview to be available... ($i/30)"
+            sleep 10
+          done
+
+          echo "Preview failed to become accessible"
+          exit 1

@@ -1,0 +1,310 @@
+import {
+  Clipboard,
+  Clock,
+  Crown,
+  Database,
+  LandPlot,
+  LogOut,
+  PackageCheck,
+  PlusCircle,
+  Settings,
+  X,
+  CircleHelp,
+} from "lucide-react";
+import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { twMerge } from "tailwind-merge";
+
+import { selectDataSource, useAuth } from "@/contexts/Auth";
+import useOrganizationFeatureFlags, {
+  FeatureFlags,
+} from "@/hooks/useOrganizationFeatureFlags";
+import useRecentConversations from "@/hooks/useRecentConversations";
+import useWindowSize from "@/hooks/useWindowSize";
+import { API } from "@/lib/services/api";
+import { useSidebarStore } from "@/stores/use-sidebar-store";
+import { useUserStore } from "@/stores/use-user-store";
+
+import CollapsibleSidebarItem from "./CollapsibleSidebarItem";
+import SidebarButton from "./SidebarButton";
+import { SidebarGroup, SidebarGroupContent } from "./SidebarGroup";
+import SidebarItem, { SidebarItemProps } from "./SidebarItem";
+import SidebarOrganization from "./SidebarOrganization";
+import IconButton from "../IconButton";
+
+const SidebarGroupItem = ({
+  children,
+  className,
+  href,
+  ...props
+}: SidebarItemProps) => {
+  return (
+    <SidebarItem
+      onClick={props.onClick}
+      className={twMerge(
+        "text-sm h-7 px-2 py-1.5 rounded-md font-normal min-h-0 truncate",
+        className
+      )}
+      href={href}
+      {...props}
+    >
+      {children}
+    </SidebarItem>
+  );
+};
+
+const settingsConfig = [
+  {
+    title: "Account",
+    href: "/user",
+  },
+  {
+    title: "Data Sources",
+    href: "/data-source",
+    icon: <Database />,
+    checkPermissions: (featureFlags: FeatureFlags) =>
+      featureFlags.data_source_config,
+  },
+  {
+    title: "Destinations",
+    href: "/destination",
+    icon: <LandPlot />,
+    checkPermissions: (featureFlags: FeatureFlags) =>
+      featureFlags.audience_delivery_destination,
+  },
+  {
+    title: "Organizations",
+    href: "/organization",
+    checkPermissions: (featureFlags: FeatureFlags) =>
+      featureFlags.show_my_organization,
+  },
+];
+
+const Sidebar = ({ logoSrc = "" }) => {
+  const { currentOrganization } = useUserStore();
+  const { data: tokenData } = useAuth();
+  const { mode, isOpen, openSidebar, closeSidebar, isMobile, setIsMobile } =
+    useSidebarStore();
+  const { data: recentConversations, isLoading: isRecentLoading } =
+    useRecentConversations();
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [settingsOpen, setSettingsOpen] = useState(
+    !!settingsConfig.find((setting) => setting.href === location.pathname)
+  );
+  const [isCreateLoading, setIsCreateLoading] = useState(false);
+  const [recentConversationsOpen, setRecentConversationsOpen] = useState(true);
+
+  const featureFlags = useOrganizationFeatureFlags();
+
+  const windowSize = useWindowSize();
+
+  useEffect(() => {
+    const newIsMobile = windowSize.width < 768;
+    setIsMobile(newIsMobile);
+  }, [windowSize.width, setIsMobile]);
+
+  const isDynamic = mode === "dynamic";
+
+  const handleCreateNewAudience = async () => {
+    setIsCreateLoading(true);
+
+    const dataSource = selectDataSource(tokenData);
+
+    const conversation = await API.createConversation({
+      dataSource,
+    }).finally(() => {
+      setIsCreateLoading(false);
+    });
+
+    navigate(`/conversations/${conversation._id}/assistant`);
+    maybeClose();
+  };
+
+  const maybeClose = () => {
+    if (isMobile) {
+      closeSidebar();
+    }
+  };
+
+  const handleMouseEnter = () => {
+    if (isDynamic && !isMobile) {
+      openSidebar();
+    }
+  };
+
+  const handleMouseLeave = () => {
+    if (isDynamic && !isMobile) {
+      closeSidebar();
+    }
+  };
+
+  const sidebarClasses = {
+    mobile: {
+      base: "fixed top-0 left-0 h-full z-30 w-[280px] transform transition-transform duration-200 ease-in-out",
+      open: "translate-x-0",
+      closed: "-translate-x-full",
+    },
+    dynamic: {
+      base: "fixed top-0 left-0 h-full z-20 transition-[width] duration-200 ease-linear max-w-[300px]",
+      open: "w-[280px]",
+      closed: "w-[60px]",
+    },
+    flow: {
+      base: "relative h-svh transition-[width] duration-200 ease-linear max-w-[300px]",
+      open: "w-[280px]",
+      closed: "w-[280px]",
+    },
+  };
+
+  const classes = isMobile ? sidebarClasses.mobile : sidebarClasses[mode];
+  const sidebarClassName = twMerge(
+    classes.base,
+    isOpen ? classes.open : classes.closed,
+    "grid grid-rows-[auto_1fr_auto] bg-white text-neutral-100 border-r overflow-hidden"
+  );
+
+  return (
+    <aside
+      className={sidebarClassName}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      data-cy="sidebar"
+    >
+      {isMobile && isOpen && (
+        <IconButton
+          onClick={closeSidebar}
+          className="z-30 absolute top-2 right-2"
+          aria-label="Close sidebar"
+        >
+          <X size={24} />
+        </IconButton>
+      )}
+
+      <div className="flex flex-col pt-4 py-2 px-2">
+        <SidebarOrganization logoSrc={logoSrc} isOpen={isOpen} />
+      </div>
+      <div
+        className={twMerge(
+          "flex-1 overflow-auto flex flex-col px-2 py-2 gap-2 min-h-0"
+        )}
+        data-state={isOpen ? "open" : "closed"}
+      >
+        <SidebarButton
+          icon={<PlusCircle size={24} />}
+          label="Create Audience"
+          loading={isCreateLoading}
+          disabled={isCreateLoading || !currentOrganization?._id}
+          onClick={handleCreateNewAudience}
+        />
+
+        {!isRecentLoading &&
+          recentConversations &&
+          recentConversations.length > 0 && (
+            <CollapsibleSidebarItem
+              icon={<Clock size={24} />}
+              label="Recent Conversations"
+              isOpen={isOpen}
+              open={recentConversationsOpen}
+              onOpenChange={setRecentConversationsOpen}
+            >
+              <SidebarGroup>
+                <SidebarGroupContent>
+                  {recentConversations.map((conversation) => (
+                    <SidebarGroupItem
+                      key={conversation._id}
+                      href={`/conversations/${conversation._id}/assistant`}
+                      onClick={maybeClose}
+                    >
+                      {conversation.name || "Untitled"}
+                    </SidebarGroupItem>
+                  ))}
+                </SidebarGroupContent>
+              </SidebarGroup>
+            </CollapsibleSidebarItem>
+          )}
+
+        <SidebarItem
+          href="/conversations"
+          onClick={maybeClose}
+          icon={<Clipboard size={24} />}
+          label="All conversations"
+        />
+
+        {featureFlags.audience_delivery_destination && (
+          <SidebarItem
+            href="/deliveries"
+            onClick={maybeClose}
+            icon={<PackageCheck size={24} />}
+            label="Audiences"
+          />
+        )}
+      </div>
+
+      <div
+        className={twMerge("flex flex-col pb-4 px-2 gap-2")}
+        data-state={isOpen ? "open" : "closed"}
+      >
+        {featureFlags.show_upgrade_plan === true && (
+          <SidebarItem
+            href="/upgrade-plan"
+            icon={
+              <Crown
+                size={24}
+                className="text-yellow-100"
+                fill="currentColor"
+              />
+            }
+            label="Upgrade Plan"
+          />
+        )}
+
+        <SidebarItem
+          href="/help"
+          onClick={maybeClose}
+          icon={<CircleHelp size={24} />}
+          label="Help"
+        />
+
+        <CollapsibleSidebarItem
+          icon={<Settings size={24} />}
+          label="Settings"
+          isOpen={isOpen}
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+        >
+          <SidebarGroup>
+            <SidebarGroupContent>
+              {settingsConfig
+                .filter(
+                  (setting) =>
+                    !setting.checkPermissions ||
+                    setting.checkPermissions(featureFlags)
+                )
+                .map((setting) => (
+                  <SidebarGroupItem
+                    onClick={maybeClose}
+                    key={setting.href}
+                    href={setting.href}
+                  >
+                    <span className="flex-1 truncate font-normal">
+                      {setting.title}
+                    </span>
+                  </SidebarGroupItem>
+                ))}
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </CollapsibleSidebarItem>
+
+        <SidebarItem
+          onClick={logout}
+          icon={<LogOut size={24} />}
+          label="Logout"
+        />
+      </div>
+    </aside>
+  );
+};
+
+export default Sidebar;

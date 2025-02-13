@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body, html, #root {
+  height: 100%;
+}
+
+body {
+  @apply text-neutral-100;
+  font-family: "Poppins", "Helvetica Neue", 'Franklin Gothic Medium', 'Arial Narrow', Helvetica,Arial, sans-serif;
+}
+
+.gradient-text {
+  @apply inline-block bg-gradient-to-r from-royal to-royal-light bg-clip-text pb-1 text-transparent;
+}
+
+svg text {
+  font-family: "Poppins", "Helvetica Neue", 'Franklin Gothic Medium', 'Arial Narrow', Helvetica,Arial, sans-serif;
+}
+
+@layer components {
+  .custom-scrollbar {
+    @apply scrollbar scrollbar-thumb-neutral-300 scrollbar-track-transparent scrollbar-track-rounded-md scrollbar-thumb-rounded-md;
+  }
+
+  .custom-scrollbar-2 {
+    @apply custom-scrollbar scrollbar-thumb-neutral-500 scrollbar-track-neutral-600;
+  }
+
+  .message a {
+    @apply underline;
+  }
+}
+
+/**
+ * `@property` is required for the animation to work.
+ * Without it, the angle values won’t interpolate properly.
+ *
+ * @see https://dev.to/afif/we-can-finally-animate-css-gradient-kdk
+ */
+@property --bg-angle-gradient {
+  inherits: false;
+  initial-value: 0deg;
+  syntax: "<angle>";
+}
+
+/**
+ * To animate the gradient, we set the custom property to 1 full
+ * rotation. The animation starts at the default value of `0deg`.
+ */
+@keyframes spin-2 {
+  to {
+    --bg-angle-gradient: 360deg;
+  }
+}
+
+.gradient-border {
+  animation: spin-2 2.5s infinite linear paused;
+
+  /**
+   * Using `background-origin` we can create a “border” using two gradients. And to
+   * make the gradients better-looking, we use OKLCH.
+   *
+   * @see https://developer.mozilla.org/en-US/docs/Web/CSS/background-origin
+   * @see https://evilmartians.com/chronicles/oklch-in-css-why-quit-rgb-hsl
+   */
+  background:
+    /* Background colors don’t work with `background-origin`, so use a gradient. */ linear-gradient(
+        to bottom,
+        white,
+        white
+      )
+      padding-box,
+    conic-gradient(
+        from var(--bg-angle-gradient),
+        #01bec3,
+        #2f82c4,
+        #885ace,
+        #ce4789,
+        #01bec3
+      )
+      border-box;
+
+  border: 2px solid transparent;
+}
+
+.gradient-border.running {
+  animation-play-state: running;
+}
+
+.login-image {
+  background: linear-gradient(168.17deg, rgba(255, 255, 255, 0) 3.34%, rgba(89, 0, 148, 0.8) 73.21%), url("/login-background.webp") ;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}

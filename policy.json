@@ -1,0 +1,31 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Stmt1",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:ListBucket",
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::platform-dev.predactiv.com",
+        "arn:aws:s3:::platform-stage.predactiv.com",
+        "arn:aws:s3:::platform-prod.predactiv.com",
+        "arn:aws:s3:::platform-dev.predactiv.com/*",
+        "arn:aws:s3:::platform-stage.predactiv.com/*",
+        "arn:aws:s3:::platform-prod.predactiv.com/*"
+      ]
+    },
+    {
+      "Sid": "Stmt2",
+      "Effect": "Allow",
+      "Action": ["cloudfront:CreateInvalidation"],
+      "Resource": [
+        "arn:aws:cloudfront::992173438675:distribution/E18084X9Y8H43V"
+      ]
+    }
+  ]
+}
