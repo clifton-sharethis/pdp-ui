@@ -137,7 +137,8 @@ export function OrganizationsPage() {
 
   const removeMember = useMutation({
     mutationKey: ["organization", "remove-member", currentOrganization?._id],
-    mutationFn: API.removeOrganizationMember,
+    mutationFn: (userId: string) =>
+      API.removeOrganizationMember(userId, currentOrganization!._id),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["organizations", "current"],
