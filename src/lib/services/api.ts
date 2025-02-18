@@ -117,8 +117,8 @@ export const API = {
     });
   },
 
-  async removeOrganizationMember(userId: string) {
-    return request<any>(`${baseUrl}/organizations/remove-user/${userId}`, {
+  async removeOrganizationMember(userId: string, organizationId: string) {
+    return request<any>(`${baseUrl}/organizations/remove-user/${userId}?org=${organizationId}`, {
       method: "PUT",
     });
   },
