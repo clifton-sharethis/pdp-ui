@@ -1,5 +1,3 @@
-"use client";
-
 import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { LandPlot } from "lucide-react";
