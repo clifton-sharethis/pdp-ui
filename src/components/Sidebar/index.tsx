@@ -41,7 +41,7 @@ const SidebarGroupItem = ({
     <SidebarItem
       onClick={props.onClick}
       className={twMerge(
-        "text-sm h-7 px-2 py-1.5 rounded-md font-normal min-h-0 truncate",
+        "text-sm h-7 rounded-md font-normal min-h-0 truncate",
         className
       )}
       href={href}
