@@ -171,18 +171,17 @@ const Sidebar = ({ logoSrc = "" }) => {
       onMouseLeave={handleMouseLeave}
       data-cy="sidebar"
     >
-      {isMobile && isOpen && (
-        <IconButton
-          onClick={closeSidebar}
-          className="z-30 absolute top-2 right-2"
-          aria-label="Close sidebar"
-        >
-          <X size={24} />
-        </IconButton>
-      )}
-
-      <div className="flex flex-col pt-4 py-2 px-2">
+      <div className="flex flex-row items-center pt-4 py-2 px-2">
         <SidebarOrganization logoSrc={logoSrc} isOpen={isOpen} />
+        {isMobile && isOpen && (
+          <IconButton
+            onClick={closeSidebar}
+            className=""
+            aria-label="Close sidebar"
+          >
+            <X size={24} />
+          </IconButton>
+        )}
       </div>
 
       <div
