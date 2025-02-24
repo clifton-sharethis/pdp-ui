@@ -112,7 +112,7 @@ export function AuthenticatedLayout() {
         <Sidebar logoSrc={orgData?.logo} />
         <main
           className={twMerge(
-            "flex-1 h-full overflow-auto",
+            "flex-1 h-full overflow-auto z-20",
             isDynamic && "md:pl-[60px]"
           )}
         >
