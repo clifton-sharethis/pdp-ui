@@ -1,15 +1,14 @@
 import {
-  Clipboard,
   Clock,
   Crown,
   Database,
   LandPlot,
   LogOut,
-  PackageCheck,
   PlusCircle,
   Settings,
   X,
   CircleHelp,
+  UserRoundSearch,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -185,6 +184,7 @@ const Sidebar = ({ logoSrc = "" }) => {
       <div className="flex flex-col pt-4 py-2 px-2">
         <SidebarOrganization logoSrc={logoSrc} isOpen={isOpen} />
       </div>
+
       <div
         className={twMerge(
           "flex-1 overflow-auto flex flex-col px-2 py-2 gap-2 min-h-0"
@@ -199,47 +199,63 @@ const Sidebar = ({ logoSrc = "" }) => {
           onClick={handleCreateNewAudience}
         />
 
-        {!isRecentLoading &&
-          recentConversations &&
-          recentConversations.length > 0 && (
-            <CollapsibleSidebarItem
-              icon={<Clock size={24} />}
-              label="Recent Conversations"
-              isOpen={isOpen}
-              open={recentConversationsOpen}
-              onOpenChange={setRecentConversationsOpen}
-            >
-              <SidebarGroup>
-                <SidebarGroupContent>
-                  {recentConversations.map((conversation) => (
-                    <SidebarGroupItem
-                      key={conversation._id}
-                      href={`/conversations/${conversation._id}/assistant`}
-                      onClick={maybeClose}
-                    >
-                      {conversation.name || "Untitled"}
-                    </SidebarGroupItem>
-                  ))}
-                </SidebarGroupContent>
-              </SidebarGroup>
-            </CollapsibleSidebarItem>
-          )}
-
-        <SidebarItem
-          href="/conversations"
-          onClick={maybeClose}
-          icon={<Clipboard size={24} />}
-          label="All conversations"
-        />
-
         {featureFlags.audience_delivery_destination && (
           <SidebarItem
-            href="/deliveries"
+            href="/data"
             onClick={maybeClose}
-            icon={<PackageCheck size={24} />}
-            label="Audiences"
+            icon={<Database size={24} />}
+            label="Data"
           />
         )}
+
+        <CollapsibleSidebarItem
+          icon={<UserRoundSearch size={24} />}
+          label="Audience Builder"
+          isOpen={isOpen}
+          open={recentConversationsOpen}
+          onOpenChange={setRecentConversationsOpen}
+        >
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarGroupItem onClick={handleCreateNewAudience}>
+                New Conversation
+              </SidebarGroupItem>
+              <SidebarGroupItem href="/conversations" onClick={maybeClose}>
+                All Conversations
+              </SidebarGroupItem>
+              {featureFlags.audience_delivery_destination && (
+                <SidebarGroupItem href="/deliveries" onClick={maybeClose}>
+                  Audience Delivery
+                </SidebarGroupItem>
+              )}
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          {!isRecentLoading &&
+            recentConversations &&
+            recentConversations.length > 0 && (
+              <>
+                <SidebarItem
+                  variant="subitem"
+                  icon={<Clock size={18} />}
+                  label="Recent Conversations"
+                />
+                <SidebarGroup>
+                  <SidebarGroupContent>
+                    {recentConversations.map((conversation) => (
+                      <SidebarGroupItem
+                        key={conversation._id}
+                        href={`/conversations/${conversation._id}/assistant`}
+                        onClick={maybeClose}
+                      >
+                        {conversation.name || "Untitled"}
+                      </SidebarGroupItem>
+                    ))}
+                  </SidebarGroupContent>
+                </SidebarGroup>
+              </>
+            )}
+        </CollapsibleSidebarItem>
       </div>
 
       <div
