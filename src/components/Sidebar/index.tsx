@@ -141,12 +141,12 @@ const Sidebar = ({ logoSrc = "" }) => {
 
   const sidebarClasses = {
     mobile: {
-      base: "fixed top-0 left-0 h-full z-30 w-[280px] transform transition-transform duration-200 ease-in-out",
+      base: "fixed top-0 left-0 h-full z-10 w-[280px] transform transition-transform duration-200 ease-in-out",
       open: "translate-x-0",
       closed: "-translate-x-full",
     },
     dynamic: {
-      base: "fixed top-0 left-0 h-full z-20 transition-[width] duration-200 ease-linear max-w-[300px]",
+      base: "fixed top-0 left-0 h-full z-10 transition-[width] duration-200 ease-linear max-w-[300px]",
       open: "w-[280px]",
       closed: "w-[60px]",
     },
