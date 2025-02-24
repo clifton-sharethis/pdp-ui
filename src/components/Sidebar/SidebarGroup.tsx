@@ -11,7 +11,7 @@ const SidebarGroup = forwardRef<
       ref={ref}
       data-sidebar="group"
       className={twMerge(
-        "relative flex w-full min-w-0 flex-col p-2",
+        "relative flex w-full min-w-0 flex-col px-2",
         className
       )}
       {...props}

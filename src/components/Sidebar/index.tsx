@@ -9,6 +9,7 @@ import {
   Settings,
   X,
   CircleHelp,
+  UserRoundSearch,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -199,47 +200,6 @@ const Sidebar = ({ logoSrc = "" }) => {
           onClick={handleCreateNewAudience}
         />
 
-        {!isRecentLoading &&
-          recentConversations &&
-          recentConversations.length > 0 && (
-            <CollapsibleSidebarItem
-              icon={<Clock size={24} />}
-              label="Recent Conversations"
-              isOpen={isOpen}
-              open={recentConversationsOpen}
-              onOpenChange={setRecentConversationsOpen}
-            >
-              <SidebarGroup>
-                <SidebarGroupContent>
-                  {recentConversations.map((conversation) => (
-                    <SidebarGroupItem
-                      key={conversation._id}
-                      href={`/conversations/${conversation._id}/assistant`}
-                      onClick={maybeClose}
-                    >
-                      {conversation.name || "Untitled"}
-                    </SidebarGroupItem>
-                  ))}
-                </SidebarGroupContent>
-              </SidebarGroup>
-            </CollapsibleSidebarItem>
-          )}
-
-        <SidebarItem
-          href="/conversations"
-          onClick={maybeClose}
-          label="All Conversations"
-        />
-
-        {featureFlags.audience_delivery_destination && (
-          <SidebarItem
-            href="/deliveries"
-            onClick={maybeClose}
-            icon={<PackageCheck size={24} />}
-            label="Audiences"
-          />
-        )}
-
         {featureFlags.audience_delivery_destination && (
           <SidebarItem
             href="/data"
@@ -248,6 +208,55 @@ const Sidebar = ({ logoSrc = "" }) => {
             label="Data"
           />
         )}
+
+        <CollapsibleSidebarItem
+          icon={<UserRoundSearch size={24} />}
+          label="Audience Builder"
+          isOpen={isOpen}
+          open={recentConversationsOpen}
+          onOpenChange={setRecentConversationsOpen}
+        >
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarGroupItem onClick={handleCreateNewAudience}>
+                New Conversation
+              </SidebarGroupItem>
+              <SidebarGroupItem href="/conversations" onClick={maybeClose}>
+                All Conversations
+              </SidebarGroupItem>
+              {featureFlags.audience_delivery_destination && (
+                <SidebarGroupItem href="/deliveries" onClick={maybeClose}>
+                  Audience Delivery
+                </SidebarGroupItem>
+              )}
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          {!isRecentLoading &&
+            recentConversations &&
+            recentConversations.length > 0 && (
+              <>
+                <SidebarItem
+                  variant="subitem"
+                  icon={<Clock size={18} />}
+                  label="Recent Conversations"
+                />
+                <SidebarGroup>
+                  <SidebarGroupContent>
+                    {recentConversations.map((conversation) => (
+                      <SidebarGroupItem
+                        key={conversation._id}
+                        href={`/conversations/${conversation._id}/assistant`}
+                        onClick={maybeClose}
+                      >
+                        {conversation.name || "Untitled"}
+                      </SidebarGroupItem>
+                    ))}
+                  </SidebarGroupContent>
+                </SidebarGroup>
+              </>
+            )}
+        </CollapsibleSidebarItem>
       </div>
 
       <div
