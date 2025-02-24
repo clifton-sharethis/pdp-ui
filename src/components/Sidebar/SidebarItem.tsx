@@ -65,7 +65,7 @@ const SidebarItem = forwardRef<
 
     const getClasses = (selected: boolean) =>
       twMerge(
-        "text-sm flex items-center p-2 rounded-md w-full h-10 min-h-[2.5rem]",
+        "text-sm flex items-center px-2 py-1.5 rounded-md w-full",
         "text-left justify-start",
         "overflow-hidden whitespace-nowrap outline-none",
         "data-[state=closed]:justify-center",

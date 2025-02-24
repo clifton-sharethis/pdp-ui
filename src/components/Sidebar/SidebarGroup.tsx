@@ -49,7 +49,7 @@ const SidebarGroupContent = forwardRef<
     ref={ref}
     data-sidebar="group-content"
     className={twMerge(
-      "w-full text-sm mx-2.5 flex min-w-0 translate-x-px flex-col gap-0 border-l border-neutral-400 px-2.5 py-0.5",
+      "w-full text-sm mx-2.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-neutral-400 px-2.5 py-0.5",
       "group-data-[collapsible=icon]:hidden",
       className
     )}
