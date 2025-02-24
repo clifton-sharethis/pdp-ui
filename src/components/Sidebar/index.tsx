@@ -141,12 +141,12 @@ const Sidebar = ({ logoSrc = "" }) => {
 
   const sidebarClasses = {
     mobile: {
-      base: "fixed top-0 left-0 h-full z-10 w-[280px] transform transition-transform duration-200 ease-in-out",
+      base: "fixed top-0 left-0 h-full z-20 w-[280px] transform transition-transform duration-200 ease-in-out",
       open: "translate-x-0",
       closed: "-translate-x-full",
     },
     dynamic: {
-      base: "fixed top-0 left-0 h-full z-10 transition-[width] duration-200 ease-linear max-w-[300px]",
+      base: "fixed top-0 left-0 h-full z-20 transition-[width] duration-200 ease-linear max-w-[300px]",
       open: "w-[280px]",
       closed: "w-[60px]",
     },
@@ -171,7 +171,7 @@ const Sidebar = ({ logoSrc = "" }) => {
       onMouseLeave={handleMouseLeave}
       data-cy="sidebar"
     >
-      <div className="flex flex-row items-center pt-4 py-2 px-2">
+      <div className="flex flex-row items-center pt-4 py-2 px-2 w-full min-w-0">
         <SidebarOrganization logoSrc={logoSrc} isOpen={isOpen} />
         {isMobile && isOpen && (
           <IconButton
