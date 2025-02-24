@@ -22,6 +22,7 @@ import { AudienceDelivery } from "./pages/authenticated/conversation/audience-de
 import { CustomInsights } from "./pages/authenticated/conversation/custom-insights";
 import { ConversationLayout } from "./pages/authenticated/conversation/layout";
 import { Conversations } from "./pages/authenticated/Conversations";
+import { DataPage } from "./pages/authenticated/DataPage";
 import { DataSources } from "./pages/authenticated/DataSources";
 import { Deliveries } from "./pages/authenticated/Deliveries";
 import { Destinations } from "./pages/authenticated/Destinations";
@@ -366,6 +367,18 @@ function App() {
                       <Route
                         path="/audience"
                         element={<Navigate to="/deliveries" replace />}
+                      />
+
+                      <Route
+                        path="/data"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>Predactiv Data Platform - Data</title>
+                            </Helmet>
+                            <DataPage />
+                          </>
+                        }
                       />
                     </Route>
 

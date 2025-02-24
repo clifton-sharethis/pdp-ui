@@ -1,5 +1,4 @@
 import {
-  Clipboard,
   Clock,
   Crown,
   Database,
@@ -185,6 +184,7 @@ const Sidebar = ({ logoSrc = "" }) => {
       <div className="flex flex-col pt-4 py-2 px-2">
         <SidebarOrganization logoSrc={logoSrc} isOpen={isOpen} />
       </div>
+
       <div
         className={twMerge(
           "flex-1 overflow-auto flex flex-col px-2 py-2 gap-2 min-h-0"
@@ -228,8 +228,7 @@ const Sidebar = ({ logoSrc = "" }) => {
         <SidebarItem
           href="/conversations"
           onClick={maybeClose}
-          icon={<Clipboard size={24} />}
-          label="All conversations"
+          label="All Conversations"
         />
 
         {featureFlags.audience_delivery_destination && (
@@ -238,6 +237,15 @@ const Sidebar = ({ logoSrc = "" }) => {
             onClick={maybeClose}
             icon={<PackageCheck size={24} />}
             label="Audiences"
+          />
+        )}
+
+        {featureFlags.audience_delivery_destination && (
+          <SidebarItem
+            href="/data"
+            onClick={maybeClose}
+            icon={<Database size={24} />}
+            label="Data"
           />
         )}
       </div>
