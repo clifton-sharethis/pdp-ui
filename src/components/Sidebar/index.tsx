@@ -41,7 +41,7 @@ const SidebarGroupItem = ({
     <SidebarItem
       onClick={props.onClick}
       className={twMerge(
-        "text-sm h-7 px-2 py-1.5 rounded-md font-normal min-h-0 truncate",
+        "text-sm h-7 rounded-md font-normal min-h-0 truncate",
         className
       )}
       href={href}
@@ -141,7 +141,7 @@ const Sidebar = ({ logoSrc = "" }) => {
 
   const sidebarClasses = {
     mobile: {
-      base: "fixed top-0 left-0 h-full z-30 w-[280px] transform transition-transform duration-200 ease-in-out",
+      base: "fixed top-0 left-0 h-full z-20 w-[280px] transform transition-transform duration-200 ease-in-out",
       open: "translate-x-0",
       closed: "-translate-x-full",
     },
@@ -171,18 +171,17 @@ const Sidebar = ({ logoSrc = "" }) => {
       onMouseLeave={handleMouseLeave}
       data-cy="sidebar"
     >
-      {isMobile && isOpen && (
-        <IconButton
-          onClick={closeSidebar}
-          className="z-30 absolute top-2 right-2"
-          aria-label="Close sidebar"
-        >
-          <X size={24} />
-        </IconButton>
-      )}
-
-      <div className="flex flex-col pt-4 py-2 px-2">
+      <div className="flex flex-row items-center pt-4 py-2 px-2 w-full min-w-0">
         <SidebarOrganization logoSrc={logoSrc} isOpen={isOpen} />
+        {isMobile && isOpen && (
+          <IconButton
+            onClick={closeSidebar}
+            className=""
+            aria-label="Close sidebar"
+          >
+            <X size={24} />
+          </IconButton>
+        )}
       </div>
 
       <div

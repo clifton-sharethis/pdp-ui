@@ -15,7 +15,7 @@ const ConfirmDialog: React.FC<{
       <Dialog
         open={open}
         onClose={onClose}
-        className="fixed inset-0 z-10 overflow-y-auto"
+        className="fixed inset-0 z-50 overflow-y-auto"
         data-cy="confirm-dialog"
       >
         <div className="flex items-center justify-center min-h-screen">
