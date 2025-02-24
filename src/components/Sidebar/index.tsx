@@ -4,7 +4,6 @@ import {
   Database,
   LandPlot,
   LogOut,
-  PackageCheck,
   PlusCircle,
   Settings,
   X,
