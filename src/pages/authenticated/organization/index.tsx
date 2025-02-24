@@ -93,8 +93,10 @@ export function OrganizationsPage() {
       setUser(data);
       setActiveTab(TABS[0]);
 
-      const newOrgId = data.currentOrganization?._id
-      const newOrgName = organizations.data?.find((org) => org._id === newOrgId)?.name // organizations endpoint is the source of truth regarding name
+      const newOrgId = data.currentOrganization?._id;
+      const newOrgName = organizations.data?.find(
+        (org) => org._id === newOrgId
+      )?.name; // organizations endpoint is the source of truth regarding name
 
       toast.success(`Current organization switched to`, {
         description: newOrgName || newOrgId,
@@ -268,6 +270,8 @@ export function OrganizationsPage() {
     {
       label: "Team member",
       key: "name",
+      headClassName: "w-full",
+      cellClassName: "w-full",
     },
     {
       label: "Email",
@@ -308,6 +312,8 @@ export function OrganizationsPage() {
     {
       label: "Email",
       key: "invitedUser",
+      headClassName: "w-full",
+      cellClassName: "w-full",
     },
     {
       label: "Role",
