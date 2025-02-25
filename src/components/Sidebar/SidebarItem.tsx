@@ -37,7 +37,7 @@ const SidebarItem = forwardRef<
           <span
             className={twMerge(
               "flex-shrink-0 w-6 h-6 flex items-center justify-center transition-[margin] duration-200 ease-linear",
-              isOpen ? "mr-2" : "mx-0.5"
+              isOpen ? "ml-0.5 mr-2" : "mx-0.5"
             )}
           >
             {icon}

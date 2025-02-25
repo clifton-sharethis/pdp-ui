@@ -171,7 +171,7 @@ const Sidebar = ({ logoSrc = "" }) => {
       onMouseLeave={handleMouseLeave}
       data-cy="sidebar"
     >
-      <div className="flex flex-row items-center pt-4 py-2 px-2 w-full min-w-0">
+      <div className="flex flex-row items-center pt-4 p-2 w-full min-w-0">
         <SidebarOrganization logoSrc={logoSrc} isOpen={isOpen} />
         {isMobile && isOpen && (
           <IconButton
