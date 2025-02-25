@@ -98,27 +98,45 @@ export default function SimpleTable({
                 {column.sortable &&
                   (sortedBy?.key === column.key ? (
                     sortedBy.direction === "asc" ? (
-                      <SimpleTableButton
-                        data-testid={`sort-button-${column.key}-asc`}
-                        className="bg-neutral-500"
-                        variant="ghost"
-                        size="icon"
-                        disabled={loading}
-                        onClick={() =>
-                          onSortedByChange?.({
-                            key: column.key,
-                            direction: "desc",
-                          })
-                        }
-                      >
-                        <ArrowDownNarrowWide size={14} />
-                      </SimpleTableButton>
+                      <SimpleTooltip value="Sort descending">
+                        <SimpleTableButton
+                          data-testid={`sort-button-${column.key}-asc`}
+                          className="bg-neutral-500"
+                          variant="ghost"
+                          disabled={loading}
+                          onClick={() =>
+                            onSortedByChange?.({
+                              key: column.key,
+                              direction: "desc",
+                            })
+                          }
+                        >
+                          <ArrowDownNarrowWide size={14} />
+                        </SimpleTableButton>
+                      </SimpleTooltip>
                     ) : (
+                      <SimpleTooltip value="Sort ascending">
+                        <SimpleTableButton
+                          data-testid={`sort-button-${column.key}-desc`}
+                          className="bg-neutral-500"
+                          variant="ghost"
+                          disabled={loading}
+                          onClick={() =>
+                            onSortedByChange?.({
+                              key: column.key,
+                              direction: "asc",
+                            })
+                          }
+                        >
+                          <ArrowUpNarrowWide size={14} />
+                        </SimpleTableButton>
+                      </SimpleTooltip>
+                    )
+                  ) : (
+                    <SimpleTooltip value="Sort ascending">
                       <SimpleTableButton
-                        data-testid={`sort-button-${column.key}-desc`}
-                        className="bg-neutral-500"
+                        data-testid={`sort-button-${column.key}`}
                         variant="ghost"
-                        size="icon"
                         disabled={loading}
                         onClick={() =>
                           onSortedByChange?.({
@@ -127,24 +145,9 @@ export default function SimpleTable({
                           })
                         }
                       >
-                        <ArrowUpNarrowWide size={14} />
+                        <ArrowDownUp size={14} />
                       </SimpleTableButton>
-                    )
-                  ) : (
-                    <SimpleTableButton
-                      data-testid={`sort-button-${column.key}`}
-                      variant="ghost"
-                      size="icon"
-                      disabled={loading}
-                      onClick={() =>
-                        onSortedByChange?.({
-                          key: column.key,
-                          direction: "asc",
-                        })
-                      }
-                    >
-                      <ArrowDownUp size={14} />
-                    </SimpleTableButton>
+                    </SimpleTooltip>
                   ))}
               </div>
             </TableHead>
@@ -206,36 +209,35 @@ export default function SimpleTable({
                 );
               })}
               {actions && (
-                <TableCell className="flex gap-2">
-                  {actions.map((action, index) => {
-                    if (loading)
-                      return <Skeleton key={index} className="w-8 h-8" />;
+                <TableCell>
+                  <div className="flex gap-2">
+                    {actions.map((action, index) => {
+                      if (loading)
+                        return <Skeleton key={index} className="w-8 h-8" />;
 
-                    if (action.hidden?.(row)) return null;
+                      if (action.hidden?.(row)) return null;
 
-                    const button = (
-                      <SimpleTableButton
-                        key={index}
-                        data-testid={`action-button-${action.id}`}
-                        className="w-8 h-8 p-1.5"
-                        variant="outline"
-                        size="icon"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onActionTrigger?.(action.id, row);
-                        }}
-                      >
-                        {action.icon}
-                      </SimpleTableButton>
-                    );
-                    return action.tooltip ? (
-                      <SimpleTooltip key={index} value={action.tooltip}>
-                        {button}
-                      </SimpleTooltip>
-                    ) : (
-                      button
-                    );
-                  })}
+                      const button = (
+                        <SimpleTableButton
+                          key={index}
+                          data-testid={`action-button-${action.id}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onActionTrigger?.(action.id, row);
+                          }}
+                        >
+                          {action.icon}
+                        </SimpleTableButton>
+                      );
+                      return action.tooltip ? (
+                        <SimpleTooltip key={index} value={action.tooltip}>
+                          {button}
+                        </SimpleTooltip>
+                      ) : (
+                        button
+                      );
+                    })}
+                  </div>
                 </TableCell>
               )}
             </TableRow>

@@ -13,15 +13,20 @@ import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, { SortBy } from "@/components/SimpleTable";
 import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
 import { API } from "@/lib/services/api";
+import { truncateArray } from "@/lib/utils/truncateArray";
 import { useUserStore } from "@/stores/use-user-store";
 
 dayjs.extend(RelativeTime);
+
+type Tag = { label: string; value: string } | string;
 
 const columns = [
   {
     key: "name",
     label: "Name",
     sortable: true,
+    headClassName: "w-full",
+    cellClassName: "w-full",
   },
   {
     key: "status",
@@ -60,6 +65,8 @@ const columns = [
   {
     key: "apa",
     label: "Tags",
+    headClassName: "w-48",
+    cellClassName: "w-48",
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     render: (apa: any) => {
       const tags = apa.tags;
@@ -67,16 +74,21 @@ const columns = [
         return null;
       }
 
+      const truncatedTags = truncateArray<Tag>(tags, 3);
+
       return (
-        <div className="flex flex-wrap gap-1">
-          {tags.map((tag: { label: string; value: string } | string) => (
+        <div className="flex flex-wrap gap-1 w-48">
+          {truncatedTags.items.map((tag) => (
             <Badge
               key={typeof tag === "string" ? tag : tag.value}
-              className="bg-neutral-600 text-neutral-100 rounded-md p-1.5 text-xs font-normal whitespace-nowrap"
+              variant="gray"
             >
               {typeof tag === "string" ? tag : tag.label || tag.value}
             </Badge>
           ))}
+          {truncatedTags.remaining !== null && (
+            <Badge variant="gray">+{truncatedTags.remaining} more</Badge>
+          )}
         </div>
       );
     },
