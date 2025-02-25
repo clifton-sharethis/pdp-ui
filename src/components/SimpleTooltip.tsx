@@ -31,8 +31,11 @@ export default function SimpleTooltip({
   return (
     <TooltipProvider delayDuration={delayDuration}>
       <Tooltip>
-        <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent side={side} className={cn("bg-white", className)}>
+        <TooltipTrigger>{children}</TooltipTrigger>
+        <TooltipContent
+          side={side}
+          className={cn("bg-white font-medium", className)}
+        >
           <p>{value}</p>
         </TooltipContent>
       </Tooltip>
