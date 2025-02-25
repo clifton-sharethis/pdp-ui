@@ -171,7 +171,7 @@ const Sidebar = ({ logoSrc = "" }) => {
       onMouseLeave={handleMouseLeave}
       data-cy="sidebar"
     >
-      <div className="flex flex-row items-center pt-4 p-2 w-full min-w-0">
+      <div className="flex flex-row items-center pt-4 p-2 w-full min-w-0 overflow-hidden">
         <SidebarOrganization logoSrc={logoSrc} isOpen={isOpen} />
         {isMobile && isOpen && (
           <IconButton
@@ -186,7 +186,7 @@ const Sidebar = ({ logoSrc = "" }) => {
 
       <div
         className={twMerge(
-          "flex-1 overflow-auto flex flex-col px-2 py-2 gap-2 min-h-0"
+          "flex-1 overflow-y-auto overflow-x-hidden flex flex-col px-2 py-2 gap-2 min-h-0"
         )}
         data-state={isOpen ? "open" : "closed"}
       >
@@ -200,6 +200,7 @@ const Sidebar = ({ logoSrc = "" }) => {
 
         {featureFlags.audience_delivery_destination && (
           <SidebarItem
+            className="min-h-fit"
             href="/data"
             onClick={maybeClose}
             icon={<Database size={24} />}
