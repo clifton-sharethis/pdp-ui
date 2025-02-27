@@ -21,7 +21,7 @@ import {
   TableRow,
 } from "./Table";
 
-interface Column {
+export interface Column {
   key: string;
   sortable?: boolean;
   label?: string;
