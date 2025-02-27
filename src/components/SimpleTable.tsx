@@ -77,6 +77,10 @@ export default function SimpleTable({
   onActionTrigger,
   onRowClick,
 }: SimpleTableProps) {
+  const noValueRender = () => (
+    <span className="text-sm text-neutral-300 italic">—</span>
+  );
+
   return (
     <Table className={className} data-testid="simple-table">
       <TableHeader
@@ -196,6 +200,7 @@ export default function SimpleTable({
                 const renderFn =
                   column.render || ((_value, formatted) => formatted);
                 const columnValue = get(row, column.key);
+
                 return (
                   <TableCell
                     key={column.key}
@@ -204,7 +209,11 @@ export default function SimpleTable({
                       column.cellClassName
                     )}
                   >
-                    {renderFn(columnValue, formatFn(columnValue), row)}
+                    {!!columnValue || columnValue?.length ? (
+                      renderFn(columnValue, formatFn(columnValue), row)
+                    ) : (
+                      <>{noValueRender()}</>
+                    )}
                   </TableCell>
                 );
               })}
