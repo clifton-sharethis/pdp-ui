@@ -32,16 +32,15 @@ const SidebarItem = forwardRef<
     );
 
     const content = (
-      <div className="flex items-center w-full">
+      <div className="flex items-center w-full gap-2">
         {icon && (
-          <span
+          <div
             className={twMerge(
-              "flex-shrink-0 w-6 h-6 flex items-center justify-center transition-[margin] duration-200 ease-linear",
-              isOpen ? "ml-0.5 mr-2" : "mx-0.5"
+              "flex-shrink-0 w-6 h-6 flex items-center justify-center transition-[margin] duration-200 ease-linear"
             )}
           >
             {icon}
-          </span>
+          </div>
         )}
         <AnimatePresence initial={false}>
           {(children || (isOpen && label)) && (

@@ -9,7 +9,7 @@ import {
 import SidebarItem from "./SidebarItem";
 
 interface CollapsibleSidebarItemProps {
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   label: string;
   isOpen?: boolean;
   children?: React.ReactNode;
@@ -27,20 +27,23 @@ const CollapsibleSidebarItem = ({
   onOpenChange,
   onClick,
 }: CollapsibleSidebarItemProps) => {
+  const chevron = (
+    <motion.span
+      className="flex-shrink-0"
+      animate={{ rotate: open ? 180 : 0 }}
+      transition={{ duration: 0.2, ease: "easeInOut" }}
+    >
+      <ChevronDown size={20} />
+    </motion.span>
+  );
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
       <CollapsibleTrigger asChild>
-        <SidebarItem onClick={onClick} icon={icon}>
+        <SidebarItem onClick={onClick} icon={!icon ? chevron : icon}>
           {isOpen && (
             <div className="flex items-center w-full">
               <span className="flex-1 truncate">{label}</span>
-              <motion.span
-                className="flex-shrink-0 ml-2"
-                animate={{ rotate: open ? 180 : 0 }}
-                transition={{ duration: 0.2, ease: "easeInOut" }}
-              >
-                <ChevronDown size={20} />
-              </motion.span>
+              {icon ? chevron : null}
             </div>
           )}
         </SidebarItem>
