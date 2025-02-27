@@ -57,7 +57,7 @@ const StorageItem = ({
           </span>
         ) : (
           <span>
-            {bytesFormatted} <span className="font-normal">| {type}</span>
+            {bytesFormatted} <span className="font-normal">{type}</span>
           </span>
         )}
       </div>
