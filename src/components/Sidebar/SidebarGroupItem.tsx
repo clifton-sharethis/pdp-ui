@@ -11,10 +11,7 @@ export const SidebarGroupItem = ({
   return (
     <SidebarItem
       onClick={props.onClick}
-      className={twMerge(
-        "text-sm px-2 py-1.5 rounded-md font-normal h-10",
-        className
-      )}
+      className={twMerge("text-sm rounded-md font-normal", className)}
       href={href}
       {...props}
     >
