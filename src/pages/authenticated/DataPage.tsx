@@ -16,7 +16,7 @@ import { SidebarGroupItem } from "@/components/Sidebar/SidebarGroupItem";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, { Column, SortBy } from "@/components/SimpleTable";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
-import useInMemoryCrudQuery from "@/hooks/useInMemoryCrudQuery";
+import useCrudQuery from "@/hooks/useCrudQuery";
 
 export const ROWS_PER_PAGE = 10;
 
@@ -29,7 +29,7 @@ const columns: Column[] = [
     cellClassName: "w-full",
   },
   {
-    key: "id",
+    key: "_id",
     label: "ID",
     sortable: true,
   },
@@ -86,50 +86,16 @@ const columns: Column[] = [
 ];
 
 interface Dataset extends Record<string, unknown> {
+  _id: string;
   name: string;
-  id: string;
-  size: number;
   category: string;
+  size?: number;
   createdBy: {
     email: string;
   };
   createdAt: string;
+  updatedAt: string;
 }
-
-const datasets: Dataset[] = [
-  {
-    name: "Dataset 1",
-    id: "1",
-    size: 100,
-    category: "Category 1",
-    createdBy: { email: "john.doe@example.com" },
-    createdAt: "2024-01-01",
-  },
-  {
-    name: "Dataset 2",
-    id: "2",
-    size: 200 * 1000,
-    category: "Category 2",
-    createdBy: { email: "jane.doe@example.com" },
-    createdAt: "2024-01-02",
-  },
-  {
-    name: "Dataset 3",
-    id: "3",
-    size: 300 * 1000 * 1000,
-    category: "Category 3",
-    createdBy: { email: "john.smith@example.com" },
-    createdAt: "2024-01-03",
-  },
-  {
-    name: "Dataset 4",
-    id: "4",
-    size: 400 * 1000 * 1000 * 1000,
-    category: "Category 4",
-    createdBy: { email: "john.smith@example.com" },
-    createdAt: "2024-01-04",
-  },
-];
 
 export function DataPage() {
   const {
@@ -138,17 +104,13 @@ export function DataPage() {
     setSortBy,
     page,
     setPage,
-  } = useInMemoryCrudQuery<Dataset>(
-    datasets,
-    {
-      sortBy: {
-        key: "createdAt",
-        direction: "asc",
-      },
-      fields: columns.map((col) => decamelize(col.key)),
+  } = useCrudQuery<Dataset>("datasets", {
+    sortBy: {
+      key: "createdAt",
+      direction: "asc",
     },
-    { queryKey: ["my-data", "table"] }
-  );
+    fields: columns.map((col) => decamelize(col.key)),
+  });
 
   const totalPages = datasetsQuery.data?.numPages || 1;
 
@@ -181,18 +143,7 @@ export function DataPage() {
             <SidebarGroup>
               <SidebarGroupContent>
                 {datasetsQuery.data?.items.map((item) => (
-                  <SidebarGroupItem key={item.id} onClick={() => {}}>
-                    {item.name}
-                  </SidebarGroupItem>
-                ))}
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </CollapsibleSidebarItem>
-          <CollapsibleSidebarItem label="Subscribed Data" open={false}>
-            <SidebarGroup>
-              <SidebarGroupContent>
-                {datasetsQuery.data?.items.map((item) => (
-                  <SidebarGroupItem key={item.id} onClick={() => {}}>
+                  <SidebarGroupItem key={item._id}>
                     {item.name}
                   </SidebarGroupItem>
                 ))}
