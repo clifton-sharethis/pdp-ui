@@ -1,18 +1,28 @@
 import dayjs from "dayjs";
 import { decamelize } from "humps";
-import { Database, FileDigit, User } from "lucide-react";
+import { Database, Ellipsis, FileDigit, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
+import { useState } from "react";
 
 import { Badge } from "@/components/Badge";
+import {
+  ClickCard,
+  ClickCardContent,
+  ClickCardTrigger,
+} from "@/components/ClickCard";
 import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
 import ListViewPageLayout from "@/components/ListViewPageLayout";
+import { Button } from "@/components/ShadcnButton";
 import CollapsibleSidebarItem from "@/components/Sidebar/CollapsibleSidebarItem";
 import {
   SidebarGroup,
   SidebarGroupContent,
 } from "@/components/Sidebar/SidebarGroup";
 import { SidebarGroupItem } from "@/components/Sidebar/SidebarGroupItem";
+import SidebarItem, {
+  SidebarItemProps,
+} from "@/components/Sidebar/SidebarItem";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, { Column, SortBy } from "@/components/SimpleTable";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
@@ -112,6 +122,10 @@ export function DataPage() {
     fields: columns.map((col) => decamelize(col.key)),
   });
 
+  const [datasetPopoverOpenId, setDatasetPopoverOpenId] = useState<
+    string | null
+  >(null);
+
   const totalPages = datasetsQuery.data?.numPages || 1;
 
   function handleSortByChange(sortBy: SortBy) {
@@ -140,12 +154,70 @@ export function DataPage() {
       <div className="flex flex-row gap-0 h-full [&>*]:px-4 [&>*]:py-6">
         <aside className="min-w-[250px] border-r h-full !px-2 flex flex-col gap-2">
           <CollapsibleSidebarItem label="My Data" open>
-            <SidebarGroup>
+            <SidebarGroup className="pr-0">
               <SidebarGroupContent>
-                {datasetsQuery.data?.items.map((item) => (
-                  <SidebarGroupItem key={item._id}>
-                    {item.name}
-                  </SidebarGroupItem>
+                {datasetsQuery.data?.items.map((item: Dataset) => (
+                  <div className="flex flex-row items-center gap-0 relative">
+                    <SidebarGroupItem
+                      key={item._id}
+                      className="flex flex-row items-center justify-between flex-1 h-10"
+                      href={`/datasets/${item._id}`}
+                    >
+                      {item.name}
+                    </SidebarGroupItem>
+                    <ClickCard
+                      open={item._id === datasetPopoverOpenId}
+                      onOpenChange={(open) => {
+                        if (open) {
+                          setDatasetPopoverOpenId(item._id);
+                        } else {
+                          setDatasetPopoverOpenId(null);
+                        }
+                      }}
+                    >
+                      <ClickCardTrigger asChild>
+                        <Button
+                          className="absolute right-0 top-0 rounded-md"
+                          variant="ghost"
+                          size="icon"
+                        >
+                          <Ellipsis size={16} />
+                        </Button>
+                      </ClickCardTrigger>
+                      <ClickCardContent
+                        side={"right"}
+                        align={"start"}
+                        sideOffset={12}
+                        ghostOffset={16}
+                        className="w-[280px]"
+                      >
+                        <PopoverMenuItem
+                          onClick={() => {
+                            setDatasetPopoverOpenId(null);
+                            alert("Clone");
+                          }}
+                        >
+                          Clone
+                        </PopoverMenuItem>
+                        <PopoverMenuItem
+                          onClick={() => {
+                            setDatasetPopoverOpenId(null);
+                            alert("archive");
+                          }}
+                        >
+                          Archive
+                        </PopoverMenuItem>
+                        <PopoverMenuItem
+                          onClick={() => {
+                            setDatasetPopoverOpenId(null);
+                            alert("delete");
+                          }}
+                        >
+                          Delete
+                        </PopoverMenuItem>
+                      </ClickCardContent>
+                    </ClickCard>
+                  </div>
                 ))}
               </SidebarGroupContent>
             </SidebarGroup>
@@ -187,6 +259,7 @@ export function DataPage() {
     </ListViewPageLayout>
   );
 }
+
 function DataPageHeader() {
   return (
     <div className="flex flex-row items-center justify-between gap-4 w-full">
@@ -196,5 +269,16 @@ function DataPageHeader() {
       </h2>
       <Input className="w-60" placeholder="Search..." />
     </div>
+  );
+}
+
+function PopoverMenuItem({ children, ...props }: SidebarItemProps) {
+  return (
+    <SidebarItem
+      className="text-sm rounded-md font-normal min-h-0 truncate"
+      {...props}
+    >
+      {children}
+    </SidebarItem>
   );
 }
