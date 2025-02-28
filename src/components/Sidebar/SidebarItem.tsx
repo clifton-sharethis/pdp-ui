@@ -13,7 +13,7 @@ interface SidebarItemProps {
   icon?: React.ReactNode;
   label?: string;
   href?: string;
-  onClick?: () => void;
+  onClick?: React.MouseEventHandler<HTMLButtonElement | HTMLAnchorElement>;
 }
 
 const SidebarItem = forwardRef<
