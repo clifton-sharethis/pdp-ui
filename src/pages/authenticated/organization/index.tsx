@@ -15,6 +15,7 @@ import Navbar from "@/components/Navbar";
 import Select from "@/components/Select";
 import SelectSwitch, { SelectSwitchOption } from "@/components/SelectSwitch";
 import SimpleTable from "@/components/SimpleTable";
+import { SimpleTabs } from "@/components/SimpleTabs";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
@@ -30,12 +31,11 @@ import { useUserStore } from "@/stores/use-user-store";
 
 import InviteOrganizationMemberModal from "./InviteOrganizationMemberModal";
 import {
-  OrganizationMemberStatusTabs,
-  TABS,
-  TAB_ACTIVE_MEMBERS,
-  TAB_PENDING_INVITATION,
+  ACTIVE_MEMBERS,
+  PENDING_INVITATION,
   TabItem,
-} from "./OrganizationMemberStatusTabs";
+  TABS,
+} from "./OrganizationMembersStatusTabs.config";
 import OrganizationNameEditor from "./OrganizationNameEditor";
 
 export function OrganizationsPage() {
@@ -47,7 +47,7 @@ export function OrganizationsPage() {
     currentOrganization: userCurrentOrg,
   } = useUserStore();
   const [inviteMemberModalOpen, setInviteMemberModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabItem>(TABS[0]);
+  const [activeTab, setActiveTab] = useState<TabItem>(ACTIVE_MEMBERS);
   const [isUploadImageOpen, setIsUploadImageOpen] = useState(false);
 
   const organizations = useQuery({
@@ -91,7 +91,7 @@ export function OrganizationsPage() {
       ]);
 
       setUser(data);
-      setActiveTab(TABS[0]);
+      setActiveTab(ACTIVE_MEMBERS);
 
       const newOrgId = data.currentOrganization?._id;
       const newOrgName = organizations.data?.find(
@@ -420,15 +420,16 @@ export function OrganizationsPage() {
             </div>
           </div>
 
-          <OrganizationMemberStatusTabs
-            hidden={!isAdmin ? TAB_PENDING_INVITATION : undefined}
+          <SimpleTabs<TabItem>
+            options={[...TABS]}
+            hidden={!isAdmin ? [PENDING_INVITATION] : undefined}
             active={activeTab}
             onClick={setActiveTab}
           />
 
           {/* ACTIVE MEMBERS */}
           <div className="w-full overflow-auto">
-            {activeTab === TAB_ACTIVE_MEMBERS && (
+            {activeTab === ACTIVE_MEMBERS && (
               <SimpleTable
                 columns={memberColumns}
                 data={members.data?.users || []}
@@ -445,7 +446,7 @@ export function OrganizationsPage() {
             )}
 
             {/* PENDING INVITATIONS */}
-            {activeTab === TAB_PENDING_INVITATION && (
+            {activeTab === PENDING_INVITATION && (
               <SimpleTable
                 columns={pendingInvitationsColumns}
                 actions={pendingInvitationsActions}
