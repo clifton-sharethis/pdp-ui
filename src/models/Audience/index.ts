@@ -33,6 +33,11 @@ export const AudienceSchema = z
       .optional(),
     smart_definition: z.boolean().optional(),
     suggested_keywords: z.array(z.string()).optional(),
+    apa: z
+      .object({
+        conversationId: z.string(),
+      })
+      .optional(),
   })
   .passthrough();
 
