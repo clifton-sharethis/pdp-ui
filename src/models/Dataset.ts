@@ -25,6 +25,13 @@ export const DatasetSchema = z.object({
       }),
     })
   ),
+  roles: z.array(
+    z.object({
+      role: z.enum(["admin", "editor", "viewer"]),
+      name: z.string(),
+      email: z.string(),
+    })
+  ),
   storageLocation: z.string(),
   accessKey: z.string(),
   secretKey: z.string(),

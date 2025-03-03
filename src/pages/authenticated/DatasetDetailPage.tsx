@@ -41,6 +41,7 @@ const emptyDataset: Dataset = {
   },
   createdAt: "",
   updatedAt: "",
+  roles: [],
 };
 
 const DatasetDetailPage: React.FC = () => {
@@ -272,110 +273,147 @@ const DatasetDetailPage: React.FC = () => {
               </div>
             )}
             {activeTab === TAB_HISTORY && (
-              <div>
-                <SimpleTable<Dataset["history"][number]>
-                  columns={[
-                    {
-                      key: "timestamp",
-                      label: "Timestamp",
+              <SimpleTable<Dataset["history"][number]>
+                columns={[
+                  {
+                    key: "timestamp",
+                    label: "Timestamp",
+                  },
+                  {
+                    key: "status",
+                    label: "Status",
+                    render: (value: unknown) => (
+                      <Badge variant={value as BadgeProps["variant"]}>
+                        {String(value)}
+                      </Badge>
+                    ),
+                  },
+                  {
+                    key: "size",
+                    label: "Size",
+                  },
+                  {
+                    key: "dataType",
+                    label: "Data Type",
+                  },
+                  {
+                    key: "uploadTime",
+                    label: "Upload Time",
+                    headClassName: "whitespace-nowrap w-[150px]",
+                    cellClassName: "w-[150px]",
+                    sortable: true,
+                    render: (value) => (
+                      <StyledDateFromNow value={dayjs(`${value}`).toDate()} />
+                    ),
+                  },
+                  {
+                    key: "updatedBy.email",
+                    label: "Updated By",
+                    sortable: true,
+                    render: (_value, email: unknown) => {
+                      return (
+                        <div className="flex flex-row items-center gap-2">
+                          <User size={16} />
+                          <div>{`${email}`}</div>
+                        </div>
+                      );
                     },
-                    {
-                      key: "status",
-                      label: "Status",
-                      render: (value: unknown) => (
-                        <Badge variant={value as BadgeProps["variant"]}>
-                          {String(value)}
-                        </Badge>
-                      ),
+                  },
+                ]}
+                data={[
+                  {
+                    timestamp: "2024-01-15 10:30:45",
+                    status: "submitted",
+                    size: "2.5 GB",
+                    dataType: "CSV",
+                    uploadTime: "2024-01-15 10:25:30",
+                    updatedBy: {
+                      email: "john.smith@example.com",
                     },
-                    {
-                      key: "size",
-                      label: "Size",
+                  },
+                  {
+                    timestamp: "2024-01-14 15:20:10",
+                    status: "processing",
+                    size: "1.8 GB",
+                    dataType: "JSON",
+                    uploadTime: "2024-01-14 15:15:00",
+                    updatedBy: {
+                      email: "alice.johnson@example.com",
                     },
-                    {
-                      key: "dataType",
-                      label: "Data Type",
+                  },
+                  {
+                    timestamp: "2024-01-13 09:45:22",
+                    status: "processed",
+                    size: "3.2 GB",
+                    dataType: "Parquet",
+                    uploadTime: "2024-01-13 09:40:15",
+                    updatedBy: {
+                      email: "bob.wilson@example.com",
                     },
-                    {
-                      key: "uploadTime",
-                      label: "Upload Time",
-                      headClassName: "whitespace-nowrap w-[150px]",
-                      cellClassName: "w-[150px]",
-                      sortable: true,
-                      render: (value) => (
-                        <StyledDateFromNow value={dayjs(`${value}`).toDate()} />
-                      ),
+                  },
+                  {
+                    timestamp: "2024-01-12 14:22:33",
+                    status: "archived",
+                    size: "1.5 GB",
+                    dataType: "CSV",
+                    uploadTime: "2024-01-12 14:20:00",
+                    updatedBy: {
+                      email: "sarah.davis@example.com",
                     },
-                    {
-                      key: "updatedBy.email",
-                      label: "Updated By",
-                      sortable: true,
-                      render: (_value, email: unknown) => {
-                        return (
-                          <div className="flex flex-row items-center gap-2">
-                            <User size={16} />
-                            <div>{`${email}`}</div>
-                          </div>
-                        );
-                      },
+                  },
+                  {
+                    timestamp: "2024-01-11 11:15:40",
+                    status: "deleted",
+                    size: "2.1 GB",
+                    dataType: "JSON",
+                    uploadTime: "2024-01-11 11:10:25",
+                    updatedBy: {
+                      email: "mike.brown@example.com",
                     },
-                  ]}
-                  data={[
-                    {
-                      timestamp: "2024-01-15 10:30:45",
-                      status: "submitted",
-                      size: "2.5 GB",
-                      dataType: "CSV",
-                      uploadTime: "2024-01-15 10:25:30",
-                      updatedBy: {
-                        email: "john.smith@example.com",
-                      },
-                    },
-                    {
-                      timestamp: "2024-01-14 15:20:10",
-                      status: "processing",
-                      size: "1.8 GB",
-                      dataType: "JSON",
-                      uploadTime: "2024-01-14 15:15:00",
-                      updatedBy: {
-                        email: "alice.johnson@example.com",
-                      },
-                    },
-                    {
-                      timestamp: "2024-01-13 09:45:22",
-                      status: "processed",
-                      size: "3.2 GB",
-                      dataType: "Parquet",
-                      uploadTime: "2024-01-13 09:40:15",
-                      updatedBy: {
-                        email: "bob.wilson@example.com",
-                      },
-                    },
-                    {
-                      timestamp: "2024-01-12 14:22:33",
-                      status: "archived",
-                      size: "1.5 GB",
-                      dataType: "CSV",
-                      uploadTime: "2024-01-12 14:20:00",
-                      updatedBy: {
-                        email: "sarah.davis@example.com",
-                      },
-                    },
-                    {
-                      timestamp: "2024-01-11 11:15:40",
-                      status: "deleted",
-                      size: "2.1 GB",
-                      dataType: "JSON",
-                      uploadTime: "2024-01-11 11:10:25",
-                      updatedBy: {
-                        email: "mike.brown@example.com",
-                      },
-                    },
-                  ]}
-                />
-              </div>
+                  },
+                ]}
+              />
             )}
-            {activeTab === TAB_PERMISSIONS && <div>Permissions</div>}
+            {activeTab === TAB_PERMISSIONS && (
+              <SimpleTable<Dataset["roles"][number]>
+                columns={[
+                  {
+                    key: "role",
+                    label: "Role",
+                  },
+                  { key: "name", label: "Name" },
+                  {
+                    key: "email",
+                    label: "Email",
+                    render: (_, email: unknown) => {
+                      return (
+                        <div className="flex flex-row items-center gap-2">
+                          <User size={16} />
+                          <div>{`${email}`}</div>
+                        </div>
+                      );
+                    },
+                  },
+                ]}
+                data={[
+                  {
+                    role: "admin",
+                    name: "John Smith",
+                    email: "john.smith@example.com",
+                  },
+                  {
+                    role: "editor",
+                    name: "Alice Johnson",
+                    email: "alice.johnson@example.com",
+                  },
+                  {
+                    role: "viewer",
+                    name: "Bob Wilson",
+                    email: "bob.wilson@example.com",
+                  },
+                ]}
+              />
+            )}
           </div>
         </>
       )}
