@@ -22,7 +22,8 @@ import { AudienceDelivery } from "./pages/authenticated/conversation/audience-de
 import { CustomInsights } from "./pages/authenticated/conversation/custom-insights";
 import { ConversationLayout } from "./pages/authenticated/conversation/layout";
 import { Conversations } from "./pages/authenticated/Conversations";
-import { DataPage } from "./pages/authenticated/DataPage";
+import DatasetDetailPage from "./pages/authenticated/DatasetDetailPage";
+import { DatasetsPage } from "./pages/authenticated/DatasetsPage";
 import { DataSources } from "./pages/authenticated/DataSources";
 import { Deliveries } from "./pages/authenticated/Deliveries";
 import { Destinations } from "./pages/authenticated/Destinations";
@@ -370,13 +371,24 @@ function App() {
                       />
 
                       <Route
-                        path="/data"
+                        path="/datasets"
                         element={
                           <>
                             <Helmet>
                               <title>Predactiv Data Platform - Data</title>
                             </Helmet>
-                            <DataPage />
+                            <DatasetsPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/datasets/:id"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>Predactiv Data Platform - Data</title>
+                            </Helmet>
+                            <DatasetDetailPage />
                           </>
                         }
                       />

@@ -1,0 +1,45 @@
+import { z } from "zod";
+
+export const DatasetSchema = z.object({
+  _id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  category: z.string(),
+  size: z.number().optional(),
+  columns: z.array(
+    z.object({
+      name: z.string(),
+      type: z.string(),
+      description: z.string(),
+    })
+  ),
+  history: z.array(
+    z.object({
+      timestamp: z.string(),
+      status: z.string(),
+      size: z.string(),
+      dataType: z.string(),
+      uploadTime: z.string(),
+      updatedBy: z.object({
+        email: z.string(),
+      }),
+    })
+  ),
+  roles: z.array(
+    z.object({
+      role: z.enum(["admin", "editor", "viewer"]),
+      name: z.string(),
+      email: z.string(),
+    })
+  ),
+  storageLocation: z.string(),
+  accessKey: z.string(),
+  secretKey: z.string(),
+  createdBy: z.object({
+    email: z.string(),
+  }),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export type Dataset = z.infer<typeof DatasetSchema>;

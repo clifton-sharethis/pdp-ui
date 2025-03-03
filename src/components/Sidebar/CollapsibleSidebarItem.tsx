@@ -13,6 +13,7 @@ interface CollapsibleSidebarItemProps {
   label: string;
   isOpen?: boolean;
   children?: React.ReactNode;
+  href?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   onClick?: () => void;
@@ -23,6 +24,7 @@ const CollapsibleSidebarItem = ({
   label,
   isOpen = true,
   children,
+  href,
   open,
   onOpenChange,
   onClick,
@@ -30,6 +32,7 @@ const CollapsibleSidebarItem = ({
   const chevron = (
     <motion.span
       className="flex-shrink-0"
+      initial={{ rotate: open ? 180 : 0 }}
       animate={{ rotate: open ? 180 : 0 }}
       transition={{ duration: 0.2, ease: "easeInOut" }}
     >
@@ -39,7 +42,12 @@ const CollapsibleSidebarItem = ({
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
       <CollapsibleTrigger asChild>
-        <SidebarItem onClick={onClick} icon={!icon ? chevron : icon}>
+        <SidebarItem
+          className="mb-0.5"
+          href={href}
+          onClick={onClick}
+          icon={!icon ? chevron : icon}
+        >
           {isOpen && (
             <div className="flex items-center w-full">
               <span className="flex-1 truncate">{label}</span>

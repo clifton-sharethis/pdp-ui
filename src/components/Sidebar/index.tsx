@@ -201,7 +201,7 @@ const Sidebar = ({ logoSrc = "" }) => {
         {featureFlags.audience_delivery_destination && (
           <SidebarItem
             className="min-h-fit"
-            href="/data"
+            href="/datasets"
             onClick={maybeClose}
             icon={<Database size={24} />}
             label="Data"

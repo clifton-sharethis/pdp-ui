@@ -1,4 +1,5 @@
 import { Dialog, Transition } from "@headlessui/react";
+import React from "react";
 
 import Button from "./Button";
 
@@ -46,7 +47,12 @@ const ConfirmDialog: React.FC<{
                 {title}
               </Dialog.Title>
               <Dialog.Description className="mt-2 text-sm text-gray-600">
-                {description}
+                {description?.split("\n").map((line, index) => (
+                  <React.Fragment key={index}>
+                    {line}
+                    <br />
+                  </React.Fragment>
+                ))}
               </Dialog.Description>
 
               <div className="mt-4 flex justify-end gap-3">

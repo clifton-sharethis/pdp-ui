@@ -1,4 +1,5 @@
 import { Conversation, ConversationSchema } from "@/models/Conversation";
+import { Dataset, DatasetSchema } from "@/models/Dataset";
 import { DemographicsData } from "@/models/DemographicsData";
 import { EnterpriseRequest } from "@/models/EnterpriseRequest";
 import { EntryData } from "@/models/EntryData";
@@ -17,9 +18,9 @@ import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { User } from "@/models/User";
 
-import { StreamCallbacks, getApiUrl, request, streamRequest } from "./request";
 import deleteUndefinedProps from "../deleteUndefinedProps";
 import { validate } from "../validate";
+import { StreamCallbacks, getApiUrl, request, streamRequest } from "./request";
 
 const baseUrl = getApiUrl();
 // const baseUrl = "http://localhost:7010";
@@ -118,9 +119,12 @@ export const API = {
   },
 
   async removeOrganizationMember(userId: string, organizationId: string) {
-    return request<any>(`${baseUrl}/organizations/remove-user/${userId}?org=${organizationId}`, {
-      method: "PUT",
-    });
+    return request<any>(
+      `${baseUrl}/organizations/remove-user/${userId}?org=${organizationId}`,
+      {
+        method: "PUT",
+      }
+    );
   },
 
   async getSelf() {
@@ -200,6 +204,14 @@ export const API = {
         method: "GET",
       }
     );
+  },
+
+  async loadDataset(id: string) {
+    const response = await request<Dataset>(`${baseUrl}/datasets/${id}`, {
+      method: "GET",
+    });
+
+    return validate(DatasetSchema, response);
   },
 
   async getConversations(options: QueryOptions) {

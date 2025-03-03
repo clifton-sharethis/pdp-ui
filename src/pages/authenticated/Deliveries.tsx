@@ -10,17 +10,18 @@ import { Badge } from "@/components/Badge";
 import ListViewPageLayout from "@/components/ListViewPageLayout";
 import Select from "@/components/Select";
 import SimplePagination from "@/components/SimplePagination";
-import SimpleTable, { SortBy } from "@/components/SimpleTable";
+import SimpleTable, { Column, SortBy } from "@/components/SimpleTable";
 import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
 import { API } from "@/lib/services/api";
 import { truncateArray } from "@/lib/utils/truncateArray";
+import { Audience } from "@/models/Audience";
 import { useUserStore } from "@/stores/use-user-store";
 
 dayjs.extend(RelativeTime);
 
 type Tag = { label: string; value: string } | string;
 
-const columns = [
+const columns: Column<Audience>[] = [
   {
     key: "name",
     label: "Name",
@@ -33,7 +34,7 @@ const columns = [
     label: "Status",
     sortable: true,
     cellClassName: "w-[150px]",
-    format: (value: string) => {
+    format: (value) => {
       const statusLabelMap: Record<string, string> = {
         draft: "Draft",
         approved: "Approved",
@@ -41,9 +42,9 @@ const columns = [
         processed: "Processed",
         deleted: "Deleted",
       };
-      return statusLabelMap[value] || value;
+      return statusLabelMap[`${value}`] || `${value}`;
     },
-    render: (status: string, label: string) => {
+    render: (status, label: string) => {
       return (
         <Badge
           variant="outline"
@@ -97,9 +98,6 @@ const columns = [
     key: "createdBy.email",
     label: "Created By",
     sortable: true,
-    format: (email: string) => {
-      return email;
-    },
   },
   {
     label: "Updated At",
@@ -107,7 +105,7 @@ const columns = [
     headClassName: "whitespace-nowrap w-[150px]",
     cellClassName: "w-[150px]",
     sortable: true,
-    format: (value: string | Date) => dayjs(value).fromNow(),
+    format: (value) => dayjs(`${value}`).fromNow(),
   },
 ];
 
@@ -132,8 +130,7 @@ export function Deliveries() {
     setPage,
     filters,
     setFilters,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } = useCrudQuery<any[]>("organizations/audiences", {
+  } = useCrudQuery<Audience>("organizations/audiences", {
     sortBy: {
       key: "updatedAt",
       direction: "desc",
@@ -166,11 +163,8 @@ export function Deliveries() {
     setPage(page);
   }
 
-  const handleRowAction = async (
-    actionId: string,
-    audience: { apa: { conversationId: string } }
-  ) => {
-    if (actionId === "go-audience-delivery") {
+  const handleRowAction = async (actionId: string, audience: Audience) => {
+    if (actionId === "go-audience-delivery" && audience.apa?.conversationId) {
       navigate(`/chat/${audience.apa.conversationId}/audience-delivery`);
       return;
     }
@@ -236,7 +230,7 @@ export function Deliveries() {
         )
       }
     >
-      <SimpleTable
+      <SimpleTable<Audience>
         className="h-[56px] bg-white"
         loading={audiences.isLoading}
         loadingSkeletonCount={ROWS_PER_PAGE}
