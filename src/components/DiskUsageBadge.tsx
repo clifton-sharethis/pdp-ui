@@ -16,12 +16,6 @@ const StorageUsageBadge: React.FC<StorageUsageBadgeProps> = ({
 }) => {
   const freeBytes = usedBytes && totalBytes ? totalBytes - usedBytes : null;
 
-  console.log({
-    usedBytes,
-    totalBytes,
-    freeBytes,
-  });
-
   return (
     <Badge className="flex flex-row items-center gap-4 py-1.5" variant="gray">
       <div className="flex flex-row items-center gap-3">

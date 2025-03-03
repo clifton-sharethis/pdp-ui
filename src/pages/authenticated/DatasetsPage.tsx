@@ -120,10 +120,7 @@ export function DatasetsPage() {
       <div className="flex flex-row items-center justify-start gap-4 w-full mb-4">
         <h2 className="text-h4">My Data</h2>
         <div className="flex flex-row items-center gap-2">
-          <StorageUsageBadge
-            usedBytes={Math.pow(1000, 3) * 58}
-            totalBytes={Math.pow(1000, 4)}
-          />
+          <StorageUsageBadge usedBytes={null} totalBytes={Math.pow(1000, 4)} />
         </div>
       </div>
       <SimpleTable<Dataset>
