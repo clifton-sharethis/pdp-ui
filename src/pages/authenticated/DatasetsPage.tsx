@@ -2,6 +2,7 @@ import dayjs from "dayjs";
 import { decamelize } from "humps";
 import { Database, FileDigit, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
+import { useNavigate } from "react-router";
 
 import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
@@ -94,6 +95,9 @@ export function DatasetsPage() {
     },
     fields: columns.map((col) => decamelize(col.key)),
   });
+
+  const navigate = useNavigate();
+
   const totalPages = datasetsQuery.data?.numPages || 1;
 
   function handleSortByChange(sortBy: SortBy) {
@@ -137,6 +141,9 @@ export function DatasetsPage() {
         sortedBy={sortBy}
         columns={columns}
         onSortedByChange={handleSortByChange}
+        onRowClick={(row) => {
+          navigate(`/datasets/${row._id}`);
+        }}
       />
     </DatasetsLayout>
   );

@@ -5,6 +5,25 @@ export const DatasetSchema = z.object({
   name: z.string(),
   category: z.string(),
   size: z.number().optional(),
+  columns: z.array(
+    z.object({
+      name: z.string(),
+      type: z.string(),
+      description: z.string(),
+    })
+  ),
+  history: z.array(
+    z.object({
+      timestamp: z.string(),
+      status: z.string(),
+      size: z.string(),
+      dataType: z.string(),
+      uploadTime: z.string(),
+      updatedBy: z.object({
+        email: z.string(),
+      }),
+    })
+  ),
   createdBy: z.object({
     email: z.string(),
   }),
