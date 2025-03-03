@@ -1,4 +1,3 @@
-"use client";
 import {
   keepPreviousData,
   useMutation,
@@ -94,8 +93,11 @@ export function OrganizationsPage() {
       setUser(data);
       setActiveTab(TABS[0]);
 
+      const newOrgId = data.currentOrganization?._id
+      const newOrgName = organizations.data?.find((org) => org._id === newOrgId)?.name // organizations endpoint is the source of truth regarding name
+
       toast.success(`Current organization switched to`, {
-        description: data.currentOrganization!.name,
+        description: newOrgName || newOrgId,
       });
     },
     onError: () => {
@@ -137,7 +139,8 @@ export function OrganizationsPage() {
 
   const removeMember = useMutation({
     mutationKey: ["organization", "remove-member", currentOrganization?._id],
-    mutationFn: API.removeOrganizationMember,
+    mutationFn: (userId: string) =>
+      API.removeOrganizationMember(userId, currentOrganization!._id),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["organizations", "current"],

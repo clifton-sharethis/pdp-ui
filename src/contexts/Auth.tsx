@@ -110,7 +110,7 @@ type AuthStep =
   // When user has no basic info (name)
   | "/register/info"
   // When user has pending invitations
-  | "/invitations"
+  | "/pending-invitations"
   // When user has no invitations and organizations or declines pending invitation and has no organization
   | "/free-trial"
   // When user has organization and no pending invitations
@@ -126,7 +126,7 @@ export async function getNextAuthStep(user: User): Promise<AuthStep> {
   const invitations = await API.getPendingInvitations();
 
   if (invitations.length > 0) {
-    return "/invitations";
+    return "/pending-invitations";
   }
 
   if (!user.currentOrganization?._id) {

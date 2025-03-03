@@ -1,4 +1,3 @@
-"use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheckBig, Loader2 } from "lucide-react";
 import { toast } from "sonner";
