@@ -14,7 +14,7 @@ import ImageUploadModal from "@/components/ImageUploadModal";
 import Navbar from "@/components/Navbar";
 import Select from "@/components/Select";
 import SelectSwitch, { SelectSwitchOption } from "@/components/SelectSwitch";
-import SimpleTable from "@/components/SimpleTable";
+import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
@@ -23,6 +23,7 @@ import { getUserToken } from "@/lib/services/request";
 import {
   Member,
   Organization,
+  PendingInvitation,
   ROLE_ADMIN,
   ROLE_OPTIONS,
 } from "@/models/Organization";
@@ -308,7 +309,7 @@ export function OrganizationsPage() {
       ]
     : undefined;
 
-  const pendingInvitationsColumns = [
+  const pendingInvitationsColumns: Column<PendingInvitation>[] = [
     {
       label: "Email",
       key: "invitedUser",
@@ -318,9 +319,13 @@ export function OrganizationsPage() {
     {
       label: "Role",
       key: "organization",
-      format: ({ role }: { role: string }) =>
-        ROLE_OPTIONS.find((option) => option.value === `${role}`)?.label ||
-        `${role}`,
+      format: (value) =>
+        ROLE_OPTIONS.find((option) => {
+          if (typeof value === "object" && "role" in value) {
+            return option.value === value.role;
+          }
+          return false;
+        })?.label || `${value}`,
     },
     {
       label: "Invited By",
@@ -329,8 +334,8 @@ export function OrganizationsPage() {
     {
       label: "Invitation Date",
       key: "createdAt",
-      format: (value: string | Date) =>
-        dayjs(value).format("DD, MMM YYYY HH:mm"),
+      format: (value: unknown) =>
+        dayjs(`${value}`).format("DD, MMM YYYY HH:mm"),
     },
   ];
 
@@ -447,7 +452,7 @@ export function OrganizationsPage() {
 
             {/* PENDING INVITATIONS */}
             {activeTab === PENDING_INVITATION && (
-              <SimpleTable
+              <SimpleTable<PendingInvitation>
                 columns={pendingInvitationsColumns}
                 actions={pendingInvitationsActions}
                 data={pendingMembers.data}
