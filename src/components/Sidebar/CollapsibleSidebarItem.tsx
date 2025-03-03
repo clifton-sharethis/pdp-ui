@@ -32,6 +32,7 @@ const CollapsibleSidebarItem = ({
   const chevron = (
     <motion.span
       className="flex-shrink-0"
+      initial={{ rotate: open ? 180 : 0 }}
       animate={{ rotate: open ? 180 : 0 }}
       transition={{ duration: 0.2, ease: "easeInOut" }}
     >
@@ -42,6 +43,7 @@ const CollapsibleSidebarItem = ({
     <Collapsible open={open} onOpenChange={onOpenChange}>
       <CollapsibleTrigger asChild>
         <SidebarItem
+          className="mb-0.5"
           href={href}
           onClick={onClick}
           icon={!icon ? chevron : icon}
