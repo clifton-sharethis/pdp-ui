@@ -21,24 +21,24 @@ import {
   TableRow,
 } from "./Table";
 
-export interface Column {
+export interface Column<
+  T = Record<string, unknown>,
+  K extends keyof T = keyof T,
+> {
   key: string;
   sortable?: boolean;
   label?: string;
-
   headClassName?: string;
   cellClassName?: string;
-
-  render?: (value: any, formatted: string, row: any) => React.ReactNode;
-  format?: (value: any) => string;
+  render?: (value: T[K], formatted: string, row: T) => React.ReactNode;
+  format?: (value: T[K]) => string;
   onActionTrigger?: (actionId: string) => void;
 }
-
-export interface RowAction {
+export interface RowAction<T = Record<string, unknown>> {
   id: string;
   icon?: React.ReactNode;
   tooltip?: string;
-  hidden?: (row: any) => boolean;
+  hidden?: (row: T) => boolean;
 }
 
 export interface SortBy {
@@ -46,23 +46,23 @@ export interface SortBy {
   direction: "asc" | "desc";
 }
 
-export interface SimpleTableProps {
+export interface SimpleTableProps<T = Record<string, unknown>> {
   className?: string;
   stickyHeader?: boolean;
   loading?: boolean;
   loadingSkeletonCount?: number;
   error?: string;
   emptyMessage?: string;
-  data?: Record<string, any>[];
-  columns: Column[];
+  data?: T[];
+  columns: Column<T>[];
   actions?: RowAction[];
   sortedBy?: SortBy;
   onSortedByChange?: (sortBy: SortBy) => void;
-  onActionTrigger?: (actionId: string, row: any) => void;
-  onRowClick?: (row: any) => void;
+  onActionTrigger?: (actionId: string, row: T) => void;
+  onRowClick?: (row: T) => void;
 }
 
-export default function SimpleTable({
+export default function SimpleTable<T extends Record<string, unknown>>({
   className,
   stickyHeader,
   columns,
@@ -76,7 +76,7 @@ export default function SimpleTable({
   onSortedByChange,
   onActionTrigger,
   onRowClick,
-}: SimpleTableProps) {
+}: SimpleTableProps<T>) {
   const noValueRender = () => (
     <span className="text-sm text-neutral-300 italic">—</span>
   );
@@ -196,7 +196,7 @@ export default function SimpleTable({
               data-testid={`table-row-${index}`}
             >
               {columns.map((column) => {
-                const formatFn = column.format || ((value) => value);
+                const formatFn = column.format || ((value) => `${value}`);
                 const renderFn =
                   column.render || ((_value, formatted) => formatted);
                 const columnValue = get(row, column.key);
@@ -209,11 +209,12 @@ export default function SimpleTable({
                       column.cellClassName
                     )}
                   >
-                    {!!columnValue || columnValue?.length ? (
-                      renderFn(columnValue, formatFn(columnValue), row)
-                    ) : (
-                      <>{noValueRender()}</>
-                    )}
+                    {columnValue != null &&
+                    (typeof columnValue === "string" ||
+                      Array.isArray(columnValue)) &&
+                    columnValue.length > 0
+                      ? renderFn(columnValue, formatFn(columnValue), row)
+                      : noValueRender()}
                   </TableCell>
                 );
               })}
