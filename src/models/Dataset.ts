@@ -3,6 +3,7 @@ import { z } from "zod";
 export const DatasetSchema = z.object({
   _id: z.string(),
   name: z.string(),
+  description: z.string(),
   category: z.string(),
   size: z.number().optional(),
   columns: z.array(
@@ -24,6 +25,9 @@ export const DatasetSchema = z.object({
       }),
     })
   ),
+  storageLocation: z.string(),
+  accessKey: z.string(),
+  secretKey: z.string(),
   createdBy: z.object({
     email: z.string(),
   }),

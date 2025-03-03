@@ -1,13 +1,18 @@
 import dayjs from "dayjs";
 import { User } from "lucide-react";
-import React, { useState } from "react";
+import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useParams } from "react-router";
 
-import { Badge } from "@/components/Badge";
+import { Badge, BadgeProps } from "@/components/Badge";
 import StorageUsageBadge from "@/components/DiskUsageBadge";
+import { Input } from "@/components/Input";
+import Select from "@/components/Select";
+import { Button } from "@/components/ShadcnButton";
 import SimpleTable from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
+import { Textarea } from "@/components/Textarea";
+import UploadBox from "@/components/UploadBox";
 import { Dataset } from "@/models/Dataset";
 import { useDatasetQuery } from "@/queries/dataset";
 
@@ -21,13 +26,57 @@ import {
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
 
+const emptyDataset: Dataset = {
+  _id: "",
+  name: "",
+  description: "",
+  category: "",
+  columns: [],
+  history: [],
+  storageLocation: "",
+  accessKey: "",
+  secretKey: "",
+  createdBy: {
+    email: "",
+  },
+  createdAt: "",
+  updatedAt: "",
+};
+
 const DatasetDetailPage: React.FC = () => {
   const params = useParams();
   const datasetId = params.id as string;
 
-  const { data: dataset, isLoading } = useDatasetQuery(datasetId);
+  const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
 
   const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
+  const [form, setForm] = useState<Dataset>(emptyDataset);
+
+  useEffect(() => {
+    if (dataset) {
+      setForm(dataset);
+    }
+  }, [dataset]);
+
+  function handleSave(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+  }
+
+  function handleNameChange(event: ChangeEvent<HTMLInputElement>): void {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function handleCategoryChange(value: string): void {
+    setForm((prev) => ({ ...prev, category: value }));
+  }
+
+  function handleDescriptionChange(
+    event: ChangeEvent<HTMLTextAreaElement>
+  ): void {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  }
 
   return (
     <DatasetsLayout>
@@ -53,7 +102,128 @@ const DatasetDetailPage: React.FC = () => {
             onClick={setActiveTab}
           />
           <div className="w-full overflow-auto">
-            {activeTab === TAB_SETTINGS && <div>Settings</div>}
+            {activeTab === TAB_SETTINGS && (
+              <div className="flex flex-col gap-4">
+                <form
+                  className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4"
+                  onSubmit={handleSave}
+                >
+                  <label className="flex flex-col gap-2">
+                    <span className="text-small">Dataset Name</span>
+                    <Input
+                      type="text"
+                      placeholder="Enter dataset name..."
+                      name="name"
+                      value={form.name}
+                      onChange={handleNameChange}
+                      required
+                    />
+                  </label>
+                  <label className="flex flex-col gap-2">
+                    <span className="text-small">Category</span>
+                    <Select
+                      className="border border-neutral-200 !rounded-md text-sm"
+                      placeholder="Select a category"
+                      options={[
+                        { value: "Audience Data", label: "Audience Data" },
+                      ]}
+                      value={
+                        form.category
+                          ? { label: form.category, value: form.category }
+                          : null
+                      }
+                      onChange={({ value }: { value: string }) =>
+                        handleCategoryChange(value)
+                      }
+                    />
+                  </label>
+                  <label className="flex flex-col gap-2">
+                    <span className="text-small">Description</span>
+                    <Textarea
+                      placeholder="Enter a description..."
+                      name="description"
+                      value={form.description}
+                      rows={4}
+                      onChange={handleDescriptionChange}
+                      required
+                    />
+                  </label>
+                  {error && (
+                    <p className="text-red-700 text-small text-left">
+                      {error.message}
+                    </p>
+                  )}
+                  <Button
+                    type="submit"
+                    className="self-end py-2"
+                    variant="default"
+                    // disabled={error}
+                  >
+                    Save
+                  </Button>
+                </form>
+                <form
+                  className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4"
+                  onSubmit={handleSave}
+                >
+                  <label className="flex flex-col gap-2">
+                    <span className="text-small">Storage Location</span>
+                    <Input
+                      type="text"
+                      placeholder="Enter storage location..."
+                      name="storageLocation"
+                      value={form.storageLocation}
+                      onChange={handleNameChange}
+                      required
+                    />
+                  </label>
+                  <label className="flex flex-col gap-2">
+                    <span className="text-small">Access Key</span>
+                    <Input
+                      type="text"
+                      placeholder="Enter access key..."
+                      name="accessKey"
+                      value={form.accessKey}
+                      onChange={handleNameChange}
+                      required
+                    />
+                  </label>
+                  <label className="flex flex-col gap-2">
+                    <span className="text-small">Secret Key</span>
+                    <Input
+                      type="password"
+                      placeholder="Enter secret key..."
+                      name="secretKey"
+                      value={form.secretKey}
+                      onChange={handleNameChange}
+                      required
+                    />
+                  </label>
+                  {error && (
+                    <p className="text-red-700 text-small text-left">
+                      {error.message}
+                    </p>
+                  )}
+                  <Button
+                    type="submit"
+                    className="self-end py-2"
+                    variant="default"
+                    // disabled={error}
+                  >
+                    Generate New Key
+                  </Button>
+                </form>
+                <form
+                  className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4"
+                  onSubmit={handleSave}
+                >
+                  <label className="flex flex-col gap-2">
+                    <span className="text-small">One-time File Upload</span>
+                    <UploadBox />
+                  </label>
+                </form>
+              </div>
+            )}
             {activeTab === TAB_COLUMNS && (
               <div>
                 <SimpleTable<Dataset["columns"][number]>
@@ -112,8 +282,10 @@ const DatasetDetailPage: React.FC = () => {
                     {
                       key: "status",
                       label: "Status",
-                      render: (value, formatted: string) => (
-                        <Badge variant={value}>{formatted}</Badge>
+                      render: (value: unknown) => (
+                        <Badge variant={value as BadgeProps["variant"]}>
+                          {String(value)}
+                        </Badge>
                       ),
                     },
                     {
