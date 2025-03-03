@@ -19,23 +19,12 @@ import SidebarItem, {
 } from "@/components/Sidebar/SidebarItem";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useCrudQuery from "@/hooks/useCrudQuery";
+import { Dataset } from "@/models/Dataset";
 
 interface DatasetsLayoutProps {
   header?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
-}
-
-export interface Dataset extends Record<string, unknown> {
-  _id: string;
-  name: string;
-  category: string;
-  size?: number;
-  createdBy: {
-    email: string;
-  };
-  createdAt: string;
-  updatedAt: string;
 }
 
 const DatasetsLayout: React.FC<DatasetsLayoutProps> = ({
@@ -50,6 +39,7 @@ const DatasetsLayout: React.FC<DatasetsLayoutProps> = ({
     },
     fields: ["_id", "name"],
   });
+
   const confirm = useConfirmDialog();
 
   const [datasetPopoverOpenId, setDatasetPopoverOpenId] = useState<

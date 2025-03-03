@@ -118,14 +118,8 @@ export function DatasetsPage() {
       }
     >
       <div className="flex flex-row items-center justify-start gap-4 w-full mb-4">
-        <h2 className="text-h3">My Data</h2>
+        <h2 className="text-h4">My Data</h2>
         <div className="flex flex-row items-center gap-2">
-          <Badge
-            className="flex flex-row items-center gap-1 py-1.5"
-            variant="gray"
-          >
-            <StyledDateFromNow value={dayjs("2025-02-12").toDate()} />
-          </Badge>
           <StorageUsageBadge
             usedBytes={Math.pow(1000, 3) * 58}
             totalBytes={Math.pow(1000, 4)}

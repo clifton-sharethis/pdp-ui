@@ -6,22 +6,32 @@ import { cn } from "@/lib/utils";
 import { Badge } from "./Badge";
 
 interface StorageUsageBadgeProps {
-  usedBytes: number;
-  totalBytes: number;
+  usedBytes: number | null;
+  totalBytes?: number;
 }
 
 const StorageUsageBadge: React.FC<StorageUsageBadgeProps> = ({
   usedBytes,
   totalBytes,
 }) => {
-  const freeBytes = totalBytes - usedBytes;
+  const freeBytes = usedBytes && totalBytes ? totalBytes - usedBytes : null;
+
+  console.log({
+    usedBytes,
+    totalBytes,
+    freeBytes,
+  });
 
   return (
     <Badge className="flex flex-row items-center gap-4 py-1.5" variant="gray">
       <div className="flex flex-row items-center gap-3">
         <StorageItem type="used" value={usedBytes} total={totalBytes} />
-        <StorageItem type="free" value={freeBytes} total={totalBytes} />
-        <StorageItem type="total" value={totalBytes} total={totalBytes} />
+        {freeBytes && (
+          <StorageItem type="free" value={freeBytes} total={totalBytes} />
+        )}
+        {totalBytes && (
+          <StorageItem type="total" value={totalBytes} total={totalBytes} />
+        )}
       </div>
     </Badge>
   );
@@ -32,11 +42,11 @@ const StorageItem = ({
   total,
 }: {
   type: "used" | "free" | "total";
-  value: number;
-  total: number;
+  value: number | null;
+  total?: number;
 }) => {
-  const bytesFormatted = prettyBytes(value);
-  const percentage = (value / total) * 100;
+  const bytesFormatted = value !== null ? prettyBytes(value) : "???";
+  const percentage = total && value ? (value / total) * 100 : null;
 
   return (
     <div className="flex items-center gap-1">
@@ -50,9 +60,10 @@ const StorageItem = ({
       <div className="flex items-center gap-1">
         {type !== "total" ? (
           <span>
-            {Number(percentage.toFixed(2))}%{" "}
+            {percentage !== null ? `${Number(percentage.toFixed(2))}% ` : ""}
             <span className="text-2xs font-normal">
-              | {bytesFormatted} {type}
+              {percentage !== null ? "| " : ""}
+              {bytesFormatted} {type}
             </span>
           </span>
         ) : (
