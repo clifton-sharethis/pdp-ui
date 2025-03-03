@@ -21,10 +21,7 @@ import {
   TableRow,
 } from "./Table";
 
-export interface Column<
-  T = Record<string, unknown>,
-  K extends keyof T = keyof T,
-> {
+export interface Column<T, K extends keyof T = keyof T> {
   key: string;
   sortable?: boolean;
   label?: string;
@@ -34,7 +31,7 @@ export interface Column<
   format?: (value: T[K]) => string;
   onActionTrigger?: (actionId: string) => void;
 }
-export interface RowAction<T = Record<string, unknown>> {
+export interface RowAction<T> {
   id: string;
   icon?: React.ReactNode;
   tooltip?: string;
@@ -46,7 +43,7 @@ export interface SortBy {
   direction: "asc" | "desc";
 }
 
-export interface SimpleTableProps<T = Record<string, unknown>> {
+export interface SimpleTableProps<T> {
   className?: string;
   stickyHeader?: boolean;
   loading?: boolean;
@@ -55,7 +52,7 @@ export interface SimpleTableProps<T = Record<string, unknown>> {
   emptyMessage?: string;
   data?: T[];
   columns: Column<T>[];
-  actions?: RowAction[];
+  actions?: RowAction<T>[];
   sortedBy?: SortBy;
   onSortedByChange?: (sortBy: SortBy) => void;
   onActionTrigger?: (actionId: string, row: T) => void;

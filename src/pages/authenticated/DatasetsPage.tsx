@@ -3,7 +3,6 @@ import { decamelize } from "humps";
 import { Database, FileDigit, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
 
-import { Badge } from "@/components/Badge";
 import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
 import SimplePagination from "@/components/SimplePagination";
@@ -13,8 +12,9 @@ import SimpleTable, {
 } from "@/components/SimpleTable";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import useCrudQuery from "@/hooks/useCrudQuery";
+import { Dataset } from "@/models/Dataset";
 
-import DatasetsLayout, { Dataset } from "./DatasetsLayout";
+import DatasetsLayout from "./DatasetsLayout";
 
 export const ROWS_PER_PAGE = 10;
 
