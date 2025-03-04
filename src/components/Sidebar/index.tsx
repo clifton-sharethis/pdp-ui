@@ -9,6 +9,7 @@ import {
   X,
   CircleHelp,
   UserRoundSearch,
+  Plus,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -39,6 +40,7 @@ const SidebarGroupItem = ({
 }: SidebarItemProps) => {
   return (
     <SidebarItem
+      variant="subitem"
       onClick={props.onClick}
       className={twMerge(
         "text-sm rounded-md font-normal min-h-0 truncate",
@@ -217,9 +219,18 @@ const Sidebar = ({ logoSrc = "" }) => {
         >
           <SidebarGroup>
             <SidebarGroupContent>
-              <SidebarGroupItem onClick={handleCreateNewAudience}>
+              <SidebarGroupItem
+                variant="subitem"
+                className="italic"
+                icon={<Plus size={16} />}
+                onClick={handleCreateNewAudience}
+              >
                 New Conversation
               </SidebarGroupItem>
+            </SidebarGroupContent>
+          </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupContent>
               <SidebarGroupItem href="/conversations" onClick={maybeClose}>
                 All Conversations
               </SidebarGroupItem>
@@ -236,7 +247,7 @@ const Sidebar = ({ logoSrc = "" }) => {
             recentConversations.length > 0 && (
               <>
                 <SidebarItem
-                  variant="subitem"
+                  variant="subgroup"
                   icon={<Clock size={18} />}
                   label="Recent Conversations"
                 />

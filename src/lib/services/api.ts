@@ -214,6 +214,28 @@ export const API = {
     return validate(DatasetSchema, response);
   },
 
+  async createDataset(dataset: Dataset) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { _id, ...datasetWithoutId } = dataset;
+    return request<Dataset>(`${baseUrl}/datasets`, {
+      method: "POST",
+      body: datasetWithoutId,
+    });
+  },
+
+  async updateDataset(id: string, dataset: Dataset) {
+    return request<Dataset>(`${baseUrl}/datasets/${id}`, {
+      method: "PUT",
+      body: dataset,
+    });
+  },
+
+  async deleteDataset(id: string) {
+    return request<Dataset>(`${baseUrl}/datasets/${id}`, {
+      method: "DELETE",
+    });
+  },
+
   async getConversations(options: QueryOptions) {
     const cleanOptions = deleteUndefinedProps(options);
     return request<{ items: Conversation[]; count: number }>(

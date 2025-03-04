@@ -1,5 +1,9 @@
-import { Database, Ellipsis } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import dayjs from "dayjs";
+import { Database, Ellipsis, Plus } from "lucide-react";
 import React, { useState } from "react";
+import { useNavigate } from "react-router";
+import { toast } from "sonner";
 
 import {
   ClickCard,
@@ -18,8 +22,13 @@ import SidebarItem, {
   SidebarItemProps,
 } from "@/components/Sidebar/SidebarItem";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
-import useCrudQuery from "@/hooks/useCrudQuery";
+import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
+import {
+  getDatasetsListQueryKey,
+  getDatasetsQueryKey,
+  useDatasetsListQuery,
+} from "@/queries/dataset";
 
 interface DatasetsLayoutProps {
   header?: React.ReactNode;
@@ -32,19 +41,51 @@ const DatasetsLayout: React.FC<DatasetsLayoutProps> = ({
   children,
   footer,
 }) => {
-  const { query: datasetsQuery } = useCrudQuery<Dataset>("datasets", {
-    sortBy: {
-      key: "createdAt",
-      direction: "asc",
-    },
-    fields: ["_id", "name"],
-  });
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const { query: datasetsListQuery } = useDatasetsListQuery();
 
   const confirm = useConfirmDialog();
 
   const [datasetPopoverOpenId, setDatasetPopoverOpenId] = useState<
     string | null
   >(null);
+
+  const deleteDatasetMutation = useMutation({
+    mutationFn: (datasetId: string) => API.deleteDataset(datasetId),
+    onError: () => {
+      toast.error("Failed to delete dataset, please try again.");
+    },
+    onSuccess: () => {
+      toast.success("Dataset deleted successfully");
+      queryClient.invalidateQueries({
+        queryKey: getDatasetsQueryKey(),
+      });
+      navigate("/datasets");
+    },
+  });
+
+  const newDatasetMutation = useMutation({
+    mutationFn: (dataset: Dataset) => API.createDataset(dataset),
+    onSuccess: (data) => {
+      toast.success("Dataset created successfully");
+      queryClient.invalidateQueries({
+        queryKey: getDatasetsListQueryKey(),
+      });
+      navigate(`/datasets/${data._id}`);
+    },
+  });
+
+  function handleNewDataset() {
+    newDatasetMutation.mutate({
+      name: `${dayjs().format("YYYY-MM-DD HH:mm:ss")}`,
+    } as Dataset);
+  }
+
+  function handleDeleteDataset(datasetId: string) {
+    return deleteDatasetMutation.mutate(datasetId);
+  }
 
   return (
     <ListViewPageLayout
@@ -58,11 +99,20 @@ const DatasetsLayout: React.FC<DatasetsLayoutProps> = ({
           <CollapsibleSidebarItem label="My Data" open href="/datasets">
             <SidebarGroup className="pr-0">
               <SidebarGroupContent>
-                {datasetsQuery.data?.items.map((dataset: Dataset) => (
-                  <div className="flex flex-row items-center gap-0 relative">
+                <SidebarGroupItem
+                  variant="subitem"
+                  className="italic"
+                  icon={<Plus size={16} />}
+                  onClick={handleNewDataset}
+                >
+                  New Dataset
+                </SidebarGroupItem>
+                {datasetsListQuery.data?.items.map((dataset: Dataset) => (
+                  <div className="flex flex-row items-center gap-2 relative">
                     <SidebarGroupItem
+                      variant="subitem"
                       key={dataset._id}
-                      className="flex flex-row items-center justify-between flex-1 h-10"
+                      className="flex flex-row items-center justify-between flex-1"
                       href={`/datasets/${dataset._id}`}
                     >
                       {dataset.name}
@@ -79,7 +129,7 @@ const DatasetsLayout: React.FC<DatasetsLayoutProps> = ({
                     >
                       <ClickCardTrigger asChild>
                         <Button
-                          className="absolute right-0 top-0 rounded-md"
+                          className="absolute right-0 top-0 rounded-md w-8 h-8"
                           variant="ghost"
                           size="icon"
                         >
@@ -94,6 +144,7 @@ const DatasetsLayout: React.FC<DatasetsLayoutProps> = ({
                         className="w-[280px]"
                       >
                         <PopoverMenuItem
+                          disabled
                           onClick={() => {
                             setDatasetPopoverOpenId(null);
                             confirm({
@@ -117,6 +168,7 @@ Are you sure you want to proceed?`,
                           Clone
                         </PopoverMenuItem>
                         <PopoverMenuItem
+                          disabled
                           onClick={() => {
                             setDatasetPopoverOpenId(null);
                             confirm({
@@ -147,15 +199,8 @@ Are you sure you want to proceed?`,
                               description: `You are about to delete the dataset "${dataset.name}".
 This action is irreversible and will permanently remove the dataset from your account.
 Are you sure you want to proceed?`,
-                              onConfirm: async () => {
-                                // try {
-                                //   await removeConversation(conversation);
-                                //   toast.success(
-                                //     "Conversation deleted successfully"
-                                //   );
-                                // } catch {
-                                //   toast.error("Failed to delete conversation");
-                                // }
+                              onConfirm: () => {
+                                return handleDeleteDataset(dataset._id);
                               },
                             });
                           }}
@@ -190,6 +235,7 @@ function DatasetsPageHeader() {
 function PopoverMenuItem({ children, ...props }: SidebarItemProps) {
   return (
     <SidebarItem
+      variant="subitem"
       className="text-sm rounded-md font-normal min-h-0 truncate"
       {...props}
     >

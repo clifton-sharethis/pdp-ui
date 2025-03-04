@@ -174,7 +174,7 @@ export function Deliveries() {
     <ListViewPageLayout
       header={
         <AudienceHeader
-          createdByFilter={filters["createdBy.email"] || null}
+          createdByFilter={filters?.["createdBy.email"] || null}
           createdByOptions={[
             { label: "All", value: "" },
             ...(createdByOptionsQuery.data || []).map((option) => ({
@@ -196,7 +196,7 @@ export function Deliveries() {
               });
             }
           }}
-          tagsFilter={filters["apa.tags"] || null}
+          tagsFilter={filters?.["apa.tags"] || null}
           tagsOptions={[
             { label: "All", value: "" },
             ...(tagOptionsQuery.data || []).map((option) => ({
@@ -250,7 +250,6 @@ export function Deliveries() {
     </ListViewPageLayout>
   );
 }
-
 interface AudienceHeaderProps {
   tagsFilter?: string | null;
   tagsOptions?: { label: string; value: string }[];
