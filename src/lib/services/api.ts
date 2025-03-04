@@ -214,6 +214,13 @@ export const API = {
     return validate(DatasetSchema, response);
   },
 
+  async updateDataset(id: string, dataset: Dataset) {
+    return request<Dataset>(`${baseUrl}/datasets/${id}`, {
+      method: "PUT",
+      body: dataset,
+    });
+  },
+
   async getConversations(options: QueryOptions) {
     const cleanOptions = deleteUndefinedProps(options);
     return request<{ items: Conversation[]; count: number }>(

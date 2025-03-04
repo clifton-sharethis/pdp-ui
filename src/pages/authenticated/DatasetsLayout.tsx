@@ -18,8 +18,8 @@ import SidebarItem, {
   SidebarItemProps,
 } from "@/components/Sidebar/SidebarItem";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
-import useCrudQuery from "@/hooks/useCrudQuery";
 import { Dataset } from "@/models/Dataset";
+import { useDatasetsListQuery } from "@/queries/dataset";
 
 interface DatasetsLayoutProps {
   header?: React.ReactNode;
@@ -32,13 +32,7 @@ const DatasetsLayout: React.FC<DatasetsLayoutProps> = ({
   children,
   footer,
 }) => {
-  const { query: datasetsQuery } = useCrudQuery<Dataset>("datasets", {
-    sortBy: {
-      key: "createdAt",
-      direction: "asc",
-    },
-    fields: ["_id", "name"],
-  });
+  const { query: datasetsListQuery } = useDatasetsListQuery();
 
   const confirm = useConfirmDialog();
 
@@ -58,7 +52,7 @@ const DatasetsLayout: React.FC<DatasetsLayoutProps> = ({
           <CollapsibleSidebarItem label="My Data" open href="/datasets">
             <SidebarGroup className="pr-0">
               <SidebarGroupContent>
-                {datasetsQuery.data?.items.map((dataset: Dataset) => (
+                {datasetsListQuery.data?.items.map((dataset: Dataset) => (
                   <div className="flex flex-row items-center gap-0 relative">
                     <SidebarGroupItem
                       key={dataset._id}

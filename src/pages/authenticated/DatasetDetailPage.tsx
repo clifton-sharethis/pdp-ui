@@ -1,7 +1,9 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { User } from "lucide-react";
 import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useParams } from "react-router";
+import { toast } from "sonner";
 
 import { Badge, BadgeProps } from "@/components/Badge";
 import StorageUsageBadge from "@/components/DiskUsageBadge";
@@ -13,8 +15,13 @@ import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
 import UploadBox from "@/components/UploadBox";
+import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
-import { useDatasetQuery } from "@/queries/dataset";
+import {
+  getDatasetQueryKey,
+  getDatasetsListQueryKey,
+  useDatasetQuery,
+} from "@/queries/dataset";
 
 import {
   TabItem,
@@ -48,10 +55,52 @@ const DatasetDetailPage: React.FC = () => {
   const params = useParams();
   const datasetId = params.id as string;
 
-  const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
+  const queryClient = useQueryClient();
 
   const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
   const [form, setForm] = useState<Dataset>(emptyDataset);
+
+  const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
+
+  const datasetMutation = useMutation({
+    mutationFn: (newDataset: Dataset) =>
+      API.updateDataset(datasetId, newDataset),
+    mutationKey: getDatasetQueryKey(datasetId),
+    onMutate: (newDataset: Dataset) => {
+      const datasetQueryKey = getDatasetQueryKey(datasetId);
+      const previousDataset =
+        queryClient.getQueryData<Dataset>(datasetQueryKey);
+      queryClient.setQueryData(datasetQueryKey, newDataset);
+
+      //also update the list of datasets
+      const datasetsListQueryKey = getDatasetsListQueryKey();
+      const datasetsListQuery = queryClient.getQueryData<{ items: Dataset[] }>(
+        datasetsListQueryKey
+      );
+      queryClient.setQueryData(datasetsListQueryKey, {
+        ...datasetsListQuery,
+        items: datasetsListQuery?.items.map((dataset) =>
+          dataset._id === datasetId ? newDataset : dataset
+        ),
+      });
+
+      return { previousDataset, newDataset };
+    },
+    onError: (_err, _variables, context) => {
+      toast.error("Failed to update dataset, please try again.");
+
+      if (context) {
+        queryClient.setQueryData(
+          getDatasetQueryKey(datasetId),
+          context.previousDataset
+        );
+      } else {
+        queryClient.invalidateQueries({
+          queryKey: getDatasetQueryKey(datasetId),
+        });
+      }
+    },
+  });
 
   useEffect(() => {
     if (dataset) {
@@ -61,6 +110,7 @@ const DatasetDetailPage: React.FC = () => {
 
   function handleSave(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    datasetMutation.mutate(form);
   }
 
   function handleNameChange(event: ChangeEvent<HTMLInputElement>): void {
