@@ -11,6 +11,7 @@ interface SortBy {
 }
 
 interface QueryParams {
+  search?: string;
   sortBy?: SortBy;
   page?: number;
   fields?: string[];
@@ -41,16 +42,19 @@ export function getCrudQueryKey({ endpoint, params, options }: CrudQuery) {
 
 export default function useCrudQuery<T>(
   endpoint: string,
-  defaultValues: QueryParams,
+  defaultValues: QueryParams = {},
   options?: UseQueryOptions<PaginatedResponse<T>> | CrudQuery["options"]
 ) {
+  const [search, setSearch] = useState<string | undefined>(
+    defaultValues?.search
+  );
   const [filters, setFilters] = useState<Record<string, string> | undefined>(
     defaultValues?.filters
   );
   const [sortBy, setSortBy] = useState<SortBy | undefined>(
     defaultValues?.sortBy
   );
-  const [page, setPage] = useState<number | undefined>(defaultValues?.page);
+  const [page, setPage] = useState<number>(defaultValues?.page || 1);
 
   const query = useQuery<PaginatedResponse<T>>({
     queryKey: getCrudQueryKey({
@@ -77,6 +81,7 @@ export default function useCrudQuery<T>(
         fields: defaultValues?.fields,
         skip: (page - 1) * ROWS_PER_PAGE,
         sort,
+        q: search,
       };
 
       const response = await API.getCrud<T>(endpoint, apiParams);
@@ -89,5 +94,15 @@ export default function useCrudQuery<T>(
     ...options,
   });
 
-  return { query, sortBy, setSortBy, page, setPage, filters, setFilters };
+  return {
+    query,
+    sortBy,
+    setSortBy,
+    page,
+    setPage,
+    filters,
+    setFilters,
+    search,
+    setSearch,
+  };
 }

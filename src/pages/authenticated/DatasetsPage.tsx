@@ -1,5 +1,4 @@
 import dayjs from "dayjs";
-import { decamelize } from "humps";
 import { Database, FileDigit, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
 import { useNavigate } from "react-router";
@@ -12,8 +11,8 @@ import SimpleTable, {
   type SortBy,
 } from "@/components/SimpleTable";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
-import useCrudQuery from "@/hooks/useCrudQuery";
 import { Dataset } from "@/models/Dataset";
+import { useDatasetsSearchQuery } from "@/queries/dataset";
 
 import DatasetsLayout from "./DatasetsLayout";
 
@@ -88,13 +87,7 @@ export function DatasetsPage() {
     setSortBy,
     page,
     setPage,
-  } = useCrudQuery<Dataset>("datasets", {
-    sortBy: {
-      key: "createdAt",
-      direction: "asc",
-    },
-    fields: columns.map((col) => decamelize(col.key)),
-  });
+  } = useDatasetsSearchQuery();
 
   const navigate = useNavigate();
 
@@ -155,7 +148,7 @@ function DataPageHeader() {
         <Database />
         Data
       </h2>
-      <Input className="w-60" placeholder="Search..." />
+      <Input className="w-60" placeholder="Search..." disabled />
     </div>
   );
 }

@@ -156,7 +156,7 @@ const DatasetDetailPage: React.FC = () => {
             {activeTab === TAB_SETTINGS && (
               <div className="flex flex-col gap-4">
                 <form
-                  className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4"
+                  className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-4"
                   onSubmit={handleSave}
                 >
                   <label className="flex flex-col gap-2">
@@ -196,7 +196,6 @@ const DatasetDetailPage: React.FC = () => {
                       value={form.description}
                       rows={4}
                       onChange={handleDescriptionChange}
-                      required
                     />
                   </label>
                   {error && (
@@ -214,7 +213,7 @@ const DatasetDetailPage: React.FC = () => {
                   </Button>
                 </form>
                 <form
-                  className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4"
+                  className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-4"
                   onSubmit={handleSave}
                 >
                   <label className="flex flex-col gap-2">

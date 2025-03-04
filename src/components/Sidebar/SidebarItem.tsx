@@ -7,12 +7,13 @@ import { cn } from "@/lib/utils";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 
 interface SidebarItemProps {
-  variant?: "root" | "subitem";
+  variant?: "root" | "subgroup" | "subitem";
   className?: string;
   children?: React.ReactNode;
   icon?: React.ReactNode;
   label?: string;
   href?: string;
+  disabled?: boolean;
   onClick?: React.MouseEventHandler<HTMLButtonElement | HTMLAnchorElement>;
 }
 
@@ -21,7 +22,16 @@ const SidebarItem = forwardRef<
   SidebarItemProps
 >(
   (
-    { variant = "root", children, className, icon, label, href, onClick },
+    {
+      variant = "root",
+      children,
+      className,
+      icon,
+      label,
+      href,
+      disabled,
+      onClick,
+    },
     ref
   ) => {
     const { isOpen } = useSidebarStore();
@@ -32,11 +42,17 @@ const SidebarItem = forwardRef<
     );
 
     const content = (
-      <div className="flex items-center w-full gap-2">
+      <div
+        className={cn(
+          "flex items-center w-full gap-2",
+          disabled && "opacity-50 cursor-not-allowed"
+        )}
+      >
         {icon && (
           <div
             className={twMerge(
-              "flex-shrink-0 w-6 h-6 flex items-center justify-center transition-[margin] duration-200 ease-linear"
+              "flex-shrink-0 w-6 h-6 flex items-center justify-center transition-[margin] duration-200 ease-linear",
+              variant === "subitem" && "absolute -left-3 bg-neutral-white"
             )}
           >
             {icon}
@@ -51,8 +67,11 @@ const SidebarItem = forwardRef<
               transition={{ duration: 0.15, ease: "easeInOut" }}
               className={cn(
                 "flex-1 truncate",
-                variant === "root" ? "font-semibold" : "font-medium",
-                className
+                variant === "root"
+                  ? "font-semibold"
+                  : variant === "subgroup"
+                    ? "font-medium"
+                    : "font-normal"
               )}
             >
               {children || label}
@@ -72,6 +91,7 @@ const SidebarItem = forwardRef<
         isClickable && "hover:bg-neutral-500 hover:text-neutral-100",
         isClickable && "ring-royal-100 focus-visible:ring-2",
         selected && "bg-neutral-500 font-medium text-neutral-100",
+        variant === "subitem" && "ml-0.5 w-[calc(100%-0.25rem)]",
         className
       );
 

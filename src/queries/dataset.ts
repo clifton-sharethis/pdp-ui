@@ -7,6 +7,10 @@ import { Dataset } from "@/models/Dataset";
 const datasetsListQueryConfig: CrudQuery = {
   endpoint: "datasets",
   params: {
+    sortBy: {
+      key: "createdAt",
+      direction: "desc",
+    },
     fields: ["_id", "name", "category", "description"],
   },
   options: {
@@ -17,7 +21,20 @@ const datasetsListQueryConfig: CrudQuery = {
 const datasetsSearchQueryConfig: CrudQuery = {
   endpoint: "datasets",
   params: {
-    fields: ["_id", "name", "category", "description"],
+    sortBy: {
+      key: "createdAt",
+      direction: "desc",
+    },
+    fields: [
+      "_id",
+      "name",
+      "category",
+      "description",
+      "size",
+      "created_by.email",
+      "created_at",
+      "updated_at",
+    ],
   },
   options: {
     keyPrefix: ["datasets", "search"],
@@ -25,6 +42,7 @@ const datasetsSearchQueryConfig: CrudQuery = {
 };
 
 export const getDatasetQueryKey = (datasetId: string) => ["dataset", datasetId];
+export const getDatasetsQueryKey = () => ["datasets"];
 export const getDatasetsListQueryKey = () =>
   getCrudQueryKey(datasetsListQueryConfig);
 export const getDatasetsSearchQueryKey = () =>
@@ -40,5 +58,10 @@ export const useDatasetQuery = (datasetId: string) => {
 
 export const useDatasetsListQuery = () => {
   const { endpoint, params, options } = datasetsListQueryConfig;
+  return useCrudQuery<Dataset>(endpoint, params, options);
+};
+
+export const useDatasetsSearchQuery = () => {
+  const { endpoint, params, options } = datasetsSearchQueryConfig;
   return useCrudQuery<Dataset>(endpoint, params, options);
 };
