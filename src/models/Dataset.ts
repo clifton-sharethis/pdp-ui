@@ -3,7 +3,7 @@ import { z } from "zod";
 export const DatasetSchema = z.object({
   _id: z.string(),
   name: z.string(),
-  description: z.string(),
+  description: z.string().optional(),
   category: z.string(),
   size: z.number().optional(),
   columns: z.array(
