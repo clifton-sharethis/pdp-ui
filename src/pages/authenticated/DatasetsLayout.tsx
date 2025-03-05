@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import dayjs from "dayjs";
 import { Database, Ellipsis, Plus } from "lucide-react";
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
@@ -24,11 +23,9 @@ import SidebarItem, {
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
-import {
-  getDatasetsListQueryKey,
-  getDatasetsQueryKey,
-  useDatasetsListQuery,
-} from "@/queries/dataset";
+import { getDatasetsQueryKey, useDatasetsListQuery } from "@/queries/dataset";
+
+import NewDatasetModal from "./NewDatasetModal";
 
 interface DatasetsLayoutProps {
   header?: React.ReactNode;
@@ -51,6 +48,7 @@ const DatasetsLayout: React.FC<DatasetsLayoutProps> = ({
   const [datasetPopoverOpenId, setDatasetPopoverOpenId] = useState<
     string | null
   >(null);
+  const [newDatasetModalOpen, setNewDatasetModalOpen] = useState(false);
 
   const deleteDatasetMutation = useMutation({
     mutationFn: (datasetId: string) => API.deleteDataset(datasetId),
@@ -65,23 +63,6 @@ const DatasetsLayout: React.FC<DatasetsLayoutProps> = ({
       navigate("/datasets");
     },
   });
-
-  const newDatasetMutation = useMutation({
-    mutationFn: (dataset: Dataset) => API.createDataset(dataset),
-    onSuccess: (data) => {
-      toast.success("Dataset created successfully");
-      queryClient.invalidateQueries({
-        queryKey: getDatasetsListQueryKey(),
-      });
-      navigate(`/datasets/${data._id}`);
-    },
-  });
-
-  function handleNewDataset() {
-    newDatasetMutation.mutate({
-      name: `${dayjs().format("YYYY-MM-DD HH:mm:ss")}`,
-    } as Dataset);
-  }
 
   function handleDeleteDataset(datasetId: string) {
     return deleteDatasetMutation.mutate(datasetId);
@@ -103,7 +84,7 @@ const DatasetsLayout: React.FC<DatasetsLayoutProps> = ({
                   variant="subitem"
                   className="italic"
                   icon={<Plus size={16} />}
-                  onClick={handleNewDataset}
+                  onClick={() => setNewDatasetModalOpen(true)}
                 >
                   New Dataset
                 </SidebarGroupItem>
@@ -217,6 +198,10 @@ Are you sure you want to proceed?`,
         </aside>
         <div className="flex flex-col gap-2 flex-1">{children}</div>
       </div>
+      <NewDatasetModal
+        open={newDatasetModalOpen}
+        onOpenChange={setNewDatasetModalOpen}
+      />
     </ListViewPageLayout>
   );
 };
