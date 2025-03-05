@@ -1,3 +1,4 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Clock,
   Crown,
@@ -10,49 +11,35 @@ import {
   CircleHelp,
   UserRoundSearch,
   Plus,
+  Ellipsis,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
 import { selectDataSource, useAuth } from "@/contexts/Auth";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useOrganizationFeatureFlags, {
   FeatureFlags,
 } from "@/hooks/useOrganizationFeatureFlags";
 import useRecentConversations from "@/hooks/useRecentConversations";
 import useWindowSize from "@/hooks/useWindowSize";
 import { API } from "@/lib/services/api";
+import { Dataset } from "@/models/Dataset";
+import NewDatasetModal from "@/pages/authenticated/NewDatasetModal";
+import { getDatasetsQueryKey, useDatasetsListQuery } from "@/queries/dataset";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 import { useUserStore } from "@/stores/use-user-store";
 
 import CollapsibleSidebarItem from "./CollapsibleSidebarItem";
 import SidebarButton from "./SidebarButton";
 import { SidebarGroup, SidebarGroupContent } from "./SidebarGroup";
-import SidebarItem, { SidebarItemProps } from "./SidebarItem";
 import SidebarOrganization from "./SidebarOrganization";
 import IconButton from "../IconButton";
-
-const SidebarGroupItem = ({
-  children,
-  className,
-  href,
-  ...props
-}: SidebarItemProps) => {
-  return (
-    <SidebarItem
-      variant="subitem"
-      onClick={props.onClick}
-      className={twMerge(
-        "text-sm rounded-md font-normal min-h-0 truncate",
-        className
-      )}
-      href={href}
-      {...props}
-    >
-      {children}
-    </SidebarItem>
-  );
-};
+import SidebarItem, { SidebarItemProps } from "./SidebarItem";
+import { ClickCard, ClickCardContent, ClickCardTrigger } from "../ClickCard";
+import { Button } from "../ShadcnButton";
 
 const settingsConfig = [
   {
@@ -82,23 +69,57 @@ const settingsConfig = [
 ];
 
 const Sidebar = ({ logoSrc = "" }) => {
-  const { currentOrganization } = useUserStore();
-  const { data: tokenData } = useAuth();
-  const { mode, isOpen, openSidebar, closeSidebar, isMobile, setIsMobile } =
-    useSidebarStore();
-  const { data: recentConversations, isLoading: isRecentLoading } =
-    useRecentConversations();
-  const { logout } = useAuth();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const { currentOrganization } = useUserStore();
+  const { data: tokenData, logout } = useAuth();
+  const { mode, isOpen, openSidebar, closeSidebar, isMobile, setIsMobile } =
+    useSidebarStore();
+
+  const { data: recentConversations, isLoading: isRecentLoading } =
+    useRecentConversations();
+  const { query: datasetsListQuery } = useDatasetsListQuery();
+
+  const deleteDatasetMutation = useMutation({
+    mutationFn: (datasetId: string) => API.deleteDataset(datasetId),
+    onError: () => {
+      toast.error("Failed to delete dataset, please try again.");
+    },
+    onSuccess: () => {
+      toast.success("Dataset deleted successfully");
+      queryClient.invalidateQueries({
+        queryKey: getDatasetsQueryKey(),
+      });
+      navigate("/datasets");
+    },
+  });
+
   const [settingsOpen, setSettingsOpen] = useState(
     !!settingsConfig.find((setting) => setting.href === location.pathname)
   );
   const [isCreateLoading, setIsCreateLoading] = useState(false);
-  const [recentConversationsOpen, setRecentConversationsOpen] = useState(true);
+  const [datasetPopoverOpenId, setDatasetPopoverOpenId] = useState<
+    string | null
+  >(null);
+  const [newDatasetModalOpen, setNewDatasetModalOpen] = useState(false);
 
+  //TODO: make it cleaner
+  const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
+    "datasets" | "conversations" | null
+  >(
+    location.pathname.startsWith("/datasets")
+      ? "datasets"
+      : location.pathname.startsWith("/conversations") ||
+          location.pathname.startsWith("/conversations") ||
+          location.pathname === "/"
+        ? "conversations"
+        : null
+  );
+
+  const confirm = useConfirmDialog();
   const featureFlags = useOrganizationFeatureFlags();
-
   const windowSize = useWindowSize();
 
   useEffect(() => {
@@ -107,6 +128,12 @@ const Sidebar = ({ logoSrc = "" }) => {
   }, [windowSize.width, setIsMobile]);
 
   const isDynamic = mode === "dynamic";
+
+  const maybeClose = () => {
+    if (isMobile) {
+      closeSidebar();
+    }
+  };
 
   const handleCreateNewAudience = async () => {
     setIsCreateLoading(true);
@@ -123,12 +150,6 @@ const Sidebar = ({ logoSrc = "" }) => {
     maybeClose();
   };
 
-  const maybeClose = () => {
-    if (isMobile) {
-      closeSidebar();
-    }
-  };
-
   const handleMouseEnter = () => {
     if (isDynamic && !isMobile) {
       openSidebar();
@@ -140,6 +161,10 @@ const Sidebar = ({ logoSrc = "" }) => {
       closeSidebar();
     }
   };
+
+  function handleDeleteDataset(datasetId: string) {
+    return deleteDatasetMutation.mutate(datasetId);
+  }
 
   const sidebarClasses = {
     mobile: {
@@ -200,22 +225,149 @@ const Sidebar = ({ logoSrc = "" }) => {
           onClick={handleCreateNewAudience}
         />
 
-        {featureFlags.audience_delivery_destination && (
-          <SidebarItem
-            className="min-h-fit"
-            href="/datasets"
-            onClick={maybeClose}
-            icon={<Database size={24} />}
-            label="Data"
-          />
-        )}
+        <CollapsibleSidebarItem
+          label="My Data"
+          onClick={maybeClose}
+          icon={<Database size={24} />}
+          isOpen={isOpen}
+          open={sidebarGroupOpen === "datasets"}
+          onOpenChange={(open) => {
+            if (open) {
+              setSidebarGroupOpen("datasets");
+            } else {
+              setSidebarGroupOpen(null);
+            }
+          }}
+        >
+          <SidebarGroup className="pr-0">
+            <SidebarGroupContent>
+              <SidebarGroupItem
+                variant="subitem"
+                className="italic"
+                icon={<Plus size={16} />}
+                onClick={() => setNewDatasetModalOpen(true)}
+              >
+                New Dataset
+              </SidebarGroupItem>
+              <SidebarGroupItem href="/datasets" onClick={maybeClose}>
+                All Datasets
+              </SidebarGroupItem>
+            </SidebarGroupContent>
+          </SidebarGroup>
+          {datasetsListQuery?.data?.items.length && (
+            <>
+              <SidebarItem
+                variant="subgroup"
+                icon={<Clock size={18} />}
+                label="Recent Datasets"
+              />
+              <SidebarGroup>
+                <SidebarGroupContent>
+                  {datasetsListQuery?.data?.items.map((dataset: Dataset) => (
+                    <div className="flex flex-row items-center gap-2 relative">
+                      <SidebarGroupItem
+                        variant="subitem"
+                        key={dataset._id}
+                        className="flex flex-row items-center justify-between flex-1"
+                        href={`/datasets/${dataset._id}`}
+                      >
+                        {dataset.name}
+                      </SidebarGroupItem>
+                      <ClickCard
+                        open={dataset._id === datasetPopoverOpenId}
+                        onOpenChange={(open) => {
+                          if (open) {
+                            setDatasetPopoverOpenId(dataset._id);
+                          } else {
+                            setDatasetPopoverOpenId(null);
+                          }
+                        }}
+                      >
+                        <ClickCardTrigger asChild>
+                          <Button
+                            className="absolute right-0 top-0 rounded-md w-8 h-8"
+                            variant="ghost"
+                            size="icon"
+                          >
+                            <Ellipsis size={16} />
+                          </Button>
+                        </ClickCardTrigger>
+                        <ClickCardContent
+                          side={"right"}
+                          align={"start"}
+                          sideOffset={12}
+                          ghostOffset={16}
+                          className="w-[280px]"
+                        >
+                          <PopoverMenuItem
+                            disabled
+                            onClick={() => {
+                              setDatasetPopoverOpenId(null);
+                              confirm({
+                                title: "Clone Dataset",
+                                description: `You are about to clone the dataset "${dataset.name}".
+This will create a new dataset with the same data and metadata.
+Are you sure you want to proceed?`,
+                                onConfirm: async () => {},
+                              });
+                            }}
+                          >
+                            Clone
+                          </PopoverMenuItem>
+                          <PopoverMenuItem
+                            disabled
+                            onClick={() => {
+                              setDatasetPopoverOpenId(null);
+                              confirm({
+                                title: "Archive Dataset",
+                                description: `You are about to archive the dataset "${dataset.name}".
+This dataset contains ${dataset.size || "unknown amount"} of data and will no longer be actively accessible.
+Are you sure you want to proceed?`,
+                                onConfirm: async () => {},
+                              });
+                            }}
+                          >
+                            Archive
+                          </PopoverMenuItem>
+                          <PopoverMenuItem
+                            onClick={() => {
+                              setDatasetPopoverOpenId(null);
+                              confirm({
+                                title: "Delete Dataset",
+                                description: `You are about to delete the dataset "${dataset.name}".
+This action is irreversible and will permanently remove the dataset from your account.
+Are you sure you want to proceed?`,
+                                onConfirm: () => {
+                                  return handleDeleteDataset(dataset._id);
+                                },
+                              });
+                            }}
+                          >
+                            Delete
+                          </PopoverMenuItem>
+                        </ClickCardContent>
+                      </ClickCard>
+                    </div>
+                  ))}
+                </SidebarGroupContent>
+              </SidebarGroup>
+            </>
+          )}
+        </CollapsibleSidebarItem>
 
         <CollapsibleSidebarItem
           icon={<UserRoundSearch size={24} />}
           label="Audience Builder"
+          onClick={maybeClose}
           isOpen={isOpen}
-          open={recentConversationsOpen}
-          onOpenChange={setRecentConversationsOpen}
+          open={sidebarGroupOpen === "conversations"}
+          onOpenChange={(open) => {
+            if (open) {
+              setSidebarGroupOpen("conversations");
+            } else {
+              setSidebarGroupOpen(null);
+            }
+          }}
         >
           <SidebarGroup>
             <SidebarGroupContent>
@@ -330,8 +482,46 @@ const Sidebar = ({ logoSrc = "" }) => {
           label="Logout"
         />
       </div>
+      <NewDatasetModal
+        open={newDatasetModalOpen}
+        onOpenChange={setNewDatasetModalOpen}
+      />
     </aside>
   );
 };
+
+const SidebarGroupItem = ({
+  children,
+  className,
+  href,
+  ...props
+}: SidebarItemProps) => {
+  return (
+    <SidebarItem
+      variant="subitem"
+      onClick={props.onClick}
+      className={twMerge(
+        "text-sm rounded-md font-normal min-h-0 truncate",
+        className
+      )}
+      href={href}
+      {...props}
+    >
+      {children}
+    </SidebarItem>
+  );
+};
+
+function PopoverMenuItem({ children, ...props }: SidebarItemProps) {
+  return (
+    <SidebarItem
+      variant="subitem"
+      className="text-sm rounded-md font-normal min-h-0 truncate"
+      {...props}
+    >
+      {children}
+    </SidebarItem>
+  );
+}
 
 export default Sidebar;
