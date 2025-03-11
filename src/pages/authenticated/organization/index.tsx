@@ -277,18 +277,26 @@ export function OrganizationsPage() {
       label: "Role",
       key: "role",
       render: (value: string, _formatted: string, row: Member) => {
-        return (
-          <div className="w-32">
-            <Select
-              className="border border-neutral-200 !rounded-md"
-              value={ROLE_OPTIONS.find((option) => option.value === value)}
-              onChange={({ value }: { value: string }) =>
-                handleMemberChange({ ...row, role: value })
-              }
-              options={ROLE_OPTIONS}
-            />
-          </div>
+        const memberRoleOption = ROLE_OPTIONS.find(
+          (option) => option.value === value
         );
+
+        if (userCurrentOrg?.role === ROLE_ADMIN) {
+          return (
+            <div className="w-32">
+              <Select
+                className="border border-neutral-200 !rounded-md"
+                value={memberRoleOption}
+                onChange={({ value }: { value: string }) =>
+                  handleMemberChange({ ...row, role: value })
+                }
+                options={ROLE_OPTIONS}
+              />
+            </div>
+          );
+        } else {
+          return <div>{memberRoleOption?.label || value}</div>;
+        }
       },
     },
   ];
