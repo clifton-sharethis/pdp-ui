@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { User } from "lucide-react";
 import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
@@ -15,7 +15,6 @@ import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
 import UploadBox from "@/components/UploadBox";
-import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
 import {
@@ -62,18 +61,18 @@ const DatasetDetailPage: React.FC = () => {
   const [form, setForm] = useState<Dataset>(emptyDataset);
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
-  const { data: { organization: currentOrganization } = {} } =
-    useCurrentOrganization();
-  const { data: orgAccessKey } = useQuery({
-    queryKey: ["organization", currentOrganization?._id, "accessKeys"],
-    queryFn: async () => {
-      const res = await API.getOrganizationAccessKeys(
-        currentOrganization!._id!
-      );
-      return res.slice(-1)[0];
-    },
-    enabled: !!currentOrganization?._id,
-  });
+  // const { data: { organization: currentOrganization } = {} } =
+  //   useCurrentOrganization();
+  // const { data: orgAccessKey } = useQuery({
+  //   queryKey: ["organization", currentOrganization?._id, "accessKeys"],
+  //   queryFn: async () => {
+  //     const res = await API.getOrganizationAccessKeys(
+  //       currentOrganization!._id!
+  //     );
+  //     return res.slice(-1)[0];
+  //   },
+  //   enabled: !!currentOrganization?._id,
+  // });
 
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
@@ -115,19 +114,19 @@ const DatasetDetailPage: React.FC = () => {
     },
   });
 
-  const generateNewAccessKeyMutation = useMutation({
-    mutationFn: () => API.generateNewAccessKey(currentOrganization!._id!),
-    mutationKey: ["organization", currentOrganization?._id, "accessKeys"],
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["organization", currentOrganization?._id, "accessKeys"],
-      });
-      toast.success("New access key generated successfully.");
-    },
-    onError: () => {
-      toast.error("Failed to generate new access key, please try again.");
-    },
-  });
+  // const generateNewAccessKeyMutation = useMutation({
+  //   mutationFn: () => API.generateNewAccessKey(currentOrganization!._id!),
+  //   mutationKey: ["organization", currentOrganization?._id, "accessKeys"],
+  //   onSuccess: () => {
+  //     queryClient.invalidateQueries({
+  //       queryKey: ["organization", currentOrganization?._id, "accessKeys"],
+  //     });
+  //     toast.success("New access key generated successfully.");
+  //   },
+  //   onError: () => {
+  //     toast.error("Failed to generate new access key, please try again.");
+  //   },
+  // });
 
   const uploadDatasetFile = useMutation({
     mutationFn: (file: File) => API.uploadDatasetFile(datasetId, file),
@@ -170,9 +169,9 @@ const DatasetDetailPage: React.FC = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  function handleGenerateNewAccessKey(): void {
-    generateNewAccessKeyMutation.mutate();
-  }
+  // function handleGenerateNewAccessKey(): void {
+  //   generateNewAccessKeyMutation.mutate();
+  // }
 
   return (
     <DatasetsLayout>
