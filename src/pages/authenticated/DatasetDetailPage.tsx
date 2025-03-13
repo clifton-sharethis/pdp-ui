@@ -129,6 +129,20 @@ const DatasetDetailPage: React.FC = () => {
     },
   });
 
+  const uploadDatasetFile = useMutation({
+    mutationFn: (file: File) => API.uploadDatasetFile(datasetId, file),
+    mutationKey: ["datasets", datasetId, "file"],
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["dataset", datasetId],
+      });
+      toast.success("File uploaded successfully.");
+    },
+    onError: () => {
+      toast.error("Failed to upload file, please try again.");
+    },
+  });
+
   useEffect(() => {
     if (dataset) {
       setForm(dataset);
@@ -265,15 +279,14 @@ const DatasetDetailPage: React.FC = () => {
                     Generate New Key
                   </Button>
                 </div>
-                <form
-                  className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4"
-                  onSubmit={handleSave}
-                >
+                <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
                   <label className="flex flex-col gap-2">
                     <span className="text-small">One-time File Upload</span>
-                    <UploadBox />
+                    <UploadBox
+                      onSelect={(file) => uploadDatasetFile.mutate(file)}
+                    />
                   </label>
-                </form>
+                </div>
               </div>
             )}
             {activeTab === TAB_COLUMNS && (

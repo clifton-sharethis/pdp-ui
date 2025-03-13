@@ -175,6 +175,16 @@ export const API = {
     );
   },
 
+  async uploadDatasetFile(datasetId: string, file: File) {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    return request<string>(`${baseUrl}/datasets/${datasetId}/upload`, {
+      method: "POST",
+      body: formData,
+    });
+  },
+
   async updateOrganization(id: string, organization: Partial<Organization>) {
     return request<Organization>(`${baseUrl}/organizations/${id}`, {
       method: "PUT",
