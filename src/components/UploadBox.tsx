@@ -13,10 +13,10 @@ export interface UploadBoxProps {
 
 const UploadBox: React.FC<UploadBoxProps> = ({
   children,
-  supportedExtensions = ["txt", "csv"],
-  supportedMaxSize = 20 * 1024 * 1024, // 2Mbs
+  supportedExtensions = ["parquet", "csv", "json", "tsv"],
+  supportedMaxSize = 1024 * 1024 * 100, // 100MB
   onLoad,
-  onSelect = () => { },
+  onSelect = () => {},
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -30,6 +30,7 @@ const UploadBox: React.FC<UploadBoxProps> = ({
       const extension = file?.name?.match?.(/\.([^.]+)$/)?.[1] || "";
       if (supportedExtensions.includes(extension)) {
         if (file.size <= supportedMaxSize) {
+          //do nothing
         } else {
           setMsg(`Size should be less than ${maxSizeText}`);
           return;
@@ -100,7 +101,7 @@ const UploadBox: React.FC<UploadBoxProps> = ({
           <input
             ref={inputRef}
             type="file"
-            data-max-size="2048"
+            data-max-size={maxSizeKbs}
             id="getFile"
             className="hidden"
             accept={supportedExtensions.map((ext) => `.${ext}`).join(",")}
@@ -121,6 +122,7 @@ const UploadBox: React.FC<UploadBoxProps> = ({
         </div>
       </div>
       <Button
+        type="button"
         disabled={!selectedFile}
         onClick={() => onSelect(selectedFile as File)}
       >
