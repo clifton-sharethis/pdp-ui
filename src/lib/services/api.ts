@@ -1,3 +1,4 @@
+import { AccessKey } from "@/models/AccessKey";
 import { Conversation, ConversationSchema } from "@/models/Conversation";
 import { Dataset, DatasetSchema } from "@/models/Dataset";
 import { DemographicsData } from "@/models/DemographicsData";
@@ -154,6 +155,24 @@ export const API = {
       }
     );
     return org;
+  },
+
+  async getOrganizationAccessKeys(orgId: string) {
+    return request<AccessKey[]>(
+      `${baseUrl}/organizations/${orgId}/s3-access-keys`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async generateNewAccessKey(orgId: string) {
+    return request<AccessKey>(
+      `${baseUrl}/organizations/${orgId}/s3-access-keys`,
+      {
+        method: "POST",
+      }
+    );
   },
 
   async updateOrganization(id: string, organization: Partial<Organization>) {

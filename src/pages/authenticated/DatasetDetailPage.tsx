@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { User } from "lucide-react";
 import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
@@ -15,6 +15,7 @@ import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
 import UploadBox from "@/components/UploadBox";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
 import {
@@ -61,6 +62,18 @@ const DatasetDetailPage: React.FC = () => {
   const [form, setForm] = useState<Dataset>(emptyDataset);
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
+  const { data: { organization: currentOrganization } = {} } =
+    useCurrentOrganization();
+  const { data: orgAccessKey } = useQuery({
+    queryKey: ["organization", currentOrganization?._id, "accessKeys"],
+    queryFn: async () => {
+      const res = await API.getOrganizationAccessKeys(
+        currentOrganization!._id!
+      );
+      return res.slice(-1)[0];
+    },
+    enabled: !!currentOrganization?._id,
+  });
 
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
@@ -102,6 +115,20 @@ const DatasetDetailPage: React.FC = () => {
     },
   });
 
+  const generateNewAccessKeyMutation = useMutation({
+    mutationFn: () => API.generateNewAccessKey(currentOrganization!._id!),
+    mutationKey: ["organization", currentOrganization?._id, "accessKeys"],
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["organization", currentOrganization?._id, "accessKeys"],
+      });
+      toast.success("New access key generated successfully.");
+    },
+    onError: () => {
+      toast.error("Failed to generate new access key, please try again.");
+    },
+  });
+
   useEffect(() => {
     if (dataset) {
       setForm(dataset);
@@ -127,6 +154,10 @@ const DatasetDetailPage: React.FC = () => {
   ): void {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function handleGenerateNewAccessKey(): void {
+    generateNewAccessKeyMutation.mutate();
   }
 
   return (
@@ -212,42 +243,12 @@ const DatasetDetailPage: React.FC = () => {
                     Save
                   </Button>
                 </form>
-                <form
-                  className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-4"
-                  onSubmit={handleSave}
-                >
+                <div className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-2">
                   <label className="flex flex-col gap-2">
-                    <span className="text-small">Storage Location</span>
-                    <Input
-                      type="text"
-                      placeholder="Enter storage location..."
-                      name="storageLocation"
-                      value={form.storageLocation}
-                      onChange={handleNameChange}
-                      required
-                    />
-                  </label>
-                  <label className="flex flex-col gap-2">
-                    <span className="text-small">Access Key</span>
-                    <Input
-                      type="text"
-                      placeholder="Enter access key..."
-                      name="accessKey"
-                      value={form.accessKey}
-                      onChange={handleNameChange}
-                      required
-                    />
-                  </label>
-                  <label className="flex flex-col gap-2">
-                    <span className="text-small">Secret Key</span>
-                    <Input
-                      type="password"
-                      placeholder="Enter secret key..."
-                      name="secretKey"
-                      value={form.secretKey}
-                      onChange={handleNameChange}
-                      required
-                    />
+                    <span className="text-small">Public Access Key</span>
+                    <div>
+                      {orgAccessKey?.publicAccessKey || "No Access Key"}
+                    </div>
                   </label>
                   {error && (
                     <p className="text-red-700 text-small text-left">
@@ -255,14 +256,15 @@ const DatasetDetailPage: React.FC = () => {
                     </p>
                   )}
                   <Button
-                    type="submit"
+                    type="button"
                     className="self-end py-2"
                     variant="default"
-                    // disabled={error}
+                    loading={generateNewAccessKeyMutation.isPending}
+                    onClick={handleGenerateNewAccessKey}
                   >
                     Generate New Key
                   </Button>
-                </form>
+                </div>
                 <form
                   className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4"
                   onSubmit={handleSave}
