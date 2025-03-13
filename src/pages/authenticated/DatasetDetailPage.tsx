@@ -257,7 +257,7 @@ const DatasetDetailPage: React.FC = () => {
                     Save
                   </Button>
                 </form>
-                <div className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-2">
+                {/* <div className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-2">
                   <label className="flex flex-col gap-2">
                     <span className="text-small">Public Access Key</span>
                     <div>
@@ -278,7 +278,7 @@ const DatasetDetailPage: React.FC = () => {
                   >
                     Generate New Key
                   </Button>
-                </div>
+                </div> */}
                 <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
                   <label className="flex flex-col gap-2">
                     <span className="text-small">One-time File Upload</span>
