@@ -65,7 +65,7 @@ export const DataSources = () => {
             {formatted}
             {row.default ? (
               <Badge variant="default">Default</Badge>
-            ) : (
+            ) : currentOrganization?.role === "ADMIN" ? (
               <Badge
                 variant="outline"
                 className="group-hover/row:border-neutral-100 hover:border-neutral-100 cursor-pointer"
@@ -75,7 +75,7 @@ export const DataSources = () => {
               >
                 Select as default
               </Badge>
-            )}
+            ) : null}
           </div>
         );
       },
