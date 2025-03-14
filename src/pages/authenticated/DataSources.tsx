@@ -89,8 +89,6 @@ export const DataSources = () => {
     },
   ];
 
-  console.log("currentOrganization", currentOrganization)
-
   return (
     <ListViewPageLayout
       header={
