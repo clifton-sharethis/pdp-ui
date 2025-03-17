@@ -590,4 +590,10 @@ export const API = {
       body: formData,
     });
   },
+
+  async getOrganizationS3Keys(orgId: string) {
+    return request<any>(`${baseUrl}/organizations/${orgId}/s3-access-keys`, {
+      method: "GET",
+    });
+  },
 };

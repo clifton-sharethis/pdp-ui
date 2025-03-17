@@ -32,6 +32,12 @@ import { useUserStore } from "@/stores/use-user-store";
 
 import InviteOrganizationMemberModal from "./InviteOrganizationMemberModal";
 import {
+  ACTIVE_KEYS,
+  ARCHIVED_KEYS,
+  TabItem as KeysTabItem,
+  TABS as KeysTABS,
+} from "./OrganizationKeysTypeTabs.config";
+import {
   ACTIVE_MEMBERS,
   PENDING_INVITATION,
   TabItem,
@@ -49,6 +55,7 @@ export function OrganizationsPage() {
   } = useUserStore();
   const [inviteMemberModalOpen, setInviteMemberModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabItem>(ACTIVE_MEMBERS);
+  const [activeKeysTab, setActiveKeysTab] = useState<KeysTabItem>(ACTIVE_KEYS);
   const [isUploadImageOpen, setIsUploadImageOpen] = useState(false);
 
   const organizations = useQuery({
@@ -66,6 +73,22 @@ export function OrganizationsPage() {
     queryFn: () => API.getOrganizationMembers(),
     enabled: !!currentOrganization?._id,
     placeholderData: keepPreviousData,
+  });
+
+  const activeS3Keys = useQuery({
+    queryKey: ["organizations", "active", "s3keys", currentOrganization?._id],
+    queryFn: () => API.getOrganizationS3Keys(currentOrganization?._id),
+    enabled: !!currentOrganization?._id,
+    placeholderData: keepPreviousData,
+    select: (data) => data.filter((item) => !item.deleted)
+  });
+
+  const archivedS3Keys = useQuery({
+    queryKey: ["organizations", "active", "s3keys", currentOrganization?._id],
+    queryFn: () => API.getOrganizationS3Keys(currentOrganization?._id),
+    enabled: !!currentOrganization?._id,
+    placeholderData: keepPreviousData,
+    select: (data) => data.filter((item) => item.deleted)
   });
 
   const pendingMembers = useQuery({
@@ -267,6 +290,71 @@ export function OrganizationsPage() {
     label: name,
   }));
 
+  const s3ActiveKeysColumns = [
+    {
+      label: "Access Key",
+      key: "publicAccessKey",
+      headClassName: "w-full",
+      cellClassName: "w-full",
+    },
+    {
+      label: "Created By",
+      key: "createdBy.email",
+      headClassName: "w-full",
+      cellClassName: "w-full",
+    },
+    {
+      label: "Created At",
+      key: "createdAt",
+      headClassName: "w-full",
+      cellClassName: "w-full",
+    },
+    {
+      label: "Updated By",
+      key: "updatedBy",
+      headClassName: "w-full",
+      cellClassName: "w-full",
+    },
+    {
+      label: "Updated At",
+      key: "updatedAt",
+      headClassName: "w-full",
+      cellClassName: "w-full",
+    }
+  ];
+  const s3ArchivedKeysColumns = [
+    {
+      label: "Access Key",
+      key: "publicAccessKey",
+      headClassName: "w-full",
+      cellClassName: "w-full",
+    },
+    {
+      label: "Created By",
+      key: "createdBy.email",
+      headClassName: "w-full",
+      cellClassName: "w-full",
+    },
+    {
+      label: "Created At",
+      key: "createdAt",
+      headClassName: "w-full",
+      cellClassName: "w-full",
+    },
+    {
+      label: "Archived By",
+      key: "deletedBy.email",
+      headClassName: "w-full",
+      cellClassName: "w-full",
+    },
+    {
+      label: "Archived At",
+      key: "deletedAt",
+      headClassName: "w-full",
+      cellClassName: "w-full",
+    }
+  ];
+
   const memberColumns = [
     {
       label: "Team member",
@@ -419,7 +507,63 @@ export function OrganizationsPage() {
             )}
           </div>
         </div>
+        <div className="border border-neutral-400 rounded-lg p-6 space-y-4">
+          <div className="flex flex-row gap-8 items-center">
+            <h2 className="text-h5 sb">Key Management (2 keys allowed)</h2>
+            <div className="flex-1" />
+            <div className="flex flex-row items-center gap-2">
+              {isAdmin && (
+                <Button preset="royal" onClick={() => { console.log("generate new keys")}}>
+                  Generate New Key 
+                </Button>
+              )}
+            </div>
+          </div>
 
+          <SimpleTabs<KeysTabItem>
+            options={[...KeysTABS]}
+            //hidden={!isAdmin ? [PENDING_INVITATION] : undefined}
+            active={activeKeysTab}
+            onClick={setActiveKeysTab}
+          />
+
+          {/* ACTIVE MEMBERS */}
+          <div className="w-full overflow-auto">
+            {activeKeysTab === ACTIVE_KEYS && (
+              <SimpleTable
+                columns={s3ActiveKeysColumns}
+                data={activeS3Keys.data || []}
+                //actions={memberActions}
+                loading={activeS3Keys.isPending}
+                error={
+                  activeS3Keys.isError
+                    ? "There was an error while fetching s3 keys."
+                    : undefined
+                }
+                emptyMessage="No Keys"
+                //onActionTrigger={handleMemberAction}
+              />
+              
+            )}
+
+            {/* PENDING INVITATIONS */}
+            {activeKeysTab === ARCHIVED_KEYS && (
+              <SimpleTable
+              columns={s3ArchivedKeysColumns}
+              data={archivedS3Keys.data || []}
+              //actions={memberActions}
+              loading={archivedS3Keys.isPending}
+              error={
+                archivedS3Keys.isError
+                  ? "There was an error while fetching s3 keys."
+                  : undefined
+              }
+              emptyMessage="No Keys"
+              //onActionTrigger={handleMemberAction}
+            />
+            )}
+          </div>
+        </div>
         <div className="border border-neutral-400 rounded-lg p-6 space-y-4">
           <div className="flex flex-row gap-8 items-center">
             <h2 className="text-h5 sb">Members</h2>
