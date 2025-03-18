@@ -518,7 +518,7 @@ function App() {
                         }
                       />
                       <Route
-                        path="/invitations"
+                        path="/pending-invitations"
                         element={
                           <>
                             <Helmet>

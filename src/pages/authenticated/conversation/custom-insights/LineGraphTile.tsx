@@ -112,6 +112,7 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
         onChangeDescription={setNewDescription}
       />
       <Graph.Actions className="justify-end">
+        <Graph.CapturePNG />
         <Graph.DownloadCSV onClick={onDownloadCSV} />
         {selectedKeys.length > 0 && (
           <Graph.ClearFilters onClick={onClearFilters} />

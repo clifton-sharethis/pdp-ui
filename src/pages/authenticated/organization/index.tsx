@@ -1,4 +1,3 @@
-"use client";
 import {
   keepPreviousData,
   useMutation,
@@ -94,8 +93,11 @@ export function OrganizationsPage() {
       setUser(data);
       setActiveTab(TABS[0]);
 
+      const newOrgId = data.currentOrganization?._id
+      const newOrgName = organizations.data?.find((org) => org._id === newOrgId)?.name // organizations endpoint is the source of truth regarding name
+
       toast.success(`Current organization switched to`, {
-        description: data.currentOrganization!.name,
+        description: newOrgName || newOrgId,
       });
     },
     onError: () => {
@@ -137,7 +139,8 @@ export function OrganizationsPage() {
 
   const removeMember = useMutation({
     mutationKey: ["organization", "remove-member", currentOrganization?._id],
-    mutationFn: API.removeOrganizationMember,
+    mutationFn: (userId: string) =>
+      API.removeOrganizationMember(userId, currentOrganization!._id),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["organizations", "current"],
@@ -274,18 +277,26 @@ export function OrganizationsPage() {
       label: "Role",
       key: "role",
       render: (value: string, _formatted: string, row: Member) => {
-        return (
-          <div className="w-32">
-            <Select
-              className="border border-neutral-200 !rounded-md"
-              value={ROLE_OPTIONS.find((option) => option.value === value)}
-              onChange={({ value }: { value: string }) =>
-                handleMemberChange({ ...row, role: value })
-              }
-              options={ROLE_OPTIONS}
-            />
-          </div>
+        const memberRoleOption = ROLE_OPTIONS.find(
+          (option) => option.value === value
         );
+
+        if (userCurrentOrg?.role === ROLE_ADMIN) {
+          return (
+            <div className="w-32">
+              <Select
+                className="border border-neutral-200 !rounded-md"
+                value={memberRoleOption}
+                onChange={({ value }: { value: string }) =>
+                  handleMemberChange({ ...row, role: value })
+                }
+                options={ROLE_OPTIONS}
+              />
+            </div>
+          );
+        } else {
+          return <div>{memberRoleOption?.label || value}</div>;
+        }
       },
     },
   ];

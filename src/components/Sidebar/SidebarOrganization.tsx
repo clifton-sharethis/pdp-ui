@@ -66,9 +66,11 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
       setIsCardOpen(false);
       closeSidebar();
 
+      const newOrgId = data.currentOrganization?._id
+      const newOrgName = organizations?.find((org) => org._id === newOrgId)?.name // organizations endpoint is the source of truth regarding name
+
       toast.success(`Current organization switched to`, {
-        description:
-          currentOrganization?.name || data.currentOrganization!.name,
+        description: newOrgName || newOrgId,
       });
     },
     onError: () => {
