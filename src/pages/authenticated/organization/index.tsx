@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Loader2, Pencil, Trash } from "lucide-react";
+import { Copy, Download, Loader2, Pencil, Trash } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -16,8 +16,10 @@ import Select from "@/components/Select";
 import SelectSwitch, { SelectSwitchOption } from "@/components/SelectSwitch";
 import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
+import SimpleTooltip from "@/components/SimpleTooltip";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import downloadCSV from "@/lib/downloadCSV";
 import { API } from "@/lib/services/api";
 import { getUserToken } from "@/lib/services/request";
 import {
@@ -27,6 +29,7 @@ import {
   ROLE_ADMIN,
   ROLE_OPTIONS,
 } from "@/models/Organization";
+import { S3AccessKey } from "@/models/S3AccessKey";
 import { User } from "@/models/User";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -45,6 +48,21 @@ import {
 } from "./OrganizationMembersStatusTabs.config";
 import OrganizationNameEditor from "./OrganizationNameEditor";
 
+const downloadS3KeysAsCSV = (row: S3AccessKey) => {
+  const headers = ["publicAccessKey", "secretAccessKey"];
+  const data = [
+    [row.publicAccessKey, row.secretAccessKey], // Each entry is a row in the CSV
+  ];
+  downloadCSV(headers, data, "s3-keys");
+};
+
+const copyToClipboard = (text: string) => {
+  navigator.clipboard.writeText(text).then(
+    () => toast.success("Successfully copied secret access key."),  // Simple success message
+    (err) => toast.success("Error while copying secret access key.") // Handle any errors
+  );
+};
+
 export function OrganizationsPage() {
   const queryClient = useQueryClient();
   const confirm = useConfirmDialog();
@@ -57,6 +75,8 @@ export function OrganizationsPage() {
   const [activeTab, setActiveTab] = useState<TabItem>(ACTIVE_MEMBERS);
   const [activeKeysTab, setActiveKeysTab] = useState<KeysTabItem>(ACTIVE_KEYS);
   const [isUploadImageOpen, setIsUploadImageOpen] = useState(false);
+  const [isNewS3AccessKeyGenerated, setIsNewS3AccessKeyGenerated] =
+    useState(false);
 
   const organizations = useQuery({
     queryKey: ["organizations", userId],
@@ -80,15 +100,15 @@ export function OrganizationsPage() {
     queryFn: () => API.getOrganizationS3Keys(currentOrganization?._id),
     enabled: !!currentOrganization?._id,
     placeholderData: keepPreviousData,
-    select: (data) => data.filter((item) => !item.deleted)
+    select: (data) => data.filter((item) => !item.deleted),
   });
 
   const archivedS3Keys = useQuery({
-    queryKey: ["organizations", "active", "s3keys", currentOrganization?._id],
+    queryKey: ["organizations", "archived", "s3keys", currentOrganization?._id],
     queryFn: () => API.getOrganizationS3Keys(currentOrganization?._id),
     enabled: !!currentOrganization?._id,
     placeholderData: keepPreviousData,
-    select: (data) => data.filter((item) => item.deleted)
+    select: (data) => data.filter((item) => item.deleted),
   });
 
   const pendingMembers = useQuery({
@@ -178,6 +198,73 @@ export function OrganizationsPage() {
     },
   });
 
+  const archiveS3AccessKey = useMutation({
+    mutationKey: [
+      "organizations",
+      "archive-key",
+      "s3keys",
+      currentOrganization?._id,
+    ],
+    mutationFn: (accessKey: string) =>
+      API.archiveS3AccessKey(accessKey, currentOrganization?._id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [
+          "organizations",
+          "active",
+          "s3keys",
+          currentOrganization?._id,
+        ],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [
+          "organizations",
+          "archived",
+          "s3keys",
+          currentOrganization?._id,
+        ],
+      });
+      toast.success("S3 Access Key archived successfully.");
+    },
+    onError: () => {
+      toast.error("Failed to archive S3 Access key, please try again.");
+    },
+  });
+
+  const dummyFunc = async () => {
+    return "Ok";
+  };
+
+  const generateS3AccessKey = useMutation({
+    mutationKey: [
+      "organizations",
+      "generate-key",
+      "s3keys",
+      currentOrganization?._id,
+    ],
+    mutationFn: () =>
+      API.generateS3AccessKey(currentOrganization?._id),
+    onSuccess: (data) => {
+      setIsNewS3AccessKeyGenerated(true);
+      const activeS3AccessKeyList =
+        queryClient.getQueryData<S3AccessKey[]>([
+          "organizations",
+          "active",
+          "s3keys",
+          currentOrganization?._id,
+        ]) || [];
+      activeS3AccessKeyList.push(data);
+      queryClient.setQueryData(
+        ["organizations", "active", "s3keys", currentOrganization?._id],
+        activeS3AccessKeyList
+      );
+      toast.success("Generated S3 Access Key archived successfully.");
+    },
+    onError: () => {
+      toast.error("Failed to Generated S3 Access key, please try again.");
+    },
+  });
+
   const removeInvitation = useMutation({
     mutationKey: [
       "organization",
@@ -220,6 +307,27 @@ export function OrganizationsPage() {
         },
       });
     }
+  };
+
+  const handleActiveS3AccessKeysActions = (
+    actionId: string,
+    accessKey: S3AccessKey
+  ) => {
+    if (actionId === "archive-s3-access-key") {
+      confirm({
+        title: "Confirm Archive Action",
+        description: `You are about to archive the Access Key "${accessKey.publicAccessKey}".
+                      This key will no longer be active.
+                      Are you sure you want to proceed?`,
+        onConfirm: async () => {
+          await archiveS3AccessKey.mutateAsync(accessKey.publicAccessKey);
+        },
+      });
+    }
+  };
+
+  const handleGenerateS3AccessKey = async () => {
+    await generateS3AccessKey.mutateAsync();
   };
 
   const handlePendingInvitationAction = (
@@ -309,19 +417,70 @@ export function OrganizationsPage() {
       headClassName: "w-full",
       cellClassName: "w-full",
     },
+  ];
+
+  const s3ActiveKeysColumnsWithNewKey = [
     {
-      label: "Updated By",
-      key: "updatedBy",
+      label: "Access Key",
+      key: "publicAccessKey",
       headClassName: "w-full",
       cellClassName: "w-full",
     },
     {
-      label: "Updated At",
-      key: "updatedAt",
+      label: "Secrets Access Key",
+      key: "secretAccessKey",
+      render: (value: string, _formatted: string, row: S3AccessKey) => {
+        return (
+          <div className="w-full flex items-center gap-[20px]">
+            <div className="flex w-full text-royal font-bold">
+              {row.secretAccessKey}
+            </div>
+            <div className="flex w-full gap-[5px]">
+              <SimpleTooltip value="Download as CSV">
+                <Download
+                  className="cursor-pointer"
+                  onClick={() => {
+                    downloadS3KeysAsCSV(row);
+                  }}
+                />{" "}
+              </SimpleTooltip>
+              <SimpleTooltip value="Copy">
+                <Copy
+                  className="cursor-pointer"
+                  onClick={() => {
+                    copyToClipboard(row.secretAccessKey);
+                  }}
+                />{" "}
+              </SimpleTooltip>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      label: "Created By",
+      key: "createdBy.email",
       headClassName: "w-full",
       cellClassName: "w-full",
-    }
+    },
+    {
+      label: "Created At",
+      key: "createdAt",
+      headClassName: "w-full",
+      cellClassName: "w-full",
+    },
   ];
+
+  const s3ActiveKeysActions = isAdmin
+    ? [
+        {
+          id: "archive-s3-access-key",
+          icon: <Trash />,
+          tooltip: "Archive access key",
+        },
+      ]
+    : undefined;
+
   const s3ArchivedKeysColumns = [
     {
       label: "Access Key",
@@ -352,7 +511,7 @@ export function OrganizationsPage() {
       key: "deletedAt",
       headClassName: "w-full",
       cellClassName: "w-full",
-    }
+    },
   ];
 
   const memberColumns = [
@@ -513,8 +672,8 @@ export function OrganizationsPage() {
             <div className="flex-1" />
             <div className="flex flex-row items-center gap-2">
               {isAdmin && (
-                <Button preset="royal" onClick={() => { console.log("generate new keys")}}>
-                  Generate New Key 
+                <Button preset="royal" onClick={handleGenerateS3AccessKey}>
+                  Generate New Key
                 </Button>
               )}
             </div>
@@ -527,13 +686,17 @@ export function OrganizationsPage() {
             onClick={setActiveKeysTab}
           />
 
-          {/* ACTIVE MEMBERS */}
+          {/* ACTIVE S3 ACCESS KEYS */}
           <div className="w-full overflow-auto">
             {activeKeysTab === ACTIVE_KEYS && (
               <SimpleTable
-                columns={s3ActiveKeysColumns}
+                columns={
+                  isNewS3AccessKeyGenerated
+                    ? s3ActiveKeysColumnsWithNewKey
+                    : s3ActiveKeysColumns
+                }
                 data={activeS3Keys.data || []}
-                //actions={memberActions}
+                actions={s3ActiveKeysActions}
                 loading={activeS3Keys.isPending}
                 error={
                   activeS3Keys.isError
@@ -541,26 +704,23 @@ export function OrganizationsPage() {
                     : undefined
                 }
                 emptyMessage="No Keys"
-                //onActionTrigger={handleMemberAction}
+                onActionTrigger={handleActiveS3AccessKeysActions}
               />
-              
             )}
 
-            {/* PENDING INVITATIONS */}
+            {/* ARCHIVED S3 ACCESS KEYS */}
             {activeKeysTab === ARCHIVED_KEYS && (
               <SimpleTable
-              columns={s3ArchivedKeysColumns}
-              data={archivedS3Keys.data || []}
-              //actions={memberActions}
-              loading={archivedS3Keys.isPending}
-              error={
-                archivedS3Keys.isError
-                  ? "There was an error while fetching s3 keys."
-                  : undefined
-              }
-              emptyMessage="No Keys"
-              //onActionTrigger={handleMemberAction}
-            />
+                columns={s3ArchivedKeysColumns}
+                data={archivedS3Keys.data || []}
+                loading={archivedS3Keys.isPending}
+                error={
+                  archivedS3Keys.isError
+                    ? "There was an error while fetching s3 keys."
+                    : undefined
+                }
+                emptyMessage="No Keys"
+              />
             )}
           </div>
         </div>

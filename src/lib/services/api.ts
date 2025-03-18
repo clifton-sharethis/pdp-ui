@@ -591,9 +591,27 @@ export const API = {
     });
   },
 
-  async getOrganizationS3Keys(orgId: string) {
-    return request<any>(`${baseUrl}/organizations/${orgId}/s3-access-keys`, {
+  async getOrganizationS3Keys(organizationId: string) {
+    return request<any>(`${baseUrl}/organizations/${organizationId}/s3-access-keys`, {
       method: "GET",
     });
   },
+
+  async archiveS3AccessKey(accessKey: string, organizationId: string) {
+    return request<any>(
+      `${baseUrl}/organizations/${organizationId}/s3-access-keys/${accessKey}`,
+      {
+        method: "DELETE",
+      }
+    );
+  },
+
+  async generateS3AccessKey(organizationId: string) {
+    return request<any>(
+      `${baseUrl}/organizations/${organizationId}/s3-access-keys`,
+      {
+        method: "POST",
+      }
+    );
+  }
 };
