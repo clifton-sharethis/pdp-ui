@@ -100,7 +100,8 @@ export function OrganizationsPage() {
     queryFn: () => API.getOrganizationS3Keys(currentOrganization?._id),
     enabled: !!currentOrganization?._id,
     placeholderData: keepPreviousData,
-    select: (data) => data.filter((item) => !item.deleted),
+    select: (data) => data.filter((item) => !item.deleted)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
   });
 
   const archivedS3Keys = useQuery({
@@ -108,7 +109,8 @@ export function OrganizationsPage() {
     queryFn: () => API.getOrganizationS3Keys(currentOrganization?._id),
     enabled: !!currentOrganization?._id,
     placeholderData: keepPreviousData,
-    select: (data) => data.filter((item) => item.deleted),
+    select: (data) => data.filter((item) => item.deleted)
+    .sort((a, b) => new Date(b.deletedAt).getTime() - new Date(a.deletedAt).getTime()),
   });
 
   const pendingMembers = useQuery({
@@ -230,10 +232,6 @@ export function OrganizationsPage() {
       toast.error("Failed to archive S3 Access key, please try again.");
     },
   });
-
-  const dummyFunc = async () => {
-    return "Ok";
-  };
 
   const generateS3AccessKey = useMutation({
     mutationKey: [
