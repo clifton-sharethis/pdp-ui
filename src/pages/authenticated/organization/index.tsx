@@ -19,6 +19,7 @@ import { SimpleTabs } from "@/components/SimpleTabs";
 import SimpleTooltip from "@/components/SimpleTooltip";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import downloadCSV from "@/lib/downloadCSV";
 import { API } from "@/lib/services/api";
 import { getUserToken } from "@/lib/services/request";
@@ -85,6 +86,7 @@ export function OrganizationsPage() {
   });
 
   const { data } = useCurrentOrganization();
+  const featureFlags = useOrganizationFeatureFlags();
   const currentOrganization = data?.organization;
   const currentLogo = data?.logo;
 
@@ -664,64 +666,66 @@ export function OrganizationsPage() {
             )}
           </div>
         </div>
-        <div className="border border-neutral-400 rounded-lg p-6 space-y-4">
-          <div className="flex flex-row gap-8 items-center">
-            <h2 className="text-h5 sb">Key Management (2 keys allowed)</h2>
-            <div className="flex-1" />
-            <div className="flex flex-row items-center gap-2">
-              {isAdmin && (
-                <Button preset="royal" onClick={handleGenerateS3AccessKey}>
-                  Generate New Key
-                </Button>
+        {featureFlags.data_source_config && (
+          <div className="border border-neutral-400 rounded-lg p-6 space-y-4">
+            <div className="flex flex-row gap-8 items-center">
+              <h2 className="text-h5 sb">Key Management (2 keys allowed)</h2>
+              <div className="flex-1" />
+              <div className="flex flex-row items-center gap-2">
+                {isAdmin && (
+                  <Button preset="royal" onClick={handleGenerateS3AccessKey}>
+                    Generate New Key
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <SimpleTabs<KeysTabItem>
+              options={[...KeysTABS]}
+              //hidden={!isAdmin ? [PENDING_INVITATION] : undefined}
+              active={activeKeysTab}
+              onClick={setActiveKeysTab}
+            />
+
+            {/* ACTIVE S3 ACCESS KEYS */}
+            <div className="w-full overflow-auto">
+              {activeKeysTab === ACTIVE_KEYS && (
+                <SimpleTable
+                  columns={
+                    isNewS3AccessKeyGenerated
+                      ? s3ActiveKeysColumnsWithNewKey
+                      : s3ActiveKeysColumns
+                  }
+                  data={activeS3Keys.data || []}
+                  actions={s3ActiveKeysActions}
+                  loading={activeS3Keys.isPending}
+                  error={
+                    activeS3Keys.isError
+                      ? "There was an error while fetching s3 keys."
+                      : undefined
+                  }
+                  emptyMessage="No Keys"
+                  onActionTrigger={handleActiveS3AccessKeysActions}
+                />
+              )}
+
+              {/* ARCHIVED S3 ACCESS KEYS */}
+              {activeKeysTab === ARCHIVED_KEYS && (
+                <SimpleTable
+                  columns={s3ArchivedKeysColumns}
+                  data={archivedS3Keys.data || []}
+                  loading={archivedS3Keys.isPending}
+                  error={
+                    archivedS3Keys.isError
+                      ? "There was an error while fetching s3 keys."
+                      : undefined
+                  }
+                  emptyMessage="No Keys"
+                />
               )}
             </div>
           </div>
-
-          <SimpleTabs<KeysTabItem>
-            options={[...KeysTABS]}
-            //hidden={!isAdmin ? [PENDING_INVITATION] : undefined}
-            active={activeKeysTab}
-            onClick={setActiveKeysTab}
-          />
-
-          {/* ACTIVE S3 ACCESS KEYS */}
-          <div className="w-full overflow-auto">
-            {activeKeysTab === ACTIVE_KEYS && (
-              <SimpleTable
-                columns={
-                  isNewS3AccessKeyGenerated
-                    ? s3ActiveKeysColumnsWithNewKey
-                    : s3ActiveKeysColumns
-                }
-                data={activeS3Keys.data || []}
-                actions={s3ActiveKeysActions}
-                loading={activeS3Keys.isPending}
-                error={
-                  activeS3Keys.isError
-                    ? "There was an error while fetching s3 keys."
-                    : undefined
-                }
-                emptyMessage="No Keys"
-                onActionTrigger={handleActiveS3AccessKeysActions}
-              />
-            )}
-
-            {/* ARCHIVED S3 ACCESS KEYS */}
-            {activeKeysTab === ARCHIVED_KEYS && (
-              <SimpleTable
-                columns={s3ArchivedKeysColumns}
-                data={archivedS3Keys.data || []}
-                loading={archivedS3Keys.isPending}
-                error={
-                  archivedS3Keys.isError
-                    ? "There was an error while fetching s3 keys."
-                    : undefined
-                }
-                emptyMessage="No Keys"
-              />
-            )}
-          </div>
-        </div>
+        )}
         <div className="border border-neutral-400 rounded-lg p-6 space-y-4">
           <div className="flex flex-row gap-8 items-center">
             <h2 className="text-h5 sb">Members</h2>
