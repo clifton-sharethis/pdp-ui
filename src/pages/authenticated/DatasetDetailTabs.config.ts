@@ -7,7 +7,7 @@ export const TABS = [
   { label: "Settings", value: TAB_SETTINGS },
   { label: "Columns", value: TAB_COLUMNS },
   { label: "History", value: TAB_HISTORY },
-  { label: "Permissions", value: TAB_PERMISSIONS },
+  // { label: "Permissions", value: TAB_PERMISSIONS },
 ];
 
 export type TabItem = (typeof TABS)[number]["value"];
