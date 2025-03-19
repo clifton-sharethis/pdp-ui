@@ -9,6 +9,7 @@ import { Copy, Download, Loader2, Pencil, Trash } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+
 import Button from "@/components/Button";
 import ImageUploadModal from "@/components/ImageUploadModal";
 import Navbar from "@/components/Navbar";
@@ -419,14 +420,8 @@ export function OrganizationsPage() {
     },
   ];
 
-  const s3ActiveKeysColumnsWithNewKey = [
-    {
-      label: "Access Key",
-      key: "publicAccessKey",
-      headClassName: "w-full",
-      cellClassName: "w-full",
-    },
-    {
+  if(isNewS3AccessKeyGenerated){
+    const secretKeyColumn = {
       label: "Secrets Access Key",
       key: "secretAccessKey",
       render: (value: string, _formatted: string, row: S3AccessKey) => {
@@ -456,20 +451,9 @@ export function OrganizationsPage() {
           </div>
         );
       },
-    },
-    {
-      label: "Created By",
-      key: "createdBy.email",
-      headClassName: "w-full",
-      cellClassName: "w-full",
-    },
-    {
-      label: "Created At",
-      key: "createdAt",
-      headClassName: "w-full",
-      cellClassName: "w-full",
-    },
-  ];
+    }
+    s3ActiveKeysColumns.splice(1, 0, secretKeyColumn);
+  }
 
   const s3ActiveKeysActions = isAdmin
     ? [
@@ -691,11 +675,7 @@ export function OrganizationsPage() {
             <div className="w-full overflow-auto">
               {activeKeysTab === ACTIVE_KEYS && (
                 <SimpleTable
-                  columns={
-                    isNewS3AccessKeyGenerated
-                      ? s3ActiveKeysColumnsWithNewKey
-                      : s3ActiveKeysColumns
-                  }
+                  columns={s3ActiveKeysColumns}
                   data={activeS3Keys.data || []}
                   actions={s3ActiveKeysActions}
                   loading={activeS3Keys.isPending}
