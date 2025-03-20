@@ -112,85 +112,85 @@ const dataSetHistoryColumns = [
   }
 ]
 
-const dataSetColumnsTestValues = [
-    {
-      name: "id",
-      type: "integer",
-      description: "Unique identifier",
-    },
-    {
-      name: "name",
-      type: "string",
-      description: "Name of the record",
-    },
-    {
-      name: "created_at",
-      type: "timestamp",
-      description: "Creation timestamp",
-    },
-    {
-      name: "status",
-      type: "string",
-      description: "Current status",
-    },
-    {
-      name: "value",
-      type: "float",
-      description: "Numeric value",
-    },
-]
-const dataSetHistoryTestValues = [
-  {
-    timestamp: "2024-01-15 10:30:45",
-    status: "submitted",
-    size: "2.5 GB",
-    dataType: "CSV",
-    uploadTime: "2024-01-15 10:25:30",
-    updatedBy: {
-      email: "john.smith@example.com",
-    },
-  },
-  {
-    timestamp: "2024-01-14 15:20:10",
-    status: "processing",
-    size: "1.8 GB",
-    dataType: "JSON",
-    uploadTime: "2024-01-14 15:15:00",
-    updatedBy: {
-      email: "alice.johnson@example.com",
-    },
-  },
-  {
-    timestamp: "2024-01-13 09:45:22",
-    status: "processed",
-    size: "3.2 GB",
-    dataType: "Parquet",
-    uploadTime: "2024-01-13 09:40:15",
-    updatedBy: {
-      email: "bob.wilson@example.com",
-    },
-  },
-  {
-    timestamp: "2024-01-12 14:22:33",
-    status: "archived",
-    size: "1.5 GB",
-    dataType: "CSV",
-    uploadTime: "2024-01-12 14:20:00",
-    updatedBy: {
-      email: "sarah.davis@example.com",
-    },
-  },
-  {
-    timestamp: "2024-01-11 11:15:40",
-    status: "deleted",
-    size: "2.1 GB",
-    dataType: "JSON",
-    uploadTime: "2024-01-11 11:10:25",
-    updatedBy: {
-      email: "mike.brown@example.com",
-    },
-  }
-]
+// const dataSetColumnsTestValues = [
+//     {
+//       name: "id",
+//       type: "integer",
+//       description: "Unique identifier",
+//     },
+//     {
+//       name: "name",
+//       type: "string",
+//       description: "Name of the record",
+//     },
+//     {
+//       name: "created_at",
+//       type: "timestamp",
+//       description: "Creation timestamp",
+//     },
+//     {
+//       name: "status",
+//       type: "string",
+//       description: "Current status",
+//     },
+//     {
+//       name: "value",
+//       type: "float",
+//       description: "Numeric value",
+//     },
+// ]
+// const dataSetHistoryTestValues = [
+//   {
+//     timestamp: "2024-01-15 10:30:45",
+//     status: "submitted",
+//     size: "2.5 GB",
+//     dataType: "CSV",
+//     uploadTime: "2024-01-15 10:25:30",
+//     updatedBy: {
+//       email: "john.smith@example.com",
+//     },
+//   },
+//   {
+//     timestamp: "2024-01-14 15:20:10",
+//     status: "processing",
+//     size: "1.8 GB",
+//     dataType: "JSON",
+//     uploadTime: "2024-01-14 15:15:00",
+//     updatedBy: {
+//       email: "alice.johnson@example.com",
+//     },
+//   },
+//   {
+//     timestamp: "2024-01-13 09:45:22",
+//     status: "processed",
+//     size: "3.2 GB",
+//     dataType: "Parquet",
+//     uploadTime: "2024-01-13 09:40:15",
+//     updatedBy: {
+//       email: "bob.wilson@example.com",
+//     },
+//   },
+//   {
+//     timestamp: "2024-01-12 14:22:33",
+//     status: "archived",
+//     size: "1.5 GB",
+//     dataType: "CSV",
+//     uploadTime: "2024-01-12 14:20:00",
+//     updatedBy: {
+//       email: "sarah.davis@example.com",
+//     },
+//   },
+//   {
+//     timestamp: "2024-01-11 11:15:40",
+//     status: "deleted",
+//     size: "2.1 GB",
+//     dataType: "JSON",
+//     uploadTime: "2024-01-11 11:10:25",
+//     updatedBy: {
+//       email: "mike.brown@example.com",
+//     },
+//   }
+// ]
 
 const DatasetDetailPage: React.FC = () => {
   const params = useParams();
