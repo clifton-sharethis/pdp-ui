@@ -428,7 +428,9 @@ export function OrganizationsPage() {
     const secretKeyColumn = {
       label: "Secrets Access Key",
       key: "secretAccessKey",
-      render: (value: string, _formatted: string, row: S3AccessKey) => {
+      headClassName: "w-full",
+      cellClassName: "w-full",
+      render: (_value: string, _formatted: string, row: S3AccessKey) => {
         return (
           <div className="w-full flex items-center gap-[20px]">
             <div className="flex w-full text-royal font-bold">
