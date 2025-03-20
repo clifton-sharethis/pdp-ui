@@ -13,16 +13,18 @@ import DatasetDescriptionForm, {
   DatasetDescription,
 } from "./DatasetDescriptionForm";
 
+const emptyDatasetDetails = {
+  name: "",
+  category: "",
+  description: "",
+};
+
 const NewDatasetModal: React.FC<ModalProps> = ({ ...props }) => {
   const queryClient = useQueryClient();
 
   const navigate = useNavigate();
 
-  const [form, setForm] = useState<DatasetDescription>({
-    name: "",
-    category: "",
-    description: "",
-  });
+  const [form, setForm] = useState<DatasetDescription>(emptyDatasetDetails);
 
   const newDatasetMutation = useMutation({
     mutationFn: (dataset: Dataset) => API.createDataset(dataset),
@@ -31,6 +33,9 @@ const NewDatasetModal: React.FC<ModalProps> = ({ ...props }) => {
       queryClient.invalidateQueries({
         queryKey: getDatasetsListQueryKey(),
       });
+      setForm(emptyDatasetDetails);
+      const { onOpenChange } = props;
+      onOpenChange?.(false);
       navigate(`/datasets/${data._id}`);
     },
   });
