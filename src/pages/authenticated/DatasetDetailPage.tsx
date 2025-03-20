@@ -192,6 +192,19 @@ const dataSetHistoryColumns = [
 //   }
 // ]
 
+const getDataSetTabSettings = (tabs: any, dataset: Dataset) => {
+  const tabsToCheck =  JSON.parse(JSON.stringify(tabs));
+  for(const tab of tabsToCheck){
+    if (tab.value === TAB_COLUMNS && dataset?.columns.length === 0) {
+      tab.notAccessible = true;
+    }
+    if (tab.value === TAB_HISTORY && dataset?.history.length === 0) {
+      tab.notAccessible = true;
+    }
+  }
+  return tabsToCheck;
+}
+
 const DatasetDetailPage: React.FC = () => {
   const params = useParams();
   const datasetId = params.id as string;
@@ -202,7 +215,7 @@ const DatasetDetailPage: React.FC = () => {
   const [form, setForm] = useState<Dataset>(emptyDataset);
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
-  console.log("dataset", dataset);
+
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
       API.updateDataset(datasetId, newDataset),
@@ -284,6 +297,9 @@ const DatasetDetailPage: React.FC = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
+
+  
+
   return (
     <DatasetsLayout>
       {isLoading && <h2 className="text-h4">Loading...</h2>}
@@ -303,7 +319,7 @@ const DatasetDetailPage: React.FC = () => {
             </div>
           </div>
           <SimpleTabs<TabItem>
-            options={TABS}
+            options={getDataSetTabSettings(TABS, dataset)}
             active={activeTab}
             onClick={setActiveTab}
           />
