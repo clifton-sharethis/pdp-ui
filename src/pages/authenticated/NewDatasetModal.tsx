@@ -13,16 +13,18 @@ import DatasetDescriptionForm, {
   DatasetDescription,
 } from "./DatasetDescriptionForm";
 
+const emptyDatasetDetails = {
+  name: "",
+  category: "",
+  description: "",
+};
+
 const NewDatasetModal: React.FC<ModalProps> = ({ ...props }) => {
   const queryClient = useQueryClient();
 
   const navigate = useNavigate();
 
-  const [form, setForm] = useState<DatasetDescription>({
-    name: "",
-    category: "",
-    description: "",
-  });
+  const [form, setForm] = useState<DatasetDescription>(emptyDatasetDetails);
 
   const newDatasetMutation = useMutation({
     mutationFn: (dataset: Dataset) => API.createDataset(dataset),
@@ -31,9 +33,18 @@ const NewDatasetModal: React.FC<ModalProps> = ({ ...props }) => {
       queryClient.invalidateQueries({
         queryKey: getDatasetsListQueryKey(),
       });
+      setForm(emptyDatasetDetails);
+      const { onOpenChange } = props;
+      onOpenChange?.(false);
       navigate(`/datasets/${data._id}`);
     },
   });
+
+  const handleOnclose = () => {
+    const { onOpenChange } = props;
+    setForm(emptyDatasetDetails);
+    onOpenChange?.(false);
+  }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -47,6 +58,7 @@ const NewDatasetModal: React.FC<ModalProps> = ({ ...props }) => {
       title="New Dataset"
       description="Create a new dataset"
       {...props}
+      onOpenChange={handleOnclose}
     >
       <form className="flex flex-col gap-2" onSubmit={handleSubmit}>
         <DatasetDescriptionForm data={form} onDataChange={setForm} />

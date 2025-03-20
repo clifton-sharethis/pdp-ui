@@ -29,7 +29,6 @@ import {
   TAB_SETTINGS,
   TAB_COLUMNS,
   TAB_HISTORY,
-  TAB_PERMISSIONS,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
 
@@ -51,6 +50,148 @@ const emptyDataset: Dataset = {
   roles: [],
 };
 
+const dataSetColumnsPropertyColumns = [
+    {
+      key: "name",
+      label: "Name",
+    },
+    {
+      key: "type",
+      label: "Type",
+    },
+    {
+      key: "description",
+      label: "Description",
+    },
+]
+
+const dataSetHistoryColumns = [
+  {
+    key: "timestamp",
+    label: "Timestamp",
+  },
+  {
+    key: "status",
+    label: "Status",
+    render: (value: unknown) => (
+      <Badge variant={value as BadgeProps["variant"]}>
+        {String(value)}
+      </Badge>
+    ),
+  },
+  {
+    key: "size",
+    label: "Size",
+  },
+  {
+    key: "dataType",
+    label: "Data Type",
+  },
+  {
+    key: "uploadTime",
+    label: "Upload Time",
+    headClassName: "whitespace-nowrap w-[150px]",
+    cellClassName: "w-[150px]",
+    sortable: true,
+    render: (value: any) => (
+      <StyledDateFromNow value={dayjs(`${value}`).toDate()} />
+    ),
+  },
+  {
+    key: "updatedBy.email",
+    label: "Updated By",
+    sortable: true,
+    render: (_value: any, email: unknown) => {
+      return (
+        <div className="flex flex-row items-center gap-2">
+          <User size={16} />
+          <div>{`${email}`}</div>
+        </div>
+      );
+    },
+  }
+]
+
+// const dataSetColumnsTestValues = [
+//     {
+//       name: "id",
+//       type: "integer",
+//       description: "Unique identifier",
+//     },
+//     {
+//       name: "name",
+//       type: "string",
+//       description: "Name of the record",
+//     },
+//     {
+//       name: "created_at",
+//       type: "timestamp",
+//       description: "Creation timestamp",
+//     },
+//     {
+//       name: "status",
+//       type: "string",
+//       description: "Current status",
+//     },
+//     {
+//       name: "value",
+//       type: "float",
+//       description: "Numeric value",
+//     },
+// ]
+// const dataSetHistoryTestValues = [
+//   {
+//     timestamp: "2024-01-15 10:30:45",
+//     status: "submitted",
+//     size: "2.5 GB",
+//     dataType: "CSV",
+//     uploadTime: "2024-01-15 10:25:30",
+//     updatedBy: {
+//       email: "john.smith@example.com",
+//     },
+//   },
+//   {
+//     timestamp: "2024-01-14 15:20:10",
+//     status: "processing",
+//     size: "1.8 GB",
+//     dataType: "JSON",
+//     uploadTime: "2024-01-14 15:15:00",
+//     updatedBy: {
+//       email: "alice.johnson@example.com",
+//     },
+//   },
+//   {
+//     timestamp: "2024-01-13 09:45:22",
+//     status: "processed",
+//     size: "3.2 GB",
+//     dataType: "Parquet",
+//     uploadTime: "2024-01-13 09:40:15",
+//     updatedBy: {
+//       email: "bob.wilson@example.com",
+//     },
+//   },
+//   {
+//     timestamp: "2024-01-12 14:22:33",
+//     status: "archived",
+//     size: "1.5 GB",
+//     dataType: "CSV",
+//     uploadTime: "2024-01-12 14:20:00",
+//     updatedBy: {
+//       email: "sarah.davis@example.com",
+//     },
+//   },
+//   {
+//     timestamp: "2024-01-11 11:15:40",
+//     status: "deleted",
+//     size: "2.1 GB",
+//     dataType: "JSON",
+//     uploadTime: "2024-01-11 11:10:25",
+//     updatedBy: {
+//       email: "mike.brown@example.com",
+//     },
+//   }
+// ]
+
 const DatasetDetailPage: React.FC = () => {
   const params = useParams();
   const datasetId = params.id as string;
@@ -61,19 +202,7 @@ const DatasetDetailPage: React.FC = () => {
   const [form, setForm] = useState<Dataset>(emptyDataset);
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
-  // const { data: { organization: currentOrganization } = {} } =
-  //   useCurrentOrganization();
-  // const { data: orgAccessKey } = useQuery({
-  //   queryKey: ["organization", currentOrganization?._id, "accessKeys"],
-  //   queryFn: async () => {
-  //     const res = await API.getOrganizationAccessKeys(
-  //       currentOrganization!._id!
-  //     );
-  //     return res.slice(-1)[0];
-  //   },
-  //   enabled: !!currentOrganization?._id,
-  // });
-
+  console.log("dataset", dataset);
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
       API.updateDataset(datasetId, newDataset),
@@ -113,20 +242,6 @@ const DatasetDetailPage: React.FC = () => {
       }
     },
   });
-
-  // const generateNewAccessKeyMutation = useMutation({
-  //   mutationFn: () => API.generateNewAccessKey(currentOrganization!._id!),
-  //   mutationKey: ["organization", currentOrganization?._id, "accessKeys"],
-  //   onSuccess: () => {
-  //     queryClient.invalidateQueries({
-  //       queryKey: ["organization", currentOrganization?._id, "accessKeys"],
-  //     });
-  //     toast.success("New access key generated successfully.");
-  //   },
-  //   onError: () => {
-  //     toast.error("Failed to generate new access key, please try again.");
-  //   },
-  // });
 
   const uploadDatasetFile = useMutation({
     mutationFn: (file: File) => API.uploadDatasetFile(datasetId, file),
@@ -168,10 +283,6 @@ const DatasetDetailPage: React.FC = () => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   }
-
-  // function handleGenerateNewAccessKey(): void {
-  //   generateNewAccessKeyMutation.mutate();
-  // }
 
   return (
     <DatasetsLayout>
@@ -256,28 +367,6 @@ const DatasetDetailPage: React.FC = () => {
                     Save
                   </Button>
                 </form>
-                {/* <div className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-2">
-                  <label className="flex flex-col gap-2">
-                    <span className="text-small">Public Access Key</span>
-                    <div>
-                      {orgAccessKey?.publicAccessKey || "No Access Key"}
-                    </div>
-                  </label>
-                  {error && (
-                    <p className="text-red-700 text-small text-left">
-                      {error.message}
-                    </p>
-                  )}
-                  <Button
-                    type="button"
-                    className="self-end py-2"
-                    variant="default"
-                    loading={generateNewAccessKeyMutation.isPending}
-                    onClick={handleGenerateNewAccessKey}
-                  >
-                    Generate New Key
-                  </Button>
-                </div> */}
                 <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
                   <label className="flex flex-col gap-2">
                     <span className="text-small">One-time File Upload</span>
@@ -291,153 +380,20 @@ const DatasetDetailPage: React.FC = () => {
             {activeTab === TAB_COLUMNS && (
               <div>
                 <SimpleTable<Dataset["columns"][number]>
-                  columns={[
-                    {
-                      key: "name",
-                      label: "Name",
-                    },
-                    {
-                      key: "type",
-                      label: "Type",
-                    },
-                    {
-                      key: "description",
-                      label: "Description",
-                    },
-                  ]}
-                  data={[
-                    {
-                      name: "id",
-                      type: "integer",
-                      description: "Unique identifier",
-                    },
-                    {
-                      name: "name",
-                      type: "string",
-                      description: "Name of the record",
-                    },
-                    {
-                      name: "created_at",
-                      type: "timestamp",
-                      description: "Creation timestamp",
-                    },
-                    {
-                      name: "status",
-                      type: "string",
-                      description: "Current status",
-                    },
-                    {
-                      name: "value",
-                      type: "float",
-                      description: "Numeric value",
-                    },
-                  ]}
+                  columns={dataSetColumnsPropertyColumns}
+                  data={dataset?.columns || []}
+                  //data={dataSetColumnsTestValues}
                 />
               </div>
             )}
             {activeTab === TAB_HISTORY && (
               <SimpleTable<Dataset["history"][number]>
-                columns={[
-                  {
-                    key: "timestamp",
-                    label: "Timestamp",
-                  },
-                  {
-                    key: "status",
-                    label: "Status",
-                    render: (value: unknown) => (
-                      <Badge variant={value as BadgeProps["variant"]}>
-                        {String(value)}
-                      </Badge>
-                    ),
-                  },
-                  {
-                    key: "size",
-                    label: "Size",
-                  },
-                  {
-                    key: "dataType",
-                    label: "Data Type",
-                  },
-                  {
-                    key: "uploadTime",
-                    label: "Upload Time",
-                    headClassName: "whitespace-nowrap w-[150px]",
-                    cellClassName: "w-[150px]",
-                    sortable: true,
-                    render: (value) => (
-                      <StyledDateFromNow value={dayjs(`${value}`).toDate()} />
-                    ),
-                  },
-                  {
-                    key: "updatedBy.email",
-                    label: "Updated By",
-                    sortable: true,
-                    render: (_value, email: unknown) => {
-                      return (
-                        <div className="flex flex-row items-center gap-2">
-                          <User size={16} />
-                          <div>{`${email}`}</div>
-                        </div>
-                      );
-                    },
-                  },
-                ]}
-                data={[
-                  {
-                    timestamp: "2024-01-15 10:30:45",
-                    status: "submitted",
-                    size: "2.5 GB",
-                    dataType: "CSV",
-                    uploadTime: "2024-01-15 10:25:30",
-                    updatedBy: {
-                      email: "john.smith@example.com",
-                    },
-                  },
-                  {
-                    timestamp: "2024-01-14 15:20:10",
-                    status: "processing",
-                    size: "1.8 GB",
-                    dataType: "JSON",
-                    uploadTime: "2024-01-14 15:15:00",
-                    updatedBy: {
-                      email: "alice.johnson@example.com",
-                    },
-                  },
-                  {
-                    timestamp: "2024-01-13 09:45:22",
-                    status: "processed",
-                    size: "3.2 GB",
-                    dataType: "Parquet",
-                    uploadTime: "2024-01-13 09:40:15",
-                    updatedBy: {
-                      email: "bob.wilson@example.com",
-                    },
-                  },
-                  {
-                    timestamp: "2024-01-12 14:22:33",
-                    status: "archived",
-                    size: "1.5 GB",
-                    dataType: "CSV",
-                    uploadTime: "2024-01-12 14:20:00",
-                    updatedBy: {
-                      email: "sarah.davis@example.com",
-                    },
-                  },
-                  {
-                    timestamp: "2024-01-11 11:15:40",
-                    status: "deleted",
-                    size: "2.1 GB",
-                    dataType: "JSON",
-                    uploadTime: "2024-01-11 11:10:25",
-                    updatedBy: {
-                      email: "mike.brown@example.com",
-                    },
-                  },
-                ]}
+                columns={dataSetHistoryColumns}
+                data={dataset?.history || []}
+                //data={dataSetHistoryTestValues}
               />
             )}
-            {activeTab === TAB_PERMISSIONS && (
+            {/* {activeTab === TAB_PERMISSIONS && (
               <SimpleTable<Dataset["roles"][number]>
                 columns={[
                   {
@@ -476,7 +432,7 @@ const DatasetDetailPage: React.FC = () => {
                   },
                 ]}
               />
-            )}
+            )} */}
           </div>
         </>
       )}

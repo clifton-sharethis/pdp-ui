@@ -17,11 +17,13 @@ import {
 } from "@/models/Organization";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
+import { S3AccessKey } from "@/models/S3AccessKey";
 import { User } from "@/models/User";
 
 import deleteUndefinedProps from "../deleteUndefinedProps";
 import { validate } from "../validate";
 import { StreamCallbacks, getApiUrl, request, streamRequest } from "./request";
+
 
 const baseUrl = getApiUrl();
 // const baseUrl = "http://localhost:7010";
@@ -590,4 +592,28 @@ export const API = {
       body: formData,
     });
   },
+
+  async getOrganizationS3Keys(organizationId: string) {
+    return request<S3AccessKey[]>(`${baseUrl}/organizations/${organizationId}/s3-access-keys`, {
+      method: "GET",
+    });
+  },
+
+  async archiveS3AccessKey(accessKey: string, organizationId: string) {
+    return request<any>(
+      `${baseUrl}/organizations/${organizationId}/s3-access-keys/${accessKey}`,
+      {
+        method: "DELETE",
+      }
+    );
+  },
+
+  async generateS3AccessKey(organizationId: string) {
+    return request<S3AccessKey>(
+      `${baseUrl}/organizations/${organizationId}/s3-access-keys`,
+      {
+        method: "POST",
+      }
+    );
+  }
 };
