@@ -421,6 +421,8 @@ export function OrganizationsPage() {
       key: "createdAt",
       headClassName: "w-full",
       cellClassName: "w-full",
+      format: (value: unknown) =>
+        dayjs(`${value}`).format("YYYY-MM-DD"),
     },
   ];
 
@@ -489,6 +491,8 @@ export function OrganizationsPage() {
       key: "createdAt",
       headClassName: "w-full",
       cellClassName: "w-full",
+      format: (value: unknown) =>
+        dayjs(`${value}`).format("YYYY-MM-DD"),
     },
     {
       label: "Archived By",
@@ -501,6 +505,8 @@ export function OrganizationsPage() {
       key: "deletedAt",
       headClassName: "w-full",
       cellClassName: "w-full",
+      format: (value: unknown) =>
+        dayjs(`${value}`).format("YYYY-MM-DD"),
     },
   ];
 
@@ -672,7 +678,6 @@ export function OrganizationsPage() {
 
             <SimpleTabs<KeysTabItem>
               options={[...KeysTABS]}
-              //hidden={!isAdmin ? [PENDING_INVITATION] : undefined}
               active={activeKeysTab}
               onClick={setActiveKeysTab}
             />

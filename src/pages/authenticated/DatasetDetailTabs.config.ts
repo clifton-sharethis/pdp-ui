@@ -4,9 +4,9 @@ export const TAB_HISTORY = "history";
 export const TAB_PERMISSIONS = "permissions";
 
 export const TABS = [
-  { label: "Settings", value: TAB_SETTINGS },
-  { label: "Columns", value: TAB_COLUMNS },
-  { label: "History", value: TAB_HISTORY },
+  { label: "Settings", value: TAB_SETTINGS, notAccessible: false },
+  { label: "Columns", value: TAB_COLUMNS, notAccessible: false },
+  { label: "History", value: TAB_HISTORY, notAccessible: false },
   // { label: "Permissions", value: TAB_PERMISSIONS },
 ];
 

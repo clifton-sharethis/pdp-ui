@@ -284,9 +284,16 @@ const DatasetDetailPage: React.FC = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  // function handleGenerateNewAccessKey(): void {
-  //   generateNewAccessKeyMutation.mutate();
-  // }
+  if(TABS.length > 0){
+    TABS.forEach((tab) => {
+      if(tab.value === TAB_COLUMNS  && dataset?.columns?.length === 0){
+        tab.notAccessible = true;
+      }
+      if(tab.value === TAB_HISTORY  && dataset?.history?.length === 0){
+        tab.notAccessible = true;
+      }
+    })
+  }
 
   return (
     <DatasetsLayout>
@@ -371,28 +378,6 @@ const DatasetDetailPage: React.FC = () => {
                     Save
                   </Button>
                 </form>
-                {/* <div className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-2">
-                  <label className="flex flex-col gap-2">
-                    <span className="text-small">Public Access Key</span>
-                    <div>
-                      {orgAccessKey?.publicAccessKey || "No Access Key"}
-                    </div>
-                  </label>
-                  {error && (
-                    <p className="text-red-700 text-small text-left">
-                      {error.message}
-                    </p>
-                  )}
-                  <Button
-                    type="button"
-                    className="self-end py-2"
-                    variant="default"
-                    loading={generateNewAccessKeyMutation.isPending}
-                    onClick={handleGenerateNewAccessKey}
-                  >
-                    Generate New Key
-                  </Button>
-                </div> */}
                 <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
                   <label className="flex flex-col gap-2">
                     <span className="text-small">One-time File Upload</span>
