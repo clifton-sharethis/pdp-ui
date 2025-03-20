@@ -296,10 +296,7 @@ const DatasetDetailPage: React.FC = () => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   }
-
-
   
-
   return (
     <DatasetsLayout>
       {isLoading && <h2 className="text-h4">Loading...</h2>}
