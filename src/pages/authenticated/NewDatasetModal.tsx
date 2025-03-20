@@ -40,6 +40,12 @@ const NewDatasetModal: React.FC<ModalProps> = ({ ...props }) => {
     },
   });
 
+  const handleOnclose = () => {
+    const { onOpenChange } = props;
+    setForm(emptyDatasetDetails);
+    onOpenChange?.(false);
+  }
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     newDatasetMutation.mutate(form as Dataset);
@@ -52,6 +58,7 @@ const NewDatasetModal: React.FC<ModalProps> = ({ ...props }) => {
       title="New Dataset"
       description="Create a new dataset"
       {...props}
+      onOpenChange={handleOnclose}
     >
       <form className="flex flex-col gap-2" onSubmit={handleSubmit}>
         <DatasetDescriptionForm data={form} onDataChange={setForm} />
