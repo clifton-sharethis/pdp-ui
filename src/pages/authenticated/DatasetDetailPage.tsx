@@ -29,7 +29,6 @@ import {
   TAB_SETTINGS,
   TAB_COLUMNS,
   TAB_HISTORY,
-  TAB_PERMISSIONS,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
 
@@ -94,7 +93,7 @@ const dataSetHistoryColumns = [
     headClassName: "whitespace-nowrap w-[150px]",
     cellClassName: "w-[150px]",
     sortable: true,
-    render: (value) => (
+    render: (value: any) => (
       <StyledDateFromNow value={dayjs(`${value}`).toDate()} />
     ),
   },
@@ -102,7 +101,7 @@ const dataSetHistoryColumns = [
     key: "updatedBy.email",
     label: "Updated By",
     sortable: true,
-    render: (_value, email: unknown) => {
+    render: (_value: any, email: unknown) => {
       return (
         <div className="flex flex-row items-center gap-2">
           <User size={16} />

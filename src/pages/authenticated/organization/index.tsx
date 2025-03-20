@@ -61,7 +61,7 @@ const downloadS3KeysAsCSV = (row: S3AccessKey) => {
 const copyToClipboard = (text: string) => {
   navigator.clipboard.writeText(text).then(
     () => toast.success("Successfully copied secret access key."),  // Simple success message
-    (err) => toast.success("Error while copying secret access key.") // Handle any errors
+    () => toast.error("Error while copying secret access key.") // Handle any errors
   );
 };
 
@@ -100,7 +100,8 @@ export function OrganizationsPage() {
 
   const activeS3Keys = useQuery({
     queryKey: ["organizations", "active", "s3keys", currentOrganization?._id],
-    queryFn: () => API.getOrganizationS3Keys(currentOrganization?._id),
+    // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+    queryFn: () => API.getOrganizationS3Keys(currentOrganization?._id!),
     enabled: !!currentOrganization?._id,
     placeholderData: keepPreviousData,
     select: (data) => data.filter((item) => !item.deleted)
@@ -109,7 +110,8 @@ export function OrganizationsPage() {
 
   const archivedS3Keys = useQuery({
     queryKey: ["organizations", "archived", "s3keys", currentOrganization?._id],
-    queryFn: () => API.getOrganizationS3Keys(currentOrganization?._id),
+    // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+    queryFn: () => API.getOrganizationS3Keys(currentOrganization?._id!),
     enabled: !!currentOrganization?._id,
     placeholderData: keepPreviousData,
     select: (data) => data.filter((item) => item.deleted)
@@ -211,7 +213,8 @@ export function OrganizationsPage() {
       currentOrganization?._id,
     ],
     mutationFn: (accessKey: string) =>
-      API.archiveS3AccessKey(accessKey, currentOrganization?._id),
+      // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+      API.archiveS3AccessKey(accessKey, currentOrganization?._id!),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [
@@ -244,7 +247,8 @@ export function OrganizationsPage() {
       currentOrganization?._id,
     ],
     mutationFn: () =>
-      API.generateS3AccessKey(currentOrganization?._id),
+      // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+      API.generateS3AccessKey(currentOrganization?._id!),
     onSuccess: (data) => {
       setIsNewS3AccessKeyGenerated(true);
       const activeS3AccessKeyList =
