@@ -284,17 +284,6 @@ const DatasetDetailPage: React.FC = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  if(TABS.length > 0){
-    TABS.forEach((tab) => {
-      if(tab.value === TAB_COLUMNS  && dataset?.columns?.length === 0){
-        tab.notAccessible = true;
-      }
-      if(tab.value === TAB_HISTORY  && dataset?.history?.length === 0){
-        tab.notAccessible = true;
-      }
-    })
-  }
-
   return (
     <DatasetsLayout>
       {isLoading && <h2 className="text-h4">Loading...</h2>}
@@ -392,16 +381,16 @@ const DatasetDetailPage: React.FC = () => {
               <div>
                 <SimpleTable<Dataset["columns"][number]>
                   columns={dataSetColumnsPropertyColumns}
-                  //data={dataset?.columns || []}
-                  data={dataSetColumnsTestValues}
+                  data={dataset?.columns || []}
+                  //data={dataSetColumnsTestValues}
                 />
               </div>
             )}
             {activeTab === TAB_HISTORY && (
               <SimpleTable<Dataset["history"][number]>
                 columns={dataSetHistoryColumns}
-                //data={dataset?.history || []}
-                data={dataSetHistoryTestValues}
+                data={dataset?.history || []}
+                //data={dataSetHistoryTestValues}
               />
             )}
             {/* {activeTab === TAB_PERMISSIONS && (
