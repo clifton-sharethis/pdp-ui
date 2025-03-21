@@ -207,11 +207,17 @@ const getDataSetTabSettings = (tabs: any, dataset: Dataset) => {
 
 const DatasetDetailPage: React.FC = () => {
   const params = useParams();
-  const datasetId = params.id as string;
+
+  const [datasetId, setDatasetId] = useState(params.id as string);
+
+  useEffect(() => {
+    setDatasetId(params.id as string);
+  }, [params.id]); 
 
   const queryClient = useQueryClient();
 
   const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
+
   const [form, setForm] = useState<Dataset>(emptyDataset);
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
@@ -296,7 +302,7 @@ const DatasetDetailPage: React.FC = () => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   }
-  
+
   return (
     <DatasetsLayout>
       {isLoading && <h2 className="text-h4">Loading...</h2>}
