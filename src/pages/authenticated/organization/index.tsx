@@ -669,7 +669,7 @@ export function OrganizationsPage() {
               <div className="flex-1" />
               <div className="flex flex-row items-center gap-2">
                 {isAdmin && (
-                  <Button preset="royal" onClick={handleGenerateS3AccessKey}>
+                  <Button preset="royal" onClick={handleGenerateS3AccessKey} disabled={(activeS3Keys?.data ?? []).length >= 2}>
                     Generate New Key
                   </Button>
                 )}
