@@ -340,14 +340,14 @@ const DatasetDetailPage: React.FC = () => {
                       placeholder="Enter dataset name..."
                       name="name"
                       value={form.name}
-                      onChange={handleNameChange}
                       required
+                      disabled={true}
                     />
                   </label>
                   <label className="flex flex-col gap-2">
                     <span className="text-small">Category</span>
                     <Select
-                      className="border border-neutral-200 !rounded-md text-sm"
+                      className="border border-gray-300 !rounded-md text-sm"
                       placeholder="Select a category"
                       options={[
                         { value: "Audience Data", label: "Audience Data" },
@@ -357,9 +357,7 @@ const DatasetDetailPage: React.FC = () => {
                           ? { label: form.category, value: form.category }
                           : null
                       }
-                      onChange={({ value }: { value: string }) =>
-                        handleCategoryChange(value)
-                      }
+                      isDisabled={true}
                     />
                   </label>
                   <label className="flex flex-col gap-2">
