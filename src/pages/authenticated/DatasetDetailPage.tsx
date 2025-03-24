@@ -287,15 +287,6 @@ const DatasetDetailPage: React.FC = () => {
     datasetMutation.mutate(form);
   }
 
-  function handleNameChange(event: ChangeEvent<HTMLInputElement>): void {
-    const { name, value } = event.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  }
-
-  function handleCategoryChange(value: string): void {
-    setForm((prev) => ({ ...prev, category: value }));
-  }
-
   function handleDescriptionChange(
     event: ChangeEvent<HTMLTextAreaElement>
   ): void {
