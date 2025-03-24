@@ -246,6 +246,9 @@ const DatasetDetailPage: React.FC = () => {
 
       return { previousDataset, newDataset };
     },
+    onSuccess: () => {
+      toast.success("Dataset properties successfully.");
+    },
     onError: (_err, _variables, context) => {
       toast.error("Failed to update dataset, please try again.");
 
