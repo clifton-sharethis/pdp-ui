@@ -246,6 +246,9 @@ const DatasetDetailPage: React.FC = () => {
 
       return { previousDataset, newDataset };
     },
+    onSuccess: () => {
+      toast.success("Dataset properties successfully.");
+    },
     onError: (_err, _variables, context) => {
       toast.error("Failed to update dataset, please try again.");
 
@@ -285,15 +288,6 @@ const DatasetDetailPage: React.FC = () => {
   function handleSave(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     datasetMutation.mutate(form);
-  }
-
-  function handleNameChange(event: ChangeEvent<HTMLInputElement>): void {
-    const { name, value } = event.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  }
-
-  function handleCategoryChange(value: string): void {
-    setForm((prev) => ({ ...prev, category: value }));
   }
 
   function handleDescriptionChange(
@@ -340,14 +334,14 @@ const DatasetDetailPage: React.FC = () => {
                       placeholder="Enter dataset name..."
                       name="name"
                       value={form.name}
-                      onChange={handleNameChange}
                       required
+                      disabled={true}
                     />
                   </label>
                   <label className="flex flex-col gap-2">
                     <span className="text-small">Category</span>
                     <Select
-                      className="border border-neutral-200 !rounded-md text-sm"
+                      className="border border-gray-300 !rounded-md text-sm"
                       placeholder="Select a category"
                       options={[
                         { value: "Audience Data", label: "Audience Data" },
@@ -357,9 +351,7 @@ const DatasetDetailPage: React.FC = () => {
                           ? { label: form.category, value: form.category }
                           : null
                       }
-                      onChange={({ value }: { value: string }) =>
-                        handleCategoryChange(value)
-                      }
+                      isDisabled={true}
                     />
                   </label>
                   <label className="flex flex-col gap-2">
