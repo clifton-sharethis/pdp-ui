@@ -32,7 +32,7 @@ export const DatasetSchema = z.object({
       email: z.string(),
     })
   ),
-  storageLocation: z.string(),
+  s3StorageLocation: z.string(),
   accessKey: z.string(),
   secretKey: z.string(),
   createdBy: z.object({

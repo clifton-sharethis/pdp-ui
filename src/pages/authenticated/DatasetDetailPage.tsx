@@ -1,15 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { User } from "lucide-react";
+import { Copy, User } from "lucide-react";
 import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
 import { Badge, BadgeProps } from "@/components/Badge";
+import Button from "@/components/Button";
 import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
-import { Button } from "@/components/ShadcnButton";
 import SimpleTable from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
@@ -39,7 +39,7 @@ const emptyDataset: Dataset = {
   category: "",
   columns: [],
   history: [],
-  storageLocation: "",
+  s3StorageLocation: "",
   accessKey: "",
   secretKey: "",
   createdBy: {
@@ -125,6 +125,12 @@ const getDataSetTabSettings = (tabs: any, dataset: Dataset) => {
   return tabsToCheck;
 }
 
+const copyToClipboard = (text: string) => {
+  navigator.clipboard.writeText(text).then(
+    () => toast.success("Successfully copied s3 storage location."),
+    () => toast.error("Error while copying s3 storage location.")
+  );
+};
 const DatasetDetailPage: React.FC = () => {
   const params = useParams();
 
@@ -133,6 +139,8 @@ const DatasetDetailPage: React.FC = () => {
   useEffect(() => {
     setDatasetId(params.id as string);
   }, [params.id]); 
+
+  const navigate = useNavigate();
 
   const queryClient = useQueryClient();
 
@@ -292,12 +300,49 @@ const DatasetDetailPage: React.FC = () => {
                   <Button
                     type="submit"
                     className="self-end py-2"
-                    variant="default"
                     // disabled={error}
                   >
                     Save
                   </Button>
                 </form>
+                <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
+                  <label className="flex flex-col gap-2">
+                    <span className="text-small">Storage Location</span>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        name="description"
+                        value={dataset.s3StorageLocation || ""}
+                        disabled={true}
+                        className="flex-1"
+                      />
+                       <Copy
+                  className="cursor-pointer"
+                  onClick={() => {
+                    copyToClipboard(dataset.s3StorageLocation);
+                  }}
+                />{" "}
+                    </div>
+                    <div>
+                      <span className="text-sm text-gray-500">
+                        AWS S3 path and credential will be generated after first
+                        time configuration. <br />
+                        <span className="font-bold">
+                          To ensure proper recognition and placement into the
+                          designated location, please upload your file with the
+                          suffix “dt=YYYYMMDD”
+                        </span>
+                      </span>
+                    </div>
+                    <Button
+                      preset="green"
+                      className="self-end py-2"
+                      onClick={() => navigate(`/organization`)}
+                    >
+                      {" "}
+                      Manage Keys
+                    </Button>
+                  </label>
+                </div>
                 <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
                   <label className="flex flex-col gap-2">
                     <span className="text-small">One-time File Upload</span>
