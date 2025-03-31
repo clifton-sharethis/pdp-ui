@@ -300,7 +300,6 @@ const DatasetDetailPage: React.FC = () => {
                   <Button
                     type="submit"
                     className="self-end py-2"
-                    variant="default"
                     // disabled={error}
                   >
                     Save
