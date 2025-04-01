@@ -86,10 +86,10 @@ export const DataSources = () => {
       key: "createdAt",
       headClassName: "whitespace-nowrap w-[150px]",
       cellClassName: "w-[150px]",
-      format: (value: unknown) => dayjs(`${value}`).format("DD-MM-YYYY"),
+      format: (value: unknown) => dayjs(`${value}`).format("YYYY-MM-DD"),
     },
   ];
-
+  
   return (
     <ListViewPageLayout
       header={
