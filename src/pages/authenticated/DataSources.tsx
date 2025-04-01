@@ -89,7 +89,7 @@ export const DataSources = () => {
       format: (value: unknown) => dayjs(`${value}`).format("YYYY-MM-DD"),
     },
   ];
-  console.log("dataSourcesQuery.data",dataSourcesQuery.data)
+  
   return (
     <ListViewPageLayout
       header={
