@@ -10,7 +10,6 @@ import SimpleTable, {
   type Column,
   type SortBy,
 } from "@/components/SimpleTable";
-import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Dataset } from "@/models/Dataset";
 import { useDatasetsSearchQuery } from "@/queries/dataset";
 
