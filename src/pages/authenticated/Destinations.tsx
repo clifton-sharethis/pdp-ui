@@ -23,7 +23,7 @@ const columns: Column<Destination>[] = [
     headClassName: "whitespace-nowrap w-[150px]",
     cellClassName: "w-[150px]",
     format: (value) => {
-      return dayjs(`${value}`).format("DD-MM-YYYY");
+      return dayjs(`${value}`).format("YYYY-MM-DD");
     },
   },
 ];

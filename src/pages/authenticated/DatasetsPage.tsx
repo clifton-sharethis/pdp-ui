@@ -68,7 +68,9 @@ const columns: Column<Dataset>[] = [
     headClassName: "whitespace-nowrap w-[150px]",
     cellClassName: "w-[150px]",
     sortable: true,
-    render: (value) => <StyledDateFromNow value={dayjs(`${value}`).toDate()} />,
+    format: (value) => {
+      return dayjs(`${value}`).format("YYYY-MM-DD");
+    },
   },
   {
     label: "Updated At",
@@ -76,7 +78,9 @@ const columns: Column<Dataset>[] = [
     headClassName: "whitespace-nowrap w-[150px]",
     cellClassName: "w-[150px]",
     sortable: true,
-    render: (value) => <StyledDateFromNow value={dayjs(`${value}`).toDate()} />,
+    format: (value) => {
+      return dayjs(`${value}`).format("YYYY-MM-DD");
+    },
   },
 ];
 

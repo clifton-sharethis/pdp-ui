@@ -105,7 +105,9 @@ const columns: Column<Audience>[] = [
     headClassName: "whitespace-nowrap w-[150px]",
     cellClassName: "w-[150px]",
     sortable: true,
-    format: (value) => dayjs(`${value}`).fromNow(),
+    format: (value) => {
+      return dayjs(`${value}`).format("YYYY-MM-DD");
+    },
   },
 ];
 
