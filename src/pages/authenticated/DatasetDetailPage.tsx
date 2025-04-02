@@ -10,7 +10,7 @@ import Button from "@/components/Button";
 import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
-import SimpleTable from "@/components/SimpleTable";
+import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
@@ -89,7 +89,7 @@ const dataSetHistoryColumns = [
     key: "updatedBy",
     label: "Updated By",
     sortable: true,
-    render: (_value: unknown, email: unknown) => {
+    render: (email: unknown) => {
       return (
         <div className="flex flex-row items-center gap-2">
           <User size={16} />
@@ -100,18 +100,18 @@ const dataSetHistoryColumns = [
   },
 ];
 
-const getDataSetTabSettings = (tabs: any, dataset: Dataset) => {
-  const tabsToCheck =  JSON.parse(JSON.stringify(tabs));
-  for(const tab of tabsToCheck){
+const getDatasetTabSettings = (tabs: typeof TABS, dataset: Dataset) => {
+  const tabsToCheck = structuredClone(tabs);
+  for (const tab of tabsToCheck) {
     if (tab.value === TAB_COLUMNS && dataset?.columns.length === 0) {
-      tab.notAccessible = true;
+      tab.disabled = true;
     }
     if (tab.value === TAB_HISTORY && dataset?.history.length === 0) {
-      tab.notAccessible = true;
+      tab.disabled = true;
     }
   }
   return tabsToCheck;
-}
+};
 
 const copyToClipboard = (text: string) => {
   navigator.clipboard.writeText(text).then(
@@ -126,7 +126,7 @@ const DatasetDetailPage: React.FC = () => {
 
   useEffect(() => {
     setDatasetId(params.id as string);
-  }, [params.id]); 
+  }, [params.id]);
 
   const navigate = useNavigate();
 
@@ -286,7 +286,7 @@ const DatasetDetailPage: React.FC = () => {
             </div>
           </div>
           <SimpleTabs<TabItem>
-            options={getDataSetTabSettings(TABS, dataset)}
+            options={getDatasetTabSettings(TABS, dataset)}
             active={activeTab}
             onClick={setActiveTab}
           />
