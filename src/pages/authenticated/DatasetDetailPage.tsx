@@ -10,7 +10,7 @@ import Button from "@/components/Button";
 import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
-import SimpleTable from "@/components/SimpleTable";
+import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
@@ -50,22 +50,22 @@ const emptyDataset: Dataset = {
   roles: [],
 };
 
-const dataSetColumnsPropertyColumns = [
-    {
-      key: "name",
-      label: "Name",
-    },
-    {
-      key: "type",
-      label: "Type",
-    },
-    {
-      key: "description",
-      label: "Description",
-    },
-]
+const datasetColumnsPropertyColumns = [
+  {
+    key: "name",
+    label: "Name",
+  },
+  {
+    key: "type",
+    label: "Type",
+  },
+  {
+    key: "description",
+    label: "Description",
+  },
+];
 
-const dataSetHistoryColumns = [
+const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
   {
     key: "timestamp",
     label: "Timestamp",
@@ -74,9 +74,7 @@ const dataSetHistoryColumns = [
     key: "status",
     label: "Status",
     render: (value: unknown) => (
-      <Badge variant={value as BadgeProps["variant"]}>
-        {String(value)}
-      </Badge>
+      <Badge variant={value as BadgeProps["variant"]}>{String(value)}</Badge>
     ),
   },
   {
@@ -93,7 +91,7 @@ const dataSetHistoryColumns = [
     headClassName: "whitespace-nowrap w-[150px]",
     cellClassName: "w-[150px]",
     sortable: true,
-    render: (value: any) => (
+    render: (value: unknown) => (
       <StyledDateFromNow value={dayjs(`${value}`).toDate()} />
     ),
   },
@@ -101,7 +99,7 @@ const dataSetHistoryColumns = [
     key: "updatedBy.email",
     label: "Updated By",
     sortable: true,
-    render: (_value: any, email: unknown) => {
+    render: (email: unknown) => {
       return (
         <div className="flex flex-row items-center gap-2">
           <User size={16} />
@@ -109,21 +107,21 @@ const dataSetHistoryColumns = [
         </div>
       );
     },
-  }
-]
+  },
+];
 
-const getDataSetTabSettings = (tabs: any, dataset: Dataset) => {
-  const tabsToCheck =  JSON.parse(JSON.stringify(tabs));
-  for(const tab of tabsToCheck){
+const getDatasetTabSettings = (tabs: typeof TABS, dataset: Dataset) => {
+  const tabsToCheck = structuredClone(tabs);
+  for (const tab of tabsToCheck) {
     if (tab.value === TAB_COLUMNS && dataset?.columns.length === 0) {
-      tab.notAccessible = true;
+      tab.disabled = true;
     }
     if (tab.value === TAB_HISTORY && dataset?.history.length === 0) {
-      tab.notAccessible = true;
+      tab.disabled = true;
     }
   }
   return tabsToCheck;
-}
+};
 
 const copyToClipboard = (text: string) => {
   navigator.clipboard.writeText(text).then(
@@ -138,7 +136,7 @@ const DatasetDetailPage: React.FC = () => {
 
   useEffect(() => {
     setDatasetId(params.id as string);
-  }, [params.id]); 
+  }, [params.id]);
 
   const navigate = useNavigate();
 
@@ -244,7 +242,7 @@ const DatasetDetailPage: React.FC = () => {
             </div>
           </div>
           <SimpleTabs<TabItem>
-            options={getDataSetTabSettings(TABS, dataset)}
+            options={getDatasetTabSettings(TABS, dataset)}
             active={activeTab}
             onClick={setActiveTab}
           />
@@ -315,12 +313,12 @@ const DatasetDetailPage: React.FC = () => {
                         disabled={true}
                         className="flex-1"
                       />
-                       <Copy
-                  className="cursor-pointer"
-                  onClick={() => {
-                    copyToClipboard(dataset.s3StorageLocation);
-                  }}
-                />{" "}
+                      <Copy
+                        className="cursor-pointer"
+                        onClick={() => {
+                          copyToClipboard(dataset.s3StorageLocation);
+                        }}
+                      />{" "}
                     </div>
                     <div>
                       <span className="text-sm text-gray-500">
@@ -356,7 +354,7 @@ const DatasetDetailPage: React.FC = () => {
             {activeTab === TAB_COLUMNS && (
               <div>
                 <SimpleTable<Dataset["columns"][number]>
-                  columns={dataSetColumnsPropertyColumns}
+                  columns={datasetColumnsPropertyColumns}
                   data={dataset?.columns || []}
                   //data={dataSetColumnsTestValues}
                 />
@@ -364,7 +362,7 @@ const DatasetDetailPage: React.FC = () => {
             )}
             {activeTab === TAB_HISTORY && (
               <SimpleTable<Dataset["history"][number]>
-                columns={dataSetHistoryColumns}
+                columns={datasetHistoryColumns}
                 data={dataset?.history || []}
                 //data={dataSetHistoryTestValues}
               />
