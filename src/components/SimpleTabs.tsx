@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 
-export function SimpleTabs<T extends string>({
+export interface SimpleTabOption<T extends string = string> {
+  label: string;
+  value: T;
+  disabled?: boolean;
+}
+
+export function SimpleTabs<T extends string = string>({
   options,
   active,
   hidden = [],
   onClick,
 }: {
-  options: { label: string; value: T; notAccessible?: boolean }[];
+  options: SimpleTabOption<T>[];
   active: T;
   hidden?: T[] | T;
   onClick: (newTab: T) => void;
@@ -40,11 +46,11 @@ export function SimpleTabs<T extends string>({
         .map((option) => (
           <button
             id={option.value}
-            disabled={option.notAccessible}
+            disabled={option.disabled}
             key={option.value}
             className={`flex items-center gap-2 py-2 text-p transition-all sb ${
               option.value === active ? "text-royal" : ""
-            } ${option.notAccessible ? "text-gray-400 cursor-not-allowed" : ""}`}
+            } ${option.disabled ? "text-gray-400 cursor-not-allowed" : ""}`}
             onClick={() => onClick(option.value)}
           >
             <span className="flex items-center gap-2 transition-all">
