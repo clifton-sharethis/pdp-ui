@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Copy, Edit, EditIcon, Pen, User } from "lucide-react";
+import { Copy, Pen, User } from "lucide-react";
 import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -31,7 +31,6 @@ import {
   TAB_HISTORY,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
-import IconButton from "@/components/IconButton";
 
 const emptyDataset: Dataset = {
   _id: "",
