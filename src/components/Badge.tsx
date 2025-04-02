@@ -21,6 +21,8 @@ const badgeVariants = cva(
         archived:
           "border border-red-500 text-red-500 bg-transparent rounded-md",
         deleted: "bg-red-500 text-white rounded-md",
+        received: "border-transparent bg-neutral-500 text-neutral-200",
+        processing: "bg-yellow-500 text-white rounded-md",
       },
     },
     defaultVariants: {

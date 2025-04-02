@@ -67,16 +67,18 @@ const dataSetColumnsPropertyColumns = [
 
 const dataSetHistoryColumns = [
   {
-    key: "timestamp",
+    key: "timeStamp",
     label: "Timestamp",
+    format: (value: unknown) => {
+      const date = new Date(Number(value))
+      return dayjs(`${date}`).format("YYYY-MM-DD HH:mm:ss");
+    },
   },
   {
     key: "status",
     label: "Status",
-    render: (value: unknown) => (
-      <Badge variant={value as BadgeProps["variant"]}>
-        {String(value)}
-      </Badge>
+    render: (value: string) => (
+      <Badge variant={value.toLocaleLowerCase() as BadgeProps["variant"]}>{String(value)}</Badge>
     ),
   },
   {
@@ -93,15 +95,16 @@ const dataSetHistoryColumns = [
     headClassName: "whitespace-nowrap w-[150px]",
     cellClassName: "w-[150px]",
     sortable: true,
-    render: (value: any) => (
-      <StyledDateFromNow value={dayjs(`${value}`).toDate()} />
-    ),
+    format: (value: unknown) => {
+      const date = new Date(Number(value) * 1000)
+      return dayjs(`${date}`).format("YYYY-MM-DD");
+    },
   },
   {
-    key: "updatedBy.email",
+    key: "updatedBy",
     label: "Updated By",
     sortable: true,
-    render: (_value: any, email: unknown) => {
+    render: (_value: unknown, email: unknown) => {
       return (
         <div className="flex flex-row items-center gap-2">
           <User size={16} />
@@ -109,8 +112,8 @@ const dataSetHistoryColumns = [
         </div>
       );
     },
-  }
-]
+  },
+];
 
 const getDataSetTabSettings = (tabs: any, dataset: Dataset) => {
   const tabsToCheck =  JSON.parse(JSON.stringify(tabs));
