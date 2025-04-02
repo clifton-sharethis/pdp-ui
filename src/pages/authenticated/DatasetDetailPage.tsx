@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Copy, User } from "lucide-react";
+import { Copy, Edit, EditIcon, Pen, User } from "lucide-react";
 import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -31,6 +31,7 @@ import {
   TAB_HISTORY,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
+import IconButton from "@/components/IconButton";
 
 const emptyDataset: Dataset = {
   _id: "",
@@ -146,6 +147,12 @@ const DatasetDetailPage: React.FC = () => {
     }
   }, [dataset])
 
+  useEffect(() => {
+    if (dataset) {
+      setForm(dataset);
+    }
+  }, [dataset]);
+
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
       API.updateDataset(datasetId, newDataset),
@@ -203,11 +210,20 @@ const DatasetDetailPage: React.FC = () => {
     },
   });
 
-  useEffect(() => {
-    if (dataset) {
-      setForm(dataset);
-    }
-  }, [dataset]);
+  const updateDataSetColumns = useMutation({
+    mutationFn: (columns: Dataset['columns']) => API.updateDatasetColumns(datasetId, columns),
+    mutationKey: getDatasetQueryKey(datasetId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["dataset", datasetId],
+      });
+      toast.success("Column descriptions updated successfully.");
+    },
+    onError: () => {
+      toast.error("Error while updating columns descriptions");
+    },
+  });
+
 
   function handleSave(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -232,6 +248,10 @@ const DatasetDetailPage: React.FC = () => {
       return column;
     });
     setDataSetColumns(newColumns);
+  }
+
+  function handleEditColumnsDescription(): void {
+    updateDataSetColumns.mutate(dataSetColumns);
   }
 
   const dataSetColumnsPropertyColumns = [
@@ -384,8 +404,9 @@ const DatasetDetailPage: React.FC = () => {
             {activeTab === TAB_COLUMNS && (
               <div>
                 <div className="flex justify-end py-4">
-                  <Button type="submit" className="py-2">
-                    Save
+                  <Button   className="py-2" onClick={handleEditColumnsDescription}>
+                    <Pen size={16} className="mr-[5px]"/>
+                     Edit descriptions
                   </Button>
                 </div>
                 <SimpleTable<Dataset["columns"][number]>

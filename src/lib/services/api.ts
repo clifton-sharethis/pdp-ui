@@ -261,6 +261,13 @@ export const API = {
     });
   },
 
+  async updateDatasetColumns(id: string, columns: Dataset["columns"]) {
+    return request<Dataset>(`${baseUrl}/datasets/${id}`, {
+      method: "PUT",
+      body: { columns },
+    });
+  },
+
   async deleteDataset(id: string) {
     return request<Dataset>(`${baseUrl}/datasets/${id}`, {
       method: "DELETE",
