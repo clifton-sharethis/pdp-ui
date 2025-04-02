@@ -7,6 +7,7 @@ import {
 import React from "react";
 import { twMerge } from "tailwind-merge";
 
+
 import { cn } from "@/lib/utils";
 
 import { Button, ButtonProps } from "./ShadcnButton";
@@ -30,6 +31,7 @@ export interface Column<T, K extends keyof T = keyof T> {
   render?: (value: T[K], formatted: string, row: T) => React.ReactNode;
   format?: (value: T[K]) => string;
   onActionTrigger?: (actionId: string) => void;
+  nullable?: boolean;
 }
 export interface RowAction<T> {
   id: string;
@@ -206,12 +208,14 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                       column.cellClassName
                     )}
                   >
-                    {columnValue != null &&
-                    (typeof columnValue === "string" ||
-                      Array.isArray(columnValue)) &&
-                    columnValue.length > 0
+                    {column?.nullable
                       ? renderFn(columnValue, formatFn(columnValue), row)
-                      : noValueRender()}
+                      : columnValue != null &&
+                          (typeof columnValue === "string" ||
+                            Array.isArray(columnValue)) &&
+                          columnValue.length > 0
+                        ? renderFn(columnValue, formatFn(columnValue), row)
+                        : noValueRender()}
                   </TableCell>
                 );
               })}

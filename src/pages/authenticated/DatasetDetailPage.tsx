@@ -50,21 +50,6 @@ const emptyDataset: Dataset = {
   roles: [],
 };
 
-const dataSetColumnsPropertyColumns = [
-    {
-      key: "name",
-      label: "Name",
-    },
-    {
-      key: "type",
-      label: "Type",
-    },
-    {
-      key: "description",
-      label: "Description",
-    },
-]
-
 const dataSetHistoryColumns = [
   {
     key: "timeStamp",
@@ -149,9 +134,17 @@ const DatasetDetailPage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
 
+  const [dataSetColumns, setDataSetColumns] = useState<Dataset["columns"]>([]);
+
   const [form, setForm] = useState<Dataset>(emptyDataset);
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
+
+  useEffect(() => {
+    if (dataset) {
+      setDataSetColumns(dataset.columns);
+    }
+  }, [dataset])
 
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
@@ -227,6 +220,38 @@ const DatasetDetailPage: React.FC = () => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   }
+
+  function handleColumnDescriptionChange(
+    event: ChangeEvent<HTMLInputElement>
+  ): void {
+    const { name, value } = event.target;
+    const newColumns = dataSetColumns.map((column) => {
+      if (column.name === name) {
+        return { ...column, description: value };
+      }
+      return column;
+    });
+    setDataSetColumns(newColumns);
+  }
+
+  const dataSetColumnsPropertyColumns = [
+    {
+      key: "name",
+      label: "Name",
+    },
+    {
+      key: "type",
+      label: "Type",
+    },
+    {
+      key: "description",
+      nullable: true,
+      label: "Description",
+      render: (value: string, _formattedValue: string, column: Dataset["columns"][number]) => (
+        <Input type="text" placeholder="Enter description..." name={column.name} value={value} onChange={handleColumnDescriptionChange}/>
+      ),
+    },
+  ];
 
   return (
     <DatasetsLayout>
@@ -318,12 +343,12 @@ const DatasetDetailPage: React.FC = () => {
                         disabled={true}
                         className="flex-1"
                       />
-                       <Copy
-                  className="cursor-pointer"
-                  onClick={() => {
-                    copyToClipboard(dataset.s3StorageLocation);
-                  }}
-                />{" "}
+                      <Copy
+                        className="cursor-pointer"
+                        onClick={() => {
+                          copyToClipboard(dataset.s3StorageLocation);
+                        }}
+                      />{" "}
                     </div>
                     <div>
                       <span className="text-sm text-gray-500">
@@ -358,10 +383,14 @@ const DatasetDetailPage: React.FC = () => {
             )}
             {activeTab === TAB_COLUMNS && (
               <div>
+                <div className="flex justify-end py-4">
+                  <Button type="submit" className="py-2">
+                    Save
+                  </Button>
+                </div>
                 <SimpleTable<Dataset["columns"][number]>
                   columns={dataSetColumnsPropertyColumns}
-                  data={dataset?.columns || []}
-                  //data={dataSetColumnsTestValues}
+                  data={dataSetColumns || []}
                 />
               </div>
             )}
@@ -369,49 +398,8 @@ const DatasetDetailPage: React.FC = () => {
               <SimpleTable<Dataset["history"][number]>
                 columns={dataSetHistoryColumns}
                 data={dataset?.history || []}
-                //data={dataSetHistoryTestValues}
               />
             )}
-            {/* {activeTab === TAB_PERMISSIONS && (
-              <SimpleTable<Dataset["roles"][number]>
-                columns={[
-                  {
-                    key: "role",
-                    label: "Role",
-                  },
-                  { key: "name", label: "Name" },
-                  {
-                    key: "email",
-                    label: "Email",
-                    render: (_, email: unknown) => {
-                      return (
-                        <div className="flex flex-row items-center gap-2">
-                          <User size={16} />
-                          <div>{`${email}`}</div>
-                        </div>
-                      );
-                    },
-                  },
-                ]}
-                data={[
-                  {
-                    role: "admin",
-                    name: "John Smith",
-                    email: "john.smith@example.com",
-                  },
-                  {
-                    role: "editor",
-                    name: "Alice Johnson",
-                    email: "alice.johnson@example.com",
-                  },
-                  {
-                    role: "viewer",
-                    name: "Bob Wilson",
-                    email: "bob.wilson@example.com",
-                  },
-                ]}
-              />
-            )} */}
           </div>
         </>
       )}
