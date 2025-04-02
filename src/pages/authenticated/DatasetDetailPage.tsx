@@ -142,15 +142,10 @@ const DatasetDetailPage: React.FC = () => {
 
   useEffect(() => {
     if (dataset) {
+      setForm(dataset);
       setDataSetColumns(dataset.columns);
     }
   }, [dataset])
-
-  useEffect(() => {
-    if (dataset) {
-      setForm(dataset);
-    }
-  }, [dataset]);
 
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
