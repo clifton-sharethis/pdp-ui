@@ -10,7 +10,7 @@ import Button from "@/components/Button";
 import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
-import SimpleTable, { Column } from "@/components/SimpleTable";
+import SimpleTable from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
