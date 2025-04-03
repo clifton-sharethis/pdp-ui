@@ -403,7 +403,7 @@ const DatasetDetailPage: React.FC = () => {
                       </span>
                     </div>
                     <Button
-                      preset="green"
+                      variant="outline"
                       className="self-end py-2"
                       onClick={() => navigate(`/organization`)}
                     >
