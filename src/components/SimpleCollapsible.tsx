@@ -44,18 +44,14 @@ const SimpleCollapsible = ({
   onOpenChange,
 }: SimpleCollapsibleProps) => {
   const chevron = (
-    <motion.span
-      className="flex-shrink-0"
-      initial={{ rotate: open ? 180 : 0 }}
-      animate={{ rotate: open ? 180 : 0 }}
-      transition={{ duration: 0.2, ease: "easeInOut" }}
-    >
-      <ChevronDown size={20} />
-    </motion.span>
+    <ChevronDown
+      size={20}
+      className={`transition-transform ${open ? "-rotate-180" : ""}`}
+    />
   );
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
-      <CollapsibleTrigger asChild>
+      <CollapsibleTrigger>
         {renderTrigger(isOpen, { icon, label, chevron })}
       </CollapsibleTrigger>
       <AnimatePresence initial={false}>

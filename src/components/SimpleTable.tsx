@@ -56,9 +56,9 @@ export interface SimpleTableProps<T> {
   columns: Column<T>[];
   actions?: RowAction<T>[];
   sortedBy?: SortBy;
-  rowDetailsDisabled?: number[];
-  rowDetailsOpen?: number;
-  onRowDetailsOpenChange?: (index: number) => void;
+  rowDetailsDisabled?: (number | null)[];
+  rowDetailsOpen?: number | null;
+  onRowDetailsOpenChange?: (index: number | null, open: boolean) => void;
   rowDetailsConfig?: {
     height?: number;
     top?: number;
@@ -93,6 +93,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
   onSortedByChange,
   onActionTrigger,
   onRowClick,
+  onRowDetailsOpenChange,
 }: SimpleTableProps<T>) {
   rowDetailsConfig = defaultsDeep(rowDetailsConfig, rowDetailsConfigDefaults);
 
@@ -114,7 +115,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
         data-testid="simple-table-header"
       >
         <TableRow className="group/row hover:!bg-inherit">
-          {rowDetailsConfig && <TableHead className="w-10" />}
+          {rowDetailsConfig?.render && <TableHead className="w-10" />}
           {columns.map((column) => (
             <TableHead
               key={column.key}
@@ -225,28 +226,29 @@ export default function SimpleTable<T extends Record<string, unknown>>({
               onClick={onRowClick && (() => onRowClick(row))}
               data-testid={`table-row-${index}`}
             >
-              {rowDetailsConfig && (
+              {rowDetailsConfig?.render && (
                 <TableCell className="w-10">
-                  {!rowDetailsDisabled?.includes(index) && (
-                    <SimpleCollapsible open={rowDetailsOpen === index}>
-                      <div
-                        style={{ width: 0, height: rowDetailsConfig.height }}
-                      />
-                      <div
-                        className="absolute right-0 ml-1.5 h-20 text-gray-500 flex flex-row gap-4"
-                        style={{
-                          height: rowDetailsConfig.height,
-                          top: rowDetailsConfig.top,
-                          left: rowDetailsConfig.left,
-                        }}
-                      >
-                        <div>Identifier: IP</div>
-                        <div>Total Records Received: 232313</div>
-                        <div>% Matched: 76%</div>
-                        <div>Total Unique IDs: 10000</div>
-                      </div>
-                    </SimpleCollapsible>
-                  )}
+                  <SimpleCollapsible
+                    isOpen={rowDetailsDisabled?.includes(index)}
+                    open={rowDetailsOpen === index}
+                    onOpenChange={(open) => {
+                      onRowDetailsOpenChange?.(open ? index : null, open);
+                    }}
+                  >
+                    <div
+                      style={{ width: 0, height: rowDetailsConfig.height }}
+                    />
+                    <div
+                      className="absolute right-0 ml-1.5 h-20 text-gray-500 flex flex-row gap-4"
+                      style={{
+                        height: rowDetailsConfig.height,
+                        top: rowDetailsConfig.top,
+                        left: rowDetailsConfig.left,
+                      }}
+                    >
+                      {rowDetailsConfig.render(row)}
+                    </div>
+                  </SimpleCollapsible>
                 </TableCell>
               )}
               {columns.map((column) => {

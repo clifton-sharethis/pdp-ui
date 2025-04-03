@@ -1,7 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { Copy, Pen, User } from "lucide-react";
-import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import React, {
+  ChangeEvent,
+  FormEvent,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
@@ -123,15 +129,15 @@ const copyToClipboard = (text: string) => {
     () => toast.error("Error while copying s3 storage location.")
   );
 };
+
 const DatasetDetailPage: React.FC = () => {
   const params = useParams();
 
   const [datasetId, setDatasetId] = useState(params.id as string);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
-
-  useEffect(() => {
-    setDatasetId(params.id as string);
-  }, [params.id]);
+  const [historyDetailOpen, setHistoryDetailOpen] = useState<number | null>(
+    null
+  );
 
   const navigate = useNavigate();
 
@@ -144,6 +150,25 @@ const DatasetDetailPage: React.FC = () => {
   const [form, setForm] = useState<Dataset>(emptyDataset);
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
+
+  const renderHistoryRowDetails = useCallback(
+    (row: Dataset["history"][number]) => {
+      return (
+        <div className="flex flex-row gap-4">
+          <div>Status: {row.status}</div>
+          <div>Identifier: IP</div>
+          <div>Total Records Received: 232313</div>
+          <div>Matched: 76.8%</div>
+          <div>Total Unique IDs: 10000</div>
+        </div>
+      );
+    },
+    []
+  );
+
+  useEffect(() => {
+    setDatasetId(params.id as string);
+  }, [params.id]);
 
   useEffect(() => {
     if (dataset) {
@@ -457,14 +482,16 @@ const DatasetDetailPage: React.FC = () => {
               <SimpleTable<Dataset["history"][number]>
                 columns={datasetHistoryColumns}
                 data={dataset?.history || []}
-                rowDetailsDisabled={[0, 1, 2]}
-                rowDetailsOpen={3}
                 rowDetailsConfig={{
-                  height: 28,
-                  top: 50,
-                  left: 64,
-                  render: (row) => <div>{JSON.stringify(row)}</div>,
+                  render: renderHistoryRowDetails,
                 }}
+                rowDetailsDisabled={[
+                  ...dataset.history.map((item, index) =>
+                    item.status === "processed" ? index : null
+                  ),
+                ]}
+                rowDetailsOpen={historyDetailOpen}
+                onRowDetailsOpenChange={setHistoryDetailOpen}
               />
             )}
           </div>
