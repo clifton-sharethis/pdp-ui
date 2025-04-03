@@ -6,10 +6,10 @@ import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
 import { Badge, BadgeProps } from "@/components/Badge";
-import Button from "@/components/Button";
 import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
+import { Button } from "@/components/ShadcnButton";
 import SimpleTable from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
@@ -50,12 +50,12 @@ const emptyDataset: Dataset = {
   roles: [],
 };
 
-const dataSetHistoryColumns = [
+const datasetHistoryColumns = [
   {
     key: "timeStamp",
     label: "Timestamp",
     format: (value: unknown) => {
-      const date = new Date(Number(value))
+      const date = new Date(Number(value));
       return dayjs(`${date}`).format("YYYY-MM-DD HH:mm:ss");
     },
   },
@@ -63,7 +63,9 @@ const dataSetHistoryColumns = [
     key: "status",
     label: "Status",
     render: (value: string) => (
-      <Badge variant={value.toLocaleLowerCase() as BadgeProps["variant"]}>{String(value)}</Badge>
+      <Badge variant={value.toLocaleLowerCase() as BadgeProps["variant"]}>
+        {String(value)}
+      </Badge>
     ),
   },
   {
@@ -81,7 +83,7 @@ const dataSetHistoryColumns = [
     cellClassName: "w-[150px]",
     sortable: true,
     format: (value: unknown) => {
-      const date = new Date(Number(value) * 1000)
+      const date = new Date(Number(value) * 1000);
       return dayjs(`${date}`).format("YYYY-MM-DD");
     },
   },
@@ -123,6 +125,7 @@ const DatasetDetailPage: React.FC = () => {
   const params = useParams();
 
   const [datasetId, setDatasetId] = useState(params.id as string);
+  const [isEditingDescription, setIsEditingDescription] = useState(false);
 
   useEffect(() => {
     setDatasetId(params.id as string);
@@ -134,7 +137,7 @@ const DatasetDetailPage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
 
-  const [dataSetColumns, setDataSetColumns] = useState<Dataset["columns"]>([]);
+  const [datasetColumns, setDatasetColumns] = useState<Dataset["columns"]>([]);
 
   const [form, setForm] = useState<Dataset>(emptyDataset);
 
@@ -143,9 +146,9 @@ const DatasetDetailPage: React.FC = () => {
   useEffect(() => {
     if (dataset) {
       setForm(dataset);
-      setDataSetColumns(dataset.columns);
+      setDatasetColumns(dataset.columns);
     }
-  }, [dataset])
+  }, [dataset]);
 
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
@@ -205,7 +208,8 @@ const DatasetDetailPage: React.FC = () => {
   });
 
   const updateDataSetColumns = useMutation({
-    mutationFn: (columns: Dataset['columns']) => API.updateDatasetColumns(datasetId, columns),
+    mutationFn: (columns: Dataset["columns"]) =>
+      API.updateDatasetColumns(datasetId, columns),
     mutationKey: getDatasetQueryKey(datasetId),
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -217,7 +221,6 @@ const DatasetDetailPage: React.FC = () => {
       toast.error("Error while updating columns descriptions");
     },
   });
-
 
   function handleSave(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -235,20 +238,30 @@ const DatasetDetailPage: React.FC = () => {
     event: ChangeEvent<HTMLInputElement>
   ): void {
     const { name, value } = event.target;
-    const newColumns = dataSetColumns.map((column) => {
+    const newColumns = datasetColumns.map((column) => {
       if (column.name === name) {
         return { ...column, description: value };
       }
       return column;
     });
-    setDataSetColumns(newColumns);
+    setDatasetColumns(newColumns);
   }
 
-  function handleEditColumnsDescription(): void {
-    updateDataSetColumns.mutate(dataSetColumns);
+  function handleEditDescriptions(): void {
+    setIsEditingDescription((prev) => !prev);
   }
 
-  const dataSetColumnsPropertyColumns = [
+  async function handleEditDescriptionsSave() {
+    await updateDataSetColumns.mutate(datasetColumns);
+    setIsEditingDescription(false);
+  }
+
+  function handleEditDescriptionsCancel(): void {
+    setDatasetColumns(dataset?.columns || []);
+    setIsEditingDescription(false);
+  }
+
+  const datasetColumnsPropertyColumns = [
     {
       key: "name",
       label: "Name",
@@ -259,11 +272,25 @@ const DatasetDetailPage: React.FC = () => {
     },
     {
       key: "description",
-      nullable: true,
       label: "Description",
-      render: (value: string, _formattedValue: string, column: Dataset["columns"][number]) => (
-        <Input type="text" placeholder="Enter description..." name={column.name} value={value} onChange={handleColumnDescriptionChange}/>
-      ),
+      render: (
+        value: string,
+        _formattedValue: string,
+        column: Dataset["columns"][number]
+      ) => {
+        if (!isEditingDescription) {
+          return value;
+        }
+        return (
+          <Input
+            type="text"
+            placeholder="Enter description..."
+            name={column.name}
+            value={value}
+            onChange={handleColumnDescriptionChange}
+          />
+        );
+      },
     },
   ];
 
@@ -396,22 +423,37 @@ const DatasetDetailPage: React.FC = () => {
               </div>
             )}
             {activeTab === TAB_COLUMNS && (
-              <div>
-                <div className="flex justify-end py-4">
-                  <Button   className="py-2" onClick={handleEditColumnsDescription}>
-                    <Pen size={16} className="mr-[5px]"/>
-                     Edit descriptions
+              <div className="flex flex-col gap-4">
+                <div className="flex justify-end">
+                  <Button
+                    className="py-2"
+                    disabled={isEditingDescription}
+                    onClick={handleEditDescriptions}
+                  >
+                    <Pen size={16} className="mr-[5px]" />
+                    Edit Descriptions
                   </Button>
                 </div>
                 <SimpleTable<Dataset["columns"][number]>
-                  columns={dataSetColumnsPropertyColumns}
-                  data={dataSetColumns || []}
+                  columns={datasetColumnsPropertyColumns}
+                  data={datasetColumns || []}
                 />
+                {isEditingDescription && (
+                  <div className="flex justify-end py-4 gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={handleEditDescriptionsCancel}
+                    >
+                      Cancel
+                    </Button>
+                    <Button onClick={handleEditDescriptionsSave}>Save</Button>
+                  </div>
+                )}
               </div>
             )}
             {activeTab === TAB_HISTORY && (
               <SimpleTable<Dataset["history"][number]>
-                columns={dataSetHistoryColumns}
+                columns={datasetHistoryColumns}
                 data={dataset?.history || []}
               />
             )}
