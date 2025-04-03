@@ -404,7 +404,7 @@ const DatasetDetailPage: React.FC = () => {
                     </div>
                     <Button
                       variant="outline"
-                      className="self-end py-2"
+                      className="self-end py-2 bg-mint text-white hover:bg-mint-50"
                       onClick={() => navigate(`/organization`)}
                     >
                       {" "}
