@@ -1,16 +1,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Copy, User } from "lucide-react";
+import { Copy, Pen, User } from "lucide-react";
 import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
 import { Badge, BadgeProps } from "@/components/Badge";
-import Button from "@/components/Button";
 import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
-import SimpleTable, { Column } from "@/components/SimpleTable";
+import { Button } from "@/components/ShadcnButton";
+import SimpleTable from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
@@ -50,31 +50,22 @@ const emptyDataset: Dataset = {
   roles: [],
 };
 
-const datasetColumnsPropertyColumns = [
+const datasetHistoryColumns = [
   {
-    key: "name",
-    label: "Name",
-  },
-  {
-    key: "type",
-    label: "Type",
-  },
-  {
-    key: "description",
-    label: "Description",
-  },
-];
-
-const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
-  {
-    key: "timestamp",
+    key: "timeStamp",
     label: "Timestamp",
+    format: (value: unknown) => {
+      const date = new Date(Number(value));
+      return dayjs(`${date}`).format("YYYY-MM-DD HH:mm:ss");
+    },
   },
   {
     key: "status",
     label: "Status",
-    render: (value: unknown) => (
-      <Badge variant={value as BadgeProps["variant"]}>{String(value)}</Badge>
+    render: (value: string) => (
+      <Badge variant={value.toLocaleLowerCase() as BadgeProps["variant"]}>
+        {String(value)}
+      </Badge>
     ),
   },
   {
@@ -91,12 +82,13 @@ const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
     headClassName: "whitespace-nowrap w-[150px]",
     cellClassName: "w-[150px]",
     sortable: true,
-    render: (value: unknown) => (
-      <StyledDateFromNow value={dayjs(`${value}`).toDate()} />
-    ),
+    format: (value: unknown) => {
+      const date = new Date(Number(value) * 1000);
+      return dayjs(`${date}`).format("YYYY-MM-DD");
+    },
   },
   {
-    key: "updatedBy.email",
+    key: "updatedBy",
     label: "Updated By",
     sortable: true,
     render: (email: unknown) => {
@@ -133,6 +125,7 @@ const DatasetDetailPage: React.FC = () => {
   const params = useParams();
 
   const [datasetId, setDatasetId] = useState(params.id as string);
+  const [isEditingDescription, setIsEditingDescription] = useState(false);
 
   useEffect(() => {
     setDatasetId(params.id as string);
@@ -144,9 +137,18 @@ const DatasetDetailPage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
 
+  const [datasetColumns, setDatasetColumns] = useState<Dataset["columns"]>([]);
+
   const [form, setForm] = useState<Dataset>(emptyDataset);
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
+
+  useEffect(() => {
+    if (dataset) {
+      setForm(dataset);
+      setDatasetColumns(dataset.columns);
+    }
+  }, [dataset]);
 
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
@@ -205,11 +207,20 @@ const DatasetDetailPage: React.FC = () => {
     },
   });
 
-  useEffect(() => {
-    if (dataset) {
-      setForm(dataset);
-    }
-  }, [dataset]);
+  const updateDataSetColumns = useMutation({
+    mutationFn: (columns: Dataset["columns"]) =>
+      API.updateDatasetColumns(datasetId, columns),
+    mutationKey: getDatasetQueryKey(datasetId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["dataset", datasetId],
+      });
+      toast.success("Column descriptions updated successfully.");
+    },
+    onError: () => {
+      toast.error("Error while updating columns descriptions");
+    },
+  });
 
   function handleSave(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -222,6 +233,66 @@ const DatasetDetailPage: React.FC = () => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   }
+
+  function handleColumnDescriptionChange(
+    event: ChangeEvent<HTMLInputElement>
+  ): void {
+    const { name, value } = event.target;
+    const newColumns = datasetColumns.map((column) => {
+      if (column.name === name) {
+        return { ...column, description: value };
+      }
+      return column;
+    });
+    setDatasetColumns(newColumns);
+  }
+
+  function handleEditDescriptions(): void {
+    setIsEditingDescription((prev) => !prev);
+  }
+
+  async function handleEditDescriptionsSave() {
+    await updateDataSetColumns.mutate(datasetColumns);
+    setIsEditingDescription(false);
+  }
+
+  function handleEditDescriptionsCancel(): void {
+    setDatasetColumns(dataset?.columns || []);
+    setIsEditingDescription(false);
+  }
+
+  const datasetColumnsPropertyColumns = [
+    {
+      key: "name",
+      label: "Name",
+    },
+    {
+      key: "type",
+      label: "Type",
+    },
+    {
+      key: "description",
+      label: "Description",
+      render: (
+        value: string,
+        _formattedValue: string,
+        column: Dataset["columns"][number]
+      ) => {
+        if (!isEditingDescription) {
+          return value;
+        }
+        return (
+          <Input
+            type="text"
+            placeholder="Enter description..."
+            name={column.name}
+            value={value}
+            onChange={handleColumnDescriptionChange}
+          />
+        );
+      },
+    },
+  ];
 
   return (
     <DatasetsLayout>
@@ -332,7 +403,7 @@ const DatasetDetailPage: React.FC = () => {
                       </span>
                     </div>
                     <Button
-                      preset="green"
+                      variant="outline"
                       className="self-end py-2"
                       onClick={() => navigate(`/organization`)}
                     >
@@ -352,61 +423,40 @@ const DatasetDetailPage: React.FC = () => {
               </div>
             )}
             {activeTab === TAB_COLUMNS && (
-              <div>
+              <div className="flex flex-col gap-4">
+                <div className="flex justify-end">
+                  <Button
+                    className="py-2"
+                    disabled={isEditingDescription}
+                    onClick={handleEditDescriptions}
+                  >
+                    <Pen size={16} className="mr-[5px]" />
+                    Edit Descriptions
+                  </Button>
+                </div>
                 <SimpleTable<Dataset["columns"][number]>
                   columns={datasetColumnsPropertyColumns}
-                  data={dataset?.columns || []}
-                  //data={dataSetColumnsTestValues}
+                  data={datasetColumns || []}
                 />
+                {isEditingDescription && (
+                  <div className="flex justify-end py-4 gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={handleEditDescriptionsCancel}
+                    >
+                      Cancel
+                    </Button>
+                    <Button onClick={handleEditDescriptionsSave}>Save</Button>
+                  </div>
+                )}
               </div>
             )}
             {activeTab === TAB_HISTORY && (
               <SimpleTable<Dataset["history"][number]>
                 columns={datasetHistoryColumns}
                 data={dataset?.history || []}
-                //data={dataSetHistoryTestValues}
               />
             )}
-            {/* {activeTab === TAB_PERMISSIONS && (
-              <SimpleTable<Dataset["roles"][number]>
-                columns={[
-                  {
-                    key: "role",
-                    label: "Role",
-                  },
-                  { key: "name", label: "Name" },
-                  {
-                    key: "email",
-                    label: "Email",
-                    render: (_, email: unknown) => {
-                      return (
-                        <div className="flex flex-row items-center gap-2">
-                          <User size={16} />
-                          <div>{`${email}`}</div>
-                        </div>
-                      );
-                    },
-                  },
-                ]}
-                data={[
-                  {
-                    role: "admin",
-                    name: "John Smith",
-                    email: "john.smith@example.com",
-                  },
-                  {
-                    role: "editor",
-                    name: "Alice Johnson",
-                    email: "alice.johnson@example.com",
-                  },
-                  {
-                    role: "viewer",
-                    name: "Bob Wilson",
-                    email: "bob.wilson@example.com",
-                  },
-                ]}
-              />
-            )} */}
           </div>
         </>
       )}

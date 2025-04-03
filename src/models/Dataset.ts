@@ -15,14 +15,12 @@ export const DatasetSchema = z.object({
   ),
   history: z.array(
     z.object({
-      timestamp: z.string(),
+      timeStamp: z.string(),
       status: z.string(),
       size: z.string(),
       dataType: z.string(),
       uploadTime: z.string(),
-      updatedBy: z.object({
-        email: z.string(),
-      }),
+      updatedBy: z.string()
     })
   ),
   roles: z.array(

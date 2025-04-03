@@ -74,6 +74,13 @@ export default function SimpleTable<T extends Record<string, unknown>>({
   onActionTrigger,
   onRowClick,
 }: SimpleTableProps<T>) {
+  const hasValueToRender = (value: unknown) => {
+    return (
+      value != null &&
+      (typeof value === "string" || (Array.isArray(value) && value.length > 0))
+    );
+  };
+
   const noValueRender = () => (
     <span className="text-sm text-neutral-300 italic">—</span>
   );
@@ -206,10 +213,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                       column.cellClassName
                     )}
                   >
-                    {columnValue != null &&
-                    (typeof columnValue === "string" ||
-                      Array.isArray(columnValue)) &&
-                    columnValue.length > 0
+                    {hasValueToRender(columnValue)
                       ? renderFn(columnValue, formatFn(columnValue), row)
                       : noValueRender()}
                   </TableCell>
