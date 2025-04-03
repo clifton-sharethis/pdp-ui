@@ -54,6 +54,8 @@ const datasetHistoryColumns = [
   {
     key: "timeStamp",
     label: "Timestamp",
+    headClassName: "whitespace-nowrap w-40",
+    cellClassName: "w-40",
     format: (value: unknown) => {
       const date = new Date(Number(value));
       return dayjs(`${date}`).format("YYYY-MM-DD HH:mm:ss");
@@ -455,6 +457,14 @@ const DatasetDetailPage: React.FC = () => {
               <SimpleTable<Dataset["history"][number]>
                 columns={datasetHistoryColumns}
                 data={dataset?.history || []}
+                rowDetailsDisabled={[0, 1, 2]}
+                rowDetailsOpen={3}
+                rowDetailsConfig={{
+                  height: 28,
+                  top: 50,
+                  left: 64,
+                  render: (row) => <div>{JSON.stringify(row)}</div>,
+                }}
               />
             )}
           </div>
