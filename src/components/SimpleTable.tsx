@@ -229,7 +229,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
               {rowDetailsConfig?.render && (
                 <TableCell className="w-10">
                   <SimpleCollapsible
-                    isOpen={rowDetailsDisabled?.includes(index)}
+                    isOpen={!rowDetailsDisabled?.includes(index)}
                     open={rowDetailsOpen === index}
                     onOpenChange={(open) => {
                       onRowDetailsOpenChange?.(open ? index : null, open);

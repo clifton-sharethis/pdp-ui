@@ -151,21 +151,6 @@ const DatasetDetailPage: React.FC = () => {
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
 
-  const renderHistoryRowDetails = useCallback(
-    (row: Dataset["history"][number]) => {
-      return (
-        <div className="flex flex-row gap-4">
-          <div>Status: {row.status}</div>
-          <div>Identifier: IP</div>
-          <div>Total Records Received: 232313</div>
-          <div>Matched: 76.8%</div>
-          <div>Total Unique IDs: 10000</div>
-        </div>
-      );
-    },
-    []
-  );
-
   useEffect(() => {
     setDatasetId(params.id as string);
   }, [params.id]);
@@ -483,13 +468,17 @@ const DatasetDetailPage: React.FC = () => {
                 columns={datasetHistoryColumns}
                 data={dataset?.history || []}
                 rowDetailsConfig={{
-                  render: renderHistoryRowDetails,
-                }}
-                rowDetailsDisabled={[
-                  ...dataset.history.map((item, index) =>
-                    item.status === "processed" ? index : null
+                  render: (row) => (
+                    <div className="flex flex-row gap-4">
+                      {/* <div>Status: {row.status}</div> */}
+                      <div>Identifier: IP</div>
+                      <div>Total Records Received: 232313</div>
+                      <div>Matched: 76.8%</div>
+                      <div>Total Unique IDs: 10000</div>
+                    </div>
                   ),
-                ]}
+                }}
+                rowDetailsDisabled={[0, 1, 2]}
                 rowDetailsOpen={historyDetailOpen}
                 onRowDetailsOpenChange={setHistoryDetailOpen}
               />
