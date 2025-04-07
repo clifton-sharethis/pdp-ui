@@ -468,9 +468,8 @@ const DatasetDetailPage: React.FC = () => {
                 columns={datasetHistoryColumns}
                 data={dataset?.history || []}
                 rowDetailsConfig={{
-                  render: (row) => (
+                  render: () => (
                     <div className="flex flex-row gap-4">
-                      {/* <div>Status: {row.status}</div> */}
                       <div>Identifier: IP</div>
                       <div>Total Records Received: 232313</div>
                       <div>Matched: 76.8%</div>
@@ -478,7 +477,9 @@ const DatasetDetailPage: React.FC = () => {
                     </div>
                   ),
                 }}
-                rowDetailsDisabled={[0, 1, 2]}
+                rowDetailsDisabled={dataset?.history?.map((item, index) =>
+                  item.status !== "processed" ? index : null
+                )}
                 rowDetailsOpen={historyDetailOpen}
                 onRowDetailsOpenChange={setHistoryDetailOpen}
               />
