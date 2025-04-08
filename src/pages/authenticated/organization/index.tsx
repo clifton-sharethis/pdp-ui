@@ -662,7 +662,7 @@ export function OrganizationsPage() {
             )}
           </div>
         </div>
-        {featureFlags.data_source_config && (
+        {featureFlags.data_onboarding === true && (
           <div className="border border-neutral-400 rounded-lg p-6 space-y-4">
             <div className="flex flex-row gap-8 items-center">
               <h2 className="text-h5 sb">Key Management (2 keys allowed)</h2>
