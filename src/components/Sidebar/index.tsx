@@ -224,136 +224,107 @@ const Sidebar = ({ logoSrc = "" }) => {
           disabled={isCreateLoading || !currentOrganization?._id}
           onClick={handleCreateNewAudience}
         />
-
-        <CollapsibleSidebarItem
-          label="My Data"
-          onClick={maybeClose}
-          icon={<Database size={24} />}
-          isOpen={isOpen}
-          open={sidebarGroupOpen === "datasets"}
-          onOpenChange={(open) => {
-            if (open) {
-              setSidebarGroupOpen("datasets");
-            } else {
-              setSidebarGroupOpen(null);
-            }
-          }}
-        >
-          <SidebarGroup className="pr-0">
-            <SidebarGroupContent>
-              <SidebarGroupItem
-                variant="subitem"
-                className="italic"
-                icon={<Plus size={16} />}
-                onClick={() => setNewDatasetModalOpen(true)}
-              >
-                New Dataset
-              </SidebarGroupItem>
-              <SidebarGroupItem href="/datasets" onClick={maybeClose}>
-                All Datasets
-              </SidebarGroupItem>
-            </SidebarGroupContent>
-          </SidebarGroup>
-          {datasetsListQuery?.data?.items.length && (
-            <>
-              <SidebarItem
-                variant="subgroup"
-                icon={<Clock size={18} />}
-                label="Recent Datasets"
-              />
-              <SidebarGroup>
-                <SidebarGroupContent>
-                  {datasetsListQuery?.data?.items.map((dataset: Dataset) => (
-                    <div className="flex flex-row items-center gap-2 relative">
-                      <SidebarGroupItem
-                        variant="subitem"
-                        key={dataset._id}
-                        className="flex flex-row items-center justify-between flex-1"
-                        href={`/datasets/${dataset._id}`}
-                      >
-                        {dataset.name}
-                      </SidebarGroupItem>
-                      <ClickCard
-                        open={dataset._id === datasetPopoverOpenId}
-                        onOpenChange={(open) => {
-                          if (open) {
-                            setDatasetPopoverOpenId(dataset._id);
-                          } else {
-                            setDatasetPopoverOpenId(null);
-                          }
-                        }}
-                      >
-                        <ClickCardTrigger asChild>
-                          <Button
-                            className="absolute right-0 top-0 rounded-md w-8 h-8"
-                            variant="ghost"
-                            size="icon"
-                          >
-                            <Ellipsis size={16} />
-                          </Button>
-                        </ClickCardTrigger>
-                        <ClickCardContent
-                          side={"right"}
-                          align={"start"}
-                          sideOffset={12}
-                          ghostOffset={16}
-                          className="w-[280px]"
+        {featureFlags.data_onboarding === true && (
+          <CollapsibleSidebarItem
+            label="My Data"
+            onClick={maybeClose}
+            icon={<Database size={24} />}
+            isOpen={isOpen}
+            open={sidebarGroupOpen === "datasets"}
+            onOpenChange={(open) => {
+              if (open) {
+                setSidebarGroupOpen("datasets");
+              } else {
+                setSidebarGroupOpen(null);
+              }
+            }}
+          >
+            <SidebarGroup className="pr-0">
+              <SidebarGroupContent>
+                <SidebarGroupItem
+                  variant="subitem"
+                  className="italic"
+                  icon={<Plus size={16} />}
+                  onClick={() => setNewDatasetModalOpen(true)}
+                >
+                  New Dataset
+                </SidebarGroupItem>
+                <SidebarGroupItem href="/datasets" onClick={maybeClose}>
+                  All Datasets
+                </SidebarGroupItem>
+              </SidebarGroupContent>
+            </SidebarGroup>
+            {datasetsListQuery?.data?.items.length && (
+              <>
+                <SidebarItem
+                  variant="subgroup"
+                  icon={<Clock size={18} />}
+                  label="Recent Datasets"
+                />
+                <SidebarGroup>
+                  <SidebarGroupContent>
+                    {datasetsListQuery?.data?.items.map((dataset: Dataset) => (
+                      <div className="flex flex-row items-center gap-2 relative">
+                        <SidebarGroupItem
+                          variant="subitem"
+                          key={dataset._id}
+                          className="flex flex-row items-center justify-between flex-1"
+                          href={`/datasets/${dataset._id}`}
                         >
-                          <PopoverMenuItem
-                            disabled
-                            onClick={() => {
+                          {dataset.name}
+                        </SidebarGroupItem>
+                        <ClickCard
+                          open={dataset._id === datasetPopoverOpenId}
+                          onOpenChange={(open) => {
+                            if (open) {
+                              setDatasetPopoverOpenId(dataset._id);
+                            } else {
                               setDatasetPopoverOpenId(null);
-                              confirm({
-                                title: "Clone Dataset",
-                                description: `You are about to clone the dataset "${dataset.name}".
-This will create a new dataset with the same data and metadata.
-Are you sure you want to proceed?`,
-                                onConfirm: async () => {},
-                              });
-                            }}
+                            }
+                          }}
+                        >
+                          <ClickCardTrigger asChild>
+                            <Button
+                              className="absolute right-0 top-0 rounded-md w-8 h-8"
+                              variant="ghost"
+                              size="icon"
+                            >
+                              <Ellipsis size={16} />
+                            </Button>
+                          </ClickCardTrigger>
+                          <ClickCardContent
+                            side={"right"}
+                            align={"start"}
+                            sideOffset={12}
+                            ghostOffset={16}
+                            className="w-[280px]"
                           >
-                            Clone
-                          </PopoverMenuItem>
-                          <PopoverMenuItem
-                            disabled
-                            onClick={() => {
-                              setDatasetPopoverOpenId(null);
-                              confirm({
-                                title: "Archive Dataset",
-                                description: `You are about to archive the dataset "${dataset.name}".
-This dataset contains ${dataset.size || "unknown amount"} of data and will no longer be actively accessible.
-Are you sure you want to proceed?`,
-                                onConfirm: async () => {},
-                              });
-                            }}
-                          >
-                            Archive
-                          </PopoverMenuItem>
-                          <PopoverMenuItem
-                            onClick={() => {
-                              setDatasetPopoverOpenId(null);
-                              confirm({
-                                title: "Delete Dataset",
-                                description: `You are about to delete the dataset "${dataset.name}".
+                            <PopoverMenuItem
+                              onClick={() => {
+                                setDatasetPopoverOpenId(null);
+                                confirm({
+                                  title: "Delete Dataset",
+                                  description: `You are about to delete the dataset "${dataset.name}".
 This action is irreversible and will permanently remove the dataset from your account.
 Are you sure you want to proceed?`,
-                                onConfirm: () => {
-                                  return handleDeleteDataset(dataset._id);
-                                },
-                              });
-                            }}
-                          >
-                            Delete
-                          </PopoverMenuItem>
-                        </ClickCardContent>
-                      </ClickCard>
-                    </div>
-                  ))}
-                </SidebarGroupContent>
-              </SidebarGroup>
-            </>
-          )}
-        </CollapsibleSidebarItem>
+                                  onConfirm: () => {
+                                    return handleDeleteDataset(dataset._id);
+                                  },
+                                });
+                              }}
+                            >
+                              Delete
+                            </PopoverMenuItem>
+                          </ClickCardContent>
+                        </ClickCard>
+                      </div>
+                    ))}
+                  </SidebarGroupContent>
+                </SidebarGroup>
+              </>
+            )}
+          </CollapsibleSidebarItem>
+        )}
 
         <CollapsibleSidebarItem
           icon={<UserRoundSearch size={24} />}
