@@ -12,6 +12,7 @@ const datasetsListQueryConfig: CrudQuery = {
       direction: "desc",
     },
     fields: ["_id", "name", "category", "description"],
+    filters: { status: "created" }
   },
   options: {
     keyPrefix: ["datasets", "list"],
@@ -35,6 +36,7 @@ const datasetsSearchQueryConfig: CrudQuery = {
       "created_at",
       "updated_at",
     ],
+    filters: { status: "created" }
   },
   options: {
     keyPrefix: ["datasets", "search"],

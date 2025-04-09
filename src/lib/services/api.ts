@@ -269,8 +269,8 @@ export const API = {
   },
 
   async deleteDataset(id: string) {
-    return request<Dataset>(`${baseUrl}/datasets/${id}`, {
-      method: "DELETE",
+    return request<Dataset>(`${baseUrl}/datasets/${id}/mark-for-deletion`, {
+      method: "PUT",
     });
   },
 

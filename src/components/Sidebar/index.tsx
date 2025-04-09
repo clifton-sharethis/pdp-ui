@@ -27,8 +27,9 @@ import useRecentConversations from "@/hooks/useRecentConversations";
 import useWindowSize from "@/hooks/useWindowSize";
 import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
+import { ROLE_ADMIN } from "@/models/Organization";
 import NewDatasetModal from "@/pages/authenticated/NewDatasetModal";
-import { getDatasetsQueryKey, useDatasetsListQuery } from "@/queries/dataset";
+import { getDatasetsQueryKey, useDatasetsListQuery, getDatasetsSearchQueryKey } from "@/queries/dataset";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -40,7 +41,6 @@ import IconButton from "../IconButton";
 import SidebarItem, { SidebarItemProps } from "./SidebarItem";
 import { ClickCard, ClickCardContent, ClickCardTrigger } from "../ClickCard";
 import { Button } from "../ShadcnButton";
-
 const settingsConfig = [
   {
     title: "Account",
@@ -91,6 +91,9 @@ const Sidebar = ({ logoSrc = "" }) => {
       toast.success("Dataset deleted successfully");
       queryClient.invalidateQueries({
         queryKey: getDatasetsQueryKey(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: getDatasetsSearchQueryKey(),
       });
       navigate("/datasets");
     },
@@ -165,6 +168,8 @@ const Sidebar = ({ logoSrc = "" }) => {
   function handleDeleteDataset(datasetId: string) {
     return deleteDatasetMutation.mutate(datasetId);
   }
+
+  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
   const sidebarClasses = {
     mobile: {
@@ -254,75 +259,82 @@ const Sidebar = ({ logoSrc = "" }) => {
                 </SidebarGroupItem>
               </SidebarGroupContent>
             </SidebarGroup>
-            {datasetsListQuery?.data?.items.length && (
-              <>
-                <SidebarItem
-                  variant="subgroup"
-                  icon={<Clock size={18} />}
-                  label="Recent Datasets"
-                />
-                <SidebarGroup>
-                  <SidebarGroupContent>
-                    {datasetsListQuery?.data?.items.map((dataset: Dataset) => (
-                      <div className="flex flex-row items-center gap-2 relative">
-                        <SidebarGroupItem
-                          variant="subitem"
-                          key={dataset._id}
-                          className="flex flex-row items-center justify-between flex-1"
-                          href={`/datasets/${dataset._id}`}
-                        >
-                          {dataset.name}
-                        </SidebarGroupItem>
-                        <ClickCard
-                          open={dataset._id === datasetPopoverOpenId}
-                          onOpenChange={(open) => {
-                            if (open) {
-                              setDatasetPopoverOpenId(dataset._id);
-                            } else {
-                              setDatasetPopoverOpenId(null);
-                            }
-                          }}
-                        >
-                          <ClickCardTrigger asChild>
-                            <Button
-                              className="absolute right-0 top-0 rounded-md w-8 h-8"
-                              variant="ghost"
-                              size="icon"
+            {datasetsListQuery?.data?.items &&
+              datasetsListQuery?.data?.items.length > 0 && (
+                <>
+                  <SidebarItem
+                    variant="subgroup"
+                    icon={<Clock size={18} />}
+                    label="Recent Datasets"
+                  />
+                  <SidebarGroup>
+                    <SidebarGroupContent>
+                      {datasetsListQuery?.data?.items.map(
+                        (dataset: Dataset) => (
+                          <div className="flex flex-row items-center gap-2 relative">
+                            <SidebarGroupItem
+                              variant="subitem"
+                              key={dataset._id}
+                              className="flex flex-row items-center justify-between flex-1"
+                              href={`/datasets/${dataset._id}`}
                             >
-                              <Ellipsis size={16} />
-                            </Button>
-                          </ClickCardTrigger>
-                          <ClickCardContent
-                            side={"right"}
-                            align={"start"}
-                            sideOffset={12}
-                            ghostOffset={16}
-                            className="w-[280px]"
-                          >
-                            <PopoverMenuItem
-                              onClick={() => {
-                                setDatasetPopoverOpenId(null);
-                                confirm({
-                                  title: "Delete Dataset",
-                                  description: `You are about to delete the dataset "${dataset.name}".
+                              {dataset.name}
+                            </SidebarGroupItem>
+                            {isAdmin && (
+                              <ClickCard
+                                open={dataset._id === datasetPopoverOpenId}
+                                onOpenChange={(open) => {
+                                  if (open) {
+                                    setDatasetPopoverOpenId(dataset._id);
+                                  } else {
+                                    setDatasetPopoverOpenId(null);
+                                  }
+                                }}
+                              >
+                                <ClickCardTrigger asChild>
+                                  <Button
+                                    className="absolute right-0 top-0 rounded-md w-8 h-8"
+                                    variant="ghost"
+                                    size="icon"
+                                  >
+                                    <Ellipsis size={16} />
+                                  </Button>
+                                </ClickCardTrigger>
+                                <ClickCardContent
+                                  side={"right"}
+                                  align={"start"}
+                                  sideOffset={12}
+                                  ghostOffset={16}
+                                  className="w-[280px]"
+                                >
+                                  <PopoverMenuItem
+                                    onClick={() => {
+                                      setDatasetPopoverOpenId(null);
+                                      confirm({
+                                        title: "Delete Dataset",
+                                        description: `You are about to delete the dataset "${dataset.name}".
 This action is irreversible and will permanently remove the dataset from your account.
 Are you sure you want to proceed?`,
-                                  onConfirm: () => {
-                                    return handleDeleteDataset(dataset._id);
-                                  },
-                                });
-                              }}
-                            >
-                              Delete
-                            </PopoverMenuItem>
-                          </ClickCardContent>
-                        </ClickCard>
-                      </div>
-                    ))}
-                  </SidebarGroupContent>
-                </SidebarGroup>
-              </>
-            )}
+                                        onConfirm: () => {
+                                          return handleDeleteDataset(
+                                            dataset._id
+                                          );
+                                        },
+                                      });
+                                    }}
+                                  >
+                                    Delete
+                                  </PopoverMenuItem>
+                                </ClickCardContent>
+                              </ClickCard>
+                            )}
+                          </div>
+                        )
+                      )}
+                    </SidebarGroupContent>
+                  </SidebarGroup>
+                </>
+              )}
           </CollapsibleSidebarItem>
         )}
 
