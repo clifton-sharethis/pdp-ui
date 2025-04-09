@@ -8,52 +8,16 @@ import {
   useTransition,
 } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 import { z } from "zod";
 
-import { API } from "@/lib/services/api";
-import { getUserToken } from "@/lib/services/request";
+import { API, TokenData } from "@/lib/services/api";
+import { getApiUrl } from "@/lib/services/request";
 import { SSO } from "@/lib/services/sso";
 import { resetAllStores } from "@/lib/zustand-wrappers";
 import { dataSourceSchema } from "@/models/Conversation";
 import { User } from "@/models/User";
-
-const tokenDataSchema = z
-  .object({
-    email: z.string().optional(),
-    current_organization: z
-      .object({
-        _id: z.string().optional(),
-        name: z.string().optional(),
-        role: z.string().optional(),
-        features: z
-          .array(
-            z
-              .object({
-                name: z.string().optional(),
-                type: z.string().optional(),
-              })
-              .optional()
-          )
-          .default([]),
-        data_sources: z.array(dataSourceSchema).default([]),
-        default_data_source: dataSourceSchema,
-      })
-      .optional(),
-    organizations: z
-      .array(
-        z
-          .object({
-            _id: z.string().optional(),
-            name: z.string().optional(),
-            role: z.string().optional(),
-          })
-          .optional()
-      )
-      .default([]),
-  })
-  .passthrough();
-
-type TokenData = z.infer<typeof tokenDataSchema>;
+import { useUserStore } from "@/stores/use-user-store";
 
 export function selectDataSource(
   tokenData: TokenData | undefined
@@ -66,23 +30,6 @@ export function selectDataSource(
 
   return tokenData.current_organization?.data_sources?.[0] || null;
 }
-
-const getTokenData = (token?: string) => {
-  if (!token) return undefined;
-
-  const base64Url = token.split(".")[1]; // Get the payload part
-  const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/"); // Replace URL-safe characters
-  const payload = JSON.parse(window.atob(base64)); // Decode base64 and parse JSON
-
-  const parsedData = tokenDataSchema.safeParse(payload);
-
-  if (!parsedData.success) {
-    console.error(parsedData.error);
-  }
-
-  return parsedData.success ? parsedData.data : undefined;
-};
-
 interface AuthContext {
   // No need for that
   isAuthenticated: () => boolean;
@@ -90,7 +37,6 @@ interface AuthContext {
   register: (email: string, password: string) => Promise<User>;
   googleLogin: () => void;
   appleLogin: () => void;
-  handleOauthCallback: (token: string) => Promise<User>;
   logout: () => void;
   data?: TokenData;
 }
@@ -99,7 +45,6 @@ const AuthContext = createContext<AuthContext>({
   isAuthenticated: () => false,
   login: async () => Promise.resolve({} as User),
   register: async () => Promise.resolve({} as User),
-  handleOauthCallback: async () => Promise.resolve({} as User),
   googleLogin: async () => {},
   appleLogin: async () => {},
   logout: () => {},
@@ -153,53 +98,17 @@ export const useAuth = () => useContext(AuthContext);
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { data: token } = useQuery({
-    queryKey: ["apa_token"],
-    queryFn: () => cookies.get("apa_token") || "",
-  });
+  const { setUser } = useUserStore();
+  
   const { data: apaUserToken } = useQuery({
     queryKey: ["apa_user_token"],
-    queryFn: () => cookies.get("apa_user_token") || "",
+    queryFn: () => API.getApiToken(),
   });
 
   const [isPending, startTransition] = useTransition();
 
-  useEffect(() => {
-    const updateToken = () => {
-      const cookieToken = cookies.get("apa_token");
-      const userToken = cookies.get("apa_user_token");
-      if (cookieToken) {
-        queryClient.setQueryData(["apa_token"], cookieToken);
-      }
-      if (userToken) {
-        queryClient.setQueryData(["apa_user_token"], userToken);
-      }
-    };
-
-    authEvents.addEventListener(AUTH_EVENTS.TOKEN_UPDATED, updateToken);
-    authEvents.addEventListener(
-      AUTH_EVENTS.APA_USER_TOKEN_UPDATED,
-      updateToken
-    );
-
-    updateToken();
-
-    return () => {
-      authEvents.removeEventListener(AUTH_EVENTS.TOKEN_UPDATED, updateToken);
-      authEvents.removeEventListener(
-        AUTH_EVENTS.APA_USER_TOKEN_UPDATED,
-        updateToken
-      );
-    };
-  }, [queryClient]);
-
   const isAuthenticated = () => {
-    return !!token;
-  };
-
-  const setAuth = (newToken: string) => {
-    queryClient.setQueryData(["apa_token"], newToken);
-    cookies.set("apa_token", newToken);
+    return !!apaUserToken;
   };
 
   const handleSuccessfulAuth = async (email: string): Promise<User> => {
@@ -210,40 +119,29 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         name: "",
       });
 
-      const userToken = await getUserToken();
-      queryClient.setQueryData(["apa_user_token"], userToken);
-
       return response;
     } catch (error: unknown) {
       if (error instanceof Error && error.message === "User already exists") {
         const user = await API.getSelf();
 
-        // keep this logic after you obtain a valid user to avoid impacting previous endpoints
-        const userToken = await getUserToken();
-        queryClient.setQueryData(["apa_user_token"], userToken);
-
         return user;
       }
 
-      // In case this fails, we don't want to keep the token in the cookies, since the user is not created on the backend
-      setAuth("");
       throw new Error(error as string);
     }
   };
 
   const login = async (email: string, password: string) => {
-    const response = await SSO.login({ email: email.toLowerCase(), password });
-    setAuth(response.apa_token);
+    await SSO.login({ email: email.toLowerCase(), password });
     const data = await handleSuccessfulAuth(email);
     return data;
   };
 
   const register = async (email: string, password: string) => {
-    const response = await SSO.register({
+    await SSO.register({
       email: email.toLowerCase(),
       password,
     });
-    setAuth(response.apa_token);
     const data = await handleSuccessfulAuth(email);
     return data;
   };
@@ -275,27 +173,38 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const googleLogin = async () => {
     SSO.redirect("/google/connect", {
-      redirect: `${window.location.origin}/oauth`,
+      redirect: `${getApiUrl()}/oauth/${encodeURIComponent(window.location.href)}`
     });
   };
 
   const appleLogin = async () => {
     SSO.redirect("/apple/connect", {
-      redirect: `${window.location.origin}/oauth`,
+      redirect: `${getApiUrl()}/oauth/${encodeURIComponent(window.location.href)}`,
     });
   };
 
-  const handleOauthCallback = async (token: string) => {
-    const base64Url = token.split(".")[1]; // Get the payload part
-    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/"); // Replace URL-safe characters
-    const payload = JSON.parse(window.atob(base64)); // Decode base64 and parse JSON
-    const email = payload.email; // Assuming the email field exists in the payload
+  useEffect(() => {
+    const handleAuth = async () => {
+      console.log({ apaUserToken });
+      if (apaUserToken) {
+        try {
+          const user = await handleSuccessfulAuth(apaUserToken.email!);
+          console.log({ user });
+          setUser(user);
 
-    setAuth(token);
-    return await handleSuccessfulAuth(email || "");
-  };
+          const nextStep = await getNextAuthStep(user);
+          navigate(nextStep);
+        } catch {
+          toast.error("There was an error logging in, please try again");
+          navigate("/login");
+        }
+      }
+    };
 
-  const data = getTokenData(apaUserToken);
+    handleAuth();
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apaUserToken]);
 
   const contextValue = {
     isAuthenticated,
@@ -303,9 +212,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     register,
     googleLogin,
     appleLogin,
-    handleOauthCallback,
     logout,
-    data,
+    data: apaUserToken,
   };
 
   return (

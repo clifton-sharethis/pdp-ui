@@ -12,7 +12,6 @@ import { FreeTrialSuccess } from "./pages/auth/FreeTrialSuccess";
 import { Invitations } from "./pages/auth/Invitations";
 import { AuthPagesLayout } from "./pages/auth/Layout";
 import { Login } from "./pages/auth/Login";
-import { OAuth } from "./pages/auth/OAuth";
 import { RecoverPassword } from "./pages/auth/RecoverPassword";
 import { Register } from "./pages/auth/Register";
 import { RegisterInfo } from "./pages/auth/RegisterInfo";
@@ -92,31 +91,6 @@ function App() {
                             <title>Predactiv Data Platform - Home</title>
                           </Helmet>
                           <Navigate to="/conversations" replace />
-                        </>
-                      }
-                    />
-                    <Route
-                      path="/oauth"
-                      element={
-                        <>
-                          <Helmet>
-                            <title>
-                              Predactiv Data Platform - OAuth Authentication
-                            </title>
-                            <meta
-                              name="description"
-                              content="Authenticate with your preferred OAuth provider to access Predactiv Data Platform services."
-                            />
-                            <meta
-                              property="og:title"
-                              content="Predactiv Data Platform - OAuth Authentication"
-                            />
-                            <meta
-                              property="og:description"
-                              content="Authenticate with your preferred OAuth provider to access Predactiv Data Platform services."
-                            />
-                          </Helmet>
-                          <OAuth />
                         </>
                       }
                     />
