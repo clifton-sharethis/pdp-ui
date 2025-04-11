@@ -1,7 +1,9 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Database, FileDigit, User } from "lucide-react";
+import { Database, FileDigit, Trash, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 
 import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
@@ -10,8 +12,16 @@ import SimpleTable, {
   type Column,
   type SortBy,
 } from "@/components/SimpleTable";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
-import { useDatasetsSearchQuery } from "@/queries/dataset";
+import { ROLE_ADMIN } from "@/models/Organization";
+import {
+  getDatasetsQueryKey,
+  getDatasetsSearchQueryKey,
+  useDatasetsSearchQuery,
+} from "@/queries/dataset";
+import { useUserStore } from "@/stores/use-user-store";
 
 import DatasetsLayout from "./DatasetsLayout";
 
@@ -92,7 +102,15 @@ export function DatasetsPage() {
     setPage,
   } = useDatasetsSearchQuery();
 
+  const queryClient = useQueryClient();
+
+  const confirm = useConfirmDialog();
+
   const navigate = useNavigate();
+
+  const { currentOrganization } = useUserStore();
+
+  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
   const totalPages = datasetsQuery.data?.numPages || 1;
 
@@ -103,6 +121,47 @@ export function DatasetsPage() {
   function handlePageChange(page: number) {
     setPage(page);
   }
+
+  const dataSetActions = isAdmin
+    ? [
+        {
+          id: "mark-for-deletion",
+          icon: <Trash />,
+          tooltip: "Delete Dataset",
+        },
+      ]
+    : undefined;
+
+  const deleteDatasetMutation = useMutation({
+    mutationFn: (datasetId: string) => API.deleteDataset(datasetId),
+    onError: () => {
+      toast.error("Failed to delete dataset, please try again.");
+    },
+    onSuccess: () => {
+      toast.success("Dataset deleted successfully");
+      queryClient.invalidateQueries({
+        queryKey: getDatasetsQueryKey(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: getDatasetsSearchQueryKey(),
+      });
+      navigate("/datasets");
+    },
+  });
+
+  const handleDataSetActions = (actionId: string, dataSet: Dataset) => {
+    if (actionId === "mark-for-deletion") {
+      confirm({
+        title: "Delete Dataset",
+        description: `You are about to delete the dataset "${dataSet.name}".
+This action is irreversible and will permanently remove the dataset from your account.
+Are you sure you want to proceed?`,
+        onConfirm: async () => {
+          await deleteDatasetMutation.mutateAsync(dataSet._id);
+        },
+      });
+    }
+  };
 
   return (
     <DatasetsLayout
@@ -129,7 +188,7 @@ export function DatasetsPage() {
         loadingSkeletonCount={ROWS_PER_PAGE}
         error={
           datasetsQuery.isError
-            ? "An error occuurred while fetching datasets"
+            ? "An error occurred while fetching datasets"
             : undefined
         }
         data={datasetsQuery.data?.items}
@@ -140,6 +199,8 @@ export function DatasetsPage() {
         onRowClick={(row) => {
           navigate(`/datasets/${row._id}`);
         }}
+        actions={dataSetActions}
+        onActionTrigger={handleDataSetActions}
       />
     </DatasetsLayout>
   );
