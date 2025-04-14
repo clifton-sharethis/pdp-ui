@@ -145,6 +145,7 @@ export function Conversations() {
       API.removeConversation(conversation._id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      queryClient.invalidateQueries({ queryKey: ["recentConversations"] });
     },
   });
 
