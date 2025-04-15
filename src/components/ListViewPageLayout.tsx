@@ -23,7 +23,7 @@ export default function ListViewPageLayout({
 }: Props) {
   return (
     <div className="relative flex-1 min-h-0 min-w-0 h-full w-full overflow-auto flex flex-col">
-      <Navbar className={cn("sticky top-0 left-0 mb-2", headerClassName)}>
+      <Navbar className={cn("sticky top-0 left-0 mb-2 z-30", headerClassName)}>
         {header}
       </Navbar>
       <div className={cn("flex-1 p-4", contentClassName)}>{children}</div>
