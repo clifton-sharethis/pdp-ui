@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 import { AccessKey } from "@/models/AccessKey";
-import { Conversation, ConversationSchema, dataSourceSchema } from "@/models/Conversation";
+import {
+  Conversation,
+  ConversationSchema,
+  dataSourceSchema,
+} from "@/models/Conversation";
 import { Dataset, DatasetSchema } from "@/models/Dataset";
 import { datasourceSchema } from "@/models/Datasource";
 import { DemographicsData } from "@/models/DemographicsData";
@@ -69,9 +73,10 @@ const baseUrl = getApiUrl();
 // const baseUrl = "http://localhost:7010";
 
 export const API = {
-  async getApiToken() {
+  async getApiToken(skipUnauthorizedErrorHandling = false) {
     return request<TokenData>(`${baseUrl}/token/data`, {
       method: "GET",
+      skipUnauthorizedErrorHandling,
     });
   },
 
@@ -170,8 +175,11 @@ export const API = {
     );
   },
 
-  async getSelf() {
-    return request<User>(`${baseUrl}/users/self`, { method: "GET" });
+  async getSelf(skipUnauthorizedErrorHandling = false) {
+    return request<User>(`${baseUrl}/users/self`, {
+      method: "GET",
+      skipUnauthorizedErrorHandling,
+    });
   },
 
   async getOrganizations() {
@@ -641,9 +649,12 @@ export const API = {
   },
 
   async getOrganizationS3Keys(organizationId: string) {
-    return request<S3AccessKey[]>(`${baseUrl}/organizations/${organizationId}/s3-access-keys`, {
-      method: "GET",
-    });
+    return request<S3AccessKey[]>(
+      `${baseUrl}/organizations/${organizationId}/s3-access-keys`,
+      {
+        method: "GET",
+      }
+    );
   },
 
   async archiveS3AccessKey(accessKey: string, organizationId: string) {
@@ -662,5 +673,5 @@ export const API = {
         method: "POST",
       }
     );
-  }
+  },
 };

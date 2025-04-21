@@ -24,12 +24,9 @@ export const SSO = {
     });
   },
 
-  async getRefreshToken({ jwt }: { jwt: string }) {
-    return request<{ apa_token: string }>(`${baseUrl}/refresh-token`, {
+  async getRefreshToken() {
+    return request(`${getApiUrl()}/token/refresh`, {
       method: "POST",
-      body: {
-        token: jwt,
-      },
     });
   },
 
@@ -90,4 +87,14 @@ export const SSO = {
 
     window.location.href = `${baseUrl}${path}?${params.toString()}`;
   },
+
+  async logout() {
+    return request(`${getApiUrl()}/token/logout`, {
+      method: "POST",
+    });
+  },
+};
+
+export const getApiUrl = () => {
+  return import.meta.env.VITE_API_URL;
 };
