@@ -24,7 +24,6 @@ import deleteUndefinedProps from "../deleteUndefinedProps";
 import { validate } from "../validate";
 import { StreamCallbacks, getApiUrl, request, streamRequest } from "./request";
 
-
 const baseUrl = getApiUrl();
 // const baseUrl = "http://localhost:7010";
 
@@ -237,7 +236,7 @@ export const API = {
     );
   },
 
-  async loadDataset(id: string) {
+  async loadDataset(id: string): Promise<Dataset> {
     const response = await request<Dataset>(`${baseUrl}/datasets/${id}`, {
       method: "GET",
     });
@@ -601,9 +600,12 @@ export const API = {
   },
 
   async getOrganizationS3Keys(organizationId: string) {
-    return request<S3AccessKey[]>(`${baseUrl}/organizations/${organizationId}/s3-access-keys`, {
-      method: "GET",
-    });
+    return request<S3AccessKey[]>(
+      `${baseUrl}/organizations/${organizationId}/s3-access-keys`,
+      {
+        method: "GET",
+      }
+    );
   },
 
   async archiveS3AccessKey(accessKey: string, organizationId: string) {
@@ -622,5 +624,5 @@ export const API = {
         method: "POST",
       }
     );
-  }
+  },
 };

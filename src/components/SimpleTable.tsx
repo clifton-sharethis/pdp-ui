@@ -1,3 +1,4 @@
+import defaultsDeep from "lodash.defaultsdeep";
 import get from "lodash.get";
 import {
   ArrowDownNarrowWide,
@@ -10,6 +11,7 @@ import { twMerge } from "tailwind-merge";
 import { cn } from "@/lib/utils";
 
 import { Button, ButtonProps } from "./ShadcnButton";
+import SimpleCollapsible from "./SimpleCollapsible";
 import SimpleTooltip from "./SimpleTooltip";
 import { Skeleton } from "./Skeleton";
 import {
@@ -54,10 +56,25 @@ export interface SimpleTableProps<T> {
   columns: Column<T>[];
   actions?: RowAction<T>[];
   sortedBy?: SortBy;
+  rowDetailsDisabled?: (number | null)[];
+  rowDetailsOpen?: number | null;
+  onRowDetailsOpenChange?: (index: number | null, open: boolean) => void;
+  rowDetailsConfig?: {
+    height?: number;
+    top?: number;
+    left?: number;
+    render: (row: T) => React.ReactNode;
+  };
   onSortedByChange?: (sortBy: SortBy) => void;
   onActionTrigger?: (actionId: string, row: T) => void;
   onRowClick?: (row: T) => void;
 }
+
+const rowDetailsConfigDefaults = {
+  height: 28,
+  top: 50,
+  left: 64,
+};
 
 export default function SimpleTable<T extends Record<string, unknown>>({
   className,
@@ -70,10 +87,16 @@ export default function SimpleTable<T extends Record<string, unknown>>({
   emptyMessage = "No data",
   data,
   sortedBy,
+  rowDetailsDisabled,
+  rowDetailsOpen,
+  rowDetailsConfig,
   onSortedByChange,
   onActionTrigger,
   onRowClick,
+  onRowDetailsOpenChange,
 }: SimpleTableProps<T>) {
+  rowDetailsConfig = defaultsDeep(rowDetailsConfig, rowDetailsConfigDefaults);
+
   const hasValueToRender = (value: unknown) => {
     return (
       value != null &&
@@ -92,6 +115,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
         data-testid="simple-table-header"
       >
         <TableRow className="group/row hover:!bg-inherit">
+          {rowDetailsConfig?.render && <TableHead className="w-10" />}
           {columns.map((column) => (
             <TableHead
               key={column.key}
@@ -195,10 +219,38 @@ export default function SimpleTable<T extends Record<string, unknown>>({
           data.map((row, index) => (
             <TableRow
               key={index}
-              className={cn("group/row", onRowClick && "cursor-pointer")}
+              className={cn(
+                "group/row relative",
+                onRowClick && "cursor-pointer"
+              )}
               onClick={onRowClick && (() => onRowClick(row))}
               data-testid={`table-row-${index}`}
             >
+              {rowDetailsConfig?.render && (
+                <TableCell className="w-10">
+                  <SimpleCollapsible
+                    isOpen={!rowDetailsDisabled?.includes(index)}
+                    open={rowDetailsOpen === index}
+                    onOpenChange={(open) => {
+                      onRowDetailsOpenChange?.(open ? index : null, open);
+                    }}
+                  >
+                    <div
+                      style={{ width: 0, height: rowDetailsConfig.height }}
+                    />
+                    <div
+                      className="absolute right-0 ml-1.5 h-20 text-gray-500 flex flex-row gap-4"
+                      style={{
+                        height: rowDetailsConfig.height,
+                        top: rowDetailsConfig.top,
+                        left: rowDetailsConfig.left,
+                      }}
+                    >
+                      {rowDetailsConfig.render(row)}
+                    </div>
+                  </SimpleCollapsible>
+                </TableCell>
+              )}
               {columns.map((column) => {
                 const formatFn = column.format || ((value) => `${value}`);
                 const renderFn =
@@ -209,7 +261,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                   <TableCell
                     key={column.key}
                     className={twMerge(
-                      "whitespace-nowrap",
+                      "whitespace-nowrap align-top",
                       column.cellClassName
                     )}
                   >

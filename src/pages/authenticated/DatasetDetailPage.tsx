@@ -10,12 +10,13 @@ import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
 import { Button } from "@/components/ShadcnButton";
-import SimpleTable from "@/components/SimpleTable";
+import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
 import UploadBox from "@/components/UploadBox";
 import { API } from "@/lib/services/api";
+import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Dataset } from "@/models/Dataset";
 import {
   getDatasetQueryKey,
@@ -50,10 +51,12 @@ const emptyDataset: Dataset = {
   roles: [],
 };
 
-const datasetHistoryColumns = [
+const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
   {
     key: "timeStamp",
     label: "Timestamp",
+    headClassName: "whitespace-nowrap w-40",
+    cellClassName: "w-40",
     format: (value: unknown) => {
       const date = new Date(Number(value));
       return dayjs(`${date}`).format("YYYY-MM-DD HH:mm:ss");
@@ -62,8 +65,10 @@ const datasetHistoryColumns = [
   {
     key: "status",
     label: "Status",
-    render: (value: string) => (
-      <Badge variant={value.toLocaleLowerCase() as BadgeProps["variant"]}>
+    render: (value: unknown) => (
+      <Badge
+        variant={new String(value).toLocaleLowerCase() as BadgeProps["variant"]}
+      >
         {String(value)}
       </Badge>
     ),
@@ -121,27 +126,26 @@ const copyToClipboard = (text: string) => {
     () => toast.error("Error while copying s3 storage location.")
   );
 };
+
 const DatasetDetailPage: React.FC = () => {
   const params = useParams();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const [datasetId, setDatasetId] = useState(params.id as string);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
+  const [historyDetailOpen, setHistoryDetailOpen] = useState<number | null>(
+    null
+  );
+  const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
+  const [datasetColumns, setDatasetColumns] = useState<Dataset["columns"]>([]);
+  const [form, setForm] = useState<Dataset>(emptyDataset);
+
+  const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
 
   useEffect(() => {
     setDatasetId(params.id as string);
   }, [params.id]);
-
-  const navigate = useNavigate();
-
-  const queryClient = useQueryClient();
-
-  const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
-
-  const [datasetColumns, setDatasetColumns] = useState<Dataset["columns"]>([]);
-
-  const [form, setForm] = useState<Dataset>(emptyDataset);
-
-  const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
 
   useEffect(() => {
     if (dataset) {
@@ -149,6 +153,16 @@ const DatasetDetailPage: React.FC = () => {
       setDatasetColumns(dataset.columns);
     }
   }, [dataset]);
+
+  useEffect(() => {
+    if (!dataset) return;
+
+    const tabs = getDatasetTabSettings(TABS, dataset);
+    const activeTabState = tabs.find((tab) => tab.value === activeTab);
+    if (activeTabState?.disabled) {
+      setActiveTab(TABS[0].value);
+    }
+  }, [activeTab, dataset, form]);
 
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
@@ -455,6 +469,43 @@ const DatasetDetailPage: React.FC = () => {
               <SimpleTable<Dataset["history"][number]>
                 columns={datasetHistoryColumns}
                 data={dataset?.history || []}
+                rowDetailsConfig={{
+                  render: (row) => (
+                    <div className="flex flex-row gap-6">
+                      <div>
+                        Identifier:{" "}
+                        <span className="font-semibold">
+                          {row.overlapIdentifier}
+                        </span>
+                      </div>
+                      <div>
+                        Total Records Received:{" "}
+                        <span className="font-semibold">
+                          {formatHumanReadableNumber(
+                            row.overlapRecordsReceived
+                          )}
+                        </span>
+                      </div>
+                      <div>
+                        Matched:{" "}
+                        <span className="font-semibold">
+                          {(row.overlapMatchRate * 100).toFixed(2)}%
+                        </span>
+                      </div>{" "}
+                      <div>
+                        Total Unique IDs:{" "}
+                        <span className="font-semibold">
+                          {formatHumanReadableNumber(row.overlapTotalUniqueIds)}
+                        </span>
+                      </div>
+                    </div>
+                  ),
+                }}
+                rowDetailsDisabled={dataset?.history?.map((item, index) =>
+                  item.status !== "processed" ? index : null
+                )}
+                rowDetailsOpen={historyDetailOpen}
+                onRowDetailsOpenChange={setHistoryDetailOpen}
               />
             )}
           </div>
