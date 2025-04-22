@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { Database, FileDigit, Trash, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
+import { useMemo } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
@@ -13,6 +14,7 @@ import SimpleTable, {
   type SortBy,
 } from "@/components/SimpleTable";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import { calcDatasetSize } from "@/lib/data-onboarding/calcDatasetSize";
 import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
 import { ROLE_ADMIN } from "@/models/Organization";
@@ -41,14 +43,19 @@ const columns: Column<Dataset>[] = [
     sortable: true,
   },
   {
-    key: "size",
+    key: "history",
     label: "Size",
     sortable: true,
-    render: (value: unknown) => {
+    format: (value: unknown) => {
+      const history = value as Dataset["history"];
+      const size = calcDatasetSize({ history });
+      return prettyBytes(size);
+    },
+    render: (_value: unknown, formatted: string) => {
       return (
         <div className="flex flex-row items-center gap-1">
           <FileDigit size={16} />
-          <div>{prettyBytes(value as number)}</div>
+          <div>{formatted}</div>
         </div>
       );
     },
@@ -103,12 +110,10 @@ export function DatasetsPage() {
   } = useDatasetsSearchQuery();
 
   const queryClient = useQueryClient();
-
-  const confirm = useConfirmDialog();
-
   const navigate = useNavigate();
 
   const { currentOrganization } = useUserStore();
+  const confirm = useConfirmDialog();
 
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
@@ -163,6 +168,15 @@ Are you sure you want to proceed?`,
     }
   };
 
+  const usedSize = useMemo(
+    () =>
+      datasetsQuery.data?.items?.reduce(
+        (acc, item) => acc + calcDatasetSize(item),
+        0
+      ),
+    [datasetsQuery.data?.items]
+  );
+
   return (
     <DatasetsLayout
       header={<DataPageHeader />}
@@ -179,7 +193,10 @@ Are you sure you want to proceed?`,
       <div className="flex flex-row items-center justify-start gap-4 w-full mb-4">
         <h2 className="text-h4">My Data</h2>
         <div className="flex flex-row items-center gap-2">
-          <StorageUsageBadge usedBytes={null} totalBytes={Math.pow(1000, 4)} />
+          <StorageUsageBadge
+            usedBytes={usedSize ?? 0}
+            totalBytes={Math.pow(1000, 4)}
+          />
         </div>
       </div>
       <SimpleTable<Dataset>
