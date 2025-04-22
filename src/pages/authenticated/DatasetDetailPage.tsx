@@ -10,7 +10,7 @@ import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
 import { Button } from "@/components/ShadcnButton";
-import SimpleTable from "@/components/SimpleTable";
+import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
@@ -51,7 +51,7 @@ const emptyDataset: Dataset = {
   roles: [],
 };
 
-const datasetHistoryColumns = [
+const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
   {
     key: "timeStamp",
     label: "Timestamp",
