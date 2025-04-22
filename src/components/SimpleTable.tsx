@@ -33,6 +33,7 @@ export interface Column<T, K extends keyof T = keyof T> {
   format?: (value: T[K]) => string;
   onActionTrigger?: (actionId: string) => void;
 }
+
 export interface RowAction<T> {
   id: string;
   icon?: React.ReactNode;
@@ -100,7 +101,8 @@ export default function SimpleTable<T extends Record<string, unknown>>({
   const hasValueToRender = (value: unknown) => {
     return (
       value != null &&
-      (typeof value === "string" || (Array.isArray(value) && value.length > 0))
+      (["string", "number", "boolean"].includes(typeof value) ||
+        (Array.isArray(value) && value.length > 0))
     );
   };
 

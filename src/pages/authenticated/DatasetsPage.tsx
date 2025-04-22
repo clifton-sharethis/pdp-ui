@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { Database, FileDigit, Trash, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
+import { useMemo } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
@@ -13,6 +14,7 @@ import SimpleTable, {
   type SortBy,
 } from "@/components/SimpleTable";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import { calcDatasetSize } from "@/lib/data-onboarding/calcDatasetSize";
 import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
 import { ROLE_ADMIN } from "@/models/Organization";
@@ -46,16 +48,7 @@ const columns: Column<Dataset>[] = [
     sortable: true,
     format: (value: unknown) => {
       const history = value as Dataset["history"];
-      const size = history
-        .filter((item) => item.status === "processed")
-        .reduce((acc, item) => {
-          let value = item.size;
-          if (typeof value === "string") {
-            value = parseInt((value as string).replace(" Bytes", "").trim()); // string with suffix Bytes is temporary
-          }
-
-          return acc + value;
-        }, 0);
+      const size = calcDatasetSize({ history });
       return prettyBytes(size);
     },
     render: (_value: unknown, formatted: string) => {
@@ -175,6 +168,15 @@ Are you sure you want to proceed?`,
     }
   };
 
+  const usedSize = useMemo(
+    () =>
+      datasetsQuery.data?.items?.reduce(
+        (acc, item) => acc + calcDatasetSize(item),
+        0
+      ),
+    [datasetsQuery.data?.items]
+  );
+
   return (
     <DatasetsLayout
       header={<DataPageHeader />}
@@ -191,7 +193,10 @@ Are you sure you want to proceed?`,
       <div className="flex flex-row items-center justify-start gap-4 w-full mb-4">
         <h2 className="text-h4">My Data</h2>
         <div className="flex flex-row items-center gap-2">
-          <StorageUsageBadge usedBytes={null} totalBytes={Math.pow(1000, 4)} />
+          <StorageUsageBadge
+            usedBytes={usedSize ?? 0}
+            totalBytes={Math.pow(1000, 4)}
+          />
         </div>
       </div>
       <SimpleTable<Dataset>

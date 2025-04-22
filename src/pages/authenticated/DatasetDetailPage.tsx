@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Copy, Pen, User } from "lucide-react";
+import { Copy, File, FileDigit, FileJson, Pen, User } from "lucide-react";
+import prettyBytes from "pretty-bytes";
 import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -15,6 +16,10 @@ import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
 import UploadBox from "@/components/UploadBox";
+import {
+  calcDatasetHistoryItemSize,
+  calcDatasetSize,
+} from "@/lib/data-onboarding/calcDatasetSize";
 import { API } from "@/lib/services/api";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Dataset } from "@/models/Dataset";
@@ -76,10 +81,35 @@ const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
   {
     key: "size",
     label: "Size",
+    format: (value: unknown) => {
+      const size = calcDatasetHistoryItemSize({
+        size: value as string | number,
+      });
+      return prettyBytes(size);
+    },
+    render: (_value: unknown, formatted: string) => {
+      return (
+        <div className="flex flex-row items-center gap-1">
+          <FileDigit size={16} />
+          <div>{formatted}</div>
+        </div>
+      );
+    },
   },
   {
     key: "dataType",
     label: "Data Type",
+    format: (value: unknown) => {
+      return value === "json" ? "JSON" : `${value}`;
+    },
+    render: (value: unknown, formatted: string) => {
+      return (
+        <div className="flex flex-row items-center gap-1">
+          {value === "json" ? <FileJson size={16} /> : <File size={16} />}
+          <div>{formatted}</div>
+        </div>
+      );
+    },
   },
   {
     key: "uploadTime",
@@ -323,7 +353,7 @@ const DatasetDetailPage: React.FC = () => {
               >
                 <StyledDateFromNow value={dayjs(dataset?.createdAt).toDate()} />
               </Badge>
-              <StorageUsageBadge usedBytes={dataset?.size || null} />
+              <StorageUsageBadge usedBytes={calcDatasetSize(dataset)} />
             </div>
           </div>
           <SimpleTabs<TabItem>
@@ -475,27 +505,46 @@ const DatasetDetailPage: React.FC = () => {
                       <div>
                         Identifier:{" "}
                         <span className="font-semibold">
-                          {row.overlapIdentifier}
+                          {row.overlapIdentifier || "NA"}
                         </span>
                       </div>
                       <div>
                         Total Records Received:{" "}
                         <span className="font-semibold">
-                          {formatHumanReadableNumber(
-                            row.overlapRecordsReceived
-                          )}
+                          {row.overlapRecordsReceived
+                            ? formatHumanReadableNumber(
+                                row.overlapRecordsReceived
+                              )
+                            : "NA"}
+                        </span>
+                      </div>
+                      <div>
+                        Total Unique IDs:{" "}
+                        <span className="font-semibold">
+                          {row.overlapTotalUniqueIds
+                            ? formatHumanReadableNumber(
+                                row.overlapTotalUniqueIds
+                              )
+                            : "NA"}
                         </span>
                       </div>
                       <div>
                         Matched:{" "}
                         <span className="font-semibold">
-                          {(row.overlapMatchRate * 100).toFixed(2)}%
+                          {row.overlapMatchRate
+                            ? (row.overlapMatchRate * 100).toFixed(2)
+                            : "NA"}{" "}
+                          %
                         </span>
                       </div>{" "}
                       <div>
                         Total Unique IDs:{" "}
                         <span className="font-semibold">
-                          {formatHumanReadableNumber(row.overlapTotalUniqueIds)}
+                          {row.overlapTotalUniqueIds
+                            ? formatHumanReadableNumber(
+                                row.overlapTotalUniqueIds
+                              )
+                            : "NA"}
                         </span>
                       </div>
                     </div>
