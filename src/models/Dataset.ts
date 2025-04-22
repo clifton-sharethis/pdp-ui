@@ -19,8 +19,14 @@ export const DatasetSchema = z.object({
       status: z.string(),
       size: z.string(),
       dataType: z.string(),
+      overlapIdentifier: z.string(),
+      overlapMatchRate: z.number(),
+      overlapRecordsReceived: z.number(),
+      overlapTotalUniqueIds: z.number(),
+      overlapTotalRecords: z.number(),
+      samplingRatio: z.number(),
       uploadTime: z.string(),
-      updatedBy: z.string()
+      updatedBy: z.string(),
     })
   ),
   roles: z.array(

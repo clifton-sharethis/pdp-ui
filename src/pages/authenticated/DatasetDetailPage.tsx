@@ -1,13 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { Copy, Pen, User } from "lucide-react";
-import React, {
-  ChangeEvent,
-  FormEvent,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
@@ -22,6 +16,7 @@ import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
 import UploadBox from "@/components/UploadBox";
 import { API } from "@/lib/services/api";
+import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Dataset } from "@/models/Dataset";
 import {
   getDatasetQueryKey,
@@ -70,8 +65,10 @@ const datasetHistoryColumns = [
   {
     key: "status",
     label: "Status",
-    render: (value: string) => (
-      <Badge variant={value.toLocaleLowerCase() as BadgeProps["variant"]}>
+    render: (value: unknown) => (
+      <Badge
+        variant={new String(value).toLocaleLowerCase() as BadgeProps["variant"]}
+      >
         {String(value)}
       </Badge>
     ),
@@ -468,12 +465,34 @@ const DatasetDetailPage: React.FC = () => {
                 columns={datasetHistoryColumns}
                 data={dataset?.history || []}
                 rowDetailsConfig={{
-                  render: () => (
-                    <div className="flex flex-row gap-4">
-                      <div>Identifier: IP</div>
-                      <div>Total Records Received: 232313</div>
-                      <div>Matched: 76.8%</div>
-                      <div>Total Unique IDs: 10000</div>
+                  render: (row) => (
+                    <div className="flex flex-row gap-6">
+                      <div>
+                        Identifier:{" "}
+                        <span className="font-semibold">
+                          {row.overlapIdentifier}
+                        </span>
+                      </div>
+                      <div>
+                        Total Records Received:{" "}
+                        <span className="font-semibold">
+                          {formatHumanReadableNumber(
+                            row.overlapRecordsReceived
+                          )}
+                        </span>
+                      </div>
+                      <div>
+                        Matched:{" "}
+                        <span className="font-semibold">
+                          {(row.overlapMatchRate * 100).toFixed(2)}%
+                        </span>
+                      </div>{" "}
+                      <div>
+                        Total Unique IDs:{" "}
+                        <span className="font-semibold">
+                          {formatHumanReadableNumber(row.overlapTotalUniqueIds)}
+                        </span>
+                      </div>
                     </div>
                   ),
                 }}
