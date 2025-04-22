@@ -41,14 +41,28 @@ const columns: Column<Dataset>[] = [
     sortable: true,
   },
   {
-    key: "size",
+    key: "history",
     label: "Size",
     sortable: true,
-    render: (value: unknown) => {
+    format: (value: unknown) => {
+      const history = value as Dataset["history"];
+      const size = history
+        .filter((item) => item.status === "processed")
+        .reduce((acc, item) => {
+          let value = item.size;
+          if (typeof value === "string") {
+            value = parseInt((value as string).replace(" Bytes", "").trim()); // string with suffix Bytes is temporary
+          }
+
+          return acc + value;
+        }, 0);
+      return prettyBytes(size);
+    },
+    render: (_value: unknown, formatted: string) => {
       return (
         <div className="flex flex-row items-center gap-1">
           <FileDigit size={16} />
-          <div>{prettyBytes(value as number)}</div>
+          <div>{formatted}</div>
         </div>
       );
     },
@@ -103,12 +117,10 @@ export function DatasetsPage() {
   } = useDatasetsSearchQuery();
 
   const queryClient = useQueryClient();
-
-  const confirm = useConfirmDialog();
-
   const navigate = useNavigate();
 
   const { currentOrganization } = useUserStore();
+  const confirm = useConfirmDialog();
 
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
