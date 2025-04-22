@@ -129,21 +129,16 @@ const copyToClipboard = (text: string) => {
 
 const DatasetDetailPage: React.FC = () => {
   const params = useParams();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const [datasetId, setDatasetId] = useState(params.id as string);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
   const [historyDetailOpen, setHistoryDetailOpen] = useState<number | null>(
     null
   );
-
-  const navigate = useNavigate();
-
-  const queryClient = useQueryClient();
-
   const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
-
   const [datasetColumns, setDatasetColumns] = useState<Dataset["columns"]>([]);
-
   const [form, setForm] = useState<Dataset>(emptyDataset);
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
@@ -158,6 +153,16 @@ const DatasetDetailPage: React.FC = () => {
       setDatasetColumns(dataset.columns);
     }
   }, [dataset]);
+
+  useEffect(() => {
+    if (!dataset) return;
+
+    const tabs = getDatasetTabSettings(TABS, dataset);
+    const activeTabState = tabs.find((tab) => tab.value === activeTab);
+    if (activeTabState?.disabled) {
+      setActiveTab(TABS[0].value);
+    }
+  }, [activeTab, dataset, form]);
 
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>

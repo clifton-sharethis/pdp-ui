@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, UseQueryResult } from "@tanstack/react-query";
 
 import useCrudQuery, { CrudQuery, getCrudQueryKey } from "@/hooks/useCrudQuery";
 import { API } from "@/lib/services/api";
@@ -48,7 +48,7 @@ export const getDatasetsListQueryKey = () =>
 export const getDatasetsSearchQueryKey = () =>
   getCrudQueryKey(datasetsSearchQueryConfig);
 
-export const useDatasetQuery = (datasetId: string) => {
+export const useDatasetQuery = (datasetId: string): UseQueryResult<Dataset> => {
   return useQuery({
     queryKey: getDatasetQueryKey(datasetId),
     queryFn: () => API.loadDataset(datasetId),
