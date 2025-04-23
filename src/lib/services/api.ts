@@ -487,6 +487,36 @@ export const API = {
     });
   },
 
+  async getDataSourceInsightsQuery(
+    id: string,
+    {
+      field,
+      metric,
+      type,
+    }: {
+      field: string;
+      metric?: string;
+      type: string;
+    }
+  ) {
+    const query = new URLSearchParams();
+    query.set("field", field);
+    query.set("type", type);
+
+    if (metric) {
+      query.set("metric", metric);
+    }
+
+    return request<{
+      data: DataTypes;
+      selectedData: string[];
+      title?: string;
+      description?: string;
+    }>(`${baseUrl}/conversations/${id}/data-source-query?${query.toString()}`, {
+      method: "GET",
+    });
+  },
+
   async getEntryData<Data>({
     conversationId,
     historyIndex,

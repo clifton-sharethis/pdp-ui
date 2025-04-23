@@ -106,6 +106,7 @@ const AudienceDefinition = ({
   };
 
   const handleEditDataSource = (value: typeof conversation.dataSource) => {
+    console.log("changing data source", value);
     const newConversation = {
       ...conversation,
       dataSource: value,
