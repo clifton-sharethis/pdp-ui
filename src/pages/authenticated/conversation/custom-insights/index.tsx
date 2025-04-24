@@ -12,8 +12,9 @@ import { GraphMetric, GraphType } from "@/models/HistoryItem/Graph";
 import { useConversationQuery } from "@/queries/conversation";
 import { useUserStore } from "@/stores/use-user-store";
 
-import DashboardEmptyState from "./DashboardEmptyState";
 import DashboardTile from "./DashboardTile";
+
+
 
 const MOCKED_GRAPHS: {
   field: string;
@@ -129,7 +130,7 @@ export const CustomInsights: React.FC = () => {
   const params = useParams();
   const conversationId = params.id as string;
   const { data: conversation } = useConversationQuery(conversationId);
-
+  
   const isFetching = useIsFetching({
     predicate: (query) => query.queryKey[0] === "dashboardData",
   });
