@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import cookies from "js-cookie";
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { Outlet, useNavigate } from "react-router";
@@ -22,7 +21,7 @@ export function AuthenticatedLayout() {
     isError: isUserError,
   } = useQuery({
     queryKey: ["user"],
-    queryFn: API.getSelf,
+    queryFn: () => API.getSelf(),
   });
   const { logout } = useAuth();
   const { setUser } = useUserStore();
@@ -30,9 +29,14 @@ export function AuthenticatedLayout() {
   const { mode } = useSidebarStore();
   const isDynamic = mode === "dynamic";
 
+  const { data: apaToken } = useQuery({
+    queryKey: ["apa_token"],
+    queryFn: () => API.getSelf(),
+  });
+
   useEffect(() => {
-    const token = cookies.get("apa_token");
-    if (!token) {
+    if (!apaToken) return;
+    if (apaToken === null) {
       navigate("/login");
       return;
     }
@@ -51,7 +55,7 @@ export function AuthenticatedLayout() {
       setUser(data);
       redirectToAuth(data);
     }
-  }, [data, setUser, navigate]);
+  }, [apaToken, data, setUser, navigate]);
 
   useEffect(() => {
     if (data) {

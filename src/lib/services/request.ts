@@ -1,5 +1,3 @@
-import cookies from "js-cookie";
-
 import { authEvents, AUTH_EVENTS } from "@/contexts/Auth";
 
 import { customCamelizeKeys, customDecamelizeKeys } from "./humps";
@@ -40,12 +38,7 @@ async function refreshToken(): Promise<void> {
     // eslint-disable-next-line no-async-promise-executor
     tokenRefreshPromise = new Promise(async (resolve, reject) => {
       try {
-        const response = await SSO.getRefreshToken({
-          jwt: cookies.get("apa_token")!,
-        });
-        cookies.set("apa_token", response.apa_token);
-
-        await getUserToken();
+        await SSO.getRefreshToken();
 
         resolve();
       } catch (error) {
@@ -61,13 +54,12 @@ async function refreshToken(): Promise<void> {
 
 export async function getUserToken() {
   const { token: userToken } = await request<{ token: string }>(
-    `${getApiUrl()}/token`,
+    `${getApiUrl()}/token/data`,
     {
       method: "GET",
       headers: { apa_user_token: undefined },
     }
   );
-  cookies.set("apa_user_token", userToken);
   authEvents.dispatchEvent(new Event(AUTH_EVENTS.APA_USER_TOKEN_UPDATED));
   return userToken;
 }
@@ -77,6 +69,7 @@ interface ConfigInit extends Pick<RequestInit, "method" | "credentials"> {
   body?: any;
   transformPayload?: boolean;
   headers?: Record<string, string | undefined>;
+  skipUnauthorizedErrorHandling?: boolean;
 }
 
 const getConfig = ({
@@ -85,17 +78,12 @@ const getConfig = ({
   headers = {},
   credentials = "include",
 }: ConfigInit): RequestInit => {
-  const token = cookies.get("apa_token");
-  const userToken = cookies.get("apa_user_token");
-
   const isFormData = body instanceof FormData;
 
   const config = {
     method,
     headers: deleteUndefinedProps({
       ...(isFormData ? {} : { "Content-Type": "application/json" }),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(userToken ? { apa_user_token: userToken } : {}),
       ...headers,
     }),
     body: isFormData
@@ -113,7 +101,8 @@ async function handleError<T>(
   response: Response,
   config: RequestInit,
   // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
-  requestFn: Function
+  requestFn: Function,
+  skipUnauthorizedErrorHandling?: boolean
 ): Promise<T | undefined> {
   const path = response.url;
   const data = await response.json();
@@ -122,16 +111,12 @@ async function handleError<T>(
     if (data.message === "Token expired") {
       try {
         await refreshToken();
-        const newToken = cookies.get("apa_token");
-        const newUserToken = cookies.get("apa_user_token");
         authEvents.dispatchEvent(new Event(AUTH_EVENTS.TOKEN_UPDATED));
 
         const updatedConfig = {
           ...config,
           headers: {
             ...config.headers,
-            Authorization: `Bearer ${newToken}`,
-            ...(newUserToken ? { apa_user_token: newUserToken } : {}),
           },
         };
 
@@ -140,6 +125,11 @@ async function handleError<T>(
         authEvents.dispatchEvent(new Event(AUTH_EVENTS.LOGOUT));
         return;
       }
+    } else if (
+      data.message === "Unauthorized" &&
+      skipUnauthorizedErrorHandling
+    ) {
+      return;
     } else {
       authEvents.dispatchEvent(new Event(AUTH_EVENTS.LOGOUT));
       return;
@@ -161,7 +151,12 @@ export async function request<T>(
   const response = await fetch(`${path}`, config);
 
   if (!response.ok) {
-    const errorHandled = await handleError<T>(response, config, request);
+    const errorHandled = await handleError<T>(
+      response,
+      config,
+      request,
+      options.skipUnauthorizedErrorHandling
+    );
 
     if (errorHandled) {
       return errorHandled;
