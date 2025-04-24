@@ -14,8 +14,6 @@ import { useUserStore } from "@/stores/use-user-store";
 
 import DashboardTile from "./DashboardTile";
 
-
-
 const MOCKED_GRAPHS: {
   field: string;
   metric: GraphMetric;
