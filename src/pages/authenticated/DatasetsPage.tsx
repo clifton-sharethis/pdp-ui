@@ -1,7 +1,10 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Database, FileDigit, User } from "lucide-react";
+import { Database, FileDigit, Trash, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
+import { useMemo } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 
 import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
@@ -10,8 +13,17 @@ import SimpleTable, {
   type Column,
   type SortBy,
 } from "@/components/SimpleTable";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import { calcDatasetSize } from "@/lib/data-onboarding/calcDatasetSize";
+import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
-import { useDatasetsSearchQuery } from "@/queries/dataset";
+import { ROLE_ADMIN } from "@/models/Organization";
+import {
+  getDatasetsQueryKey,
+  getDatasetsSearchQueryKey,
+  useDatasetsSearchQuery,
+} from "@/queries/dataset";
+import { useUserStore } from "@/stores/use-user-store";
 
 import DatasetsLayout from "./DatasetsLayout";
 
@@ -31,14 +43,19 @@ const columns: Column<Dataset>[] = [
     sortable: true,
   },
   {
-    key: "size",
+    key: "history",
     label: "Size",
     sortable: true,
-    render: (value: unknown) => {
+    format: (value: unknown) => {
+      const history = value as Dataset["history"];
+      const size = calcDatasetSize({ history });
+      return prettyBytes(size);
+    },
+    render: (_value: unknown, formatted: string) => {
       return (
         <div className="flex flex-row items-center gap-1">
           <FileDigit size={16} />
-          <div>{prettyBytes(value as number)}</div>
+          <div>{formatted}</div>
         </div>
       );
     },
@@ -92,7 +109,13 @@ export function DatasetsPage() {
     setPage,
   } = useDatasetsSearchQuery();
 
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
+
+  const { currentOrganization } = useUserStore();
+  const confirm = useConfirmDialog();
+
+  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
   const totalPages = datasetsQuery.data?.numPages || 1;
 
@@ -103,6 +126,56 @@ export function DatasetsPage() {
   function handlePageChange(page: number) {
     setPage(page);
   }
+
+  const dataSetActions = isAdmin
+    ? [
+        {
+          id: "mark-for-deletion",
+          icon: <Trash />,
+          tooltip: "Delete Dataset",
+        },
+      ]
+    : undefined;
+
+  const deleteDatasetMutation = useMutation({
+    mutationFn: (datasetId: string) => API.deleteDataset(datasetId),
+    onError: () => {
+      toast.error("Failed to delete dataset, please try again.");
+    },
+    onSuccess: () => {
+      toast.success("Dataset deleted successfully");
+      queryClient.invalidateQueries({
+        queryKey: getDatasetsQueryKey(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: getDatasetsSearchQueryKey(),
+      });
+      navigate("/datasets");
+    },
+  });
+
+  const handleDataSetActions = (actionId: string, dataSet: Dataset) => {
+    if (actionId === "mark-for-deletion") {
+      confirm({
+        title: "Delete Dataset",
+        description: `You are about to delete the dataset "${dataSet.name}".
+This action is irreversible and will permanently remove the dataset from your account.
+Are you sure you want to proceed?`,
+        onConfirm: async () => {
+          await deleteDatasetMutation.mutateAsync(dataSet._id);
+        },
+      });
+    }
+  };
+
+  const usedSize = useMemo(
+    () =>
+      datasetsQuery.data?.items?.reduce(
+        (acc, item) => acc + calcDatasetSize(item),
+        0
+      ),
+    [datasetsQuery.data?.items]
+  );
 
   return (
     <DatasetsLayout
@@ -120,7 +193,10 @@ export function DatasetsPage() {
       <div className="flex flex-row items-center justify-start gap-4 w-full mb-4">
         <h2 className="text-h4">My Data</h2>
         <div className="flex flex-row items-center gap-2">
-          <StorageUsageBadge usedBytes={null} totalBytes={Math.pow(1000, 4)} />
+          <StorageUsageBadge
+            usedBytes={usedSize ?? 0}
+            totalBytes={Math.pow(1000, 4)}
+          />
         </div>
       </div>
       <SimpleTable<Dataset>
@@ -129,7 +205,7 @@ export function DatasetsPage() {
         loadingSkeletonCount={ROWS_PER_PAGE}
         error={
           datasetsQuery.isError
-            ? "An error occuurred while fetching datasets"
+            ? "An error occurred while fetching datasets"
             : undefined
         }
         data={datasetsQuery.data?.items}
@@ -140,6 +216,8 @@ export function DatasetsPage() {
         onRowClick={(row) => {
           navigate(`/datasets/${row._id}`);
         }}
+        actions={dataSetActions}
+        onActionTrigger={handleDataSetActions}
       />
     </DatasetsLayout>
   );

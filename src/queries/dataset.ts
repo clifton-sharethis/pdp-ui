@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, UseQueryResult } from "@tanstack/react-query";
 
 import useCrudQuery, { CrudQuery, getCrudQueryKey } from "@/hooks/useCrudQuery";
 import { API } from "@/lib/services/api";
@@ -12,6 +12,7 @@ const datasetsListQueryConfig: CrudQuery = {
       direction: "desc",
     },
     fields: ["_id", "name", "category", "description"],
+    filters: { status: "created" },
   },
   options: {
     keyPrefix: ["datasets", "list"],
@@ -30,11 +31,12 @@ const datasetsSearchQueryConfig: CrudQuery = {
       "name",
       "category",
       "description",
-      "size",
+      "history",
       "created_by.email",
       "created_at",
       "updated_at",
     ],
+    filters: { status: "created" },
   },
   options: {
     keyPrefix: ["datasets", "search"],
@@ -48,7 +50,7 @@ export const getDatasetsListQueryKey = () =>
 export const getDatasetsSearchQueryKey = () =>
   getCrudQueryKey(datasetsSearchQueryConfig);
 
-export const useDatasetQuery = (datasetId: string) => {
+export const useDatasetQuery = (datasetId: string): UseQueryResult<Dataset> => {
   return useQuery({
     queryKey: getDatasetQueryKey(datasetId),
     queryFn: () => API.loadDataset(datasetId),

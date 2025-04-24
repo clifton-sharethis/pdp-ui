@@ -5,7 +5,6 @@ export const DatasetSchema = z.object({
   name: z.string(),
   description: z.string().optional(),
   category: z.string(),
-  size: z.number().optional(),
   columns: z.array(
     z.object({
       name: z.string(),
@@ -17,10 +16,16 @@ export const DatasetSchema = z.object({
     z.object({
       timeStamp: z.string(),
       status: z.string(),
-      size: z.string(),
+      size: z.union([z.number(), z.string()]).optional(),
       dataType: z.string(),
+      overlapIdentifier: z.string().optional(),
+      overlapMatchRate: z.number().optional(),
+      overlapRecordsReceived: z.number().optional(),
+      overlapTotalUniqueIds: z.number().optional(),
+      overlapTotalRecords: z.number().optional(),
+      samplingRatio: z.number().optional(),
       uploadTime: z.string(),
-      updatedBy: z.string()
+      updatedBy: z.string(),
     })
   ),
   roles: z.array(

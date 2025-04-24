@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Copy, Pen, User } from "lucide-react";
+import { Copy, File, FileDigit, FileJson, Pen, User } from "lucide-react";
+import prettyBytes from "pretty-bytes";
 import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -10,12 +11,17 @@ import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
 import { Button } from "@/components/ShadcnButton";
-import SimpleTable from "@/components/SimpleTable";
+import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
 import UploadBox from "@/components/UploadBox";
+import {
+  calcDatasetHistoryItemSize,
+  calcDatasetSize,
+} from "@/lib/data-onboarding/calcDatasetSize";
 import { API } from "@/lib/services/api";
+import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Dataset } from "@/models/Dataset";
 import {
   getDatasetQueryKey,
@@ -50,10 +56,12 @@ const emptyDataset: Dataset = {
   roles: [],
 };
 
-const datasetHistoryColumns = [
+const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
   {
     key: "timeStamp",
     label: "Timestamp",
+    headClassName: "whitespace-nowrap w-40",
+    cellClassName: "w-40",
     format: (value: unknown) => {
       const date = new Date(Number(value));
       return dayjs(`${date}`).format("YYYY-MM-DD HH:mm:ss");
@@ -62,8 +70,10 @@ const datasetHistoryColumns = [
   {
     key: "status",
     label: "Status",
-    render: (value: string) => (
-      <Badge variant={value.toLocaleLowerCase() as BadgeProps["variant"]}>
+    render: (value: unknown) => (
+      <Badge
+        variant={new String(value).toLocaleLowerCase() as BadgeProps["variant"]}
+      >
         {String(value)}
       </Badge>
     ),
@@ -71,10 +81,35 @@ const datasetHistoryColumns = [
   {
     key: "size",
     label: "Size",
+    format: (value: unknown) => {
+      const size = calcDatasetHistoryItemSize({
+        size: value as string | number,
+      });
+      return prettyBytes(size);
+    },
+    render: (_value: unknown, formatted: string) => {
+      return (
+        <div className="flex flex-row items-center gap-1">
+          <FileDigit size={16} />
+          <div>{formatted}</div>
+        </div>
+      );
+    },
   },
   {
     key: "dataType",
     label: "Data Type",
+    format: (value: unknown) => {
+      return value === "json" ? "JSON" : `${value}`;
+    },
+    render: (value: unknown, formatted: string) => {
+      return (
+        <div className="flex flex-row items-center gap-1">
+          {value === "json" ? <FileJson size={16} /> : <File size={16} />}
+          <div>{formatted}</div>
+        </div>
+      );
+    },
   },
   {
     key: "uploadTime",
@@ -121,27 +156,26 @@ const copyToClipboard = (text: string) => {
     () => toast.error("Error while copying s3 storage location.")
   );
 };
+
 const DatasetDetailPage: React.FC = () => {
   const params = useParams();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const [datasetId, setDatasetId] = useState(params.id as string);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
+  const [historyDetailOpen, setHistoryDetailOpen] = useState<number | null>(
+    null
+  );
+  const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
+  const [datasetColumns, setDatasetColumns] = useState<Dataset["columns"]>([]);
+  const [form, setForm] = useState<Dataset>(emptyDataset);
+
+  const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
 
   useEffect(() => {
     setDatasetId(params.id as string);
   }, [params.id]);
-
-  const navigate = useNavigate();
-
-  const queryClient = useQueryClient();
-
-  const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
-
-  const [datasetColumns, setDatasetColumns] = useState<Dataset["columns"]>([]);
-
-  const [form, setForm] = useState<Dataset>(emptyDataset);
-
-  const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
 
   useEffect(() => {
     if (dataset) {
@@ -149,6 +183,16 @@ const DatasetDetailPage: React.FC = () => {
       setDatasetColumns(dataset.columns);
     }
   }, [dataset]);
+
+  useEffect(() => {
+    if (!dataset) return;
+
+    const tabs = getDatasetTabSettings(TABS, dataset);
+    const activeTabState = tabs.find((tab) => tab.value === activeTab);
+    if (activeTabState?.disabled) {
+      setActiveTab(TABS[0].value);
+    }
+  }, [activeTab, dataset, form]);
 
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
@@ -309,7 +353,7 @@ const DatasetDetailPage: React.FC = () => {
               >
                 <StyledDateFromNow value={dayjs(dataset?.createdAt).toDate()} />
               </Badge>
-              <StorageUsageBadge usedBytes={dataset?.size || null} />
+              <StorageUsageBadge usedBytes={calcDatasetSize(dataset)} />
             </div>
           </div>
           <SimpleTabs<TabItem>
@@ -455,6 +499,62 @@ const DatasetDetailPage: React.FC = () => {
               <SimpleTable<Dataset["history"][number]>
                 columns={datasetHistoryColumns}
                 data={dataset?.history || []}
+                rowDetailsConfig={{
+                  render: (row) => (
+                    <div className="flex flex-row gap-6">
+                      <div>
+                        Identifier:{" "}
+                        <span className="font-semibold">
+                          {row.overlapIdentifier || "NA"}
+                        </span>
+                      </div>
+                      <div>
+                        Total Records Received:{" "}
+                        <span className="font-semibold">
+                          {row.overlapRecordsReceived
+                            ? formatHumanReadableNumber(
+                                row.overlapRecordsReceived
+                              )
+                            : "NA"}
+                        </span>
+                      </div>
+                      <div>
+                        Total Unique IDs:{" "}
+                        <span className="font-semibold">
+                          {row.overlapTotalUniqueIds
+                            ? formatHumanReadableNumber(
+                                row.overlapTotalUniqueIds
+                              )
+                            : "NA"}
+                        </span>
+                      </div>
+                      <div>
+                        Matched:{" "}
+                        <span className="font-semibold">
+                          {row.overlapMatchRate
+                            ? (row.overlapMatchRate * 100).toFixed(2)
+                            : "NA"}{" "}
+                          %
+                        </span>
+                      </div>{" "}
+                      <div>
+                        Total Unique IDs:{" "}
+                        <span className="font-semibold">
+                          {row.overlapTotalUniqueIds
+                            ? formatHumanReadableNumber(
+                                row.overlapTotalUniqueIds
+                              )
+                            : "NA"}
+                        </span>
+                      </div>
+                    </div>
+                  ),
+                }}
+                rowDetailsDisabled={dataset?.history?.map((item, index) =>
+                  item.status !== "processed" ? index : null
+                )}
+                rowDetailsOpen={historyDetailOpen}
+                onRowDetailsOpenChange={setHistoryDetailOpen}
               />
             )}
           </div>
