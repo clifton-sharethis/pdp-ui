@@ -77,6 +77,7 @@ export const API = {
     return request<TokenData>(`${baseUrl}/token/data`, {
       method: "GET",
       skipUnauthorizedErrorHandling,
+      transformPayload: false,
     });
   },
 
