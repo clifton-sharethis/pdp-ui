@@ -27,7 +27,6 @@ import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
 import { User } from "@/models/User";
 
-import { clearLegacyTokens } from "../clearLegacyTokens";
 import deleteUndefinedProps from "../deleteUndefinedProps";
 import { validate } from "../validate";
 import { StreamCallbacks, getApiUrl, request, streamRequest } from "./request";
@@ -178,7 +177,6 @@ export const API = {
   },
 
   async getSelf(skipUnauthorizedErrorHandling = false) {
-    clearLegacyTokens();
     return request<User>(`${baseUrl}/users/self`, {
       method: "GET",
       skipUnauthorizedErrorHandling,
