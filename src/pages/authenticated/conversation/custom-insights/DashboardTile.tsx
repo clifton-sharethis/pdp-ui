@@ -23,6 +23,7 @@ interface DashboardTileProps {
   title: string;
   description: string;
   conversation: Conversation;
+  isEmptyConversation?: boolean;
 }
 
 const DashboardTile = ({
@@ -32,6 +33,7 @@ const DashboardTile = ({
   title,
   description,
   conversation,
+  isEmptyConversation = true,
 }: DashboardTileProps) => {
   const { data, isLoading, isError } = useQuery({
     queryKey: [
@@ -46,12 +48,22 @@ const DashboardTile = ({
       conversation?.name,
     ],
     queryFn: async () => {
+      if (isEmptyConversation) {
+        const response = await API.getDataSourceInsightsQuery(
+          conversation._id,
+          {
+            field,
+            metric,
+            type,
+          }
+        );
+        return response;
+      }
       const response = await API.getEnhancedQuery(conversation._id, {
         field,
         metric,
         type,
       });
-
       return response;
     },
     enabled:
