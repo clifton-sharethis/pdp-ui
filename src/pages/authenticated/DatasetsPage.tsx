@@ -6,13 +6,13 @@ import { useMemo } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
-import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
   type Column,
   type SortBy,
 } from "@/components/SimpleTable";
+import StorageUsageBadge from "@/components/StorageUsageBadge";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { calcDatasetSize } from "@/lib/data-onboarding/calcDatasetSize";
 import { API } from "@/lib/services/api";
