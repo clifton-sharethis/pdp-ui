@@ -83,7 +83,7 @@ const MOCKED_DATASOURCE_GRAPHS: {
   description: string;
 }[] = [
   {
-    question: "What are the top interest categories for this audience?",
+    question: "What are the top interest categories for this datasource?",
     field: "categories",
     metric: "overindex",
     type: "bar",
@@ -93,7 +93,7 @@ const MOCKED_DATASOURCE_GRAPHS: {
     id: "1-dashboard",
   },
   {
-    question: "What are the topics of interest for this audience?",
+    question: "What are the topics of interest for this datasource?",
     field: "concepts",
     metric: "overindex",
     type: "bar",
@@ -103,7 +103,7 @@ const MOCKED_DATASOURCE_GRAPHS: {
     id: "5-dashboard",
   },
   {
-    question: "What are the top channels for this audience?",
+    question: "What are the top channels for this datasource?",
     field: "channel",
     metric: "overindex",
     type: "bar",
@@ -112,7 +112,7 @@ const MOCKED_DATASOURCE_GRAPHS: {
     id: "2-dashboard",
   },
   {
-    question: "What are the top domains for this audience?",
+    question: "What are the top domains for this datasource?",
     field: "domain",
     metric: "overindex",
     type: "bar",

@@ -88,6 +88,7 @@ const AudienceDefinition = ({
       queryClient.invalidateQueries({
         queryKey: ["audienceSize", conversation._id],
       });
+      queryClient.invalidateQueries({ queryKey: getConversationQueryKey(conversation._id) })
       onUpdateAudience();
     },
     retry: 3,
