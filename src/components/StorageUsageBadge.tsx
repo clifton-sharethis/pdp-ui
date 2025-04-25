@@ -40,7 +40,14 @@ const StorageItem = ({
   total?: number;
 }) => {
   const bytesFormatted = value !== null ? prettyBytes(value) : "???";
-  const percentage = total && value ? (value / total) * 100 : null;
+  let percentage = total && value ? (value / total) * 100 : null;
+  const roundedPercentage = Math.round(percentage ?? 0);
+  percentage =
+    roundedPercentage > 0 && roundedPercentage < 100 ? percentage : null;
+
+  if (type === "total" && !percentage) {
+    return null;
+  }
 
   return (
     <div className="flex items-center gap-1">

@@ -7,12 +7,12 @@ import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
 import { Badge, BadgeProps } from "@/components/Badge";
-import StorageUsageBadge from "@/components/DiskUsageBadge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
 import { Button } from "@/components/ShadcnButton";
 import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
+import StorageUsageBadge from "@/components/StorageUsageBadge";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
 import UploadBox from "@/components/UploadBox";
