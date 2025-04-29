@@ -80,7 +80,6 @@ export const CustomInsights: React.FC = () => {
   const conversationId = params.id as string;
   const { data: conversation } = useConversationQuery(conversationId);
   
-  console.log("rendering again", conversation);
   const isFetching = useIsFetching({
     predicate: (query) => query.queryKey[0] === "dashboardData",
   });
