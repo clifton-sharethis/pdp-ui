@@ -73,55 +73,6 @@ const MOCKED_GRAPHS: {
   },
 ];
 
-const MOCKED_DATASOURCE_GRAPHS: {
-  field: string;
-  metric: GraphMetric;
-  type: GraphType;
-  id: string;
-  question: string;
-  title: string;
-  description: string;
-}[] = [
-  {
-    question: "What are the top interest categories for this datasource?",
-    field: "categories",
-    metric: "overindex",
-    type: "bar",
-    title: "Top Categories for this audience",
-    description:
-      "Categories this audience is more likely to be interested in than the average person",
-    id: "1-dashboard",
-  },
-  {
-    question: "What are the topics of interest for this datasource?",
-    field: "concepts",
-    metric: "overindex",
-    type: "bar",
-    title: "Top Topics for this audience",
-    description:
-      "The top topics including keywords and concepts included in the online content consumed by this audience",
-    id: "5-dashboard",
-  },
-  {
-    question: "What are the top channels for this datasource?",
-    field: "channel",
-    metric: "overindex",
-    type: "bar",
-    title: "Top Channels for this audience",
-    description: "Social channels this audience visits",
-    id: "2-dashboard",
-  },
-  {
-    question: "What are the top domains for this datasource?",
-    field: "domain",
-    metric: "overindex",
-    type: "bar",
-    title: "Top Domains for this audience",
-    description: "The top domains visited by this audience",
-    id: "4-dashboard",
-  },
-];
-
 export const CustomInsights: React.FC = () => {
   const user = useUserStore();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -156,12 +107,7 @@ export const CustomInsights: React.FC = () => {
 
   let isEmptyConversation = false
 
-  if (
-    !conversation.audience.keywords ||
-    !conversation.audience.countries ||
-    conversation.audience.keywords.length === 0 ||
-    conversation.audience.countries.length === 0
-  ) {
+  if ( !conversation.audience.keywords || conversation.audience.keywords.length === 0 ) {
     isEmptyConversation = true;
   }
   
@@ -198,25 +144,7 @@ export const CustomInsights: React.FC = () => {
         </Transition>
       </div>
       <div className="space-y-3">
-        {isEmptyConversation ? (
-          MOCKED_DATASOURCE_GRAPHS.map((graph) => (
-            <CollapsibleGraph
-              header={graph.question}
-              id={graph.id}
-              key={graph.id}
-            >
-              <DashboardTile
-                field={graph.field}
-                metric={graph.metric}
-                type={graph.type}
-                title={graph.title}
-                description={graph.description}
-                conversation={conversation}
-                isEmptyConversation={isEmptyConversation}
-              />
-            </CollapsibleGraph>
-          ))
-        ) : MOCKED_GRAPHS.map((graph) => (
+        {MOCKED_GRAPHS.map((graph) => (
           <CollapsibleGraph
             header={graph.question}
             id={graph.id}

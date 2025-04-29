@@ -46,6 +46,7 @@ const DashboardTile = ({
       conversation?.audience.countries,
       conversation?.dataSource,
       conversation?.name,
+      conversation?.updatedAt,
     ],
     queryFn: async () => {
       if (isEmptyConversation) {
