@@ -65,11 +65,6 @@ const AudienceDefinition = ({
         getConversationQueryKey(conversation._id)
       );
 
-      queryClient.setQueryData(
-        getConversationQueryKey(conversation._id),
-        newConversation
-      );
-
       return { oldConversation, newConversation };
     },
     onError: (_, __, context) => {
