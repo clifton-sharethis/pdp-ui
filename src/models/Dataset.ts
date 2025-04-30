@@ -28,16 +28,18 @@ export const DatasetSchema = z.object({
       updatedBy: z.string(),
     })
   ),
-  roles: z.array(
-    z.object({
-      role: z.enum(["admin", "editor", "viewer"]),
-      name: z.string(),
-      email: z.string(),
-    })
-  ),
+  roles: z
+    .array(
+      z.object({
+        role: z.enum(["admin", "editor", "viewer"]),
+        name: z.string(),
+        email: z.string(),
+      })
+    )
+    .optional(),
   s3StorageLocation: z.string(),
-  accessKey: z.string(),
-  secretKey: z.string(),
+  accessKey: z.string().optional(),
+  secretKey: z.string().optional(),
   createdBy: z.object({
     email: z.string(),
   }),

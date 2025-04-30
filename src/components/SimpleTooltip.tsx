@@ -19,6 +19,7 @@ type Props = {
   className?: string;
   delayDuration?: TooltipProviderProps["delayDuration"];
   side?: TooltipContentProps["side"];
+  asChild?: boolean;
 };
 
 export default function SimpleTooltip({
@@ -27,11 +28,12 @@ export default function SimpleTooltip({
   className,
   delayDuration = 0,
   side = "top",
+  asChild = false,
 }: Props) {
   return (
     <TooltipProvider delayDuration={delayDuration}>
       <Tooltip>
-        <TooltipTrigger>{children}</TooltipTrigger>
+        <TooltipTrigger asChild={asChild}>{children}</TooltipTrigger>
         <TooltipContent
           side={side}
           className={cn("bg-white font-medium", className)}

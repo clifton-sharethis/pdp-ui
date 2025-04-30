@@ -132,7 +132,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                 {column.sortable &&
                   (sortedBy?.key === column.key ? (
                     sortedBy.direction === "asc" ? (
-                      <SimpleTooltip value="Sort descending">
+                      <SimpleTooltip value="Sort descending" asChild>
                         <SimpleTableButton
                           data-testid={`sort-button-${column.key}-asc`}
                           className="bg-neutral-500"
@@ -149,7 +149,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                         </SimpleTableButton>
                       </SimpleTooltip>
                     ) : (
-                      <SimpleTooltip value="Sort ascending">
+                      <SimpleTooltip value="Sort ascending" asChild>
                         <SimpleTableButton
                           data-testid={`sort-button-${column.key}-desc`}
                           className="bg-neutral-500"
@@ -167,7 +167,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                       </SimpleTooltip>
                     )
                   ) : (
-                    <SimpleTooltip value="Sort ascending">
+                    <SimpleTooltip value="Sort ascending" asChild>
                       <SimpleTableButton
                         data-testid={`sort-button-${column.key}`}
                         variant="ghost"
@@ -295,7 +295,11 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                         </SimpleTableButton>
                       );
                       return action.tooltip ? (
-                        <SimpleTooltip key={index} value={action.tooltip}>
+                        <SimpleTooltip
+                          key={index}
+                          value={action.tooltip}
+                          asChild
+                        >
                           {button}
                         </SimpleTooltip>
                       ) : (
@@ -313,15 +317,20 @@ export default function SimpleTable<T extends Record<string, unknown>>({
   );
 }
 
-function SimpleTableButton({ children, className, ...props }: ButtonProps) {
-  return (
-    <Button
-      className={twMerge("w-8 h-8 p-1.5", className)}
-      variant="outline"
-      size="icon"
-      {...props}
-    >
-      {children}
-    </Button>
-  );
-}
+const SimpleTableButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ children, className, ...props }, ref) => {
+    return (
+      <Button
+        ref={ref}
+        className={twMerge("w-8 h-8 p-1.5", className)}
+        variant="outline"
+        size="icon"
+        {...props}
+      >
+        {children}
+      </Button>
+    );
+  }
+);
+
+SimpleTableButton.displayName = "SimpleTableButton";
