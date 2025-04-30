@@ -163,11 +163,16 @@ export async function request<T>(
     }
   }
 
-  const data = await response.json();
-  const transformedData =
-    options.transformPayload === false ? data : customCamelizeKeys(data);
+  try {
+    const data = await response.json();
+    const transformedData =
+      options.transformPayload === false ? data : customCamelizeKeys(data);
 
-  return transformedData as Promise<T>;
+    return transformedData as Promise<T>;
+  } catch (e) {
+    console.error(e);
+    return null as unknown as T;
+  }
 }
 
 export interface StreamCallbacks {
