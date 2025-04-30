@@ -29,7 +29,11 @@ import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
 import { ROLE_ADMIN } from "@/models/Organization";
 import NewDatasetModal from "@/pages/authenticated/NewDatasetModal";
-import { getDatasetsQueryKey, useDatasetsListQuery, getDatasetsSearchQueryKey } from "@/queries/dataset";
+import {
+  getDatasetsQueryKey,
+  useDatasetsListQuery,
+  getDatasetsSearchQueryKey,
+} from "@/queries/dataset";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -271,7 +275,10 @@ const Sidebar = ({ logoSrc = "" }) => {
                     <SidebarGroupContent>
                       {datasetsListQuery?.data?.items.map(
                         (dataset: Dataset) => (
-                          <div className="flex flex-row items-center gap-2 relative">
+                          <div
+                            key={dataset._id}
+                            className="flex flex-row items-center gap-2 relative"
+                          >
                             <SidebarGroupItem
                               variant="subitem"
                               key={dataset._id}
