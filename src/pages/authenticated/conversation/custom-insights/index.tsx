@@ -162,8 +162,8 @@ export const CustomInsights: React.FC = () => {
   if ( !conversation.audience.keywords || conversation.audience.keywords.length === 0 ) {
     isEmptyConversation = true;
   }
-
-  const graphsToDisplay = conversation?.dataSource?.refresh_type === ONE_TIME_INDEX ? MOCKED_GRAPHS_NO_TRENDS : MOCKED_GRAPHS;
+  
+  const graphsToDisplay = conversation?.dataSource?.refreshType === ONE_TIME_INDEX ? MOCKED_GRAPHS_NO_TRENDS : MOCKED_GRAPHS;
   
   return (
     <div
