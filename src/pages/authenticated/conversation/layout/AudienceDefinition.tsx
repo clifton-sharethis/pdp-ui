@@ -32,11 +32,6 @@ const AudienceDefinition = ({
   const { data: tokenData } = useAuth();
   const feautureFlags = useOrganizationFeatureFlags();
 
-  const isScaleEnabled =
-    conversation.audience.keywords &&
-    conversation.audience.countries &&
-    conversation.audience.keywords.length > 0 &&
-    conversation.audience.countries.length > 0;
 
   const {
     data: size,
@@ -58,7 +53,7 @@ const AudienceDefinition = ({
       ),
     ],
     queryFn: () => API.getScale(conversation._id),
-    enabled: isScaleEnabled,
+    enabled: true,
   });
 
   const { mutate, isPending } = useMutation({
@@ -69,7 +64,7 @@ const AudienceDefinition = ({
       const oldConversation = queryClient.getQueryData<Conversation>(
         getConversationQueryKey(conversation._id)
       );
-
+      
       queryClient.setQueryData(
         getConversationQueryKey(conversation._id),
         newConversation
@@ -88,6 +83,7 @@ const AudienceDefinition = ({
       queryClient.invalidateQueries({
         queryKey: ["audienceSize", conversation._id],
       });
+      queryClient.invalidateQueries({ queryKey: getConversationQueryKey(conversation._id) })
       onUpdateAudience();
     },
     retry: 3,
@@ -168,14 +164,10 @@ const AudienceDefinition = ({
 
         {!isSizeError && (
           <div className="flex gap-2 flex-0 items-center text-p sb">
-            {isScaleEnabled ? (
-              size?.value !== undefined && !isLoadingSize && !isPending ? (
-                formatHumanReadableNumber(size.value)
-              ) : (
-                <Loader2 size={16} className="animate-spin" />
-              )
+            {size?.value !== undefined && !isLoadingSize && !isPending ? (
+              formatHumanReadableNumber(size.value)
             ) : (
-              "-"
+              <Loader2 size={16} className="animate-spin" />
             )}
             <Users size={16} className="inline" />
           </div>
