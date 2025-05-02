@@ -193,35 +193,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, [queryClient]);
 
-  useEffect(() => {
-    const updateToken = () => {
-      const cookieToken = cookies.get("apa_token");
-      const userToken = cookies.get("apa_user_token");
-      if (cookieToken) {
-        queryClient.setQueryData(["apa_token"], cookieToken);
-      }
-      if (userToken) {
-        queryClient.setQueryData(["apa_user_token"], userToken);
-      }
-    };
-
-    authEvents.addEventListener(AUTH_EVENTS.TOKEN_UPDATED, updateToken);
-    authEvents.addEventListener(
-      AUTH_EVENTS.APA_USER_TOKEN_UPDATED,
-      updateToken
-    );
-
-    updateToken();
-
-    return () => {
-      authEvents.removeEventListener(AUTH_EVENTS.TOKEN_UPDATED, updateToken);
-      authEvents.removeEventListener(
-        AUTH_EVENTS.APA_USER_TOKEN_UPDATED,
-        updateToken
-      );
-    };
-  }, [queryClient]);
-
   const isAuthenticated = () => {
     return !!token;
   };

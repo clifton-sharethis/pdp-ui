@@ -47,8 +47,6 @@ async function refreshToken(): Promise<void> {
 
         await getUserToken();
 
-        await getUserToken();
-
         resolve();
       } catch (error) {
         reject(error);
