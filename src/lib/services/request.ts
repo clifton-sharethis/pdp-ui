@@ -40,6 +40,8 @@ async function refreshToken(): Promise<void> {
       try {
         await SSO.getRefreshToken();
 
+        await getUserToken();
+
         resolve();
       } catch (error) {
         reject(error);
@@ -60,6 +62,7 @@ export async function getUserToken() {
       headers: { apa_user_token: undefined },
     }
   );
+  cookies.set("apa_user_token", userToken);
   authEvents.dispatchEvent(new Event(AUTH_EVENTS.APA_USER_TOKEN_UPDATED));
   return userToken;
 }
@@ -78,12 +81,17 @@ const getConfig = ({
   headers = {},
   credentials = "include",
 }: ConfigInit): RequestInit => {
+  const token = cookies.get("apa_token");
+  const userToken = cookies.get("apa_user_token");
+
   const isFormData = body instanceof FormData;
 
   const config = {
     method,
     headers: deleteUndefinedProps({
       ...(isFormData ? {} : { "Content-Type": "application/json" }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(userToken ? { apa_user_token: userToken } : {}),
       ...headers,
     }),
     body: isFormData
@@ -111,12 +119,16 @@ async function handleError<T>(
     if (data.message === "Token expired") {
       try {
         await refreshToken();
+        const newToken = cookies.get("apa_token");
+        const newUserToken = cookies.get("apa_user_token");
         authEvents.dispatchEvent(new Event(AUTH_EVENTS.TOKEN_UPDATED));
 
         const updatedConfig = {
           ...config,
           headers: {
             ...config.headers,
+            Authorization: `Bearer ${newToken}`,
+            ...(newUserToken ? { apa_user_token: newUserToken } : {}),
           },
         };
 

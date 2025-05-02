@@ -1,13 +1,6 @@
-import { z } from "zod";
-
 import { AccessKey } from "@/models/AccessKey";
-import {
-  Conversation,
-  ConversationSchema,
-  dataSourceSchema,
-} from "@/models/Conversation";
+import { Conversation, ConversationSchema } from "@/models/Conversation";
 import { Dataset, DatasetSchema } from "@/models/Dataset";
-import { datasourceSchema } from "@/models/Datasource";
 import { DemographicsData } from "@/models/DemographicsData";
 import { EnterpriseRequest } from "@/models/EnterpriseRequest";
 import { EntryData } from "@/models/EntryData";
@@ -31,50 +24,12 @@ import deleteUndefinedProps from "../deleteUndefinedProps";
 import { validate } from "../validate";
 import { StreamCallbacks, getApiUrl, request, streamRequest } from "./request";
 
-const tokenDataSchema = z
-  .object({
-    email: z.string().optional(),
-    current_organization: z
-      .object({
-        _id: z.string().optional(),
-        name: z.string().optional(),
-        role: z.string().optional(),
-        features: z
-          .array(
-            z
-              .object({
-                name: z.string().optional(),
-                type: z.string().optional(),
-              })
-              .optional()
-          )
-          .default([]),
-        data_sources: z.array(datasourceSchema).default([]),
-        default_data_source: dataSourceSchema,
-      })
-      .optional(),
-    organizations: z
-      .array(
-        z
-          .object({
-            _id: z.string().optional(),
-            name: z.string().optional(),
-            role: z.string().optional(),
-          })
-          .optional()
-      )
-      .default([]),
-  })
-  .passthrough();
-
-export type TokenData = z.infer<typeof tokenDataSchema>;
-
 const baseUrl = getApiUrl();
 // const baseUrl = "http://localhost:7010";
 
 export const API = {
-  async getApiToken(skipUnauthorizedErrorHandling = false) {
-    return request<TokenData>(`${baseUrl}/token/data`, {
+  async getApiToken() {
+    return request<User>(`${baseUrl}/token`, {
       method: "GET",
       skipUnauthorizedErrorHandling,
     });
