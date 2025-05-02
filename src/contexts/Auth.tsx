@@ -1,5 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, useEffect, useCallback } from "react";
+import cookies from "js-cookie";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useCallback,
+  useTransition,
+} from "react";
 import { useNavigate } from "react-router";
 import { z } from "zod";
 
@@ -85,7 +92,6 @@ interface AuthContext {
   appleLogin: () => void;
   handleOauthCallback: (token: string) => Promise<User>;
   logout: () => void;
-  handleSuccessfulAuth: (email: string) => Promise<User | undefined>;
   data?: TokenData;
 }
 
@@ -97,7 +103,6 @@ const AuthContext = createContext<AuthContext>({
   googleLogin: async () => {},
   appleLogin: async () => {},
   logout: () => {},
-  handleSuccessfulAuth: async () => Promise.resolve(undefined),
   data: undefined,
 });
 
@@ -157,17 +162,36 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     queryFn: () => cookies.get("apa_user_token") || "",
   });
 
-  const { data: apaUserToken } = useQuery({
-    queryKey: ["apa_user_token"],
-    queryFn: () => API.getApiToken(true),
-  });
+  const [isPending, startTransition] = useTransition();
 
-  const logout = useCallback(async () => {
-    navigate("/login");
-    await SSO.logout();
-    resetAllStores();
-    queryClient.clear();
-  }, [navigate, queryClient]);
+  useEffect(() => {
+    const updateToken = () => {
+      const cookieToken = cookies.get("apa_token");
+      const userToken = cookies.get("apa_user_token");
+      if (cookieToken) {
+        queryClient.setQueryData(["apa_token"], cookieToken);
+      }
+      if (userToken) {
+        queryClient.setQueryData(["apa_user_token"], userToken);
+      }
+    };
+
+    authEvents.addEventListener(AUTH_EVENTS.TOKEN_UPDATED, updateToken);
+    authEvents.addEventListener(
+      AUTH_EVENTS.APA_USER_TOKEN_UPDATED,
+      updateToken
+    );
+
+    updateToken();
+
+    return () => {
+      authEvents.removeEventListener(AUTH_EVENTS.TOKEN_UPDATED, updateToken);
+      authEvents.removeEventListener(
+        AUTH_EVENTS.APA_USER_TOKEN_UPDATED,
+        updateToken
+      );
+    };
+  }, [queryClient]);
 
   useEffect(() => {
     const updateToken = () => {
@@ -207,14 +231,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     cookies.set("apa_token", newToken);
   };
 
-  const handleSuccessfulAuth = useCallback(
-    async (email: string): Promise<User> => {
-      try {
-        // Create user on apa backend, if it already exists, do nothing and proceed
-        const response = await API.createUser({
-          email: email.toLowerCase(),
-          name: "",
-        });
+  const handleSuccessfulAuth = async (email: string): Promise<User> => {
+    try {
+      // Create user on apa backend, if it already exists, do nothing and proceed
+      const response = await API.createUser({
+        email: email.toLowerCase(),
+        name: "",
+      });
 
       const userToken = await getUserToken();
       queryClient.setQueryData(["apa_user_token"], userToken);
@@ -254,6 +277,31 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return data;
   };
 
+  const logout = useCallback(async () => {
+    startTransition(() => {
+      cookies.remove("apa_token");
+      cookies.remove("apa_user_token");
+      cookies.remove("source_path");
+      navigate("/login");
+    });
+
+    const interval = setInterval(() => {
+      if (isPending) return;
+      resetAllStores();
+      queryClient.clear();
+      clearInterval(interval);
+    }, 300);
+  }, [navigate, isPending, queryClient]);
+
+  useEffect(() => {
+    const handleLogout = () => logout();
+    authEvents.addEventListener(AUTH_EVENTS.LOGOUT, handleLogout);
+
+    return () => {
+      authEvents.removeEventListener(AUTH_EVENTS.LOGOUT, handleLogout);
+    };
+  }, [logout]);
+
   const googleLogin = async () => {
     SSO.redirect("/google/connect", {
       redirect: `${window.location.origin}/oauth`,
@@ -278,7 +326,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const data = getTokenData(apaUserToken);
 
-  const contextValue: AuthContext = {
+  const contextValue = {
     isAuthenticated,
     login,
     register,

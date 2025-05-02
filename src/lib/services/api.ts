@@ -31,7 +31,6 @@ export const API = {
   async getApiToken() {
     return request<User>(`${baseUrl}/token`, {
       method: "GET",
-      skipUnauthorizedErrorHandling,
     });
   },
 
@@ -130,11 +129,8 @@ export const API = {
     );
   },
 
-  async getSelf(skipUnauthorizedErrorHandling = false) {
-    return request<User>(`${baseUrl}/users/self`, {
-      method: "GET",
-      skipUnauthorizedErrorHandling,
-    });
+  async getSelf() {
+    return request<User>(`${baseUrl}/users/self`, { method: "GET" });
   },
 
   async getOrganizations() {
