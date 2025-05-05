@@ -22,6 +22,7 @@ import {
   OrganizationInvitation,
   OrganizationInvitationCreate,
 } from "@/models/Organization";
+import { OrgDataSources, orgDataSourceSchema } from "@/models/OrgDataSources";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
@@ -68,6 +69,7 @@ const tokenDataSchema = z
   .passthrough();
 
 export type TokenData = z.infer<typeof tokenDataSchema>;
+
 
 const baseUrl = getApiUrl();
 // const baseUrl = "http://localhost:7010";
@@ -356,6 +358,19 @@ export const API = {
         historyIndex: `${index}`,
       })),
     };
+  },
+
+  async loadOrgDataSources(id?: string) {
+    const response = await request<{ dataSources: OrgDataSources[] }>(
+      `${baseUrl}/organizations/data-sources/${id}`,
+      {
+        method: "GET",
+      }
+    );
+
+    const orgDataSources = await validate(orgDataSourceSchema, response);
+  
+    return orgDataSources.dataSources
   },
 
   async createConversation({
