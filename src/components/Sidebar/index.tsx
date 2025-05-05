@@ -130,7 +130,6 @@ const Sidebar = ({ logoSrc = "" }) => {
   const featureFlags = useOrganizationFeatureFlags();
   const { data: orgDataSources } = useOrgDataSourcesQuery(tokenData?.current_organization?._id);
   
-
   const windowSize = useWindowSize();
 
   useEffect(() => {
