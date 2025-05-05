@@ -16,5 +16,4 @@ export const orgDataSourceSchema = z
   .passthrough()
   .optional();
 
-  export type OrgDataSources = z.infer<typeof dataSourceSchema>
-  
+  export type OrgDataSources = z.infer<typeof orgDataSourceSchema>
