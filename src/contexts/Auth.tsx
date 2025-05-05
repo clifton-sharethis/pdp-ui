@@ -14,7 +14,6 @@ import { API } from "@/lib/services/api";
 import { getUserToken } from "@/lib/services/request";
 import { SSO } from "@/lib/services/sso";
 import { resetAllStores } from "@/lib/zustand-wrappers";
-import { dataSourceSchema } from "@/models/Conversation";
 import { User } from "@/models/User";
 
 const tokenDataSchema = z
@@ -54,18 +53,6 @@ const tokenDataSchema = z
   .passthrough();
 
 type TokenData = z.infer<typeof tokenDataSchema>;
-
-export function selectDataSource(
-  tokenData: TokenData | undefined
-): z.infer<typeof dataSourceSchema> | null {
-  if (!tokenData?.current_organization) return null;
-
-  if (tokenData.current_organization?.default_data_source) {
-    return tokenData.current_organization.default_data_source;
-  }
-
-  return tokenData.current_organization?.data_sources?.[0] || null;
-}
 
 const getTokenData = (token?: string) => {
   if (!token) return undefined;

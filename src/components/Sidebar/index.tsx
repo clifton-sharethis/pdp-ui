@@ -18,7 +18,7 @@ import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
-import { selectDataSource, useAuth } from "@/contexts/Auth";
+import { useAuth } from "@/contexts/Auth";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useOrganizationFeatureFlags, {
   FeatureFlags,
@@ -34,6 +34,7 @@ import {
   useDatasetsListQuery,
   getDatasetsSearchQueryKey,
 } from "@/queries/dataset";
+import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -127,6 +128,8 @@ const Sidebar = ({ logoSrc = "" }) => {
 
   const confirm = useConfirmDialog();
   const featureFlags = useOrganizationFeatureFlags();
+  const { data: orgDataSources } = useOrgDataSourcesQuery(tokenData?.current_organization?._id);
+  
   const windowSize = useWindowSize();
 
   useEffect(() => {
@@ -145,7 +148,13 @@ const Sidebar = ({ logoSrc = "" }) => {
   const handleCreateNewAudience = async () => {
     setIsCreateLoading(true);
 
-    const dataSource = selectDataSource(tokenData);
+    let dataSource = null
+
+    if ( tokenData?.current_organization?.default_data_source ) {
+      dataSource = tokenData?.current_organization?.default_data_source
+    }else {
+      dataSource = orgDataSources?.[0];
+    }
 
     const conversation = await API.createConversation({
       dataSource,
