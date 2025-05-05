@@ -55,18 +55,6 @@ const tokenDataSchema = z
 
 type TokenData = z.infer<typeof tokenDataSchema>;
 
-export function selectDataSource(
-  tokenData: TokenData | undefined
-): z.infer<typeof dataSourceSchema> | null {
-  if (!tokenData?.current_organization) return null;
-
-  if (tokenData.current_organization?.default_data_source) {
-    return tokenData.current_organization.default_data_source;
-  }
-
-  return tokenData.current_organization?.data_sources?.[0] || null;
-}
-
 const getTokenData = (token?: string) => {
   if (!token) return undefined;
 

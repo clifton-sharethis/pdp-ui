@@ -8,7 +8,7 @@ import Select from "@/components/Select";
 import SelectMultiFreeform from "@/components/SelectMultiFreeform";
 import SparklesIcon from "@/components/SparklesIcon";
 import Toggle from "@/components/Toggle";
-import { selectDataSource, useAuth } from "@/contexts/Auth";
+import { useAuth } from "@/contexts/Auth";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 import {
@@ -18,6 +18,7 @@ import {
 import { countries } from "@/models/Audience/constants";
 import { Conversation } from "@/models/Conversation";
 import { getConversationQueryKey } from "@/queries/conversation";
+import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 
 interface AudienceDefinitionProps {
   conversation: Conversation;
@@ -31,13 +32,13 @@ const AudienceDefinition = ({
   const queryClient = useQueryClient();
   const { data: tokenData } = useAuth();
   const feautureFlags = useOrganizationFeatureFlags();
-
-
+  const { data: orgDataSources } = useOrgDataSourcesQuery(tokenData?.current_organization?._id);
+  
   const {
     data: size,
     isFetching: isLoadingSize,
     isError: isSizeError,
-  } = useQuery({
+  } = useQuery({  
     queryKey: [
       "audienceSize",
       conversation._id,
@@ -134,8 +135,9 @@ const AudienceDefinition = ({
 
   const hasDataSources = !!(
     feautureFlags.data_source_config &&
-    tokenData?.current_organization?.data_sources &&
-    tokenData.current_organization.data_sources.length > 0
+    tokenData?.current_organization &&
+    orgDataSources &&
+    orgDataSources.length > 0
   );
 
   useEffect(() => {
@@ -143,7 +145,12 @@ const AudienceDefinition = ({
       !conversation.dataSource ||
       (!conversation.dataSource._id && hasDataSources)
     ) {
-      const defaultDataSource = selectDataSource(tokenData);
+      let defaultDataSource = null
+      if ( tokenData?.current_organization?.default_data_source ) {
+        defaultDataSource = tokenData?.current_organization?.default_data_source
+      }else {
+        defaultDataSource = orgDataSources?.[0];
+      }
       if (defaultDataSource) {
         handleEditDataSource(defaultDataSource);
       }
@@ -211,7 +218,7 @@ const AudienceDefinition = ({
                     : undefined
                 }
                 onChange={handleEditDataSource}
-                options={tokenData?.current_organization?.data_sources}
+                options={orgDataSources}
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 getOptionLabel={(data: any) => {
                   return data.name;
