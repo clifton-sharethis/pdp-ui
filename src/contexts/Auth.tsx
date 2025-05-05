@@ -1,13 +1,75 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, useEffect, useCallback } from "react";
+import cookies from "js-cookie";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useCallback,
+  useTransition,
+} from "react";
 import { useNavigate } from "react-router";
+import { z } from "zod";
 
-import { API, TokenData } from "@/lib/services/api";
-import { getApiUrl } from "@/lib/services/request";
+import { API } from "@/lib/services/api";
+import { getUserToken } from "@/lib/services/request";
 import { SSO } from "@/lib/services/sso";
 import { resetAllStores } from "@/lib/zustand-wrappers";
+import { dataSourceSchema } from "@/models/Conversation";
 import { User } from "@/models/User";
-import { useUserStore } from "@/stores/use-user-store";
+
+const tokenDataSchema = z
+  .object({
+    email: z.string().optional(),
+    current_organization: z
+      .object({
+        _id: z.string().optional(),
+        name: z.string().optional(),
+        role: z.string().optional(),
+        features: z
+          .array(
+            z
+              .object({
+                name: z.string().optional(),
+                type: z.string().optional(),
+              })
+              .optional()
+          )
+          .default([]),
+        data_sources: z.array(dataSourceSchema).default([]),
+        default_data_source: dataSourceSchema,
+      })
+      .optional(),
+    organizations: z
+      .array(
+        z
+          .object({
+            _id: z.string().optional(),
+            name: z.string().optional(),
+            role: z.string().optional(),
+          })
+          .optional()
+      )
+      .default([]),
+  })
+  .passthrough();
+
+type TokenData = z.infer<typeof tokenDataSchema>;
+
+const getTokenData = (token?: string) => {
+  if (!token) return undefined;
+
+  const base64Url = token.split(".")[1]; // Get the payload part
+  const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/"); // Replace URL-safe characters
+  const payload = JSON.parse(window.atob(base64)); // Decode base64 and parse JSON
+
+  const parsedData = tokenDataSchema.safeParse(payload);
+
+  if (!parsedData.success) {
+    console.error(parsedData.error);
+  }
+
+  return parsedData.success ? parsedData.data : undefined;
+};
 
 interface AuthContext {
   // No need for that
@@ -16,8 +78,8 @@ interface AuthContext {
   register: (email: string, password: string) => Promise<User>;
   googleLogin: () => void;
   appleLogin: () => void;
+  handleOauthCallback: (token: string) => Promise<User>;
   logout: () => void;
-  handleSuccessfulAuth: (email: string) => Promise<User | undefined>;
   data?: TokenData;
 }
 
@@ -25,10 +87,10 @@ const AuthContext = createContext<AuthContext>({
   isAuthenticated: () => false,
   login: async () => Promise.resolve({} as User),
   register: async () => Promise.resolve({} as User),
+  handleOauthCallback: async () => Promise.resolve({} as User),
   googleLogin: async () => {},
   appleLogin: async () => {},
   logout: () => {},
-  handleSuccessfulAuth: async () => Promise.resolve(undefined),
   data: undefined,
 });
 
@@ -79,125 +141,159 @@ export const useAuth = () => useContext(AuthContext);
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { setUser } = useUserStore();
-
-  const { data: apaToken } = useQuery({
+  const { data: token } = useQuery({
     queryKey: ["apa_token"],
-    queryFn: async () => {
-      const token = await API.getSelf(true);
-      if (token) {
-        return token;
-      }
-      return null;
-    },
+    queryFn: () => cookies.get("apa_token") || "",
   });
-
   const { data: apaUserToken } = useQuery({
     queryKey: ["apa_user_token"],
-    queryFn: () => API.getApiToken(true),
+    queryFn: () => cookies.get("apa_user_token") || "",
   });
 
-  const logout = useCallback(async () => {
-    navigate("/login");
-    await SSO.logout();
-    resetAllStores();
-    queryClient.clear();
-  }, [navigate, queryClient]);
+  const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    const updateToken = () => {
+      const cookieToken = cookies.get("apa_token");
+      const userToken = cookies.get("apa_user_token");
+      if (cookieToken) {
+        queryClient.setQueryData(["apa_token"], cookieToken);
+      }
+      if (userToken) {
+        queryClient.setQueryData(["apa_user_token"], userToken);
+      }
+    };
+
+    authEvents.addEventListener(AUTH_EVENTS.TOKEN_UPDATED, updateToken);
+    authEvents.addEventListener(
+      AUTH_EVENTS.APA_USER_TOKEN_UPDATED,
+      updateToken
+    );
+
+    updateToken();
+
+    return () => {
+      authEvents.removeEventListener(AUTH_EVENTS.TOKEN_UPDATED, updateToken);
+      authEvents.removeEventListener(
+        AUTH_EVENTS.APA_USER_TOKEN_UPDATED,
+        updateToken
+      );
+    };
+  }, [queryClient]);
 
   const isAuthenticated = () => {
-    return apaToken !== null;
+    return !!token;
   };
 
-  const handleSuccessfulAuth = useCallback(
-    async (email: string): Promise<User> => {
-      try {
-        // Create user on apa backend, if it already exists, do nothing and proceed
-        const response = await API.createUser({
-          email: email.toLowerCase(),
-          name: "",
-        });
+  const setAuth = (newToken: string) => {
+    queryClient.setQueryData(["apa_token"], newToken);
+    cookies.set("apa_token", newToken);
+  };
 
-        queryClient.invalidateQueries({ queryKey: ["apa_user_token"] });
+  const handleSuccessfulAuth = async (email: string): Promise<User> => {
+    try {
+      // Create user on apa backend, if it already exists, do nothing and proceed
+      const response = await API.createUser({
+        email: email.toLowerCase(),
+        name: "",
+      });
 
-        setUser(response);
-        return response;
-      } catch (error: unknown) {
-        if (error instanceof Error && error.message === "User already exists") {
-          const user = await API.getSelf();
-          setUser(user);
-          return user;
-        }
+      const userToken = await getUserToken();
+      queryClient.setQueryData(["apa_user_token"], userToken);
 
-        queryClient.setQueryData(["apa_user_token"], undefined); //TODO: httponly check this null
-        throw new Error(error as string);
+      return response;
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message === "User already exists") {
+        const user = await API.getSelf();
+
+        // keep this logic after you obtain a valid user to avoid impacting previous endpoints
+        const userToken = await getUserToken();
+        queryClient.setQueryData(["apa_user_token"], userToken);
+
+        return user;
       }
-    },
-    [queryClient, setUser]
-  );
+
+      // In case this fails, we don't want to keep the token in the cookies, since the user is not created on the backend
+      setAuth("");
+      throw new Error(error as string);
+    }
+  };
 
   const login = async (email: string, password: string) => {
-    await SSO.login({ email: email.toLowerCase(), password });
+    const response = await SSO.login({ email: email.toLowerCase(), password });
+    setAuth(response.apa_token);
     const data = await handleSuccessfulAuth(email);
     return data;
   };
 
   const register = async (email: string, password: string) => {
-    await SSO.register({
+    const response = await SSO.register({
       email: email.toLowerCase(),
       password,
     });
+    setAuth(response.apa_token);
     const data = await handleSuccessfulAuth(email);
     return data;
   };
 
+  const logout = useCallback(async () => {
+    startTransition(() => {
+      cookies.remove("apa_token");
+      cookies.remove("apa_user_token");
+      cookies.remove("source_path");
+      navigate("/login");
+    });
+
+    const interval = setInterval(() => {
+      if (isPending) return;
+      resetAllStores();
+      queryClient.clear();
+      clearInterval(interval);
+    }, 300);
+  }, [navigate, isPending, queryClient]);
+
+  useEffect(() => {
+    const handleLogout = () => logout();
+    authEvents.addEventListener(AUTH_EVENTS.LOGOUT, handleLogout);
+
+    return () => {
+      authEvents.removeEventListener(AUTH_EVENTS.LOGOUT, handleLogout);
+    };
+  }, [logout]);
+
   const googleLogin = async () => {
     SSO.redirect("/google/connect", {
-      redirect: `${getApiUrl()}/oauth/${encodeURIComponent(`${window.location.origin}/oauth`)}`,
+      redirect: `${window.location.origin}/oauth`,
     });
   };
 
   const appleLogin = async () => {
     SSO.redirect("/apple/connect", {
-      redirect: `${getApiUrl()}/oauth/${encodeURIComponent(window.location.href)}`,
+      redirect: `${window.location.origin}/oauth`,
     });
   };
 
-  useEffect(
-    function registerTokenRefreshEventListeners() {
-      const updateToken = () => {
-        queryClient.invalidateQueries({ queryKey: ["apa_user_token"] });
-      };
+  const handleOauthCallback = async (token: string) => {
+    const base64Url = token.split(".")[1]; // Get the payload part
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/"); // Replace URL-safe characters
+    const payload = JSON.parse(window.atob(base64)); // Decode base64 and parse JSON
+    const email = payload.email; // Assuming the email field exists in the payload
 
-      const handleLogout = () => logout();
+    setAuth(token);
+    return await handleSuccessfulAuth(email || "");
+  };
 
-      authEvents.addEventListener(AUTH_EVENTS.TOKEN_UPDATED, updateToken);
-      authEvents.addEventListener(
-        AUTH_EVENTS.APA_USER_TOKEN_UPDATED,
-        updateToken
-      );
-      authEvents.addEventListener(AUTH_EVENTS.LOGOUT, handleLogout);
+  const data = getTokenData(apaUserToken);
 
-      return () => {
-        authEvents.removeEventListener(AUTH_EVENTS.TOKEN_UPDATED, updateToken);
-        authEvents.removeEventListener(
-          AUTH_EVENTS.APA_USER_TOKEN_UPDATED,
-          updateToken
-        );
-        authEvents.removeEventListener(AUTH_EVENTS.LOGOUT, handleLogout);
-      };
-    },
-    [queryClient, logout]
-  );
-
-  const contextValue: AuthContext = {
+  const contextValue = {
     isAuthenticated,
     login,
     register,
     googleLogin,
     appleLogin,
+    handleOauthCallback,
     logout,
-    handleSuccessfulAuth,
-    data: apaUserToken,
+    data,
   };
 
   return (

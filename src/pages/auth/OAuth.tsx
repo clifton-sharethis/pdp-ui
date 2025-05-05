@@ -1,32 +1,27 @@
-import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
 import { getNextAuthStep, useAuth } from "@/contexts/Auth";
-import { API } from "@/lib/services/api";
+import { useUserStore } from "@/stores/use-user-store";
 
 export const OAuth = () => {
   const navigate = useNavigate();
-  const { handleSuccessfulAuth } = useAuth();
-
-  const { data: apaToken } = useQuery({
-    queryKey: ["apa_token"],
-    queryFn: () => API.getSelf(),
-  });
+  const [searchParams] = useSearchParams();
+  const { setUser } = useUserStore();
+  const { handleOauthCallback } = useAuth();
 
   useEffect(() => {
     const handleAuth = async () => {
-      if (apaToken) {
+      const token = searchParams.get("apa_token");
+      if (token) {
         try {
-          const user = await handleSuccessfulAuth(apaToken.email);
-          if (user) {
-            const nextStep = await getNextAuthStep(user);
-            navigate(nextStep);
-          } else {
-            throw new Error("No user found");
-          }
+          const user = await handleOauthCallback(token);
+          setUser(user);
+
+          const nextStep = await getNextAuthStep(user);
+          navigate(nextStep);
         } catch {
           toast.error("There was an error logging in, please try again");
           navigate("/login");
@@ -35,7 +30,9 @@ export const OAuth = () => {
     };
 
     handleAuth();
-  }, [apaToken, handleSuccessfulAuth, navigate]);
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="w-screen h-screen grid place-items-center">
