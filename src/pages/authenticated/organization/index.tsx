@@ -149,9 +149,6 @@ export function OrganizationsPage() {
         (org) => org._id === newOrgId
       )?.name; // organizations endpoint is the source of truth regarding name
 
-      const newOrgId = data.currentOrganization?._id
-      const newOrgName = organizations.data?.find((org) => org._id === newOrgId)?.name // organizations endpoint is the source of truth regarding name
-
       toast.success(`Current organization switched to`, {
         description: newOrgName || newOrgId,
       });
