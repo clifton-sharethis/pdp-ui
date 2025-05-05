@@ -14,6 +14,7 @@ import { API } from "@/lib/services/api";
 import { getUserToken } from "@/lib/services/request";
 import { SSO } from "@/lib/services/sso";
 import { resetAllStores } from "@/lib/zustand-wrappers";
+import { dataSourceSchema } from "@/models/Conversation";
 import { User } from "@/models/User";
 
 const tokenDataSchema = z
