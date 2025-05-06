@@ -1,12 +1,20 @@
 import React from "react";
 
-interface CardProps {
+import { cn } from "@/lib/utils";
+
+export interface CardProps {
+  className?: string;
   children: React.ReactNode;
 }
 
-const Card: React.FC<CardProps> = ({ children }) => {
+const Card: React.FC<CardProps> = ({ className, children }) => {
   return (
-    <div className="border rounded-2xl border-gray-300 p-4 text-p bg-white flex gap-1">
+    <div
+      className={cn(
+        "border rounded-2xl border-gray-300 p-4 text-p bg-white flex gap-1",
+        className
+      )}
+    >
       {children}
     </div>
   );

@@ -1,5 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Plus, SlidersHorizontal, Users } from "lucide-react";
+import {
+  Filter,
+  ListFilterPlus,
+  Loader2,
+  Plus,
+  SlidersHorizontal,
+  Users,
+} from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
@@ -20,6 +27,7 @@ import { countries } from "@/models/Audience/constants";
 import { Conversation } from "@/models/Conversation";
 import { getConversationQueryKey } from "@/queries/conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
+import EditorCard from "@/components/EditorCard";
 
 interface AudienceDefinitionProps {
   conversation: Conversation;
@@ -165,6 +173,7 @@ const AudienceDefinition = ({
   }, [conversation.dataSource, tokenData, hasDataSources]);
 
   const selectFieldContainerAdjust = "-ml-2 !w-[calc(100%_+_1rem)] -mb-2";
+  const multiselectFieldCardClassName = "[&>label]:space-y-2";
 
   return (
     <div
@@ -241,7 +250,11 @@ const AudienceDefinition = ({
             </FieldCard>
           )}
 
-          <FieldCard label="Keywords" data-cy="keywords-container">
+          <FieldCard
+            className={multiselectFieldCardClassName}
+            label="Keywords"
+            data-cy="keywords-container"
+          >
             <SelectMultiFreeform
               className={selectFieldContainerAdjust}
               name="keywords"
@@ -279,7 +292,10 @@ const AudienceDefinition = ({
               )}
           </FieldCard>
 
-          <FieldCard label="Countries">
+          <FieldCard
+            className={multiselectFieldCardClassName}
+            label="Countries"
+          >
             <SelectMultiFreeform
               className={selectFieldContainerAdjust}
               options={countries.map((country) => ({
@@ -294,6 +310,21 @@ const AudienceDefinition = ({
               onValueChange={(val) => handleEdit("countries", val)}
             />
           </FieldCard>
+
+          <EditorCard
+            label="Filters"
+            icon={<Filter size={16} />}
+            tooltip="Add filters to your audience"
+            actions={[
+              {
+                id: "add-filter",
+                label: "Add Filter",
+                icon: <ListFilterPlus size={16} />,
+              },
+            ]}
+          >
+            <p className="text-sm text-gray-500">No Filters</p>
+          </EditorCard>
         </div>
       </div>
     </div>
