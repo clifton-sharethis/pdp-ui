@@ -16,6 +16,7 @@ export interface EditorCardAction {
   id: string;
   icon?: React.ReactNode;
   label?: string;
+  wrapper?: (children: React.ReactNode) => React.ReactNode;
 }
 
 const EditorCard: React.FC<EditorCardProps> = ({
@@ -37,12 +38,19 @@ const EditorCard: React.FC<EditorCardProps> = ({
           </span>
           {actions && (
             <div className="flex items-center gap-2">
-              {actions.map((action) => (
-                <Button key={action.id} className="gap-1.5" size="sm">
-                  {action.icon}
-                  {action.label}
-                </Button>
-              ))}
+              {actions.map((action) => {
+                const buttonRender = (
+                  <Button key={action.id} className="gap-1.5" size="sm">
+                    {action.icon}
+                    {action.label}
+                  </Button>
+                );
+
+                if (action.wrapper) {
+                  return action.wrapper(buttonRender);
+                }
+                return buttonRender;
+              })}
             </div>
           )}
         </div>
