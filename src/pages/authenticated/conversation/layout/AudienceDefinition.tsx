@@ -11,6 +11,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import Card from "@/components/Card";
+import EditorCard from "@/components/EditorCard";
 import FieldCard from "@/components/FieldCard";
 import Select from "@/components/Select";
 import SelectMultiFreeform from "@/components/SelectMultiFreeform";
@@ -27,7 +28,6 @@ import { countries } from "@/models/Audience/constants";
 import { Conversation } from "@/models/Conversation";
 import { getConversationQueryKey } from "@/queries/conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
-import EditorCard from "@/components/EditorCard";
 
 interface AudienceDefinitionProps {
   conversation: Conversation;
