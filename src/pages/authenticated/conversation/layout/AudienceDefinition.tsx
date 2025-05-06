@@ -9,12 +9,14 @@ import {
   SlidersHorizontal,
   Users,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import Card from "@/components/Card";
+import Checkbox from "@/components/Checkbox";
 import EditorCard from "@/components/EditorCard";
 import FieldCard from "@/components/FieldCard";
+import PopoverMenuPanel from "@/components/PopoverMenuPanel";
 import Select from "@/components/Select";
 import SelectMultiFreeform from "@/components/SelectMultiFreeform";
 import SparklesIcon from "@/components/SparklesIcon";
@@ -26,6 +28,7 @@ import {
   countryIsoA2ToName,
   formatHumanReadableNumber,
 } from "@/lib/valueFormatters";
+import filters from "@/mock-data/filters";
 import { countries } from "@/models/Audience/constants";
 import { Conversation } from "@/models/Conversation";
 import { getConversationQueryKey } from "@/queries/conversation";
@@ -176,6 +179,36 @@ const AudienceDefinition = ({
 
   const selectFieldContainerAdjust = "-ml-2 !w-[calc(100%_+_1rem)] -mb-2";
 
+  const [filter, setFilter] = useState<Record<string, string[]>>({});
+  const [selectedFilterType, setSelectedFilterType] = useState<string>();
+
+  function handleFilterEnumChange(
+    key: string,
+    value: string,
+    action: "add" | "remove"
+  ) {
+    console.log({ key, value, action });
+    const newFilter = { ...filter };
+
+    const prevValue = newFilter[key];
+    if (action === "add") {
+      if (!prevValue) {
+        newFilter[key] = [value];
+      } else if (Array.isArray(prevValue)) {
+        newFilter[key] = [...prevValue, value];
+      }
+    } else if (action === "remove") {
+      if (Array.isArray(prevValue)) {
+        newFilter[key] = prevValue.filter((v: string) => v !== value);
+        if (newFilter[key].length === 0) {
+          delete newFilter[key];
+        }
+      }
+    }
+    setFilter(newFilter);
+  }
+
+  console.log({ filter });
   return (
     <div
       data-cy="audience-definition"
@@ -308,6 +341,53 @@ const AudienceDefinition = ({
                 id: "add-filter",
                 label: "Add Filter",
                 icon: <ListFilterPlus size={16} />,
+                wrapper: (children) => (
+                  <PopoverMenuPanel
+                    className="p-2 pr-0 h-96"
+                    trigger={children}
+                    options={filters.map((filterSchema) => ({
+                      label: filterSchema.category.label,
+                      value: filterSchema.category.key,
+                      count: filter?.[filterSchema.category.key!]?.length,
+                      render: ({ value: filterKey }) => (
+                        <div className="flex flex-col items-start gap-4 pb-8">
+                          {filters
+                            .find((f) => f.category.key === filterKey)
+                            ?.values.map((option) => {
+                              let label;
+                              let value;
+
+                              if (typeof option === "string") {
+                                value = option;
+                                label = option;
+                              } else {
+                                value = option.name;
+                                label = option.label;
+                              }
+
+                              return (
+                                <Checkbox
+                                  label={label}
+                                  checked={filter?.[filterKey!]?.includes(
+                                    value
+                                  )}
+                                  onChange={(e) =>
+                                    handleFilterEnumChange(
+                                      filterKey!,
+                                      value,
+                                      e.target.checked ? "add" : "remove"
+                                    )
+                                  }
+                                />
+                              );
+                            })}
+                        </div>
+                      ),
+                    }))}
+                    value={selectedFilterType}
+                    onChange={setSelectedFilterType}
+                  />
+                ),
               },
             ]}
           >
