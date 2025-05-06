@@ -6,7 +6,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
-import InfoIcon from "@/components/InfoIcon";
+import InfoTooltip from "@/components/InfoTooltip";
 
 export type TTab = "assistant" | "custom-insights" | "audience-delivery";
 
@@ -29,14 +29,14 @@ export function Tabs({
       <span className="flex items-center gap-2 transition-all">
         <MessagesSquare size={24} />
         AI Assistant
-        <InfoIcon tooltip="Let AI craft your insights" />
+        <InfoTooltip tooltip="Let AI craft your insights" />
       </span>
     ),
     "custom-insights": (
       <span className="flex items-center gap-2 transition-all relative">
         <BarChartHorizontalBig size={24} />
         Custom Insights
-        <InfoIcon tooltip="Customized insights just for you" />
+        <InfoTooltip tooltip="Customized insights just for you" />
         <span className="hidden h-2 w-2 relative ui-active:flex ">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-royal-100 opacity-75"></span>
           <span className="relative inline-flex rounded-full h-2 w-2 bg-gradient-to-br from-royal-200 to bg-royal-100"></span>
@@ -47,7 +47,7 @@ export function Tabs({
       <span className="flex items-center gap-2 transition-all">
         <PackageCheck size={24} />
         Audience Delivery
-        <InfoIcon tooltip="Setup the delivery of your data" />
+        <InfoTooltip tooltip="Setup the delivery of your data" />
       </span>
     ),
   };
