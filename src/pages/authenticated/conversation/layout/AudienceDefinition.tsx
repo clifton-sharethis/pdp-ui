@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import Card from "@/components/Card";
-import { FieldContainer } from "@/components/FieldContainer";
+import FieldCard from "@/components/FieldCard";
 import Select from "@/components/Select";
 import SelectMultiFreeform from "@/components/SelectMultiFreeform";
 import SparklesIcon from "@/components/SparklesIcon";
@@ -33,13 +33,15 @@ const AudienceDefinition = ({
   const queryClient = useQueryClient();
   const { data: tokenData } = useAuth();
   const feautureFlags = useOrganizationFeatureFlags();
-  const { data: orgDataSources } = useOrgDataSourcesQuery(tokenData?.current_organization?._id);
-  
+  const { data: orgDataSources } = useOrgDataSourcesQuery(
+    tokenData?.current_organization?._id
+  );
+
   const {
     data: size,
     isFetching: isLoadingSize,
     isError: isSizeError,
-  } = useQuery({  
+  } = useQuery({
     queryKey: [
       "audienceSize",
       conversation._id,
@@ -66,7 +68,7 @@ const AudienceDefinition = ({
       const oldConversation = queryClient.getQueryData<Conversation>(
         getConversationQueryKey(conversation._id)
       );
-      
+
       queryClient.setQueryData(
         getConversationQueryKey(conversation._id),
         newConversation
@@ -85,7 +87,9 @@ const AudienceDefinition = ({
       queryClient.invalidateQueries({
         queryKey: ["audienceSize", conversation._id],
       });
-      queryClient.invalidateQueries({ queryKey: getConversationQueryKey(conversation._id) })
+      queryClient.invalidateQueries({
+        queryKey: getConversationQueryKey(conversation._id),
+      });
       onUpdateAudience();
     },
     retry: 3,
@@ -146,10 +150,11 @@ const AudienceDefinition = ({
       !conversation.dataSource ||
       (!conversation.dataSource._id && hasDataSources)
     ) {
-      let defaultDataSource = null
-      if ( tokenData?.current_organization?.default_data_source ) {
-        defaultDataSource = tokenData?.current_organization?.default_data_source
-      }else {
+      let defaultDataSource = null;
+      if (tokenData?.current_organization?.default_data_source) {
+        defaultDataSource =
+          tokenData?.current_organization?.default_data_source;
+      } else {
         defaultDataSource = orgDataSources?.[0];
       }
       if (defaultDataSource) {
@@ -212,7 +217,7 @@ const AudienceDefinition = ({
           </Card>
 
           {hasDataSources && (
-            <FieldContainer label="Data Source">
+            <FieldCard label="Data Source">
               <Select
                 className={selectFieldContainerAdjust}
                 name="dataSource"
@@ -233,10 +238,10 @@ const AudienceDefinition = ({
                 }}
                 isSearchable
               />
-            </FieldContainer>
+            </FieldCard>
           )}
 
-          <FieldContainer label="Keywords" data-cy="keywords-container">
+          <FieldCard label="Keywords" data-cy="keywords-container">
             <SelectMultiFreeform
               className={selectFieldContainerAdjust}
               name="keywords"
@@ -272,9 +277,9 @@ const AudienceDefinition = ({
                   </div>
                 </>
               )}
-          </FieldContainer>
+          </FieldCard>
 
-          <FieldContainer label="Countries">
+          <FieldCard label="Countries">
             <SelectMultiFreeform
               className={selectFieldContainerAdjust}
               options={countries.map((country) => ({
@@ -288,7 +293,7 @@ const AudienceDefinition = ({
               // @ts-expect-error TODO: Fix Value type and select field
               onValueChange={(val) => handleEdit("countries", val)}
             />
-          </FieldContainer>
+          </FieldCard>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import Card from "./Card";
 
-export const FieldContainer: React.FC<
+const FieldCard: React.FC<
   {
     children: React.ReactNode;
     label: string;
@@ -15,3 +15,5 @@ export const FieldContainer: React.FC<
     </Card>
   );
 };
+
+export default FieldCard;
