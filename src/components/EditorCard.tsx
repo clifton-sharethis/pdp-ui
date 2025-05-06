@@ -29,7 +29,7 @@ const EditorCard: React.FC<EditorCardProps> = ({
   return (
     <Card {...props}>
       <label className="w-full">
-        <div className="flex justify-between items-start gap-4 mb-4">
+        <div className="flex justify-between items-start gap-4 mb-2">
           <span className="flex items-center gap-1 text-p font-medium ">
             {icon && <span className="flex items-center">{icon}</span>}
             {label}
