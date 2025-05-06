@@ -3,12 +3,14 @@ import { useState } from "react";
 import { usePopper } from "react-popper";
 import { twMerge } from "tailwind-merge";
 
-const InfoIcon = ({
+const InfoTooltip = ({
   className,
   tooltip,
+  size = "md",
 }: {
   className?: string;
   tooltip: string;
+  size?: "md" | "sm";
 }) => {
   const [referenceElement, setReferenceElement] = useState<HTMLElement | null>(
     null
@@ -28,7 +30,7 @@ const InfoIcon = ({
       onMouseEnter={() => setShowTooltip(true)}
       onMouseLeave={() => setShowTooltip(false)}
     >
-      <Info size={16} className={className} />
+      <Info size={size === "md" ? 16 : 14} className={className} />
       <div
         ref={setPopperElement}
         style={{ ...styles.popper, zIndex: 50 }}
@@ -46,4 +48,4 @@ const InfoIcon = ({
   );
 };
 
-export default InfoIcon;
+export default InfoTooltip;
