@@ -1,6 +1,7 @@
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
 
 import useCrudQuery, { CrudQuery, getCrudQueryKey } from "@/hooks/useCrudQuery";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
 
@@ -59,7 +60,11 @@ export const useDatasetQuery = (datasetId: string): UseQueryResult<Dataset> => {
 };
 
 export const useDatasetsListQuery = () => {
+  const featureFlags = useOrganizationFeatureFlags();
   const { endpoint, params, options } = datasetsListQueryConfig;
+  if (options){
+    options.enabled = featureFlags?.data_onboarding || false
+  }
   return useCrudQuery<Dataset>(endpoint, params, options);
 };
 
