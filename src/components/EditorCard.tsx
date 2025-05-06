@@ -1,4 +1,3 @@
-import { ListFilterPlus } from "lucide-react";
 import React from "react";
 
 import Card, { CardProps } from "@/components/Card";
