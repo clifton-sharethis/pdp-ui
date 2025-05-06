@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Database,
   Filter,
+  Hash,
   ListFilterPlus,
   Loader2,
   Plus,
@@ -173,7 +175,6 @@ const AudienceDefinition = ({
   }, [conversation.dataSource, tokenData, hasDataSources]);
 
   const selectFieldContainerAdjust = "-ml-2 !w-[calc(100%_+_1rem)] -mb-2";
-  const multiselectFieldCardClassName = "[&>label]:space-y-2";
 
   return (
     <div
@@ -226,7 +227,11 @@ const AudienceDefinition = ({
           </Card>
 
           {hasDataSources && (
-            <FieldCard label="Data Source">
+            <FieldCard
+              className="[&>label>*:first-child]:mb-1"
+              label="Data Source"
+              icon={<Database size={16} />}
+            >
               <Select
                 className={selectFieldContainerAdjust}
                 name="dataSource"
@@ -251,64 +256,47 @@ const AudienceDefinition = ({
           )}
 
           <FieldCard
-            className={multiselectFieldCardClassName}
             label="Keywords"
+            icon={<Hash size={16} />}
             data-cy="keywords-container"
           >
-            <SelectMultiFreeform
-              className={selectFieldContainerAdjust}
-              name="keywords"
-              freeform
-              options={undefined}
-              value={conversation.audience.keywords}
-              onValueChange={(val) => {
-                // @ts-expect-error TODO: Fix Value type and select field
-                handleEdit("keywords", val);
-              }}
-            />
-            {conversation.audience.suggested_keywords &&
-              conversation.audience.suggested_keywords.length > 0 && (
-                <>
-                  <hr className="mx-3 py-1 mt-1 border-t border-neutral-400" />
-                  <h3 className="text-p pl-2.5 mb-2">
-                    Similar suggested keywords:
-                  </h3>
-                  <div
-                    className="flex gap-2 flex-wrap px-2.5 pb-1"
-                    data-cy="suggested-keywords"
-                  >
-                    {conversation.audience.suggested_keywords.map((keyword) => (
-                      <button
-                        className="px-2 py-1 rounded-md flex items-center gap-1 bg-yellow-200 hover:bg-yellow-100/50"
-                        key={keyword}
-                        onClick={() => handleAddSuggestedKeyword(keyword)}
-                      >
-                        <span className="text-small">{keyword}</span>
-                        <Plus size={14} />
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-          </FieldCard>
-
-          <FieldCard
-            className={multiselectFieldCardClassName}
-            label="Countries"
-          >
-            <SelectMultiFreeform
-              className={selectFieldContainerAdjust}
-              options={countries.map((country) => ({
-                label: country,
-                value: country,
-                type: "select-option" as const,
-              }))}
-              value={conversation.audience.countries}
-              chipsTransformer={(value) => countryIsoA2ToName(`${value}`)}
-              allValue="Global"
-              // @ts-expect-error TODO: Fix Value type and select field
-              onValueChange={(val) => handleEdit("countries", val)}
-            />
+            <div className="flex flex-col gap-2">
+              <SelectMultiFreeform
+                className={selectFieldContainerAdjust}
+                name="keywords"
+                freeform
+                options={undefined}
+                value={conversation.audience.keywords}
+                onValueChange={(val) => {
+                  // @ts-expect-error TODO: Fix Value type and select field
+                  handleEdit("keywords", val);
+                }}
+              />
+              {conversation.audience.suggested_keywords &&
+                conversation.audience.suggested_keywords.length > 0 && (
+                  <>
+                    <hr className="mt-2 mb-1 border-t border-neutral-400" />
+                    <h3 className="text-p  mb-1">Similar suggested keywords</h3>
+                    <div
+                      className="flex gap-2 flex-wrap pb-1"
+                      data-cy="suggested-keywords"
+                    >
+                      {conversation.audience.suggested_keywords.map(
+                        (keyword) => (
+                          <button
+                            className="px-2 py-1 rounded-md flex items-center gap-1 bg-yellow-200 hover:bg-yellow-100/50"
+                            key={keyword}
+                            onClick={() => handleAddSuggestedKeyword(keyword)}
+                          >
+                            <span className="text-small">{keyword}</span>
+                            <Plus size={14} />
+                          </button>
+                        )
+                      )}
+                    </div>
+                  </>
+                )}
+            </div>
           </FieldCard>
 
           <EditorCard
@@ -325,6 +313,22 @@ const AudienceDefinition = ({
           >
             <p className="text-sm text-gray-500">No Filters</p>
           </EditorCard>
+
+          <FieldCard label="Countries (legacy)">
+            <SelectMultiFreeform
+              className={selectFieldContainerAdjust}
+              options={countries.map((country) => ({
+                label: country,
+                value: country,
+                type: "select-option" as const,
+              }))}
+              value={conversation.audience.countries}
+              chipsTransformer={(value) => countryIsoA2ToName(`${value}`)}
+              allValue="Global"
+              // @ts-expect-error TODO: Fix Value type and select field
+              onValueChange={(val) => handleEdit("countries", val)}
+            />
+          </FieldCard>
         </div>
       </div>
     </div>
