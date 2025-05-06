@@ -62,8 +62,8 @@ export const useDatasetQuery = (datasetId: string): UseQueryResult<Dataset> => {
 export const useDatasetsListQuery = () => {
   const featureFlags = useOrganizationFeatureFlags();
   const { endpoint, params, options } = datasetsListQueryConfig;
-  if (options){
-    options.enabled = featureFlags?.data_onboarding || false
+  if (options) {
+    options.enabled = featureFlags?.data_onboarding || false;
   }
   return useCrudQuery<Dataset>(endpoint, params, options);
 };
