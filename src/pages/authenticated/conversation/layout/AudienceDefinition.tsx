@@ -181,6 +181,7 @@ const AudienceDefinition = ({
 
   const [filter, setFilter] = useState<Record<string, string[]>>({});
   const [selectedFilterType, setSelectedFilterType] = useState<string>();
+  const [filterTypeSearch, setFilterTypeSearch] = useState<string>("");
 
   function handleFilterEnumChange(
     key: string,
@@ -208,7 +209,7 @@ const AudienceDefinition = ({
     setFilter(newFilter);
   }
 
-  console.log({ filter });
+  console.log({ filter, filterTypeSearch });
   return (
     <div
       data-cy="audience-definition"
@@ -343,47 +344,57 @@ const AudienceDefinition = ({
                 icon: <ListFilterPlus size={16} />,
                 wrapper: (children) => (
                   <PopoverMenuPanel
-                    className="p-2 pr-0 h-96"
+                    className="h-[400px]"
                     trigger={children}
-                    options={filters.map((filterSchema) => ({
-                      label: filterSchema.category.label,
-                      value: filterSchema.category.key,
-                      count: filter?.[filterSchema.category.key!]?.length,
-                      render: ({ value: filterKey }) => (
-                        <div className="flex flex-col items-start gap-4 pb-8">
-                          {filters
-                            .find((f) => f.category.key === filterKey)
-                            ?.values.map((option) => {
-                              let label;
-                              let value;
+                    search={filterTypeSearch}
+                    onSearchChange={setFilterTypeSearch}
+                    options={filters
+                      .filter((f) =>
+                        f.category.key
+                          .toLowerCase()
+                          .includes(filterTypeSearch.toLowerCase())
+                      )
+                      .map((filterSchema) => ({
+                        label: filterSchema.category.label,
+                        value: filterSchema.category.key,
+                        count: filter?.[filterSchema.category.key!]?.length,
+                        disabled: filterSchema?.values?.length === 0,
+                        render: ({ value: filterKey }) => (
+                          <div className="flex flex-col items-start gap-4 pb-8">
+                            {filters
+                              .find((f) => f.category.key === filterKey)
+                              ?.values.map((option) => {
+                                let label;
+                                let value;
 
-                              if (typeof option === "string") {
-                                value = option;
-                                label = option;
-                              } else {
-                                value = option.name;
-                                label = option.label;
-                              }
+                                if (typeof option === "string") {
+                                  value = option;
+                                  label = option;
+                                } else {
+                                  value = option.name;
+                                  label = option.label;
+                                }
 
-                              return (
-                                <Checkbox
-                                  label={label}
-                                  checked={filter?.[filterKey!]?.includes(
-                                    value
-                                  )}
-                                  onChange={(e) =>
-                                    handleFilterEnumChange(
-                                      filterKey!,
-                                      value,
-                                      e.target.checked ? "add" : "remove"
-                                    )
-                                  }
-                                />
-                              );
-                            })}
-                        </div>
-                      ),
-                    }))}
+                                return (
+                                  <Checkbox
+                                    className="select-none"
+                                    label={label}
+                                    checked={filter?.[filterKey!]?.includes(
+                                      value
+                                    )}
+                                    onChange={(e) =>
+                                      handleFilterEnumChange(
+                                        filterKey!,
+                                        value,
+                                        e.target.checked ? "add" : "remove"
+                                      )
+                                    }
+                                  />
+                                );
+                              })}
+                          </div>
+                        ),
+                      }))}
                     value={selectedFilterType}
                     onChange={setSelectedFilterType}
                   />
