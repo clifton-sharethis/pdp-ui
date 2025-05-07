@@ -15,13 +15,14 @@ import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-import { selectDataSource, useAuth } from "@/contexts/Auth";
+import { useAuth } from "@/contexts/Auth";
 import useOrganizationFeatureFlags, {
   FeatureFlags,
 } from "@/hooks/useOrganizationFeatureFlags";
 import useRecentConversations from "@/hooks/useRecentConversations";
 import useWindowSize from "@/hooks/useWindowSize";
 import { API } from "@/lib/services/api";
+import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -97,6 +98,8 @@ const Sidebar = ({ logoSrc = "" }) => {
   const [recentConversationsOpen, setRecentConversationsOpen] = useState(true);
 
   const featureFlags = useOrganizationFeatureFlags();
+  const { data: orgDataSources } = useOrgDataSourcesQuery(tokenData?.current_organization?._id);
+  
 
   const windowSize = useWindowSize();
 
@@ -110,7 +113,13 @@ const Sidebar = ({ logoSrc = "" }) => {
   const handleCreateNewAudience = async () => {
     setIsCreateLoading(true);
 
-    const dataSource = selectDataSource(tokenData);
+    let dataSource = null
+
+    if ( tokenData?.current_organization?.default_data_source ) {
+      dataSource = tokenData?.current_organization?.default_data_source
+    }else {
+      dataSource = orgDataSources?.[0];
+    }
 
     const conversation = await API.createConversation({
       dataSource,
