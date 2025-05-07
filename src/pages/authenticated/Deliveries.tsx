@@ -159,7 +159,7 @@ export function Deliveries() {
     audience: { apa: { conversationId: string } }
   ) => {
     if (actionId === "go-audience-delivery") {
-      navigate(`/chat/${audience.apa.conversationId}/audience-delivery`);
+      navigate(`/conversations/${audience.apa.conversationId}/audience-delivery`);
       return;
     }
   };
