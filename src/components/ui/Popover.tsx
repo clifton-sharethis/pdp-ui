@@ -28,7 +28,7 @@ const PopoverContent = React.forwardRef<
         exit={{ opacity: 0, scale: 0.95 }}
         transition={{ duration: 0.15, ease: "easeOut" }}
       >
-        <div className="overflow-hidden rounded-md border bg-white p-1 shadow-xl">
+        <div className="overflow-hidden rounded-md border border-neutral-400 bg-white shadow-xl">
           {props.children}
         </div>
       </motion.div>
