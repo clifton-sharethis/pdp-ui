@@ -167,7 +167,7 @@ export function Deliveries() {
 
   const handleRowAction = async (actionId: string, audience: Audience) => {
     if (actionId === "go-audience-delivery" && audience.apa?.conversationId) {
-      navigate(`/chat/${audience.apa.conversationId}/audience-delivery`);
+      navigate(`/conversations/${audience.apa.conversationId}/audience-delivery`);
       return;
     }
   };
