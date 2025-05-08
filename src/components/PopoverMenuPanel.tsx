@@ -1,6 +1,7 @@
-import { Info } from "lucide-react";
+import { Info, X } from "lucide-react";
 import React from "react";
 
+import IconButton from "@/components/IconButton";
 import { Input } from "@/components/Input";
 import { Button } from "@/components/ShadcnButton";
 import {
@@ -19,6 +20,7 @@ export interface PopoverMenuPanelProps {
   search?: string;
   onSearchChange?: (search: string) => void;
   onChange?: (value: string) => void;
+  onClear?: (value: string) => void;
   onSubmit?: () => void;
   onCancel?: () => void;
 }
@@ -62,6 +64,7 @@ const PopoverMenuPanel: React.FC<PopoverMenuPanelProps> = ({
   search,
   onSearchChange,
   onChange,
+  onClear,
   onSubmit,
   onCancel,
 }) => {
@@ -92,7 +95,8 @@ const PopoverMenuPanel: React.FC<PopoverMenuPanelProps> = ({
                     selected={option.value === value}
                     count={option.count}
                     disabled={option.disabled}
-                    onClick={() => onChange?.(option.value || "")}
+                    onSelect={() => onChange?.(option.value || "")}
+                    onClear={() => onClear?.(option.value || "")}
                   />
                 ))
               ) : (
@@ -142,29 +146,39 @@ interface PopoverMenuItem {
   selected?: boolean;
   count?: number;
   disabled?: boolean;
-  onClick?: () => void;
+  onSelect?: () => void;
+  onClear?: () => void;
 }
 
 const PopoverMenuItem = ({
   label,
   selected,
-  count,
+  count = 0,
   disabled,
-  onClick,
+  onSelect,
+  onClear,
 }: PopoverMenuItem) => {
   return (
     <div
       className={cn(
-        "select-none cursor-pointer flex items-center gap-2 px-4 py-2 h-10 text-left justify-between whitespace-nowrap outline-none data-[state=closed]:justify-center hover:bg-neutral-500 hover:text-neutral-100 ring-royal-100 focus-visible:ring-2 ml-0.5 w-[calc(100%-0.25rem)] text-sm rounded-md font-normal truncate",
+        "select-none cursor-pointer flex items-center gap-2 px-4 py-2 pr-2 h-10 text-left justify-between whitespace-nowrap outline-none data-[state=closed]:justify-center hover:bg-neutral-500 hover:text-neutral-100 ring-royal-100 focus-visible:ring-2 ml-0.5 w-[calc(100%-0.25rem)] text-sm rounded-md font-normal truncate group",
         { "bg-neutral-500 font-medium text-neutral-100": selected },
         { "cursor-not-allowed opacity-50": disabled }
       )}
-      onClick={onClick}
+      onClick={onSelect}
     >
       {label}
-      {count && (
-        <div className="rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center">
-          {count}
+      {count > 0 && (
+        <div className="flex items-center gap-1">
+          <IconButton
+            className="rounded-full opacity-0 group-hover:opacity-100"
+            onClick={onClear}
+          >
+            <X size={18} />
+          </IconButton>{" "}
+          <div className="rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center">
+            {count}
+          </div>
         </div>
       )}
     </div>
