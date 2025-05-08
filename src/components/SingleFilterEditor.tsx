@@ -35,12 +35,15 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
       <ListFilter size={16} />
       <span className="font-semibold">{schema.label}:</span>
 
-      {value.map((v, i) => (
-        <span key={i}>
-          {schema.options?.find((o) => o.value === v)?.label}
-          {i < value.length - 1 ? ", " : ""}
-        </span>
-      ))}
+      {/* values should follow schema order */}
+      {schema.options
+        ?.filter((option) => value.includes(option.value))
+        .map((option, i) => (
+          <span key={i}>
+            {option.label}
+            {i < value.length - 1 ? ", " : ""}
+          </span>
+        ))}
     </Button>
   );
 };
