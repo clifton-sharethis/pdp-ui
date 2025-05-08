@@ -36,7 +36,23 @@ interface PopoverMenuPanelOption {
     value?: string;
   }) => React.ReactNode;
 }
-
+/**
+ * Renders a popover menu panel with search functionality and a list of selectable options.
+ *
+ * @component
+ * @param {Object} props - The component properties
+ * @param {string} [props.className] - Additional CSS classes for the popover menu panel
+ * @param {string} [props.renderAreaClassName] - CSS classes for the render area
+ * @param {React.ReactNode} props.trigger - The element that triggers the popover
+ * @param {PopoverMenuPanelOption[]} props.options - List of selectable options
+ * @param {string} [props.value] - Currently selected option value
+ * @param {string} [props.search] - Current search input value
+ * @param {(search: string) => void} [props.onSearchChange] - Callback for search input changes
+ * @param {(value: string) => void} [props.onChange] - Callback when an option is selected
+ * @param {() => void} [props.onSubmit] - Optional submit handler
+ * @param {() => void} [props.onCancel] - Optional cancel handler
+ * @returns {React.ReactElement} A popover menu panel component
+ */
 const PopoverMenuPanel: React.FC<PopoverMenuPanelProps> = ({
   className,
   renderAreaClassName,

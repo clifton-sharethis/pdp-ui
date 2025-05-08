@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-import Checkbox from "@/components/Checkbox";
+import EnumCheckboxesEditor from "@/components/EnumCheckboxesEditor";
 import PopoverMenuPanel, {
   PopoverMenuPanelProps,
 } from "@/components/PopoverMenuPanel";
@@ -23,6 +23,15 @@ interface FiltersEditorPopoverProps
   onChange?: (value: Record<string, string[]>) => void;
 }
 
+/**
+ * A popover component for editing filters with a dynamic schema.
+ *
+ * @param {Object} props - The component props
+ * @param {FilterSchemaItem[]} props.schema - An array of filter schema items defining available filters
+ * @param {Record<string, string[]>} [props.value] - Current selected filter values
+ * @param {(value: Record<string, string[]>) => void} [props.onChange] - Callback function when filter values change
+ * @returns {React.ReactElement} A PopoverMenuPanel with filter editing capabilities
+ */
 const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
   schema,
   value,
@@ -72,7 +81,7 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
             const enumValue = value?.[filterKey!];
 
             return (
-              <FilterEnumValueEditor
+              <EnumCheckboxesEditor
                 value={enumValue}
                 options={options}
                 onChange={(newEnumValue) =>
@@ -83,42 +92,6 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
           },
         }))}
     />
-  );
-};
-
-interface FilterEnumValueEditorProps {
-  value?: string[];
-  options?: {
-    label: string;
-    value: string;
-  }[];
-  onChange?: (value: string[]) => void;
-}
-
-const FilterEnumValueEditor = ({
-  value,
-  options,
-  onChange,
-}: FilterEnumValueEditorProps) => {
-  return (
-    <div className="flex flex-col items-start gap-4 pb-8">
-      {options?.map((option) => {
-        return (
-          <Checkbox
-            className="select-none"
-            label={option.label}
-            checked={value?.includes(option.value) ?? false}
-            onChange={(e) =>
-              onChange?.(
-                e.target.checked
-                  ? [...(value ?? []), option.value]
-                  : (value ?? []).filter((v) => v !== option.value)
-              )
-            }
-          />
-        );
-      })}
-    </div>
   );
 };
 
