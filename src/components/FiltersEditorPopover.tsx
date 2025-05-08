@@ -48,6 +48,11 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
       onSearchChange={setFilterTypeSearch}
       value={selectedFilterType}
       onChange={setSelectedFilterType}
+      onClear={(filterKey) => {
+        const newValue = { ...value };
+        delete newValue[filterKey];
+        onChange?.(newValue);
+      }}
       options={schema
         .filter((f) =>
           f.key.toLowerCase().includes(popoverProps.search?.toLowerCase() ?? "")
@@ -84,9 +89,15 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
               <EnumCheckboxesEditor
                 value={enumValue}
                 options={options}
-                onChange={(newEnumValue) =>
-                  onChange?.({ ...value, [filterKey!]: newEnumValue })
-                }
+                onChange={(newEnumValue) => {
+                  const newValue = { ...value };
+                  if (newEnumValue?.length) {
+                    newValue[filterKey!] = newEnumValue;
+                  } else {
+                    delete newValue[filterKey!];
+                  }
+                  onChange?.(newValue);
+                }}
               />
             );
           },
