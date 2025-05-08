@@ -1,9 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Database,
-  Filter,
   Hash,
-  ListFilterPlus,
   Loader2,
   Plus,
   SlidersHorizontal,
@@ -13,9 +11,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import Card from "@/components/Card";
-import EditorCard from "@/components/EditorCard";
 import FieldCard from "@/components/FieldCard";
-import FiltersEditorPopover from "@/components/FiltersEditorPopover";
+import FilterEditorCard from "@/components/FilterEditorCard";
 import Select from "@/components/Select";
 import SelectMultiFreeform from "@/components/SelectMultiFreeform";
 import SparklesIcon from "@/components/SparklesIcon";
@@ -27,7 +24,6 @@ import {
   countryIsoA2ToName,
   formatHumanReadableNumber,
 } from "@/lib/valueFormatters";
-import filters from "@/mock-data/filters";
 import { countries } from "@/models/Audience/constants";
 import { Conversation } from "@/models/Conversation";
 import { getConversationQueryKey } from "@/queries/conversation";
@@ -303,36 +299,7 @@ const AudienceDefinition = ({
             </div>
           </FieldCard>
 
-          <EditorCard
-            label="Filters"
-            icon={<Filter size={16} />}
-            tooltip="Add filters to your audience"
-            actions={[
-              {
-                id: "add-filter",
-                label: "Add Filter",
-                icon: <ListFilterPlus size={16} />,
-                wrapper: (children) => (
-                  <FiltersEditorPopover
-                    className="h-[400px]"
-                    trigger={children}
-                    value={filter}
-                    onChange={setFilter}
-                    schema={filters.map((filter) => ({
-                      key: filter.category.key,
-                      label: filter.category.label,
-                      values: filter.values.map((value) => ({
-                        value: typeof value === "string" ? value : value.name,
-                        label: typeof value === "string" ? value : value.label,
-                      })),
-                    }))}
-                  />
-                ),
-              },
-            ]}
-          >
-            <p className="text-sm text-gray-500">No Filters</p>
-          </EditorCard>
+          <FilterEditorCard value={filter} onChange={setFilter} />
 
           <FieldCard label="Countries (legacy)">
             <SelectMultiFreeform
