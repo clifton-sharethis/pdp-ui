@@ -1,0 +1,48 @@
+import { ListFilter } from "lucide-react";
+import React from "react";
+
+import { Button } from "@/components/ShadcnButton";
+
+interface SingleFilterSchema {
+  key: string;
+  label?: string;
+  options?: {
+    label?: string;
+    value: string;
+  }[];
+}
+
+/**
+ * Render a button that displays a single filter label and value and allows
+ * the user to edit the filter values by a popover menu.
+ *
+ * @param schema - The filter schema defining the available options and label.
+ * @param value - An array of selected filter values.
+ * @param onChange - Callback function triggered when filter values change.
+ */
+export interface SingleFilterEditorProps {
+  schema: SingleFilterSchema;
+  value: string[];
+  onChange: (newValue: string[]) => void;
+}
+
+const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
+  schema,
+  value,
+}) => {
+  return (
+    <Button className="bg-[#EFEFF3] text-[#6B6A8D] rounded-md text-xs hover:bg-[#EFEFF3] flex flex-row flex-wrap items-start justify-start gap-2 p-1.5 pr-2 h-auto">
+      <ListFilter size={16} />
+      <span className="font-semibold">{schema.label}:</span>
+
+      {value.map((v, i) => (
+        <span key={i}>
+          {schema.options?.find((o) => o.value === v)?.label}
+          {i < value.length - 1 ? ", " : ""}
+        </span>
+      ))}
+    </Button>
+  );
+};
+
+export default SingleFilterEditor;
