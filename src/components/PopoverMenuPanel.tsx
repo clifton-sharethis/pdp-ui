@@ -1,3 +1,4 @@
+import { PopoverProps } from "@radix-ui/react-popover";
 import { Info, X } from "lucide-react";
 import React from "react";
 
@@ -11,13 +12,14 @@ import {
 } from "@/components/ui/Popover";
 import { cn } from "@/lib/utils";
 
-export interface PopoverMenuPanelProps {
+export interface PopoverMenuPanelProps extends PopoverProps {
   className?: string;
   renderAreaClassName?: string;
   trigger: React.ReactNode;
   options: PopoverMenuPanelOption[];
   value?: string;
   search?: string;
+  submitDisabled?: boolean;
   onSearchChange?: (search: string) => void;
   onChange?: (value: string) => void;
   onClear?: (value: string) => void;
@@ -62,17 +64,19 @@ const PopoverMenuPanel: React.FC<PopoverMenuPanelProps> = ({
   options,
   value,
   search,
+  submitDisabled,
   onSearchChange,
   onChange,
   onClear,
   onSubmit,
   onCancel,
+  ...popoverProps
 }) => {
   const selectedOption = options.find((option) => option.value === value);
 
   return (
-    <Popover>
-      <PopoverTrigger>{trigger}</PopoverTrigger>
+    <Popover {...popoverProps}>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent className="rounded-full p-0">
         <div className={cn("flex flex-col gap-0 h-full ", className)}>
           <Input
@@ -129,11 +133,13 @@ const PopoverMenuPanel: React.FC<PopoverMenuPanelProps> = ({
             <Button
               variant="outline"
               className="border-none"
-              onClick={onCancel}
+              onClick={() => onCancel?.()}
             >
               Cancel
             </Button>
-            <Button onClick={onSubmit}>Apply</Button>
+            <Button onClick={() => onSubmit?.()} disabled={submitDisabled}>
+              Apply
+            </Button>
           </div>
         </div>
       </PopoverContent>

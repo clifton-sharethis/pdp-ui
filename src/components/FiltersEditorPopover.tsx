@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import isEqual from "lodash.isequal";
+import React, { useEffect, useRef, useState } from "react";
 
 import EnumCheckboxesEditor from "@/components/EnumCheckboxesEditor";
 import PopoverMenuPanel, {
   PopoverMenuPanelProps,
 } from "@/components/PopoverMenuPanel";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 
 interface FilterEnumValue {
   value: string;
@@ -20,7 +22,7 @@ interface FiltersEditorPopoverProps
   extends Omit<PopoverMenuPanelProps, "value" | "onChange" | "options"> {
   schema: FilterSchemaItem[];
   value?: Record<string, string[]>;
-  onChange?: (value: Record<string, string[]>) => void;
+  onChange?: (value?: Record<string, string[]>) => void;
 }
 
 /**
@@ -34,25 +36,75 @@ interface FiltersEditorPopoverProps
  */
 const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
   schema,
-  value,
+  value: initialValue,
   onChange,
   ...popoverProps
 }) => {
   const [selectedFilterType, setSelectedFilterType] = useState<string>();
   const [filterTypeSearch, setFilterTypeSearch] = useState<string>("");
+  const [value, setValue] = useState(initialValue);
+
+  const confirm = useConfirmDialog();
+  const [open, setOpen] = useState(false);
+  const pendingConfirmation = useRef(false);
+
+  useEffect(() => {
+    setValue(initialValue);
+  }, [initialValue]);
+
+  const handleCancel = () => {
+    if (!isEqual(value, initialValue)) {
+      pendingConfirmation.current = true;
+      confirm({
+        title: "Unsaved changes",
+        description:
+          "You have unsaved changes. Are you sure you want to discard them?",
+        onConfirm: () => {
+          pendingConfirmation.current = false;
+          setValue(initialValue);
+          setSelectedFilterType(undefined);
+          setOpen(false);
+        },
+        onCancel: () => {
+          pendingConfirmation.current = false;
+        },
+      });
+    } else {
+      setOpen(false);
+      setSelectedFilterType(undefined);
+    }
+  };
+
+  const handleSubmit = () => {
+    onChange?.(value);
+    setOpen(false);
+  };
+
+  const handleClearType = (key: string) => {
+    const newValue = { ...value };
+    delete newValue[key];
+    setValue(newValue);
+  };
 
   return (
     <PopoverMenuPanel
       {...popoverProps}
+      open={open}
+      onOpenChange={(open) => {
+        if (!open && pendingConfirmation.current) {
+          return;
+        } else {
+          setOpen(open);
+        }
+      }}
       search={filterTypeSearch}
       onSearchChange={setFilterTypeSearch}
       value={selectedFilterType}
+      submitDisabled={isEqual(value, initialValue)}
       onChange={setSelectedFilterType}
-      onClear={(filterKey) => {
-        const newValue = { ...value };
-        delete newValue[filterKey];
-        onChange?.(newValue);
-      }}
+      onClear={handleClearType}
+      onSubmit={handleSubmit}
+      onCancel={handleCancel}
       options={schema
         .filter((f) =>
           f.key.toLowerCase().includes(popoverProps.search?.toLowerCase() ?? "")
@@ -96,7 +148,7 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
                   } else {
                     delete newValue[filterKey!];
                   }
-                  onChange?.(newValue);
+                  setValue(newValue);
                 }}
               />
             );
