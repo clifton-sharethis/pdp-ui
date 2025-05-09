@@ -1,9 +1,11 @@
 import Checkbox from "@/components/Checkbox";
+import { cn } from "@/lib/utils";
 
 export interface EnumCheckboxesEditorProps {
+  className?: string;
   value?: string[];
   options?: {
-    label: string;
+    label?: string;
     value: string;
   }[];
   onChange?: (value: string[]) => void;
@@ -19,17 +21,18 @@ export interface EnumCheckboxesEditorProps {
  * @returns {React.ReactElement} A div containing a list of checkboxes
  */
 const EnumCheckboxesEditor = ({
+  className,
   value,
   options,
   onChange,
 }: EnumCheckboxesEditorProps) => {
   return (
-    <div className="flex flex-col items-start gap-4 pb-8">
+    <div className={cn("flex flex-col items-start gap-4 pb-8", className)}>
       {options?.map((option) => {
         return (
           <Checkbox
             className="select-none"
-            label={option.label}
+            label={option?.label ?? option?.value}
             checked={value?.includes(option.value) ?? false}
             onChange={(e) =>
               onChange?.(
