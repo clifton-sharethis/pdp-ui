@@ -1,5 +1,5 @@
 import { Filter, ListFilterPlus } from "lucide-react";
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 import EditorCard, { EditorCardProps } from "@/components/EditorCard";
 import FiltersEditorPopover from "@/components/FiltersEditorPopover";
@@ -8,8 +8,8 @@ import filters from "@/mock-data/filters";
 
 interface FilterEditorCardProps
   extends Omit<EditorCardProps, "actions" | "children" | "label"> {
-  value: Record<string, string[]>;
-  onChange: (newValue: Record<string, string[]>) => void;
+  value?: Record<string, string[]>;
+  onChange?: (newValue?: Record<string, string[]>) => void;
 }
 
 /**
@@ -24,10 +24,16 @@ interface FilterEditorCardProps
  * @returns {React.ReactElement}
  */
 const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
-  value,
+  value: sourceValue,
   onChange,
   ...editorCardProps
 }) => {
+  const [value, setValue] = useState(sourceValue);
+
+  useEffect(() => {
+    setValue(sourceValue);
+  }, [sourceValue]);
+
   return (
     <EditorCard
       {...editorCardProps}
@@ -39,10 +45,10 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
           id: "add-filter",
           label: "Add Filter",
           icon: <ListFilterPlus size={16} />,
-          wrapper: (children) => (
+          wrapper: (button) => (
             <FiltersEditorPopover
               className="h-[400px]"
-              trigger={children}
+              trigger={button}
               value={value}
               onChange={onChange}
               schema={filters.map((filter) => ({
@@ -58,9 +64,9 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
         },
       ]}
     >
-      {Object.entries(value).length > 0 ? (
+      {Object.entries(value || {}).length > 0 ? (
         <div className="flex flex-row gap-2 flex-wrap">
-          {Object.entries(value).map(([filterKey, filterValue]) => {
+          {Object.entries(value || {}).map(([filterKey, filterValue]) => {
             const mockSchema = filters.find(
               (filter) => filter.category.key === filterKey
             );
@@ -79,7 +85,7 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
                 schema={schema}
                 value={filterValue}
                 onChange={(newFilterValue) =>
-                  onChange({
+                  onChange?.({
                     ...value,
                     [filterKey]: newFilterValue,
                   })

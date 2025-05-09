@@ -174,7 +174,7 @@ const AudienceDefinition = ({
 
   const selectFieldContainerAdjust = "-ml-2 !w-[calc(100%_+_1rem)] -mb-2";
 
-  const [filter, setFilter] = useState<Record<string, string[]>>({});
+  const [filter, setFilter] = useState<Record<string, string[]>>();
 
   return (
     <div
