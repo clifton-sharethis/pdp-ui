@@ -1,6 +1,7 @@
 import { ListFilter } from "lucide-react";
 import React from "react";
 
+import EnumEditorPopover from "@/components/EnumEditorPopover";
 import { Button } from "@/components/ShadcnButton";
 
 interface SingleFilterSchema {
@@ -23,14 +24,15 @@ interface SingleFilterSchema {
 export interface SingleFilterEditorProps {
   schema: SingleFilterSchema;
   value: string[];
-  onChange: (newValue: string[]) => void;
+  onChange: (newValue?: string[]) => void;
 }
 
 const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
   schema,
   value,
+  onChange,
 }) => {
-  return (
+  const button = (
     <Button className="bg-[#EFEFF3] text-[#6B6A8D] rounded-md text-xs hover:bg-[#EFEFF3] flex flex-row flex-wrap items-start justify-start gap-2 p-1.5 pr-2 h-auto">
       <ListFilter size={16} />
       <span className="font-semibold">{schema.label}:</span>
@@ -45,6 +47,14 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
           </span>
         ))}
     </Button>
+  );
+  return (
+    <EnumEditorPopover
+      trigger={button}
+      schema={schema}
+      value={value}
+      onChange={onChange}
+    ></EnumEditorPopover>
   );
 };
 
