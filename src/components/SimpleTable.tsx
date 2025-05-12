@@ -10,7 +10,6 @@ import { twMerge } from "tailwind-merge";
 
 import { cn } from "@/lib/utils";
 
-import { Button, ButtonProps } from "./ShadcnButton";
 import SimpleCollapsible from "./SimpleCollapsible";
 import SimpleTooltip from "./SimpleTooltip";
 import { Skeleton } from "./Skeleton";
@@ -22,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "./Table";
+import Button, { ButtonProps } from "./ui/ShadcnButton";
 
 export interface Column<T, K extends keyof T = keyof T> {
   key: string;
