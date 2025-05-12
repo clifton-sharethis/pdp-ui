@@ -170,6 +170,7 @@ export function Deliveries() {
       navigate(
         `/conversations/${audience.apa.conversationId}/audience-delivery`
       );
+      return;
     }
   };
 

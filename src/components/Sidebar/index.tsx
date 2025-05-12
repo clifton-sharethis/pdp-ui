@@ -45,7 +45,8 @@ import SidebarOrganization from "./SidebarOrganization";
 import IconButton from "../IconButton";
 import SidebarItem, { SidebarItemProps } from "./SidebarItem";
 import { ClickCard, ClickCardContent, ClickCardTrigger } from "../ClickCard";
-import { Button } from "../ShadcnButton";
+import Button from "../ui/ShadcnButton";
+
 const settingsConfig = [
   {
     title: "Account",

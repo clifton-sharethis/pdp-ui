@@ -28,7 +28,10 @@ export const ROWS_PER_PAGE = 10;
 export interface CrudQuery {
   endpoint: string;
   params: QueryParams;
-  options?: { keyPrefix?: string[] };
+  options?: {
+    keyPrefix?: string[];
+    enabled?: boolean;
+  };
 }
 
 const defaultCrudQueryParams: QueryParams = {
