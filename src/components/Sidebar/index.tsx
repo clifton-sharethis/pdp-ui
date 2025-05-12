@@ -45,7 +45,8 @@ import SidebarOrganization from "./SidebarOrganization";
 import IconButton from "../IconButton";
 import SidebarItem, { SidebarItemProps } from "./SidebarItem";
 import { ClickCard, ClickCardContent, ClickCardTrigger } from "../ClickCard";
-import { Button } from "../ShadcnButton";
+import Button from "../ui/ShadcnButton";
+
 const settingsConfig = [
   {
     title: "Account",
@@ -128,8 +129,10 @@ const Sidebar = ({ logoSrc = "" }) => {
 
   const confirm = useConfirmDialog();
   const featureFlags = useOrganizationFeatureFlags();
-  const { data: orgDataSources } = useOrgDataSourcesQuery(tokenData?.current_organization?._id);
-  
+  const { data: orgDataSources } = useOrgDataSourcesQuery(
+    tokenData?.current_organization?._id
+  );
+
   const windowSize = useWindowSize();
 
   useEffect(() => {
@@ -148,11 +151,11 @@ const Sidebar = ({ logoSrc = "" }) => {
   const handleCreateNewAudience = async () => {
     setIsCreateLoading(true);
 
-    let dataSource = null
+    let dataSource = null;
 
-    if ( tokenData?.current_organization?.default_data_source ) {
-      dataSource = tokenData?.current_organization?.default_data_source
-    }else {
+    if (tokenData?.current_organization?.default_data_source) {
+      dataSource = tokenData?.current_organization?.default_data_source;
+    } else {
       dataSource = orgDataSources?.[0];
     }
 
