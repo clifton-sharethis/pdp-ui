@@ -3,11 +3,12 @@ import React from "react";
 
 import IconButton from "@/components/IconButton";
 import { Input } from "@/components/Input";
-import { Button } from "@/components/ShadcnButton";
 import SimplePopover, { SimplePopoverProps } from "@/components/SimplePopover";
+import Button from "@/components/ui/ShadcnButton";
 import { cn } from "@/lib/utils";
 
-export interface PopoverMenuPanelProps extends SimplePopoverProps {
+export interface PopoverMenuPanelProps
+  extends Omit<SimplePopoverProps, "children"> {
   className?: string;
   renderAreaClassName?: string;
   options: PopoverMenuPanelOption[];

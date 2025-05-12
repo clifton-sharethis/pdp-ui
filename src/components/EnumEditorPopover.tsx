@@ -3,8 +3,8 @@ import React, { useEffect, useRef, useState } from "react";
 
 import EnumCheckboxesEditor from "@/components/EnumCheckboxesEditor";
 import { Input } from "@/components/Input";
-import { Button } from "@/components/ShadcnButton";
 import SimplePopover, { SimplePopoverProps } from "@/components/SimplePopover";
+import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,10 @@ interface EnumSchema {
 }
 
 interface EnumEditorPopoverProps
-  extends Omit<SimplePopoverProps, "value" | "onChange" | "options"> {
+  extends Omit<
+    SimplePopoverProps,
+    "value" | "onChange" | "options" | "children"
+  > {
   schema: EnumSchema;
   value?: string[];
   onChange?: (value?: string[]) => void;

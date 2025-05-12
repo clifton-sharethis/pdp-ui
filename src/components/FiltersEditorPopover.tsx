@@ -19,7 +19,10 @@ interface FilterSchemaItem {
 }
 
 interface FiltersEditorPopoverProps
-  extends Omit<PopoverMenuPanelProps, "value" | "onChange" | "options"> {
+  extends Omit<
+    PopoverMenuPanelProps,
+    "value" | "onChange" | "options" | "children"
+  > {
   schema: FilterSchemaItem[];
   value?: Record<string, string[]>;
   onChange?: (value?: Record<string, string[]>) => void;

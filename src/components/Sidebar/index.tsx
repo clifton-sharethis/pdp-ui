@@ -125,6 +125,13 @@ const Sidebar = ({ logoSrc = "" }) => {
     }
   };
 
+  const preventIfLocked = (e: React.MouseEvent) => {
+    if (autoExpandLocked) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
   const handleCreateNewAudience = async () => {
     setIsCreateLoading(true);
 
@@ -199,6 +206,8 @@ const Sidebar = ({ logoSrc = "" }) => {
     "grid grid-rows-[auto_1fr_auto] bg-white text-neutral-100 border-r overflow-hidden"
   );
 
+  console.log({ sidebarGroupOpen });
+
   return (
     <aside
       className={sidebarClassName}
@@ -235,7 +244,6 @@ const Sidebar = ({ logoSrc = "" }) => {
         {featureFlags.data_onboarding === true && (
           <CollapsibleSidebarItem
             label="My Data"
-            onClick={maybeClose}
             icon={<Database size={24} />}
             isOpen={isOpen}
             open={sidebarGroupOpen === "datasets"}
@@ -243,6 +251,7 @@ const Sidebar = ({ logoSrc = "" }) => {
               if (open) {
                 setSidebarGroupOpen("datasets");
               } else {
+                if (sidebarGroupOpen === "datasets") return;
                 setSidebarGroupOpen(null);
               }
             }}
@@ -299,13 +308,13 @@ const Sidebar = ({ logoSrc = "" }) => {
         <CollapsibleSidebarItem
           icon={<UserRoundSearch size={24} />}
           label="Audience Builder"
-          onClick={maybeClose}
           isOpen={isOpen}
           open={sidebarGroupOpen === "conversations"}
           onOpenChange={(open) => {
             if (open) {
               setSidebarGroupOpen("conversations");
             } else {
+              if (sidebarGroupOpen === "conversations") return;
               setSidebarGroupOpen(null);
             }
           }}
@@ -393,6 +402,7 @@ const Sidebar = ({ logoSrc = "" }) => {
           isOpen={isOpen}
           open={settingsOpen}
           onOpenChange={setSettingsOpen}
+          onClick={preventIfLocked}
         >
           <SidebarGroup>
             <SidebarGroupContent>
