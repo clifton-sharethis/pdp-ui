@@ -2,7 +2,7 @@ import { ListFilter } from "lucide-react";
 import React from "react";
 
 import EnumEditorPopover from "@/components/EnumEditorPopover";
-import { Button } from "@/components/ShadcnButton";
+import Button from "@/components/ui/ShadcnButton";
 
 interface SingleFilterSchema {
   key: string;
@@ -54,7 +54,7 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
       schema={schema}
       value={value}
       onChange={onChange}
-    ></EnumEditorPopover>
+    />
   );
 };
 
