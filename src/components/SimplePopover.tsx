@@ -24,7 +24,14 @@ const SimplePopover: React.FC<SimplePopoverProps> = ({
   const { setAutoExpandLocked } = useSidebarStore();
 
   useEffect(() => {
-    setAutoExpandLocked(open === true);
+    const value = open === true;
+    if (!value) {
+      setTimeout(() => {
+        setAutoExpandLocked(value);
+      }, 100); // gives time to click event to not use the new value
+    } else {
+      setAutoExpandLocked(true);
+    }
   }, [open, setAutoExpandLocked]);
 
   return (

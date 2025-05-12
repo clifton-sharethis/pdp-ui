@@ -2,7 +2,7 @@ import React from "react";
 
 import Card, { CardProps } from "@/components/Card";
 import InfoTooltip from "@/components/InfoTooltip";
-import { Button } from "@/components/ShadcnButton";
+import Button from "@/components/ui/ShadcnButton";
 
 export interface EditorCardProps extends CardProps {
   children: React.ReactNode;
