@@ -11,7 +11,7 @@ import {
   UserRoundSearch,
   Plus,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 
@@ -67,10 +67,19 @@ const Sidebar = ({ logoSrc = "" }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const mouseInside = useRef(false);
+
   const { currentOrganization } = useUserStore();
   const { data: tokenData, logout } = useAuth();
-  const { mode, isOpen, openSidebar, closeSidebar, isMobile, setIsMobile } =
-    useSidebarStore();
+  const {
+    mode,
+    isOpen,
+    openSidebar,
+    closeSidebar,
+    isMobile,
+    setIsMobile,
+    autoExpandLocked,
+  } = useSidebarStore();
 
   const { data: recentConversations, isLoading: isRecentLoading } =
     useRecentConversations();
@@ -138,16 +147,32 @@ const Sidebar = ({ logoSrc = "" }) => {
   };
 
   const handleMouseEnter = () => {
-    if (isDynamic && !isMobile) {
+    mouseInside.current = true;
+
+    if (isDynamic && !isMobile && !autoExpandLocked) {
       openSidebar();
     }
   };
 
   const handleMouseLeave = () => {
+    mouseInside.current = false;
+
     if (isDynamic && !isMobile) {
       closeSidebar();
     }
   };
+
+  useEffect(() => {
+    if (
+      isDynamic &&
+      !isMobile &&
+      mouseInside.current === true &&
+      !autoExpandLocked
+    ) {
+      openSidebar();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoExpandLocked]);
 
   const sidebarClasses = {
     mobile: {
@@ -398,6 +423,7 @@ const Sidebar = ({ logoSrc = "" }) => {
           label="Logout"
         />
       </div>
+
       <NewDatasetModal
         open={newDatasetModalOpen}
         onOpenChange={setNewDatasetModalOpen}
