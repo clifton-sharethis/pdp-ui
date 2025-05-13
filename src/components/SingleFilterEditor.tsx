@@ -35,7 +35,7 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
   onChange,
 }) => {
   const button = (
-    <Button className="bg-[#EFEFF3] text-[#6B6A8D] rounded-md text-xs hover:bg-[#EFEFF3] flex flex-row flex-wrap items-start justify-start gap-2 p-1.5 pr-2 h-auto">
+    <Button className="bg-[#EFEFF3] text-[#6B6A8D] rounded-md text-xs hover:bg-[#EFEFF3] flex flex-row flex-wrap items-start justify-start gap-2 p-1.5 pr-2 h-auto whitespace-normal text-left">
       <ListFilter size={16} />
       <span className="font-semibold">{schema.label}:</span>
 
