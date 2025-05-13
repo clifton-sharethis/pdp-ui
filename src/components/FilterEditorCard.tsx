@@ -4,7 +4,7 @@ import React from "react";
 import EditorCard, { EditorCardProps } from "@/components/EditorCard";
 import FiltersEditorPopover from "@/components/FiltersEditorPopover";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
-import filters from "@/mock-data/filters";
+import { filtersSchema } from "@/models/Audience/constants";
 
 interface FilterEditorCardProps
   extends Omit<EditorCardProps, "actions" | "children" | "label"> {
@@ -27,74 +27,66 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
   value,
   onChange,
   ...editorCardProps
-}) => (
-  <EditorCard
-    {...editorCardProps}
-    label="Filters"
-    icon={<Filter size={16} />}
-    tooltip="Add filters to your audience"
-    actions={[
-      {
-        id: "add-filter",
-        label: "Add Filter",
-        icon: <ListFilterPlus size={16} />,
-        wrapper: (button) => (
-          <FiltersEditorPopover
-            className="h-[400px]"
-            trigger={button}
-            value={value}
-            onChange={onChange}
-            schema={filters.map((filter) => ({
-              key: filter.category.key,
-              label: filter.category.label,
-              values: filter.values.map((value) => ({
-                value: typeof value === "string" ? value : value.name,
-                label: typeof value === "string" ? value : value.label,
-              })),
-            }))}
-          />
-        ),
-      },
-    ]}
-  >
-    {Object.entries(value || {}).length > 0 ? (
-      <div className="flex flex-row gap-2 flex-wrap">
-        {Object.entries(value || {}).map(([filterKey, filterValue]) => {
-          const mockSchema = filters.find(
-            (filter) => filter.category.key === filterKey
-          );
-          const schema = {
-            key: filterKey,
-            label: mockSchema?.category.label,
-            options: mockSchema?.values.map((value) => ({
-              value: typeof value === "string" ? value : value.name,
-              label: typeof value === "string" ? value : value.label,
-            })),
-          };
-
-          return (
-            <SingleFilterEditor
-              key={filterKey}
-              schema={schema}
-              value={filterValue}
-              onChange={(newFilterValue) => {
-                const newValue = {
-                  ...value,
-                  [filterKey]: newFilterValue!,
-                };
-                if (!newFilterValue?.length) {
-                  delete newValue?.[filterKey];
-                }
-                onChange?.(newValue);
-              }}
+}) => {
+  return (
+    <EditorCard
+      {...editorCardProps}
+      label="Filters"
+      icon={<Filter size={16} />}
+      tooltip="Add filters to your audience"
+      actions={[
+        {
+          id: "add-filter",
+          label: "Add Filter",
+          icon: <ListFilterPlus size={16} />,
+          wrapper: (button) => (
+            <FiltersEditorPopover
+              className="h-[400px]"
+              trigger={button}
+              value={value}
+              onChange={onChange}
+              schema={filtersSchema}
             />
-          );
-        })}
-      </div>
-    ) : (
-      <p className="text-sm text-gray-500">No Filters</p>
-    )}
-  </EditorCard>
-);
+          ),
+        },
+      ]}
+    >
+      {Object.entries(value || {}).length > 0 ? (
+        <div className="flex flex-row gap-2 flex-wrap">
+          {Object.entries(value || {}).map(([filterKey, filterValue]) => {
+            const mockSchema = filtersSchema.find(
+              (filter) => filter.key === filterKey
+            );
+            const schema = {
+              key: filterKey,
+              label: mockSchema?.label,
+              options: mockSchema?.values,
+            };
+
+            return (
+              <SingleFilterEditor
+                key={filterKey}
+                schema={schema}
+                value={filterValue}
+                onChange={(newFilterValue) => {
+                  const newValue = {
+                    ...value,
+                    [filterKey]: newFilterValue!,
+                  };
+                  if (!newFilterValue?.length) {
+                    delete newValue?.[filterKey];
+                  }
+                  onChange?.(newValue);
+                }}
+              />
+            );
+          })}
+        </div>
+      ) : (
+        <p className="text-sm text-gray-500">No Filters</p>
+      )}
+    </EditorCard>
+  );
+};
 
 export default FilterEditorCard;
