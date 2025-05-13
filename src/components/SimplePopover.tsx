@@ -36,7 +36,7 @@ const SimplePopover: React.FC<SimplePopoverProps> = ({
 
   return (
     <Popover open={open} {...props}>
-      <PopoverTrigger>{trigger}</PopoverTrigger>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent className={className}>{children}</PopoverContent>
     </Popover>
   );
