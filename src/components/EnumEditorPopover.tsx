@@ -113,7 +113,7 @@ const EnumEditorPopover: React.FC<EnumEditorPopoverProps> = ({
         }
       }}
     >
-      <div className={cn("flex flex-col gap-0 h-full")}>
+      <div className={cn("flex flex-col gap-0 h-full w-full")}>
         <Input
           className="border-none rounded-none px-4 py-6"
           placeholder="Search..."
@@ -121,14 +121,14 @@ const EnumEditorPopover: React.FC<EnumEditorPopoverProps> = ({
           onChange={(e) => setSearch(e.target.value)}
         />
         <EnumCheckboxesEditor
-          className="p-4 h-48 w-72 overflow-y-auto border-t border-neutral-500"
+          className="p-4 h-48 min-w-72 overflow-y-auto border-t border-neutral-500 w-full"
           value={value}
           options={schema?.options?.filter((f) =>
             f?.label?.toLowerCase().includes(search?.toLowerCase() ?? "")
           )}
           onChange={setValue}
         />
-        <div className="flex items-center justify-end gap-2 bg-white border-t border-neutral-500 p-2">
+        <div className="flex items-center justify-end gap-2 bg-white border-t border-neutral-500 p-2 ">
           <Button
             variant="destructive"
             className="border-none"

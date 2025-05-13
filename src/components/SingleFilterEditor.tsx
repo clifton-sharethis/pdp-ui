@@ -22,12 +22,14 @@ interface SingleFilterSchema {
  * @param onChange - Callback function triggered when filter values change.
  */
 export interface SingleFilterEditorProps {
+  popoverClassName?: string;
   schema: SingleFilterSchema;
   value: string[];
   onChange: (newValue?: string[]) => void;
 }
 
 const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
+  popoverClassName,
   schema,
   value,
   onChange,
@@ -50,6 +52,7 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
   );
   return (
     <EnumEditorPopover
+      className={popoverClassName}
       trigger={button}
       schema={schema}
       value={value}
