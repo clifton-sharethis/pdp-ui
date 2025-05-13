@@ -539,7 +539,7 @@ const SidebarGroupItem = ({
       variant="subitem"
       onClick={props.onClick}
       className={twMerge(
-        "text-sm rounded-md font-normal min-h-0 truncate",
+        "text-sm rounded-md font-normal min-h-0 truncate pr-8",
         className
       )}
       href={href}
