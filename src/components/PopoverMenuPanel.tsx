@@ -14,7 +14,9 @@ export interface PopoverMenuPanelProps
   options: PopoverMenuPanelOption[];
   value?: string;
   search?: string;
+  searchPlaceholder?: string;
   submitDisabled?: boolean;
+  searchAppendRender?: React.ReactNode;
   onSearchChange?: (search: string) => void;
   onChange?: (value: string) => void;
   onClear?: (value: string) => void;
@@ -45,19 +47,24 @@ interface PopoverMenuPanelOption {
  * @param {PopoverMenuPanelOption[]} props.options - List of selectable options
  * @param {string} [props.value] - Currently selected option value
  * @param {string} [props.search] - Current search input value
+ * @param {string} [props.searchPlaceholder] - Placeholder text for the search input
+ * @param {boolean} [props.submitDisabled] - Whether the submit button is disabled
+ * @param {React.ReactNode} [props.searchAppendRender] - Additional content to render after search input
  * @param {(search: string) => void} [props.onSearchChange] - Callback for search input changes
  * @param {(value: string) => void} [props.onChange] - Callback when an option is selected
+ * @param {(value: string) => void} [props.onClear] - Callback when an option is cleared
  * @param {() => void} [props.onSubmit] - Optional submit handler
  * @param {() => void} [props.onCancel] - Optional cancel handler
  * @returns {React.ReactElement} A popover menu panel component
- */
-const PopoverMenuPanel: React.FC<PopoverMenuPanelProps> = ({
+ */ const PopoverMenuPanel: React.FC<PopoverMenuPanelProps> = ({
   className,
   renderAreaClassName,
   options,
   value,
   search,
+  searchPlaceholder = "Search...",
   submitDisabled,
+  searchAppendRender,
   onSearchChange,
   onChange,
   onClear,
@@ -73,12 +80,15 @@ const PopoverMenuPanel: React.FC<PopoverMenuPanelProps> = ({
       {...popoverProps}
     >
       <div className={cn("flex flex-col gap-0 h-full ", className)}>
-        <Input
-          className="border-none rounded-none px-4 py-6"
-          placeholder="Search..."
-          value={search}
-          onChange={(e) => onSearchChange?.(e.target.value)}
-        />
+        <div className="flex flex-row gap-0">
+          <Input
+            className="border-none rounded-none px-4 py-6 w-full"
+            placeholder={searchPlaceholder}
+            value={search}
+            onChange={(e) => onSearchChange?.(e.target.value)}
+          />
+          {searchAppendRender}
+        </div>
         <div
           className={
             "flex flex-row gap-2 flex-1 min-h-0 border-t border-neutral-500"

@@ -2,6 +2,7 @@ import isEqual from "lodash.isequal";
 import React, { useEffect, useRef, useState } from "react";
 
 import EnumCheckboxesEditor from "@/components/EnumCheckboxesEditor";
+import { Input } from "@/components/Input";
 import PopoverMenuPanel, {
   PopoverMenuPanelProps,
 } from "@/components/PopoverMenuPanel";
@@ -45,6 +46,7 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
 }) => {
   const [selectedFilterType, setSelectedFilterType] = useState<string>();
   const [filterTypeSearch, setFilterTypeSearch] = useState<string>("");
+  const [filterValueSearch, setFilterValueSearch] = useState<string>("");
   const [value, setValue] = useState(initialValue);
 
   const confirm = useConfirmDialog();
@@ -104,8 +106,17 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
           setOpen(open);
         }
       }}
+      searchPlaceholder="Filter type..."
       search={filterTypeSearch}
       onSearchChange={setFilterTypeSearch}
+      searchAppendRender={
+        <Input
+          className="border-r-0 border-t-0 border-b-0 border-neutral-500 focus:border-neutral-500 focus:shadow-none outline-none rounded-none px-4 py-6 w-full -ml-2"
+          placeholder="Filter value..."
+          value={filterValueSearch}
+          onChange={(e) => setFilterValueSearch(e.target.value)}
+        />
+      }
       value={selectedFilterType}
       submitDisabled={isEqual(value, initialValue)}
       onChange={setSelectedFilterType}
@@ -147,7 +158,11 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
             return (
               <EnumCheckboxesEditor
                 value={enumValue}
-                options={options}
+                options={options?.filter((option) =>
+                  option.label
+                    .toLowerCase()
+                    .includes(filterValueSearch?.toLowerCase() ?? "")
+                )}
                 onChange={(newEnumValue) => {
                   const newValue = { ...value };
                   if (newEnumValue?.length) {
