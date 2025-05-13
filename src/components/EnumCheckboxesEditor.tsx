@@ -1,3 +1,4 @@
+import CenteredInfoMessage from "@/components/CenteredInforMessage";
 import Checkbox from "@/components/Checkbox";
 import { cn } from "@/lib/utils";
 
@@ -27,23 +28,29 @@ const EnumCheckboxesEditor = ({
   onChange,
 }: EnumCheckboxesEditorProps) => {
   return (
-    <div className={cn("flex flex-col items-start gap-4 pb-8", className)}>
-      {options?.map((option) => {
-        return (
-          <Checkbox
-            className="select-none"
-            label={option?.label ?? option?.value}
-            checked={value?.includes(option.value) ?? false}
-            onChange={(e) =>
-              onChange?.(
-                e.target.checked
-                  ? [...(value ?? []), option.value]
-                  : (value ?? []).filter((v) => v !== option.value)
-              )
-            }
-          />
-        );
-      })}
+    <div className={cn("w-full h-full", className)}>
+      {options?.length ? (
+        <div className="flex flex-col items-start gap-4 pb-8">
+          {options.map((option) => {
+            return (
+              <Checkbox
+                className="select-none"
+                label={option?.label ?? option?.value}
+                checked={value?.includes(option.value) ?? false}
+                onChange={(e) =>
+                  onChange?.(
+                    e.target.checked
+                      ? [...(value ?? []), option.value]
+                      : (value ?? []).filter((v) => v !== option.value)
+                  )
+                }
+              />
+            );
+          })}
+        </div>
+      ) : (
+        <CenteredInfoMessage>No options found</CenteredInfoMessage>
+      )}
     </div>
   );
 };
