@@ -177,10 +177,24 @@ const AudienceDefinition = ({
   const [filter, setFilter] = useState<Record<string, string[]>>();
 
   useEffect(() => {
-    if (conversation.audience.countries) {
+    if (conversation.audience.countries?.length) {
       setFilter({ countries: conversation.audience.countries });
+    } else {
+      const newValue = { ...filter };
+      delete newValue.countries;
+      setFilter(newValue);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation.audience]);
+
+  function handleFilterChange(newFilter?: Record<string, string[]>) {
+    setFilter(newFilter);
+    if (newFilter?.countries) {
+      handleEdit("countries", newFilter.countries);
+    } else {
+      handleEdit("countries", []);
+    }
+  }
 
   return (
     <div
@@ -305,7 +319,7 @@ const AudienceDefinition = ({
             </div>
           </FieldCard>
 
-          <FilterEditorCard value={filter} onChange={setFilter} />
+          <FilterEditorCard value={filter} onChange={handleFilterChange} />
 
           <FieldCard label="Countries (legacy)">
             <SelectMultiFreeform
