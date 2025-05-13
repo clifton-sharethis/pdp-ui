@@ -20,11 +20,7 @@ import Toggle from "@/components/Toggle";
 import { useAuth } from "@/contexts/Auth";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
-import {
-  countryIsoA2ToName,
-  formatHumanReadableNumber,
-} from "@/lib/valueFormatters";
-import { countries } from "@/models/Audience/constants";
+import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Conversation } from "@/models/Conversation";
 import { getConversationQueryKey } from "@/queries/conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
@@ -320,22 +316,6 @@ const AudienceDefinition = ({
           </FieldCard>
 
           <FilterEditorCard value={filter} onChange={handleFilterChange} />
-
-          <FieldCard label="Countries (legacy)">
-            <SelectMultiFreeform
-              className={selectFieldContainerAdjust}
-              options={countries.map((country) => ({
-                label: country,
-                value: country,
-                type: "select-option" as const,
-              }))}
-              value={conversation.audience.countries}
-              chipsTransformer={(value) => countryIsoA2ToName(`${value}`)}
-              allValue="Global"
-              // @ts-expect-error TODO: Fix Value type and select field
-              onValueChange={(val) => handleEdit("countries", val)}
-            />
-          </FieldCard>
         </div>
       </div>
     </div>
