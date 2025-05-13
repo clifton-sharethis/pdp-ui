@@ -30,13 +30,15 @@ const EditorCard: React.FC<EditorCardProps> = ({
 }) => {
   return (
     <Card {...props}>
-      <label className="w-full">
+      <div className="flex flex-col gap-1 w-full">
         <div className="flex justify-between items-start gap-4 mb-2">
-          <span className="flex items-center gap-1 text-p font-medium ">
-            {icon && <span className="flex items-center">{icon}</span>}
-            {label}
-            {tooltip && <InfoTooltip tooltip={tooltip} />}
-          </span>
+          <label>
+            <span className="flex items-center gap-1 text-p font-medium ">
+              {icon && <span className="flex items-center">{icon}</span>}
+              {label}
+              {tooltip && <InfoTooltip tooltip={tooltip} />}
+            </span>
+          </label>
           {actions && (
             <div className="flex items-center gap-2">
               {actions.map((action) => {
@@ -60,7 +62,7 @@ const EditorCard: React.FC<EditorCardProps> = ({
           )}
         </div>
         {children}
-      </label>
+      </div>
     </Card>
   );
 };
