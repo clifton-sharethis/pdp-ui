@@ -176,6 +176,12 @@ const AudienceDefinition = ({
 
   const [filter, setFilter] = useState<Record<string, string[]>>();
 
+  useEffect(() => {
+    if (conversation.audience.countries) {
+      setFilter({ countries: conversation.audience.countries });
+    }
+  }, [conversation.audience]);
+
   return (
     <div
       data-cy="audience-definition"
