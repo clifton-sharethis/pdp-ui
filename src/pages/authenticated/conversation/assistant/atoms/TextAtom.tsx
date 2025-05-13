@@ -71,7 +71,7 @@ const TextAtom = ({
           </svg>
 
           <p className="text-p leading-5">{content}</p>
-          {feedbackDisabled && (
+          {feedbackDisabled === false && (
             <MessageActions
               className="bg-neutral-600 border border-neutral-400 rounded-lg absolute top-0 left-full translate-x-2 max-md:flex-col"
               feedback={feedback}

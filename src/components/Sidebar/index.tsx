@@ -35,6 +35,7 @@ import { SidebarGroup, SidebarGroupContent } from "./SidebarGroup";
 import SidebarOrganization from "./SidebarOrganization";
 import IconButton from "../IconButton";
 import SidebarItem, { SidebarItemProps } from "./SidebarItem";
+
 const settingsConfig = [
   {
     title: "Account",
