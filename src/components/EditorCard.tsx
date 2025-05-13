@@ -3,6 +3,7 @@ import React from "react";
 import Card, { CardProps } from "@/components/Card";
 import InfoTooltip from "@/components/InfoTooltip";
 import Button from "@/components/ui/ShadcnButton";
+import { cn } from "@/lib/utils";
 
 export interface EditorCardProps extends CardProps {
   children: React.ReactNode;
@@ -40,7 +41,11 @@ const EditorCard: React.FC<EditorCardProps> = ({
             <div className="flex items-center gap-2">
               {actions.map((action) => {
                 const buttonRender = (
-                  <Button key={action.id} className="gap-1.5" size="sm">
+                  <Button
+                    key={action.id}
+                    className={cn("gap-1.5", { "pr-3": action.icon })}
+                    size="sm"
+                  >
                     {action.icon}
                     {action.label}
                   </Button>
