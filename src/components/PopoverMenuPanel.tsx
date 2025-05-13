@@ -86,17 +86,23 @@ const PopoverMenuPanel: React.FC<PopoverMenuPanelProps> = ({
         >
           <div className="w-72 h-full overflow-auto space-y-1 border-r border-neutral-500 px-1 py-2">
             {options.length ? (
-              options.map((option, index) => (
-                <PopoverMenuItem
-                  key={index}
-                  label={option.label}
-                  selected={option.value === value}
-                  count={option.count}
-                  disabled={option.disabled}
-                  onSelect={() => onChange?.(option.value || "")}
-                  onClear={() => onClear?.(option.value || "")}
-                />
-              ))
+              options
+                .filter((option) =>
+                  option.label
+                    .toLowerCase()
+                    .includes(search?.toLowerCase() ?? "")
+                )
+                .map((option, index) => (
+                  <PopoverMenuItem
+                    key={index}
+                    label={option.label}
+                    selected={option.value === value}
+                    count={option.count}
+                    disabled={option.disabled}
+                    onSelect={() => onChange?.(option.value || "")}
+                    onClear={() => onClear?.(option.value || "")}
+                  />
+                ))
             ) : (
               <div className="flex flex-col items-center justify-center gap-2 text-gray-500 h-full ">
                 <Info size={30} />
