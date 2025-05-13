@@ -7,7 +7,7 @@ import {
   SlidersHorizontal,
   Users,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
 import Card from "@/components/Card";
@@ -170,26 +170,17 @@ const AudienceDefinition = ({
 
   const selectFieldContainerAdjust = "-ml-2 !w-[calc(100%_+_1rem)] -mb-2";
 
-  const [filter, setFilter] = useState<Record<string, string[]>>();
-
-  useEffect(() => {
-    if (conversation.audience.countries?.length) {
-      setFilter({ countries: conversation.audience.countries });
-    } else {
-      const newValue = { ...filter };
-      delete newValue.countries;
-      setFilter(newValue);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversation.audience]);
-
   function handleFilterChange(newFilter?: Record<string, string[]>) {
-    setFilter(newFilter);
+    const newConversation = {
+      ...conversation,
+      audience: { ...conversation.audience, filters: newFilter },
+    };
     if (newFilter?.countries) {
-      handleEdit("countries", newFilter.countries);
+      newConversation.audience.countries = newFilter.countries;
     } else {
-      handleEdit("countries", []);
+      newConversation.audience.countries = [];
     }
+    mutate(newConversation);
   }
 
   return (
@@ -315,7 +306,10 @@ const AudienceDefinition = ({
             </div>
           </FieldCard>
 
-          <FilterEditorCard value={filter} onChange={handleFilterChange} />
+          <FilterEditorCard
+            value={conversation.audience.filters}
+            onChange={handleFilterChange}
+          />
         </div>
       </div>
     </div>
