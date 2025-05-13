@@ -28,26 +28,37 @@ export interface SingleFilterEditorProps {
   onChange: (newValue?: string[]) => void;
 }
 
+const OPTIONS_LIMIT = 10;
+
 const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
   popoverClassName,
   schema,
   value,
   onChange,
 }) => {
+  const labelOptions =
+    schema.options?.filter((option) => value.includes(option.value)) || [];
+
   const button = (
     <Button className="bg-[#EFEFF3] text-[#6B6A8D] rounded-md text-xs hover:bg-[#EFEFF3] flex flex-row flex-wrap items-start justify-start gap-2 p-1.5 pr-2 h-auto whitespace-normal text-left">
       <ListFilter size={16} />
       <span className="font-semibold">{schema.label}:</span>
 
       {/* values should follow schema order */}
-      {schema.options
-        ?.filter((option) => value.includes(option.value))
+      {labelOptions
+        .filter((_option, index) => index <= OPTIONS_LIMIT)
         .map((option, i) => (
           <span key={i}>
             {option.label}
-            {i < value.length - 1 ? ", " : ""}
+            {i < labelOptions.length - 1 ? ", " : ""}
           </span>
         ))}
+
+      {labelOptions.length > OPTIONS_LIMIT && (
+        <span className="text-gray-500 font-semibold">
+          +{labelOptions.length - OPTIONS_LIMIT} more...
+        </span>
+      )}
     </Button>
   );
   return (
