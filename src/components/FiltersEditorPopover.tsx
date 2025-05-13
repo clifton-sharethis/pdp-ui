@@ -57,6 +57,23 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
     setValue(initialValue);
   }, [initialValue]);
 
+  useEffect(
+    function clearFilterSearchOnClose() {
+      if (!open) {
+        setFilterTypeSearch("");
+        setFilterValueSearch("");
+      }
+    },
+    [open]
+  );
+
+  useEffect(
+    function clearFilterValueSearchOnTypeChange() {
+      setFilterValueSearch("");
+    },
+    [selectedFilterType]
+  );
+
   const handleCancel = () => {
     if (!isEqual(value, initialValue)) {
       pendingConfirmation.current = true;
@@ -154,15 +171,16 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
               });
 
             const enumValue = value?.[filterKey!];
+            const enumOptions = options?.filter((option) =>
+              option.label
+                .toLowerCase()
+                .includes(filterValueSearch?.toLowerCase() ?? "")
+            );
 
             return (
               <EnumCheckboxesEditor
                 value={enumValue}
-                options={options?.filter((option) =>
-                  option.label
-                    .toLowerCase()
-                    .includes(filterValueSearch?.toLowerCase() ?? "")
-                )}
+                options={enumOptions}
                 onChange={(newEnumValue) => {
                   const newValue = { ...value };
                   if (newEnumValue?.length) {
