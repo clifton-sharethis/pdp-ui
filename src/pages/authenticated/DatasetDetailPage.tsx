@@ -1,6 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Copy, File, FileDigit, FileJson, Pen, User } from "lucide-react";
+import {
+  Copy,
+  File,
+  FileDigit,
+  FileJson,
+  Pen,
+  Trash,
+  User,
+} from "lucide-react";
 import prettyBytes from "pretty-bytes";
 import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -10,12 +18,14 @@ import { Badge, BadgeProps } from "@/components/Badge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
 import { Button } from "@/components/ShadcnButton";
+import SimpleDialog from "@/components/SimpleDialog";
 import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StorageUsageBadge from "@/components/StorageUsageBadge";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
 import UploadBox from "@/components/UploadBox";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import {
   calcDatasetHistoryItemSize,
   calcDatasetSize,
@@ -23,11 +33,15 @@ import {
 import { API } from "@/lib/services/api";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Dataset } from "@/models/Dataset";
+import { ROLE_ADMIN } from "@/models/Organization";
 import {
   getDatasetQueryKey,
   getDatasetsListQueryKey,
+  getDatasetsQueryKey,
+  getDatasetsSearchQueryKey,
   useDatasetQuery,
 } from "@/queries/dataset";
+import { useUserStore } from "@/stores/use-user-store";
 
 import {
   TabItem,
@@ -170,8 +184,14 @@ const DatasetDetailPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
   const [datasetColumns, setDatasetColumns] = useState<Dataset["columns"]>([]);
   const [form, setForm] = useState<Dataset>(emptyDataset);
+  const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
+    useState(false);
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
+  const { currentOrganization } = useUserStore();
+  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
+
+  const confirm = useConfirmDialog();
 
   useEffect(() => {
     setDatasetId(params.id as string);
@@ -236,6 +256,49 @@ const DatasetDetailPage: React.FC = () => {
       }
     },
   });
+
+  const deleteDatasetMutation = useMutation({
+    mutationFn: (datasetId: string) => API.deleteDataset(datasetId),
+    onError: () => {
+      toast.error("Failed to delete dataset, please try again.");
+    },
+    onSuccess: () => {
+      toast.success("Dataset deleted successfully");
+      queryClient.invalidateQueries({
+        queryKey: getDatasetsQueryKey(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: getDatasetsSearchQueryKey(),
+      });
+      navigate("/datasets");
+    },
+  });
+
+  const handleDataSetActions = async () => {
+    try {
+      if (!dataset) return;
+      const dataSetDeletionRequest = await API.datasetDeletionRequest(
+        dataset._id
+      );
+
+      if (!dataSetDeletionRequest.deletable) {
+        setDeletionRequestModalOpen(true);
+      } else {
+        confirm({
+          title: "Delete Dataset",
+          description: `You are about to delete the dataset "${dataset.name}".
+    This action is irreversible and will permanently remove the dataset from your account.
+    Are you sure you want to proceed?`,
+          onConfirm: async () => {
+            await deleteDatasetMutation.mutateAsync(dataset._id);
+          },
+        });
+      }
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (e) {
+      toast.error("Failed to delete dataset, please try again.");
+    }
+  };
 
   const uploadDatasetFile = useMutation({
     mutationFn: (file: File) => API.uploadDatasetFile(datasetId, file),
@@ -338,13 +401,12 @@ const DatasetDetailPage: React.FC = () => {
     },
   ];
 
-  return (
-    <DatasetsLayout>
-      {isLoading && <h2 className="text-h4">Loading...</h2>}
-      {!isLoading && !dataset && <h2 className="text-h4">Dataset not found</h2>}
-      {!isLoading && dataset && (
+  const header = () => {
+    return (
+      !isLoading &&
+      dataset && (
         <>
-          <div className="flex flex-row items-center justify-start gap-4 w-full mb-4">
+          <div className="flex flex-row items-center justify-start gap-4 w-full">
             <h2 className="text-h4">{`My Data > ${dataset.name}`}</h2>
             <div className="flex flex-row items-center gap-2">
               <Badge
@@ -355,7 +417,31 @@ const DatasetDetailPage: React.FC = () => {
               </Badge>
               <StorageUsageBadge usedBytes={calcDatasetSize(dataset)} />
             </div>
+            {isAdmin && (
+              <div className="flex ml-auto">
+                <Button
+                  variant="outline"
+                  className="self-end py-2 bg-error gap-2 text-white hover:bg-error-50"
+                  onClick={handleDataSetActions}
+                  disabled={false}
+                >
+                  <Trash size={20} className="flex-0" />
+                  Delete
+                </Button>
+              </div>
+            )}
           </div>
+        </>
+      )
+    );
+  };
+
+  return (
+    <DatasetsLayout header={header()}>
+      {isLoading && <h2 className="text-h4">Loading...</h2>}
+      {!isLoading && !dataset && <h2 className="text-h4">Dataset not found</h2>}
+      {!isLoading && dataset && (
+        <>
           <SimpleTabs<TabItem>
             options={getDatasetTabSettings(TABS, dataset)}
             active={activeTab}
@@ -557,6 +643,12 @@ const DatasetDetailPage: React.FC = () => {
                 onRowDetailsOpenChange={setHistoryDetailOpen}
               />
             )}
+            <SimpleDialog
+              open={deletionRequestModalOpen}
+              onClose={() => setDeletionRequestModalOpen(false)}
+              title="Delete Dataset"
+              description="Dataset is currently in use. Please remove associated conversations and deliveries before deletion."
+            />
           </div>
         </>
       )}
