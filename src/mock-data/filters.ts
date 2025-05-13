@@ -27,13 +27,12 @@ const filters: Filter[] = [
       key: "ages",
     },
     values: [
-      { label: "18 - 24", name: "18_24" },
-      { label: "25 - 34", name: "25_34" },
-      { label: "35 - 44", name: "35_44" },
-      { label: "45 - 54", name: "45_54" },
-      { label: "55 - 64", name: "55_64" },
-      { label: "> 65", name: "gt_65" },
-      { label: "Unknown", name: "unknown" },
+      { label: "18 to 24", name: "18_24" },
+      { label: "25 to 34", name: "25_34" },
+      { label: "35 to 44", name: "35_44" },
+      { label: "45 to 54", name: "45_54" },
+      { label: "55 to 64", name: "55_64" },
+      { label: "Greater than 64", name: "gt_65" },
     ],
   },
   {
@@ -44,7 +43,6 @@ const filters: Filter[] = [
     values: [
       { label: "Male", name: "male" },
       { label: "Female", name: "female" },
-      { label: "Unknown", name: "unknown" },
     ],
   },
   {
@@ -53,26 +51,25 @@ const filters: Filter[] = [
       key: "incomes",
     },
     values: [
-      { label: "< 30K", name: "lt_30k" },
-      { label: "30K - 50K", name: "30k_50k" },
-      { label: "50K - 74K", name: "50k_74k" },
-      { label: "75K - 99K", name: "75k_99k" },
-      { label: "100K - 150K", name: "100k_150k" },
-      { label: "> 150K", name: "gt_150k" },
-      { label: "Unknown", name: "unknown" },
+      { label: "Less than $30k", name: "lt_30k" },
+      { label: "$30k to $50k", name: "30k_50k" },
+      { label: "$50k to $74k", name: "50k_74k" },
+      { label: "$75k to $99k", name: "75k_99k" },
+      { label: "$100k to $150k", name: "100k_150k" },
+      { label: "Greater than $150k", name: "gt_150k" },
     ],
   },
   {
     category: {
       label: "Dwelling Type",
-      key: "liDwellingType",
+      key: "li_dwelling_type",
     },
     values: ["Single Family", "Multi Family Dwelling/Apartment"],
   },
   {
     category: {
       label: "Education",
-      key: "liEducation",
+      key: "li_education",
     },
     values: [
       "Doctorate/PhD or Above",
@@ -87,21 +84,21 @@ const filters: Filter[] = [
   {
     category: {
       label: "Home Owner",
-      key: "liHomeOwner",
+      key: "li_home_owner",
     },
     values: ["Home Owner", "Probable Home Owner", "Renter"],
   },
   {
     category: {
       label: "Marital Status",
-      key: "liMaritalStatus",
+      key: "li_marital_status",
     },
     values: ["Married", "Single"],
   },
   {
     category: {
       label: "Net Worth",
-      key: "liNetWorthHh",
+      key: "li_net_worth_hh",
     },
     values: [
       "Greater than $499,999",
@@ -118,7 +115,7 @@ const filters: Filter[] = [
   {
     category: {
       label: "Occupation Category",
-      key: "liOccupationCategory",
+      key: "li_occupation_category",
     },
     values: [
       "Professional",
@@ -131,31 +128,31 @@ const filters: Filter[] = [
       "Other",
     ],
   },
-  // {
-  //   category: {
-  //     label: "Income",
-  //     key: "liIncomeHh",
-  //   },
-  //   values: [
-  //     "$250K +",
-  //     "$200,000-$249,999",
-  //     "$175,000-$199,999",
-  //     "$150,000-$174,999",
-  //     "$100,000-$149,999",
-  //     "$75,000-$99,999",
-  //     "$60,000-$74,999",
-  //     "$50,000-$59,999",
-  //     "$40,000-$49,999",
-  //     "$30,000-$39,999",
-  //     "$20,000-$29,999",
-  //     "$10,000-$19,999",
-  //     "Under $10,000",
-  //   ],
-  // },
+  {
+    category: {
+      label: "Household Income",
+      key: "li_income_hh",
+    },
+    values: [
+      "$250K +",
+      "$200,000-$249,999",
+      "$175,000-$199,999",
+      "$150,000-$174,999",
+      "$100,000-$149,999",
+      "$75,000-$99,999",
+      "$60,000-$74,999",
+      "$50,000-$59,999",
+      "$40,000-$49,999",
+      "$30,000-$39,999",
+      "$20,000-$29,999",
+      "$10,000-$19,999",
+      "Under $10,000",
+    ],
+  },
   {
     category: {
       label: "Political Party",
-      key: "liPoliticalParty",
+      key: "li_political_party",
     },
     values: [
       "Republican",
@@ -170,7 +167,7 @@ const filters: Filter[] = [
   {
     category: {
       label: "Retail Preference",
-      key: "retailerPreference",
+      key: "retail_preference",
     },
     values: [
       "Albertsons - High",
