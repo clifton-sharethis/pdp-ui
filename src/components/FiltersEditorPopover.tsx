@@ -94,7 +94,11 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
       {...popoverProps}
       open={open}
       onOpenChange={(open) => {
-        if (!open && pendingConfirmation.current) {
+        if (!open) {
+          if (pendingConfirmation.current) {
+            return;
+          }
+          handleCancel();
           return;
         } else {
           setOpen(open);
