@@ -1,4 +1,3 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Clock,
   Crown,
@@ -11,15 +10,12 @@ import {
   CircleHelp,
   UserRoundSearch,
   Plus,
-  Ellipsis,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
 import { useAuth } from "@/contexts/Auth";
-import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useOrganizationFeatureFlags, {
   FeatureFlags,
 } from "@/hooks/useOrganizationFeatureFlags";
@@ -27,13 +23,8 @@ import useRecentConversations from "@/hooks/useRecentConversations";
 import useWindowSize from "@/hooks/useWindowSize";
 import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
-import { ROLE_ADMIN } from "@/models/Organization";
 import NewDatasetModal from "@/pages/authenticated/NewDatasetModal";
-import {
-  getDatasetsQueryKey,
-  useDatasetsListQuery,
-  getDatasetsSearchQueryKey,
-} from "@/queries/dataset";
+import { useDatasetsListQuery } from "@/queries/dataset";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 import { useUserStore } from "@/stores/use-user-store";
@@ -44,8 +35,6 @@ import { SidebarGroup, SidebarGroupContent } from "./SidebarGroup";
 import SidebarOrganization from "./SidebarOrganization";
 import IconButton from "../IconButton";
 import SidebarItem, { SidebarItemProps } from "./SidebarItem";
-import { ClickCard, ClickCardContent, ClickCardTrigger } from "../ClickCard";
-import Button from "../ui/ShadcnButton";
 
 const settingsConfig = [
   {
@@ -75,7 +64,6 @@ const settingsConfig = [
 ];
 
 const Sidebar = ({ logoSrc = "" }) => {
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -88,30 +76,11 @@ const Sidebar = ({ logoSrc = "" }) => {
     useRecentConversations();
   const { query: datasetsListQuery } = useDatasetsListQuery();
 
-  const deleteDatasetMutation = useMutation({
-    mutationFn: (datasetId: string) => API.deleteDataset(datasetId),
-    onError: () => {
-      toast.error("Failed to delete dataset, please try again.");
-    },
-    onSuccess: () => {
-      toast.success("Dataset deleted successfully");
-      queryClient.invalidateQueries({
-        queryKey: getDatasetsQueryKey(),
-      });
-      queryClient.invalidateQueries({
-        queryKey: getDatasetsSearchQueryKey(),
-      });
-      navigate("/datasets");
-    },
-  });
-
   const [settingsOpen, setSettingsOpen] = useState(
     !!settingsConfig.find((setting) => setting.href === location.pathname)
   );
   const [isCreateLoading, setIsCreateLoading] = useState(false);
-  const [datasetPopoverOpenId, setDatasetPopoverOpenId] = useState<
-    string | null
-  >(null);
+
   const [newDatasetModalOpen, setNewDatasetModalOpen] = useState(false);
 
   //TODO: make it cleaner
@@ -127,7 +96,6 @@ const Sidebar = ({ logoSrc = "" }) => {
         : null
   );
 
-  const confirm = useConfirmDialog();
   const featureFlags = useOrganizationFeatureFlags();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     tokenData?.current_organization?._id
@@ -180,12 +148,6 @@ const Sidebar = ({ logoSrc = "" }) => {
       closeSidebar();
     }
   };
-
-  function handleDeleteDataset(datasetId: string) {
-    return deleteDatasetMutation.mutate(datasetId);
-  }
-
-  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
   const sidebarClasses = {
     mobile: {
@@ -299,54 +261,6 @@ const Sidebar = ({ logoSrc = "" }) => {
                             >
                               {dataset.name}
                             </SidebarGroupItem>
-                            {isAdmin && (
-                              <ClickCard
-                                open={dataset._id === datasetPopoverOpenId}
-                                onOpenChange={(open) => {
-                                  if (open) {
-                                    setDatasetPopoverOpenId(dataset._id);
-                                  } else {
-                                    setDatasetPopoverOpenId(null);
-                                  }
-                                }}
-                              >
-                                <ClickCardTrigger asChild>
-                                  <Button
-                                    className="absolute right-0 top-0 rounded-md w-8 h-8"
-                                    variant="ghost"
-                                    size="icon"
-                                  >
-                                    <Ellipsis size={16} />
-                                  </Button>
-                                </ClickCardTrigger>
-                                <ClickCardContent
-                                  side={"right"}
-                                  align={"start"}
-                                  sideOffset={12}
-                                  ghostOffset={16}
-                                  className="w-[280px]"
-                                >
-                                  <PopoverMenuItem
-                                    onClick={() => {
-                                      setDatasetPopoverOpenId(null);
-                                      confirm({
-                                        title: "Delete Dataset",
-                                        description: `You are about to delete the dataset "${dataset.name}".
-This action is irreversible and will permanently remove the dataset from your account.
-Are you sure you want to proceed?`,
-                                        onConfirm: () => {
-                                          return handleDeleteDataset(
-                                            dataset._id
-                                          );
-                                        },
-                                      });
-                                    }}
-                                  >
-                                    Delete
-                                  </PopoverMenuItem>
-                                </ClickCardContent>
-                              </ClickCard>
-                            )}
                           </div>
                         )
                       )}
@@ -513,17 +427,5 @@ const SidebarGroupItem = ({
     </SidebarItem>
   );
 };
-
-function PopoverMenuItem({ children, ...props }: SidebarItemProps) {
-  return (
-    <SidebarItem
-      variant="subitem"
-      className="text-sm rounded-md font-normal min-h-0 truncate"
-      {...props}
-    >
-      {children}
-    </SidebarItem>
-  );
-}
 
 export default Sidebar;

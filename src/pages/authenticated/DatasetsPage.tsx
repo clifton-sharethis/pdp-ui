@@ -2,11 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { Database, FileDigit, Trash, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { Input } from "@/components/Input";
+import SimpleDialog from "@/components/SimpleDialog";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
   type Column,
@@ -109,6 +110,9 @@ export function DatasetsPage() {
     setPage,
   } = useDatasetsSearchQuery();
 
+  const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
+    useState(false);
+
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -154,17 +158,30 @@ export function DatasetsPage() {
     },
   });
 
-  const handleDataSetActions = (actionId: string, dataSet: Dataset) => {
+  const handleDataSetActions = async (actionId: string, dataSet: Dataset) => {
     if (actionId === "mark-for-deletion") {
-      confirm({
-        title: "Delete Dataset",
-        description: `You are about to delete the dataset "${dataSet.name}".
-This action is irreversible and will permanently remove the dataset from your account.
-Are you sure you want to proceed?`,
-        onConfirm: async () => {
-          await deleteDatasetMutation.mutateAsync(dataSet._id);
-        },
-      });
+      try {
+        const datasetDeletionRequest = await API.datasetDeletionRequest(
+          dataSet._id
+        );
+
+        if (!datasetDeletionRequest.deletable) {
+          setDeletionRequestModalOpen(true);
+        } else {
+          confirm({
+            title: "Delete Dataset",
+            description: `You are about to delete the dataset "${dataSet.name}".
+    This action is irreversible and will permanently remove the dataset from your account.
+    Are you sure you want to proceed?`,
+            onConfirm: async () => {
+              await deleteDatasetMutation.mutateAsync(dataSet._id);
+            },
+          });
+        }
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      } catch (e) {
+        toast.error("Failed to delete dataset, please try again.");
+      }
     }
   };
 
@@ -218,6 +235,12 @@ Are you sure you want to proceed?`,
         }}
         actions={dataSetActions}
         onActionTrigger={handleDataSetActions}
+      />
+      <SimpleDialog
+        open={deletionRequestModalOpen}
+        onClose={() => setDeletionRequestModalOpen(false)}
+        title="Delete Dataset"
+        description="Dataset is currently in use. Please remove associated conversations and deliveries before deletion."
       />
     </DatasetsLayout>
   );
