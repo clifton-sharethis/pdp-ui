@@ -67,6 +67,7 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
       )}
     </Button>
   );
+
   return (
     <EnumEditorPopover
       className={popoverClassName}

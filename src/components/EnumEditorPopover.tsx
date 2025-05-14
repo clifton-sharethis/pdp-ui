@@ -109,6 +109,10 @@ const EnumEditorPopover: React.FC<EnumEditorPopoverProps> = ({
         if (!open && pendingConfirmation.current) {
           return;
         } else {
+          if (!open) {
+            handleCancel();
+            return;
+          }
           setOpen(open);
         }
       }}
