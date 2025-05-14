@@ -6,6 +6,7 @@ import EditorCard, { EditorCardProps } from "@/components/EditorCard";
 import FiltersEditorPopover from "@/components/FiltersEditorPopover";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
 import { API } from "@/lib/services/api";
+import { countryIsoA2ToName } from "@/lib/valueFormatters";
 
 interface FilterEditorCardProps
   extends Omit<EditorCardProps, "actions" | "children" | "label"> {
@@ -43,8 +44,8 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
             .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
             .join(" "),
           values: values.map((value) => ({
-            label: (value as { label: string }).label ?? value,
-            value: (value as { value: string }).value ?? value,
+            label: key === "countries" ? countryIsoA2ToName(value) : value,
+            value,
           })),
         })),
   });
