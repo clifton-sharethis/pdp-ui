@@ -1,10 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import { Filter, ListFilterPlus } from "lucide-react";
 import React from "react";
 
 import EditorCard, { EditorCardProps } from "@/components/EditorCard";
 import FiltersEditorPopover from "@/components/FiltersEditorPopover";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
-import { filtersSchema } from "@/models/Audience/constants";
+import { API } from "@/lib/services/api";
 
 interface FilterEditorCardProps
   extends Omit<EditorCardProps, "actions" | "children" | "label"> {
@@ -28,6 +29,28 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
   onChange,
   ...editorCardProps
 }) => {
+  const { data: audienceFiltersSchema } = useQuery({
+    queryKey: ["conversations", "audience", "filters", "schema"],
+    queryFn: () => API.getAudienceFiltersSchema(),
+    enabled: true,
+    select: (data) =>
+      Object.entries(data)
+        .filter(([key]) => key !== "filters")
+        .map(([key, values]) => ({
+          key,
+          label: key
+            .split("_")
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(" "),
+          values: values.map((value) => ({
+            label: (value as { label: string }).label ?? value,
+            value: (value as { value: string }).value ?? value,
+          })),
+        })),
+  });
+
+  if (!audienceFiltersSchema) return null;
+
   return (
     <EditorCard
       {...editorCardProps}
@@ -45,7 +68,7 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
               trigger={button}
               value={value}
               onChange={onChange}
-              schema={filtersSchema}
+              schema={audienceFiltersSchema}
             />
           ),
         },
@@ -54,7 +77,7 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
       {Object.entries(value || {}).length > 0 ? (
         <div className="flex flex-row gap-2 flex-wrap">
           {Object.entries(value || {}).map(([filterKey, filterValue]) => {
-            const mockSchema = filtersSchema.find(
+            const mockSchema = audienceFiltersSchema.find(
               (filter) => filter.key === filterKey
             );
             const schema = {
