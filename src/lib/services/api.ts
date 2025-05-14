@@ -1,4 +1,5 @@
 import { AccessKey } from "@/models/AccessKey";
+import { AudienceFiltersSchema } from "@/models/Audience/AudienceFiltersSchema";
 import { Conversation, ConversationSchema } from "@/models/Conversation";
 import { Dataset, DatasetSchema } from "@/models/Dataset";
 import { DemographicsData } from "@/models/DemographicsData";
@@ -233,6 +234,16 @@ export const API = {
       `${baseUrl}/organizations/audiences/enum/apa.tags`,
       {
         method: "GET",
+      }
+    );
+  },
+
+  async getAudienceFiltersSchema() {
+    return request<AudienceFiltersSchema>(
+      `${baseUrl}/conversations/enums/audience-filters`,
+      {
+        method: "GET",
+        transformPayload: false,
       }
     );
   },
