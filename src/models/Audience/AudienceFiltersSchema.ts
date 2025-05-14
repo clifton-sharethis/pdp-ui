@@ -1,4 +1,1 @@
-export type AudienceFiltersSchema = Record<
-  string,
-  string[] | { label: string; value: string }[]
->;
+export type AudienceFiltersSchema = Record<string, string[]>;
