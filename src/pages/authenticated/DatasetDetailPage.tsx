@@ -277,11 +277,11 @@ const DatasetDetailPage: React.FC = () => {
   const handleDataSetActions = async () => {
     try {
       if (!dataset) return;
-      const dataSetDeletionRequest = await API.datasetDeletionRequest(
+      const datasetDeletionRequest = await API.datasetDeletionRequest(
         dataset._id
       );
 
-      if (!dataSetDeletionRequest.deletable) {
+      if (!datasetDeletionRequest.deletable) {
         setDeletionRequestModalOpen(true);
       } else {
         confirm({

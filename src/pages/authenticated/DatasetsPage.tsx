@@ -161,11 +161,11 @@ export function DatasetsPage() {
   const handleDataSetActions = async (actionId: string, dataSet: Dataset) => {
     if (actionId === "mark-for-deletion") {
       try {
-        const dataSetDeletionRequest = await API.datasetDeletionRequest(
+        const datasetDeletionRequest = await API.datasetDeletionRequest(
           dataSet._id
         );
 
-        if (!dataSetDeletionRequest.deletable) {
+        if (!datasetDeletionRequest.deletable) {
           setDeletionRequestModalOpen(true);
         } else {
           confirm({
