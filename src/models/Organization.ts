@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { datasourceSchema } from "./Datasource";
 import { destinationSchema } from "./Destination";
 
 export const ROLE_ADMIN = "ADMIN" as const;
@@ -32,12 +33,6 @@ export const STATUS_OPTIONS = [
   },
 ];
 
-export const DataSourceSchema = z.object({
-  _id: z.string(),
-  index: z.string(),
-  name: z.string(),
-});
-
 export const OrganizationSchema = z.object({
   _id: z.string(),
   name: z.string(),
@@ -51,8 +46,8 @@ export const OrganizationSchema = z.object({
       })
     )
     .optional(),
-  dataSources: z.array(DataSourceSchema),
-  defaultDataSource: DataSourceSchema,
+  dataSources: z.array(datasourceSchema),
+  defaultDataSource: datasourceSchema,
 });
 
 export const OrganizationRoleSchema = z.object({
@@ -103,3 +98,13 @@ export type Member = {
   role: string;
   lastActive: string;
 };
+
+export const PendingInvitationSchema = z.object({
+  _id: z.string(),
+  invitedUser: z.string(),
+  organization: OrganizationRoleSchema,
+  invitingUser: z.string(),
+  createdAt: z.date(),
+});
+
+export type PendingInvitation = z.infer<typeof PendingInvitationSchema>;

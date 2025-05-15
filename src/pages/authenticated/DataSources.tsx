@@ -4,16 +4,17 @@ import { Database } from "lucide-react";
 
 import { Badge } from "@/components/Badge";
 import ListViewPageLayout from "@/components/ListViewPageLayout";
-import SimpleTable from "@/components/SimpleTable";
+import SimpleTable, { Column } from "@/components/SimpleTable";
 import { API } from "@/lib/services/api";
 import { getUserToken } from "@/lib/services/request";
+import { Datasource } from "@/models/Datasource";
 import { useUserStore } from "@/stores/use-user-store";
 
 export const DataSources = () => {
   const { currentOrganization } = useUserStore();
   const queryClient = useQueryClient();
 
-  const dataSourcesQuery = useQuery({
+  const dataSourcesQuery = useQuery<Datasource[]>({
     queryKey: ["data-sources", currentOrganization?._id],
     queryFn: async () => {
       // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
@@ -54,12 +55,12 @@ export const DataSources = () => {
     },
   });
 
-  const columns = [
+  const columns: Column<Datasource>[] = [
     {
       key: "name",
       label: "Name",
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      render: (_: string, formatted: string, row: any) => {
+      render: (_value, formatted: string, row: any) => {
         return (
           <div className="flex items-center gap-2">
             {formatted}
@@ -85,10 +86,10 @@ export const DataSources = () => {
       key: "createdAt",
       headClassName: "whitespace-nowrap w-[150px]",
       cellClassName: "w-[150px]",
-      format: (value: string | Date) => dayjs(value).format("DD-MM-YYYY"),
+      format: (value: unknown) => dayjs(`${value}`).format("YYYY-MM-DD"),
     },
   ];
-
+  
   return (
     <ListViewPageLayout
       header={
@@ -100,7 +101,7 @@ export const DataSources = () => {
         </div>
       }
     >
-      <SimpleTable
+      <SimpleTable<Datasource>
         stickyHeader
         loading={dataSourcesQuery.isLoading}
         columns={columns}

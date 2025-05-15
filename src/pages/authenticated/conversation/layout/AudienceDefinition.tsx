@@ -3,6 +3,7 @@ import { Loader2, Plus, SlidersHorizontal, Users } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
+import Card from "@/components/Card";
 import { FieldContainer } from "@/components/FieldContainer";
 import Select from "@/components/Select";
 import SelectMultiFreeform from "@/components/SelectMultiFreeform";
@@ -158,6 +159,8 @@ const AudienceDefinition = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation.dataSource, tokenData, hasDataSources]);
 
+  const selectFieldContainerAdjust = "-ml-2 !w-[calc(100%_+_1rem)] -mb-2";
+
   return (
     <div
       data-cy="audience-definition"
@@ -181,36 +184,37 @@ const AudienceDefinition = ({
         )}
       </div>
 
-      <div className="space-y-2 flex-1 min-h-0 overflow-auto custom-scrollbar px-4 pb-4 relative -top-24">
-        <div className="border rounded-2xl border-gray-300 p-4 text-p bg-white flex gap-1">
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-2 flex-1">
-              <SparklesIcon className="text-royal" />
-              <p className="text-h5">Smart definition</p>
+      <div className=" flex-1 min-h-0">
+        <div className="relative space-y-2 -translate-y-24 h-[calc(100%+6rem)] overflow-auto custom-scrollbar px-4 pb-4">
+          <Card>
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-2 flex-1">
+                <SparklesIcon className="text-royal" />
+                <p className="text-h5">Smart definition</p>
+              </div>
+              <p className="text-small text-neutral-200">
+                Let AI define your audience automatically
+              </p>
             </div>
-            <p className="text-small text-neutral-200">
-              Let AI define your audience automatically
-            </p>
-          </div>
-          <div className="flex-0">
-            <Toggle
-              checked={conversation.audience.smart_definition !== false}
-              onChange={() => {
-                handleEdit(
-                  "smart_definition",
-                  conversation.audience.smart_definition === false
-                    ? true
-                    : false
-                );
-              }}
-            />
-          </div>
-        </div>
+            <div className="flex-0">
+              <Toggle
+                checked={conversation.audience.smart_definition !== false}
+                onChange={() => {
+                  handleEdit(
+                    "smart_definition",
+                    conversation.audience.smart_definition === false
+                      ? true
+                      : false
+                  );
+                }}
+              />
+            </div>
+          </Card>
 
-        {hasDataSources && (
-          <FieldContainer label="Data Source">
-            <div className="px-1">
+          {hasDataSources && (
+            <FieldContainer label="Data Source">
               <Select
+                className={selectFieldContainerAdjust}
                 name="dataSource"
                 value={
                   conversation.dataSource?._id
@@ -229,61 +233,63 @@ const AudienceDefinition = ({
                 }}
                 isSearchable
               />
-            </div>
+            </FieldContainer>
+          )}
+
+          <FieldContainer label="Keywords" data-cy="keywords-container">
+            <SelectMultiFreeform
+              className={selectFieldContainerAdjust}
+              name="keywords"
+              freeform
+              options={undefined}
+              value={conversation.audience.keywords}
+              onValueChange={(val) => {
+                // @ts-expect-error TODO: Fix Value type and select field
+                handleEdit("keywords", val);
+              }}
+            />
+            {conversation.audience.suggested_keywords &&
+              conversation.audience.suggested_keywords.length > 0 && (
+                <>
+                  <hr className="mx-3 py-1 mt-1 border-t border-neutral-400" />
+                  <h3 className="text-p pl-2.5 mb-2">
+                    Similar suggested keywords:
+                  </h3>
+                  <div
+                    className="flex gap-2 flex-wrap px-2.5 pb-1"
+                    data-cy="suggested-keywords"
+                  >
+                    {conversation.audience.suggested_keywords.map((keyword) => (
+                      <button
+                        className="px-2 py-1 rounded-md flex items-center gap-1 bg-yellow-200 hover:bg-yellow-100/50"
+                        key={keyword}
+                        onClick={() => handleAddSuggestedKeyword(keyword)}
+                      >
+                        <span className="text-small">{keyword}</span>
+                        <Plus size={14} />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
           </FieldContainer>
-        )}
 
-        <FieldContainer label="Keywords" data-cy="keywords-container">
-          <SelectMultiFreeform
-            name="keywords"
-            freeform
-            options={undefined}
-            value={conversation.audience.keywords}
-            onValueChange={(val) => {
+          <FieldContainer label="Countries">
+            <SelectMultiFreeform
+              className={selectFieldContainerAdjust}
+              options={countries.map((country) => ({
+                label: country,
+                value: country,
+                type: "select-option" as const,
+              }))}
+              value={conversation.audience.countries}
+              chipsTransformer={(value) => countryIsoA2ToName(`${value}`)}
+              allValue="Global"
               // @ts-expect-error TODO: Fix Value type and select field
-              handleEdit("keywords", val);
-            }}
-          />
-          {conversation.audience.suggested_keywords &&
-            conversation.audience.suggested_keywords.length > 0 && (
-              <>
-                <hr className="mx-3 py-1 mt-1 border-t border-neutral-400" />
-                <h3 className="text-p pl-2.5 mb-2">
-                  Similar suggested keywords:
-                </h3>
-                <div
-                  className="flex gap-2 flex-wrap px-2.5 pb-1"
-                  data-cy="suggested-keywords"
-                >
-                  {conversation.audience.suggested_keywords.map((keyword) => (
-                    <button
-                      className="px-2 py-1 rounded-md flex items-center gap-1 bg-yellow-200 hover:bg-yellow-100/50"
-                      key={keyword}
-                      onClick={() => handleAddSuggestedKeyword(keyword)}
-                    >
-                      <span className="text-small">{keyword}</span>
-                      <Plus size={14} />
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-        </FieldContainer>
-
-        <FieldContainer label="Countries">
-          <SelectMultiFreeform
-            options={countries.map((country) => ({
-              label: country,
-              value: country,
-              type: "select-option" as const,
-            }))}
-            value={conversation.audience.countries}
-            chipsTransformer={(value) => countryIsoA2ToName(`${value}`)}
-            allValue="Global"
-            // @ts-expect-error TODO: Fix Value type and select field
-            onValueChange={(val) => handleEdit("countries", val)}
-          />
-        </FieldContainer>
+              onValueChange={(val) => handleEdit("countries", val)}
+            />
+          </FieldContainer>
+        </div>
       </div>
     </div>
   );

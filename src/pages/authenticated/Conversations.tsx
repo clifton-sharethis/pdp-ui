@@ -145,6 +145,7 @@ export function Conversations() {
       API.removeConversation(conversation._id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      queryClient.invalidateQueries({ queryKey: ["recentConversations"] });
     },
   });
 
@@ -215,7 +216,10 @@ export function Conversations() {
     setSortBy(value);
   };
 
-  const tableConfig: Pick<SimpleTableProps, "columns" | "actions"> = {
+  const tableConfig: Pick<
+    SimpleTableProps<Conversation>,
+    "columns" | "actions"
+  > = {
     columns: [
       {
         label: "Conversation",
@@ -238,7 +242,7 @@ export function Conversations() {
         key: "audience.keywords",
         headClassName: "w-[400px] min-w-[400px]",
         cellClassName: "w-[400px] min-w-[400px]",
-        render: (_value: string[], _formatted: string, row: Conversation) => {
+        render: (_value, _formatted: string, row: Conversation) => {
           const keywords = row.audience?.keywords || [];
           if (keywords.length === 0) {
             return <span className="text-sm text-neutral-300 italic">—</span>;
@@ -355,7 +359,7 @@ export function Conversations() {
           ))}
         </div>
         <div className="hidden lg:block">
-          <SimpleTable
+          <SimpleTable<Conversation>
             {...tableConfig}
             className="h-[56px] flex-1"
             stickyHeader

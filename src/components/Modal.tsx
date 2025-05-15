@@ -6,6 +6,7 @@ import IconButton from "./IconButton";
 
 export interface ModalProps {
   className?: string;
+  wrapperClassName?: string;
   contentClassName?: string;
   children?: React.ReactNode;
   title?: string;
@@ -19,6 +20,7 @@ const Modal: React.FC<ModalProps> = ({
   title,
   description,
   open,
+  wrapperClassName,
   contentClassName,
   onOpenChange = () => {},
 }) => {
@@ -27,9 +29,9 @@ const Modal: React.FC<ModalProps> = ({
       <Dialog
         open={open}
         onClose={() => onOpenChange(false)}
-        className="fixed inset-0 z-50 overflow-y-auto"
+        className="fixed inset-0 z-50 overflow-y-auto w-full"
       >
-        <div className="flex items-center justify-center min-h-screen">
+        <div className="flex items-center justify-center min-h-screen w-full">
           <Transition.Child
             enter="ease-out duration-300 transition-all"
             enterFrom="opacity-0"
@@ -42,6 +44,7 @@ const Modal: React.FC<ModalProps> = ({
           </Transition.Child>
 
           <Transition.Child
+            className={twMerge("w-full max-w-md", wrapperClassName)}
             enter="ease-out duration-300"
             enterFrom="opacity-0 scale-95"
             enterTo="opacity-100 scale-100"
@@ -54,7 +57,7 @@ const Modal: React.FC<ModalProps> = ({
                 <Dialog.Title className="text-lg font-semibold">
                   {title}
                 </Dialog.Title>
-                <Dialog.Description className="text-sm text-neutral-300">
+                <Dialog.Description className="text-sm text-neutral-300 !mt-0.5">
                   {description}
                 </Dialog.Description>
               </div>

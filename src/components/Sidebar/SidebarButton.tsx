@@ -32,7 +32,7 @@ const SidebarButton = ({
           width: isOpen ? "100%" : "40px",
         }}
         transition={{
-          duration: 0.2,
+          duration: 0.05,
           ease: "easeInOut",
         }}
         onClick={props.onClick}

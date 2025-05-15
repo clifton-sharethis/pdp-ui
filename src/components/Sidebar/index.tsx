@@ -1,15 +1,15 @@
 import {
-  Clipboard,
   Clock,
   Crown,
   Database,
   LandPlot,
   LogOut,
-  PackageCheck,
   PlusCircle,
   Settings,
   X,
   CircleHelp,
+  UserRoundSearch,
+  Plus,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -22,6 +22,9 @@ import useOrganizationFeatureFlags, {
 import useRecentConversations from "@/hooks/useRecentConversations";
 import useWindowSize from "@/hooks/useWindowSize";
 import { API } from "@/lib/services/api";
+import { Dataset } from "@/models/Dataset";
+import NewDatasetModal from "@/pages/authenticated/NewDatasetModal";
+import { useDatasetsListQuery } from "@/queries/dataset";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 import { useUserStore } from "@/stores/use-user-store";
@@ -29,30 +32,9 @@ import { useUserStore } from "@/stores/use-user-store";
 import CollapsibleSidebarItem from "./CollapsibleSidebarItem";
 import SidebarButton from "./SidebarButton";
 import { SidebarGroup, SidebarGroupContent } from "./SidebarGroup";
-import SidebarItem, { SidebarItemProps } from "./SidebarItem";
 import SidebarOrganization from "./SidebarOrganization";
 import IconButton from "../IconButton";
-
-const SidebarGroupItem = ({
-  children,
-  className,
-  href,
-  ...props
-}: SidebarItemProps) => {
-  return (
-    <SidebarItem
-      onClick={props.onClick}
-      className={twMerge(
-        "text-sm h-7 px-2 py-1.5 rounded-md font-normal min-h-0 truncate",
-        className
-      )}
-      href={href}
-      {...props}
-    >
-      {children}
-    </SidebarItem>
-  );
-};
+import SidebarItem, { SidebarItemProps } from "./SidebarItem";
 
 const settingsConfig = [
   {
@@ -82,24 +64,42 @@ const settingsConfig = [
 ];
 
 const Sidebar = ({ logoSrc = "" }) => {
-  const { currentOrganization } = useUserStore();
-  const { data: tokenData } = useAuth();
-  const { mode, isOpen, openSidebar, closeSidebar, isMobile, setIsMobile } =
-    useSidebarStore();
-  const { data: recentConversations, isLoading: isRecentLoading } =
-    useRecentConversations();
-  const { logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const { currentOrganization } = useUserStore();
+  const { data: tokenData, logout } = useAuth();
+  const { mode, isOpen, openSidebar, closeSidebar, isMobile, setIsMobile } =
+    useSidebarStore();
+
+  const { data: recentConversations, isLoading: isRecentLoading } =
+    useRecentConversations();
+  const { query: datasetsListQuery } = useDatasetsListQuery();
+
   const [settingsOpen, setSettingsOpen] = useState(
     !!settingsConfig.find((setting) => setting.href === location.pathname)
   );
   const [isCreateLoading, setIsCreateLoading] = useState(false);
-  const [recentConversationsOpen, setRecentConversationsOpen] = useState(true);
+
+  const [newDatasetModalOpen, setNewDatasetModalOpen] = useState(false);
+
+  //TODO: make it cleaner
+  const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
+    "datasets" | "conversations" | null
+  >(
+    location.pathname.startsWith("/datasets")
+      ? "datasets"
+      : location.pathname.startsWith("/conversations") ||
+          location.pathname.startsWith("/conversations") ||
+          location.pathname === "/"
+        ? "conversations"
+        : null
+  );
 
   const featureFlags = useOrganizationFeatureFlags();
-  const { data: orgDataSources } = useOrgDataSourcesQuery(tokenData?.current_organization?._id);
-  
+  const { data: orgDataSources } = useOrgDataSourcesQuery(
+    tokenData?.current_organization?._id
+  );
 
   const windowSize = useWindowSize();
 
@@ -110,14 +110,20 @@ const Sidebar = ({ logoSrc = "" }) => {
 
   const isDynamic = mode === "dynamic";
 
+  const maybeClose = () => {
+    if (isMobile) {
+      closeSidebar();
+    }
+  };
+
   const handleCreateNewAudience = async () => {
     setIsCreateLoading(true);
 
-    let dataSource = null
+    let dataSource = null;
 
-    if ( tokenData?.current_organization?.default_data_source ) {
-      dataSource = tokenData?.current_organization?.default_data_source
-    }else {
+    if (tokenData?.current_organization?.default_data_source) {
+      dataSource = tokenData?.current_organization?.default_data_source;
+    } else {
       dataSource = orgDataSources?.[0];
     }
 
@@ -129,12 +135,6 @@ const Sidebar = ({ logoSrc = "" }) => {
 
     navigate(`/conversations/${conversation._id}/assistant`);
     maybeClose();
-  };
-
-  const maybeClose = () => {
-    if (isMobile) {
-      closeSidebar();
-    }
   };
 
   const handleMouseEnter = () => {
@@ -151,7 +151,7 @@ const Sidebar = ({ logoSrc = "" }) => {
 
   const sidebarClasses = {
     mobile: {
-      base: "fixed top-0 left-0 h-full z-30 w-[280px] transform transition-transform duration-200 ease-in-out",
+      base: "fixed top-0 left-0 h-full z-20 w-[280px] transform transition-transform duration-200 ease-in-out",
       open: "translate-x-0",
       closed: "-translate-x-full",
     },
@@ -181,22 +181,22 @@ const Sidebar = ({ logoSrc = "" }) => {
       onMouseLeave={handleMouseLeave}
       data-cy="sidebar"
     >
-      {isMobile && isOpen && (
-        <IconButton
-          onClick={closeSidebar}
-          className="z-30 absolute top-2 right-2"
-          aria-label="Close sidebar"
-        >
-          <X size={24} />
-        </IconButton>
-      )}
-
-      <div className="flex flex-col pt-4 py-2 px-2">
+      <div className="flex flex-row items-center pt-4 p-2 w-full min-w-0 overflow-hidden">
         <SidebarOrganization logoSrc={logoSrc} isOpen={isOpen} />
+        {isMobile && isOpen && (
+          <IconButton
+            onClick={closeSidebar}
+            className=""
+            aria-label="Close sidebar"
+          >
+            <X size={24} />
+          </IconButton>
+        )}
       </div>
+
       <div
         className={twMerge(
-          "flex-1 overflow-auto flex flex-col px-2 py-2 gap-2 min-h-0"
+          "flex-1 overflow-y-auto overflow-x-hidden flex flex-col px-2 py-2 gap-2 min-h-0"
         )}
         data-state={isOpen ? "open" : "closed"}
       >
@@ -207,48 +207,134 @@ const Sidebar = ({ logoSrc = "" }) => {
           disabled={isCreateLoading || !currentOrganization?._id}
           onClick={handleCreateNewAudience}
         />
-
-        {!isRecentLoading &&
-          recentConversations &&
-          recentConversations.length > 0 && (
-            <CollapsibleSidebarItem
-              icon={<Clock size={24} />}
-              label="Recent Conversations"
-              isOpen={isOpen}
-              open={recentConversationsOpen}
-              onOpenChange={setRecentConversationsOpen}
-            >
-              <SidebarGroup>
-                <SidebarGroupContent>
-                  {recentConversations.map((conversation) => (
-                    <SidebarGroupItem
-                      key={conversation._id}
-                      href={`/conversations/${conversation._id}/assistant`}
-                      onClick={maybeClose}
-                    >
-                      {conversation.name || "Untitled"}
-                    </SidebarGroupItem>
-                  ))}
-                </SidebarGroupContent>
-              </SidebarGroup>
-            </CollapsibleSidebarItem>
-          )}
-
-        <SidebarItem
-          href="/conversations"
-          onClick={maybeClose}
-          icon={<Clipboard size={24} />}
-          label="All conversations"
-        />
-
-        {featureFlags.audience_delivery_destination && (
-          <SidebarItem
-            href="/deliveries"
+        {featureFlags.data_onboarding === true && (
+          <CollapsibleSidebarItem
+            label="My Data"
             onClick={maybeClose}
-            icon={<PackageCheck size={24} />}
-            label="Audiences"
-          />
+            icon={<Database size={24} />}
+            isOpen={isOpen}
+            open={sidebarGroupOpen === "datasets"}
+            onOpenChange={(open) => {
+              if (open) {
+                setSidebarGroupOpen("datasets");
+              } else {
+                setSidebarGroupOpen(null);
+              }
+            }}
+          >
+            <SidebarGroup className="pr-0">
+              <SidebarGroupContent>
+                <SidebarGroupItem
+                  variant="subitem"
+                  className="italic"
+                  icon={<Plus size={16} />}
+                  onClick={() => setNewDatasetModalOpen(true)}
+                >
+                  New Dataset
+                </SidebarGroupItem>
+                <SidebarGroupItem href="/datasets" onClick={maybeClose}>
+                  All Datasets
+                </SidebarGroupItem>
+              </SidebarGroupContent>
+            </SidebarGroup>
+            {datasetsListQuery?.data?.items &&
+              datasetsListQuery?.data?.items.length > 0 && (
+                <>
+                  <SidebarItem
+                    variant="subgroup"
+                    icon={<Clock size={18} />}
+                    label="Recent Datasets"
+                  />
+                  <SidebarGroup>
+                    <SidebarGroupContent>
+                      {datasetsListQuery?.data?.items.map(
+                        (dataset: Dataset) => (
+                          <div
+                            key={dataset._id}
+                            className="flex flex-row items-center gap-2 relative"
+                          >
+                            <SidebarGroupItem
+                              variant="subitem"
+                              key={dataset._id}
+                              className="flex flex-row items-center justify-between flex-1"
+                              href={`/datasets/${dataset._id}`}
+                            >
+                              {dataset.name}
+                            </SidebarGroupItem>
+                          </div>
+                        )
+                      )}
+                    </SidebarGroupContent>
+                  </SidebarGroup>
+                </>
+              )}
+          </CollapsibleSidebarItem>
         )}
+
+        <CollapsibleSidebarItem
+          icon={<UserRoundSearch size={24} />}
+          label="Audience Builder"
+          onClick={maybeClose}
+          isOpen={isOpen}
+          open={sidebarGroupOpen === "conversations"}
+          onOpenChange={(open) => {
+            if (open) {
+              setSidebarGroupOpen("conversations");
+            } else {
+              setSidebarGroupOpen(null);
+            }
+          }}
+        >
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarGroupItem
+                variant="subitem"
+                className="italic"
+                icon={<Plus size={16} />}
+                onClick={handleCreateNewAudience}
+              >
+                New Conversation
+              </SidebarGroupItem>
+            </SidebarGroupContent>
+          </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarGroupItem href="/conversations" onClick={maybeClose}>
+                All Conversations
+              </SidebarGroupItem>
+              {featureFlags.audience_delivery_destination && (
+                <SidebarGroupItem href="/deliveries" onClick={maybeClose}>
+                  Audience Delivery
+                </SidebarGroupItem>
+              )}
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          {!isRecentLoading &&
+            recentConversations &&
+            recentConversations.length > 0 && (
+              <>
+                <SidebarItem
+                  variant="subgroup"
+                  icon={<Clock size={18} />}
+                  label="Recent Conversations"
+                />
+                <SidebarGroup>
+                  <SidebarGroupContent>
+                    {recentConversations.map((conversation) => (
+                      <SidebarGroupItem
+                        key={conversation._id}
+                        href={`/conversations/${conversation._id}/assistant`}
+                        onClick={maybeClose}
+                      >
+                        {conversation.name || "Untitled"}
+                      </SidebarGroupItem>
+                    ))}
+                  </SidebarGroupContent>
+                </SidebarGroup>
+              </>
+            )}
+        </CollapsibleSidebarItem>
       </div>
 
       <div
@@ -312,7 +398,33 @@ const Sidebar = ({ logoSrc = "" }) => {
           label="Logout"
         />
       </div>
+      <NewDatasetModal
+        open={newDatasetModalOpen}
+        onOpenChange={setNewDatasetModalOpen}
+      />
     </aside>
+  );
+};
+
+const SidebarGroupItem = ({
+  children,
+  className,
+  href,
+  ...props
+}: SidebarItemProps) => {
+  return (
+    <SidebarItem
+      variant="subitem"
+      onClick={props.onClick}
+      className={twMerge(
+        "text-sm rounded-md font-normal min-h-0 truncate",
+        className
+      )}
+      href={href}
+      {...props}
+    >
+      {children}
+    </SidebarItem>
   );
 };
 

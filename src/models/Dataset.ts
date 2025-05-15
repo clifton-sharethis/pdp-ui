@@ -1,0 +1,50 @@
+import { z } from "zod";
+
+export const DatasetSchema = z.object({
+  _id: z.string(),
+  name: z.string(),
+  description: z.string().optional(),
+  category: z.string(),
+  columns: z.array(
+    z.object({
+      name: z.string(),
+      type: z.string(),
+      description: z.string(),
+    })
+  ),
+  history: z.array(
+    z.object({
+      timeStamp: z.string(),
+      status: z.string(),
+      size: z.union([z.number(), z.string()]).optional(),
+      dataType: z.string(),
+      overlapIdentifier: z.string().optional(),
+      overlapMatchRate: z.number().optional(),
+      overlapRecordsReceived: z.number().optional(),
+      overlapTotalUniqueIds: z.number().optional(),
+      overlapTotalRecords: z.number().optional(),
+      samplingRatio: z.number().optional(),
+      uploadTime: z.string(),
+      updatedBy: z.string(),
+    })
+  ),
+  roles: z
+    .array(
+      z.object({
+        role: z.enum(["admin", "editor", "viewer"]),
+        name: z.string(),
+        email: z.string(),
+      })
+    )
+    .optional(),
+  s3StorageLocation: z.string(),
+  accessKey: z.string().optional(),
+  secretKey: z.string().optional(),
+  createdBy: z.object({
+    email: z.string(),
+  }),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export type Dataset = z.infer<typeof DatasetSchema>;

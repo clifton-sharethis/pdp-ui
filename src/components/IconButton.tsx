@@ -2,7 +2,7 @@ import { HTMLAttributes, useState } from "react";
 import { usePopper } from "react-popper";
 import { twMerge } from "tailwind-merge";
 
-interface IconButtonProps extends HTMLAttributes<HTMLButtonElement> {
+export interface IconButtonProps extends HTMLAttributes<HTMLButtonElement> {
   className?: string;
   children: React.ReactNode;
   tooltip?: string;
