@@ -19,8 +19,8 @@ interface FilterEditorCardProps
  *
  * @component
  * @param {Object} props - The component properties
- * @param {Record<string, string[]>} props.filter - The current filter configuration
- * @param {(filter: Record<string, string[]>) => void} props.setFilter - Function to update the filter configuration
+ * @param {Record<string, string[]>} props.value - The current filter configuration
+ * @param {(value: Record<string, string[]>) => void} props.onChange - Function to update the filter configuration
  * @param {EditorCardProps} props.editorCardProps - Additional editor card properties
  *
  * @returns {React.ReactElement}
@@ -43,7 +43,7 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
             .split("_")
             .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
             .join(" "),
-          values: values.map((value) => ({
+          options: values.map((value) => ({
             label: key === "countries" ? countryIsoA2ToName(value) : value,
             value,
           })),
@@ -78,14 +78,10 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
       {Object.entries(value || {}).length > 0 ? (
         <div className="flex flex-row gap-2 flex-wrap">
           {Object.entries(value || {}).map(([filterKey, filterValue]) => {
-            const mockSchema = audienceFiltersSchema.find(
+            const schema = audienceFiltersSchema.find(
               (filter) => filter.key === filterKey
             );
-            const schema = {
-              key: filterKey,
-              label: mockSchema?.label,
-              options: mockSchema?.values,
-            };
+            console.log({ filterKey, schema, audienceFiltersSchema });
 
             return (
               <SingleFilterEditor
