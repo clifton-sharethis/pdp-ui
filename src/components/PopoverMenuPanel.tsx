@@ -7,6 +7,7 @@ import { Input } from "@/components/Input";
 import SimplePopover, { SimplePopoverProps } from "@/components/SimplePopover";
 import Button from "@/components/ui/ShadcnButton";
 import { cn } from "@/lib/utils";
+import { useSidebarStore } from "@/stores/use-sidebar-store";
 
 export interface PopoverMenuPanelProps
   extends Omit<SimplePopoverProps, "children"> {
@@ -73,33 +74,27 @@ interface PopoverMenuPanelOption {
   onCancel,
   ...popoverProps
 }) => {
+  const { isMobile } = useSidebarStore();
   const selectedOption = options.find((option) => option.value === value);
 
   const menuOptions = options.filter((option) =>
     option.label.toLowerCase().includes(search?.toLowerCase() ?? "")
   );
 
-  return (
-    <SimplePopover
-      className={cn("rounded-full p-0", className)}
-      {...popoverProps}
-    >
-      <div className={cn("flex flex-col gap-0 h-full ", className)}>
-        <div className="flex flex-row gap-0">
+  const contentRender = (
+    <div className={cn("flex flex-col gap-0 h-full ", className)}>
+      <div className={"flex sm:flex-row flex-col gap-0 flex-1 min-h-0"}>
+        <div className="w-72 flex-1 border-r border-neutral-500 flex flex-col gap-0">
           <Input
-            className="border-none rounded-none px-4 py-6 w-full"
+            className={cn(
+              "rounded-none px-4 py-6 w-full",
+              "border-0 border-b border-neutral-500  focus:shadow-none focus:border-neutral-500"
+            )}
             placeholder={searchPlaceholder}
             value={search}
             onChange={(e) => onSearchChange?.(e.target.value)}
           />
-          {searchAppendRender}
-        </div>
-        <div
-          className={
-            "flex flex-row gap-2 flex-1 min-h-0 border-t border-neutral-500"
-          }
-        >
-          <div className="w-72 h-full overflow-auto space-y-1 border-r border-neutral-500 px-1 py-2">
+          <div className="flex-1 overflow-auto px-1 py-2 space-y-1">
             {menuOptions.length ? (
               menuOptions.map((option, index) => (
                 <PopoverMenuItem
@@ -119,12 +114,18 @@ interface PopoverMenuPanelOption {
               </div>
             )}
           </div>
+        </div>
+        <div className={cn("w-72 flex-1 pb-2 pr-0", renderAreaClassName)}>
           <div
             className={cn(
-              "p-2 w-72 h-full overflow-auto space-y-1",
-              renderAreaClassName
+              "!p-0 !m-0",
+              " rounded-none px-4 py-6 w-full",
+              "border-0 border-b border-neutral-500  focus:shadow-none focus:border-neutral-500"
             )}
           >
+            {searchAppendRender}
+          </div>
+          <div className="flex-1 overflow-auto p-3">
             {selectedOption ? (
               selectedOption.render({
                 label: selectedOption.label,
@@ -135,19 +136,35 @@ interface PopoverMenuPanelOption {
             )}
           </div>
         </div>
-        <div className="flex items-center justify-end gap-2 bg-white border-t border-neutral-500 p-2">
-          <Button
-            variant="outline"
-            className="border-none"
-            onClick={() => onCancel?.()}
-          >
-            Cancel
-          </Button>
-          <Button onClick={() => onSubmit?.()} disabled={submitDisabled}>
-            Apply
-          </Button>
-        </div>
       </div>
+      <div className="flex items-center justify-end gap-2 bg-white border-t border-neutral-500 p-2">
+        <Button
+          variant="outline"
+          className="border-none"
+          onClick={() => onCancel?.()}
+        >
+          Cancel
+        </Button>
+        <Button onClick={() => onSubmit?.()} disabled={submitDisabled}>
+          Apply
+        </Button>
+      </div>
+    </div>
+  );
+
+  return isMobile ? (
+    <SimpleDialog
+      className={cn("rounded-full p-0", className)}
+      {...popoverProps}
+    >
+      {contentRender}
+    </SimpleDialog>
+  ) : (
+    <SimplePopover
+      className={cn("rounded-full p-0", className)}
+      {...popoverProps}
+    >
+      {contentRender}
     </SimplePopover>
   );
 };

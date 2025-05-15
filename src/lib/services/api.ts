@@ -2,6 +2,10 @@ import { AccessKey } from "@/models/AccessKey";
 import { AudienceFiltersSchema } from "@/models/Audience/AudienceFiltersSchema";
 import { Conversation, ConversationSchema } from "@/models/Conversation";
 import { Dataset, DatasetSchema } from "@/models/Dataset";
+import {
+  DatasetDeletionRequest,
+  DatasetDeletionRequestSchema,
+} from "@/models/DatasetDeletionRequest";
 import { DemographicsData } from "@/models/DemographicsData";
 import { EnterpriseRequest } from "@/models/EnterpriseRequest";
 import { EntryData } from "@/models/EntryData";
@@ -254,6 +258,17 @@ export const API = {
     });
 
     return validate(DatasetSchema, response);
+  },
+
+  async datasetDeletionRequest(id: string): Promise<DatasetDeletionRequest> {
+    const response = await request<DatasetDeletionRequest>(
+      `${baseUrl}/datasets/${id}/deletion-request`,
+      {
+        method: "GET",
+      }
+    );
+
+    return validate(DatasetDeletionRequestSchema, response);
   },
 
   async createDataset(dataset: Dataset) {
