@@ -23,9 +23,9 @@ interface SingleFilterSchema {
  */
 export interface SingleFilterEditorProps {
   popoverClassName?: string;
-  schema: SingleFilterSchema;
-  value: string[];
-  onChange: (newValue?: string[]) => void;
+  schema?: SingleFilterSchema;
+  value?: string[];
+  onChange?: (newValue?: string[]) => void;
 }
 
 const OPTIONS_LIMIT = 10;
@@ -37,14 +37,14 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
   onChange,
 }) => {
   const labelOptions =
-    schema.options?.filter((option) => value.includes(option.value)) || [];
+    schema?.options?.filter((option) => value?.includes(option.value)) || [];
 
   const button = (
     <Button className="bg-[#EFEFF3] text-[#6B6A8D] rounded-md text-xs hover:bg-[#EFEFF3] flex flex-row flex-wrap items-start justify-start gap-2 p-1.5 pr-2 h-auto whitespace-normal text-left">
       <ListFilter size={16} />
-      {schema.options?.length ? (
+      {labelOptions?.length ? (
         <>
-          <span className="font-semibold">{schema.label}:</span>
+          <span className="font-semibold">{schema?.label}:</span>
 
           {/* values should follow schema order */}
           {labelOptions
@@ -52,7 +52,7 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
             .map((option, i) => (
               <span key={i}>
                 {option.label}
-                {i < labelOptions.length - 1 ? ", " : ""}
+                {i < labelOptions!.length - 1 ? ", " : ""}
               </span>
             ))}
 
@@ -67,6 +67,10 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
       )}
     </Button>
   );
+
+  if (!schema?.options?.length) {
+    return button;
+  }
 
   return (
     <EnumEditorPopover

@@ -16,7 +16,7 @@ interface FilterEnumValue {
 interface FilterSchemaItem {
   key: string;
   label: string;
-  values: FilterEnumValue[];
+  options: FilterEnumValue[];
 }
 
 interface FiltersEditorPopoverProps
@@ -148,11 +148,11 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
           label: schemaItem.label,
           value: schemaItem.key,
           count: value?.[schemaItem.key!]?.length ?? undefined,
-          disabled: schemaItem?.values?.length === 0,
+          disabled: schemaItem?.options?.length === 0,
           render: ({ value: filterKey }) => {
             const options = schema
               .find((f) => f.key === filterKey)
-              ?.values.map((option) => {
+              ?.options.map((option) => {
                 let checkboxLabel;
                 let checkboxValue;
 
