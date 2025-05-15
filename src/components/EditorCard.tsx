@@ -44,7 +44,6 @@ const EditorCard: React.FC<EditorCardProps> = ({
               {actions.map((action) => {
                 const buttonRender = (
                   <Button
-                    key={action.id}
                     className={cn("gap-1.5", { "pr-3": action.icon })}
                     size="sm"
                   >
@@ -54,9 +53,17 @@ const EditorCard: React.FC<EditorCardProps> = ({
                 );
 
                 if (action.wrapper) {
-                  return action.wrapper(buttonRender);
+                  return (
+                    <React.Fragment key={action.id}>
+                      {action.wrapper(buttonRender)}
+                    </React.Fragment>
+                  );
                 }
-                return buttonRender;
+                return (
+                  <React.Fragment key={action.id}>
+                    {buttonRender}
+                  </React.Fragment>
+                );
               })}
             </div>
           )}
