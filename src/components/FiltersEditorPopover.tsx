@@ -2,10 +2,10 @@ import isEqual from "lodash.isequal";
 import React, { useEffect, useRef, useState } from "react";
 
 import EnumCheckboxesEditor from "@/components/EnumCheckboxesEditor";
-import { Input } from "@/components/Input";
 import PopoverMenuPanel, {
   PopoverMenuPanelProps,
 } from "@/components/PopoverMenuPanel";
+import SearchableContainer from "@/components/SearchableContainer";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 
 interface FilterEnumValue {
@@ -110,6 +110,8 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
 
   return (
     <PopoverMenuPanel
+      className="h-96"
+      renderAreaClassName="p-0"
       {...popoverProps}
       open={open}
       onOpenChange={(open) => {
@@ -126,14 +128,6 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
       searchPlaceholder="Filter type..."
       search={filterTypeSearch}
       onSearchChange={setFilterTypeSearch}
-      searchAppendRender={
-        <Input
-          className="border-r-0 border-t-0 border-b-0 border-neutral-500 focus:border-neutral-500 focus:shadow-none outline-none rounded-none px-4 py-6 w-full -ml-2"
-          placeholder="Filter value..."
-          value={filterValueSearch}
-          onChange={(e) => setFilterValueSearch(e.target.value)}
-        />
-      }
       value={selectedFilterType}
       submitDisabled={isEqual(value, initialValue)}
       onChange={setSelectedFilterType}
@@ -150,45 +144,38 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
           count: value?.[schemaItem.key!]?.length ?? undefined,
           disabled: schemaItem?.options?.length === 0,
           render: ({ value: filterKey }) => {
-            const options = schema
-              .find((f) => f.key === filterKey)
-              ?.options.map((option) => {
-                let checkboxLabel;
-                let checkboxValue;
+            const filterOptions = schema.find(
+              (f) => f.key === filterKey
+            )?.options;
 
-                if (typeof option === "string") {
-                  checkboxValue = option;
-                  checkboxLabel = option;
-                } else {
-                  checkboxValue = option.value;
-                  checkboxLabel = option.label;
-                }
-
-                return {
-                  label: checkboxLabel,
-                  value: checkboxValue,
-                };
-              });
-
-            const enumValue = value?.[filterKey!];
-            const enumOptions = options?.filter((option) =>
-              option.label
-                .toLowerCase()
-                .includes(filterValueSearch?.toLowerCase() ?? "")
-            );
+            const filterValue = value?.[filterKey!];
 
             return (
-              <EnumCheckboxesEditor
-                value={enumValue}
-                options={enumOptions}
-                onChange={(newEnumValue) => {
-                  const newValue = { ...value };
-                  if (newEnumValue?.length) {
-                    newValue[filterKey!] = newEnumValue;
-                  } else {
-                    delete newValue[filterKey!];
-                  }
-                  setValue(newValue);
+              <SearchableContainer
+                contentClassName="p-3 overflow-auto"
+                search={filterValueSearch}
+                onSearchChange={setFilterValueSearch}
+                renderContent={(search) => {
+                  const filteredOptions = filterOptions?.filter((option) =>
+                    option.label
+                      .toLowerCase()
+                      .includes(search.toLowerCase() ?? "")
+                  );
+                  return (
+                    <EnumCheckboxesEditor
+                      value={filterValue}
+                      options={filteredOptions}
+                      onChange={(newEnumValue) => {
+                        const newValue = { ...value };
+                        if (newEnumValue?.length) {
+                          newValue[filterKey!] = newEnumValue;
+                        } else {
+                          delete newValue[filterKey!];
+                        }
+                        setValue(newValue);
+                      }}
+                    />
+                  );
                 }}
               />
             );
