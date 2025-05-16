@@ -3,11 +3,10 @@ import React from "react";
 
 import CenteredInfoMessage from "@/components/CenteredInforMessage";
 import IconButton from "@/components/IconButton";
-import { Input } from "@/components/Input";
+import SearchableContainer from "@/components/SearchableContainer";
 import SimplePopover, { SimplePopoverProps } from "@/components/SimplePopover";
 import Button from "@/components/ui/ShadcnButton";
 import { cn } from "@/lib/utils";
-import { useSidebarStore } from "@/stores/use-sidebar-store";
 
 export interface PopoverMenuPanelProps
   extends Omit<SimplePopoverProps, "children"> {
@@ -66,7 +65,6 @@ interface PopoverMenuPanelOption {
   search,
   searchPlaceholder = "Search...",
   submitDisabled,
-  searchAppendRender,
   onSearchChange,
   onChange,
   onClear,
@@ -74,67 +72,57 @@ interface PopoverMenuPanelOption {
   onCancel,
   ...popoverProps
 }) => {
-  const { isMobile } = useSidebarStore();
   const selectedOption = options.find((option) => option.value === value);
-
-  const menuOptions = options.filter((option) =>
-    option.label.toLowerCase().includes(search?.toLowerCase() ?? "")
-  );
 
   const contentRender = (
     <div className={cn("flex flex-col gap-0 h-full ", className)}>
       <div className={"flex sm:flex-row flex-col gap-0 flex-1 min-h-0"}>
-        <div className="w-72 flex-1 border-r border-neutral-500 flex flex-col gap-0">
-          <Input
-            className={cn(
-              "rounded-none px-4 py-6 w-full",
-              "border-0 border-b border-neutral-500  focus:shadow-none focus:border-neutral-500"
-            )}
-            placeholder={searchPlaceholder}
-            value={search}
-            onChange={(e) => onSearchChange?.(e.target.value)}
-          />
-          <div className="flex-1 overflow-auto px-1 py-2 space-y-1">
-            {menuOptions.length ? (
-              menuOptions.map((option, index) => (
-                <PopoverMenuItem
-                  key={index}
-                  label={option.label}
-                  selected={option.value === value}
-                  count={option.count}
-                  disabled={option.disabled}
-                  onSelect={() => onChange?.(option.value || "")}
-                  onClear={() => onClear?.(option.value || "")}
-                />
-              ))
-            ) : (
-              <div className="flex flex-col items-center justify-center gap-2 text-gray-500 h-full ">
-                <Info size={30} />
-                No options found
-              </div>
-            )}
-          </div>
-        </div>
-        <div className={cn("w-72 flex-1 pb-2 pr-0", renderAreaClassName)}>
-          <div
-            className={cn(
-              "!p-0 !m-0",
-              " rounded-none px-4 py-6 w-full",
-              "border-0 border-b border-neutral-500  focus:shadow-none focus:border-neutral-500"
-            )}
-          >
-            {searchAppendRender}
-          </div>
-          <div className="flex-1 overflow-auto p-3">
-            {selectedOption ? (
-              selectedOption.render({
-                label: selectedOption.label,
-                value: selectedOption.value,
-              })
-            ) : (
-              <CenteredInfoMessage>Select a filter type</CenteredInfoMessage>
-            )}
-          </div>
+        <SearchableContainer
+          className="w-72 flex flex-col gap-0 border-r border-neutral-500 "
+          contentClassName="overflow-auto"
+          search={search}
+          onSearchChange={onSearchChange}
+          searchPlaceholder={searchPlaceholder}
+          renderContent={(search) => {
+            const filteredOptions = options.filter((option) =>
+              option.label.toLowerCase().includes(search?.toLowerCase() ?? "")
+            );
+
+            return (
+              <>
+                <div className="flex-1 overflow-auto px-1 py-2 space-y-1">
+                  {filteredOptions.length ? (
+                    filteredOptions.map((option, index) => (
+                      <PopoverMenuItem
+                        key={index}
+                        label={option.label}
+                        selected={option.value === value}
+                        count={option.count}
+                        disabled={option.disabled}
+                        onSelect={() => onChange?.(option.value || "")}
+                        onClear={() => onClear?.(option.value || "")}
+                      />
+                    ))
+                  ) : (
+                    <div className="flex flex-col items-center justify-center gap-2 text-gray-500 h-full ">
+                      <Info size={30} />
+                      No options found
+                    </div>
+                  )}
+                </div>
+              </>
+            );
+          }}
+        />
+        <div className={cn("w-72 h-full flex flex-1 p-3", renderAreaClassName)}>
+          {selectedOption ? (
+            selectedOption.render({
+              label: selectedOption.label,
+              value: selectedOption.value,
+            })
+          ) : (
+            <CenteredInfoMessage>Select a filter type</CenteredInfoMessage>
+          )}
         </div>
       </div>
       <div className="flex items-center justify-end gap-2 bg-white border-t border-neutral-500 p-2">
@@ -152,14 +140,7 @@ interface PopoverMenuPanelOption {
     </div>
   );
 
-  return isMobile ? (
-    <SimpleDialog
-      className={cn("rounded-full p-0", className)}
-      {...popoverProps}
-    >
-      {contentRender}
-    </SimpleDialog>
-  ) : (
+  return (
     <SimplePopover
       className={cn("rounded-full p-0", className)}
       {...popoverProps}
