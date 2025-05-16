@@ -6,6 +6,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/Popover";
+import { cn } from "@/lib/utils";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 
 export interface SimplePopoverProps extends PopoverProps {
@@ -37,7 +38,9 @@ const SimplePopover: React.FC<SimplePopoverProps> = ({
   return (
     <Popover open={open} {...props}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent className={className}>{children}</PopoverContent>
+      <PopoverContent className={cn("focus-visible:outline-none", className)}>
+        {children}
+      </PopoverContent>
     </Popover>
   );
 };
