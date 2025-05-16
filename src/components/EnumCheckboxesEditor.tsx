@@ -10,6 +10,7 @@ export interface EnumCheckboxesEditorProps {
     value: string;
   }[];
   onChange?: (value: string[]) => void;
+  noOptionsMessage?: string;
 }
 
 /**
@@ -19,39 +20,37 @@ export interface EnumCheckboxesEditorProps {
  * @param {string[]} [props.value] - Currently selected values
  * @param {Array<{label: string, value: string}>} [props.options] - List of available checkbox options
  * @param {(value: string[]) => void} [props.onChange] - Callback function triggered when selections change
- * @returns {React.ReactElement} A div containing a list of checkboxes
+ * @param {string} [props.noOptionsMessage="No options available"] - Message to display when no options are available
+ * @returns {React.ReactElement} A div containing a list of checkboxes or a message indicating no options are available
  */
 const EnumCheckboxesEditor = ({
   className,
   value,
   options,
   onChange,
+  noOptionsMessage = "No options available",
 }: EnumCheckboxesEditorProps) => {
-  return (
-    <div className={cn("w-full h-full", className)}>
-      {options?.length ? (
-        <div className="flex flex-col items-start gap-4 pb-8">
-          {options.map((option) => {
-            return (
-              <Checkbox
-                className="select-none"
-                label={option?.label ?? option?.value}
-                checked={value?.includes(option.value) ?? false}
-                onChange={(e) =>
-                  onChange?.(
-                    e.target.checked
-                      ? [...(value ?? []), option.value]
-                      : (value ?? []).filter((v) => v !== option.value)
-                  )
-                }
-              />
-            );
-          })}
-        </div>
-      ) : (
-        <CenteredInfoMessage>No options found</CenteredInfoMessage>
-      )}
+  return options?.length ? (
+    <div className={cn("flex flex-col items-start gap-4 pb-8", className)}>
+      {options.map((option) => {
+        return (
+          <Checkbox
+            className="select-none"
+            label={option?.label ?? option?.value}
+            checked={value?.includes(option.value) ?? false}
+            onChange={(e) =>
+              onChange?.(
+                e.target.checked
+                  ? [...(value ?? []), option.value]
+                  : (value ?? []).filter((v) => v !== option.value)
+              )
+            }
+          />
+        );
+      })}
     </div>
+  ) : (
+    <CenteredInfoMessage>{noOptionsMessage}</CenteredInfoMessage>
   );
 };
 
