@@ -10,25 +10,31 @@ import { Badge } from "@/components/Badge";
 import ListViewPageLayout from "@/components/ListViewPageLayout";
 import Select from "@/components/Select";
 import SimplePagination from "@/components/SimplePagination";
-import SimpleTable, { SortBy } from "@/components/SimpleTable";
+import SimpleTable, { Column, SortBy } from "@/components/SimpleTable";
 import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
 import { API } from "@/lib/services/api";
+import { truncateArray } from "@/lib/utils/truncateArray";
+import { Audience } from "@/models/Audience";
 import { useUserStore } from "@/stores/use-user-store";
 
 dayjs.extend(RelativeTime);
 
-const columns = [
+type Tag = { label: string; value: string } | string;
+
+const columns: Column<Audience>[] = [
   {
     key: "name",
     label: "Name",
     sortable: true,
+    headClassName: "w-full",
+    cellClassName: "w-full",
   },
   {
     key: "status",
     label: "Status",
     sortable: true,
     cellClassName: "w-[150px]",
-    format: (value: string) => {
+    format: (value) => {
       const statusLabelMap: Record<string, string> = {
         draft: "Draft",
         approved: "Approved",
@@ -36,9 +42,9 @@ const columns = [
         processed: "Processed",
         deleted: "Deleted",
       };
-      return statusLabelMap[value] || value;
+      return statusLabelMap[`${value}`] || `${value}`;
     },
-    render: (status: string, label: string) => {
+    render: (status, label: string) => {
       return (
         <Badge
           variant="outline"
@@ -60,6 +66,8 @@ const columns = [
   {
     key: "apa",
     label: "Tags",
+    headClassName: "w-48",
+    cellClassName: "w-48",
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     render: (apa: any) => {
       const tags = apa.tags;
@@ -67,16 +75,21 @@ const columns = [
         return null;
       }
 
+      const truncatedTags = truncateArray<Tag>(tags, 3);
+
       return (
-        <div className="flex flex-wrap gap-1">
-          {tags.map((tag: { label: string; value: string } | string) => (
+        <div className="flex flex-wrap gap-1 w-48">
+          {truncatedTags.items.map((tag) => (
             <Badge
               key={typeof tag === "string" ? tag : tag.value}
-              className="bg-neutral-600 text-neutral-100 rounded-md p-1.5 text-xs font-normal whitespace-nowrap"
+              variant="gray"
             >
               {typeof tag === "string" ? tag : tag.label || tag.value}
             </Badge>
           ))}
+          {truncatedTags.remaining !== null && (
+            <Badge variant="gray">+{truncatedTags.remaining} more</Badge>
+          )}
         </div>
       );
     },
@@ -85,9 +98,6 @@ const columns = [
     key: "createdBy.email",
     label: "Created By",
     sortable: true,
-    format: (email: string) => {
-      return email;
-    },
   },
   {
     label: "Updated At",
@@ -95,7 +105,9 @@ const columns = [
     headClassName: "whitespace-nowrap w-[150px]",
     cellClassName: "w-[150px]",
     sortable: true,
-    format: (value: string | Date) => dayjs(value).fromNow(),
+    format: (value) => {
+      return dayjs(`${value}`).format("YYYY-MM-DD");
+    },
   },
 ];
 
@@ -120,8 +132,7 @@ export function Deliveries() {
     setPage,
     filters,
     setFilters,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } = useCrudQuery<any[]>("organizations/audiences", {
+  } = useCrudQuery<Audience>("organizations/audiences", {
     sortBy: {
       key: "updatedAt",
       direction: "desc",
@@ -154,12 +165,11 @@ export function Deliveries() {
     setPage(page);
   }
 
-  const handleRowAction = async (
-    actionId: string,
-    audience: { apa: { conversationId: string } }
-  ) => {
-    if (actionId === "go-audience-delivery") {
-      navigate(`/conversations/${audience.apa.conversationId}/audience-delivery`);
+  const handleRowAction = async (actionId: string, audience: Audience) => {
+    if (actionId === "go-audience-delivery" && audience.apa?.conversationId) {
+      navigate(
+        `/conversations/${audience.apa.conversationId}/audience-delivery`
+      );
       return;
     }
   };
@@ -168,7 +178,7 @@ export function Deliveries() {
     <ListViewPageLayout
       header={
         <AudienceHeader
-          createdByFilter={filters["createdBy.email"] || null}
+          createdByFilter={filters?.["createdBy.email"] || null}
           createdByOptions={[
             { label: "All", value: "" },
             ...(createdByOptionsQuery.data || []).map((option) => ({
@@ -190,7 +200,7 @@ export function Deliveries() {
               });
             }
           }}
-          tagsFilter={filters["apa.tags"] || null}
+          tagsFilter={filters?.["apa.tags"] || null}
           tagsOptions={[
             { label: "All", value: "" },
             ...(tagOptionsQuery.data || []).map((option) => ({
@@ -224,7 +234,7 @@ export function Deliveries() {
         )
       }
     >
-      <SimpleTable
+      <SimpleTable<Audience>
         className="h-[56px] bg-white"
         loading={audiences.isLoading}
         loadingSkeletonCount={ROWS_PER_PAGE}
@@ -244,7 +254,6 @@ export function Deliveries() {
     </ListViewPageLayout>
   );
 }
-
 interface AudienceHeaderProps {
   tagsFilter?: string | null;
   tagsOptions?: { label: string; value: string }[];

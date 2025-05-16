@@ -1,7 +1,12 @@
 import { display } from "html2canvas/dist/types/css/property-descriptors/display";
 
 const config = {
-  content: ["./src/**/*.{js,ts,jsx,tsx,mdx}", "./ui/**/*.{js,ts,jsx,tsx,mdx}", "./hooks/**/*.{js,ts,jsx,tsx,mdx}", "./index.html"],
+  content: [
+    "./src/**/*.{js,ts,jsx,tsx,mdx}",
+    "./ui/**/*.{js,ts,jsx,tsx,mdx}",
+    "./hooks/**/*.{js,ts,jsx,tsx,mdx}",
+    "./index.html",
+  ],
   theme: {
     extend: {
       screens: {
@@ -9,7 +14,8 @@ const config = {
         "3xl": "1770px",
       },
       boxShadow: {
-        sidebar: "2px 1px 20px 0px rgba(0, 0, 0, 0.08), 0px 2px 4px 0px rgba(0, 0, 0, 0.16);",
+        sidebar:
+          "2px 1px 20px 0px rgba(0, 0, 0, 0.08), 0px 2px 4px 0px rgba(0, 0, 0, 0.16);",
         centered: "0 0 10px rgba(0, 0, 0, 0.15)",
       },
 
@@ -122,7 +128,10 @@ const config = {
     require("@tailwindcss/typography"),
     function ({ addVariant, addComponents, theme }) {
       for (let state of ["small", "large", "compact", "expanded"]) {
-        addVariant(`ui-${state}`, [`&[data-ui-size~="${state}"]`, `:where([data-ui-size~="${state}"]) &`]);
+        addVariant(`ui-${state}`, [
+          `&[data-ui-size~="${state}"]`,
+          `:where([data-ui-size~="${state}"]) &`,
+        ]);
 
         addVariant(`ui-not-${state}`, [
           `&[data-ui-size]:not([data-ui-size~="${state}"])`,
@@ -204,7 +213,7 @@ const config = {
           height: "2.5rem",
           borderRadius: "0.375rem",
           border: "1px solid",
-          borderColor: theme("colors.neutral.200"),
+          borderColor: theme("colors.neutral.300"),
           backgroundColor: "white",
           padding: "0.5rem",
           fontSize: "0.875rem",

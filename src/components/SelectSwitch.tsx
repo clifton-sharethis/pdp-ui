@@ -21,15 +21,18 @@ export interface SelectSwitchOption {
 }
 
 const SelectSwitch = React.forwardRef<HTMLInputElement, SelectSwitchProps>(
-  ({
-    className,
-    selectClassName,
-    children,
-    options,
-    value,
-    disabled,
-    onChange,
-  }) => {
+  (
+    {
+      className,
+      selectClassName,
+      children,
+      options,
+      value,
+      disabled,
+      onChange,
+    },
+    ref
+  ) => {
     const handleSelection = (option: SelectSwitchOption) => {
       onChange?.(option);
     };
@@ -45,6 +48,7 @@ const SelectSwitch = React.forwardRef<HTMLInputElement, SelectSwitchProps>(
           <ChevronDown size={18} />
         </Button>
         <Select
+          ref={ref}
           className={twMerge(
             "bg-neutral-white w-full text-sm absolute inset-0 z-10 opacity-0",
             selectClassName

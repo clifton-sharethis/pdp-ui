@@ -1,4 +1,10 @@
+import { AccessKey } from "@/models/AccessKey";
 import { Conversation, ConversationSchema } from "@/models/Conversation";
+import { Dataset, DatasetSchema } from "@/models/Dataset";
+import {
+  DatasetDeletionRequest,
+  DatasetDeletionRequestSchema,
+} from "@/models/DatasetDeletionRequest";
 import { DemographicsData } from "@/models/DemographicsData";
 import { EnterpriseRequest } from "@/models/EnterpriseRequest";
 import { EntryData } from "@/models/EntryData";
@@ -16,12 +22,12 @@ import {
 import { OrgDataSources, orgDataSourceSchema } from "@/models/OrgDataSources";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
+import { S3AccessKey } from "@/models/S3AccessKey";
 import { User } from "@/models/User";
 
-import { StreamCallbacks, getApiUrl, request, streamRequest } from "./request";
 import deleteUndefinedProps from "../deleteUndefinedProps";
 import { validate } from "../validate";
-
+import { StreamCallbacks, getApiUrl, request, streamRequest } from "./request";
 
 const baseUrl = getApiUrl();
 // const baseUrl = "http://localhost:7010";
@@ -120,9 +126,12 @@ export const API = {
   },
 
   async removeOrganizationMember(userId: string, organizationId: string) {
-    return request<any>(`${baseUrl}/organizations/remove-user/${userId}?org=${organizationId}`, {
-      method: "PUT",
-    });
+    return request<any>(
+      `${baseUrl}/organizations/remove-user/${userId}?org=${organizationId}`,
+      {
+        method: "PUT",
+      }
+    );
   },
 
   async getSelf() {
@@ -152,6 +161,34 @@ export const API = {
       }
     );
     return org;
+  },
+
+  async getOrganizationAccessKeys(orgId: string) {
+    return request<AccessKey[]>(
+      `${baseUrl}/organizations/${orgId}/s3-access-keys`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async generateNewAccessKey(orgId: string) {
+    return request<AccessKey>(
+      `${baseUrl}/organizations/${orgId}/s3-access-keys`,
+      {
+        method: "POST",
+      }
+    );
+  },
+
+  async uploadDatasetFile(datasetId: string, file: File) {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    return request<string>(`${baseUrl}/datasets/${datasetId}/upload`, {
+      method: "POST",
+      body: formData,
+    });
   },
 
   async updateOrganization(id: string, organization: Partial<Organization>) {
@@ -204,6 +241,54 @@ export const API = {
     );
   },
 
+  async loadDataset(id: string): Promise<Dataset> {
+    const response = await request<Dataset>(`${baseUrl}/datasets/${id}`, {
+      method: "GET",
+    });
+
+    return validate(DatasetSchema, response);
+  },
+
+  async datasetDeletionRequest(id: string): Promise<DatasetDeletionRequest> {
+    const response = await request<DatasetDeletionRequest>(
+      `${baseUrl}/datasets/${id}/deletion-request`,
+      {
+        method: "GET",
+      }
+    );
+
+    return validate(DatasetDeletionRequestSchema, response);
+  },
+
+  async createDataset(dataset: Dataset) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { _id, ...datasetWithoutId } = dataset;
+    return request<Dataset>(`${baseUrl}/datasets`, {
+      method: "POST",
+      body: datasetWithoutId,
+    });
+  },
+
+  async updateDataset(id: string, dataset: Dataset) {
+    return request<Dataset>(`${baseUrl}/datasets/${id}`, {
+      method: "PUT",
+      body: dataset,
+    });
+  },
+
+  async updateDatasetColumns(id: string, columns: Dataset["columns"]) {
+    return request<Dataset>(`${baseUrl}/datasets/${id}`, {
+      method: "PUT",
+      body: { columns },
+    });
+  },
+
+  async deleteDataset(id: string) {
+    return request<Dataset>(`${baseUrl}/datasets/${id}/mark-for-deletion`, {
+      method: "PUT",
+    });
+  },
+
   async getConversations(options: QueryOptions) {
     const cleanOptions = deleteUndefinedProps(options);
     return request<{ items: Conversation[]; count: number }>(
@@ -248,8 +333,8 @@ export const API = {
     );
 
     const orgDataSources = await validate(orgDataSourceSchema, response);
-  
-    return orgDataSources.dataSources
+
+    return orgDataSources.dataSources;
   },
 
   async createConversation({
@@ -571,5 +656,32 @@ export const API = {
       method: "PUT",
       body: formData,
     });
+  },
+
+  async getOrganizationS3Keys(organizationId: string) {
+    return request<S3AccessKey[]>(
+      `${baseUrl}/organizations/${organizationId}/s3-access-keys`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async archiveS3AccessKey(accessKey: string, organizationId: string) {
+    return request<any>(
+      `${baseUrl}/organizations/${organizationId}/s3-access-keys/${accessKey}`,
+      {
+        method: "DELETE",
+      }
+    );
+  },
+
+  async generateS3AccessKey(organizationId: string) {
+    return request<S3AccessKey>(
+      `${baseUrl}/organizations/${organizationId}/s3-access-keys`,
+      {
+        method: "POST",
+      }
+    );
   },
 };

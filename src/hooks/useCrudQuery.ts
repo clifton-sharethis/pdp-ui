@@ -1,5 +1,6 @@
 import { useQuery, UseQueryOptions } from "@tanstack/react-query";
 import { decamelize } from "humps";
+import defaultsDeep from "lodash.defaultsdeep";
 import { useState } from "react";
 
 import { API } from "@/lib/services/api";
@@ -10,6 +11,7 @@ interface SortBy {
 }
 
 interface QueryParams {
+  search?: string;
   sortBy?: SortBy;
   page?: number;
   fields?: string[];
@@ -23,14 +25,34 @@ type PaginatedResponse<T> = {
 };
 
 export const ROWS_PER_PAGE = 10;
+export interface CrudQuery {
+  endpoint: string;
+  params: QueryParams;
+  options?: {
+    keyPrefix?: string[];
+    enabled?: boolean;
+  };
+}
+
+const defaultCrudQueryParams: QueryParams = {
+  page: 1,
+};
+
+export function getCrudQueryKey({ endpoint, params, options }: CrudQuery) {
+  params = defaultsDeep(params, defaultCrudQueryParams);
+  return [...(options?.keyPrefix || [endpoint]), params];
+}
 
 export default function useCrudQuery<T>(
   endpoint: string,
-  defaultValues: QueryParams,
-  options?: UseQueryOptions<PaginatedResponse<T>>
+  defaultValues: QueryParams = {},
+  options?: UseQueryOptions<PaginatedResponse<T>> | CrudQuery["options"]
 ) {
-  const [filters, setFilters] = useState<Record<string, string>>(
-    defaultValues?.filters || {}
+  const [search, setSearch] = useState<string | undefined>(
+    defaultValues?.search
+  );
+  const [filters, setFilters] = useState<Record<string, string> | undefined>(
+    defaultValues?.filters
   );
   const [sortBy, setSortBy] = useState<SortBy | undefined>(
     defaultValues?.sortBy
@@ -38,7 +60,16 @@ export default function useCrudQuery<T>(
   const [page, setPage] = useState<number>(defaultValues?.page || 1);
 
   const query = useQuery<PaginatedResponse<T>>({
-    queryKey: [endpoint, filters, sortBy, page, defaultValues?.fields],
+    queryKey: getCrudQueryKey({
+      endpoint,
+      params: {
+        filters,
+        sortBy,
+        page,
+        fields: defaultValues?.fields,
+      },
+      options: options as CrudQuery["options"],
+    }),
     queryFn: async () => {
       const sort = sortBy?.key
         ? decamelize(`${sortBy.key},${sortBy.direction === "desc" ? -1 : 1}`)
@@ -53,6 +84,7 @@ export default function useCrudQuery<T>(
         fields: defaultValues?.fields,
         skip: (page - 1) * ROWS_PER_PAGE,
         sort,
+        q: search,
       };
 
       const response = await API.getCrud<T>(endpoint, apiParams);
@@ -65,5 +97,15 @@ export default function useCrudQuery<T>(
     ...options,
   });
 
-  return { query, sortBy, setSortBy, page, setPage, filters, setFilters };
+  return {
+    query,
+    sortBy,
+    setSortBy,
+    page,
+    setPage,
+    filters,
+    setFilters,
+    search,
+    setSearch,
+  };
 }

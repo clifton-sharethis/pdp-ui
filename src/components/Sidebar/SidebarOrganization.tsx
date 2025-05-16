@@ -66,8 +66,10 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
       setIsCardOpen(false);
       closeSidebar();
 
-      const newOrgId = data.currentOrganization?._id
-      const newOrgName = organizations?.find((org) => org._id === newOrgId)?.name // organizations endpoint is the source of truth regarding name
+      const newOrgId = data.currentOrganization?._id;
+      const newOrgName = organizations?.find(
+        (org) => org._id === newOrgId
+      )?.name; // organizations endpoint is the source of truth regarding name
 
       toast.success(`Current organization switched to`, {
         description: newOrgName || newOrgId,
@@ -93,13 +95,13 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
   const hasMultipleOrgs = organizations && organizations.length > 1;
 
   const buttonClasses = twMerge(
-    "text-sm flex items-center p-2 rounded-md w-full rounded-lg",
+    "text-sm flex items-center p-1 rounded-md w-full rounded-lg",
     "text-left justify-start",
     hasMultipleOrgs && "hover:bg-neutral-500 hover:text-neutral-100",
     "overflow-hidden whitespace-nowrap outline-none ring-royal-100 focus-visible:ring-2",
     "data-[state=closed]:justify-center",
     "transition-all duration-200",
-    !isOpen && "p-0"
+    !isOpen && "px-0"
   );
 
   const formatOrgName = (name: string) => {
