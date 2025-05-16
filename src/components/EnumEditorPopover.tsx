@@ -2,11 +2,10 @@ import isEqual from "lodash.isequal";
 import React, { useEffect, useRef, useState } from "react";
 
 import EnumCheckboxesEditor from "@/components/EnumCheckboxesEditor";
-import { Input } from "@/components/Input";
+import SearchableContainer from "@/components/SearchableContainer";
 import SimplePopover, { SimplePopoverProps } from "@/components/SimplePopover";
 import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
-import { cn } from "@/lib/utils";
 
 interface EnumValue {
   value: string;
@@ -117,45 +116,41 @@ const EnumEditorPopover: React.FC<EnumEditorPopoverProps> = ({
         }
       }}
     >
-      <div className={cn("flex flex-col gap-0 h-full w-full")}>
-        <Input
-          className="border-none rounded-none px-4 py-6"
-          placeholder="Search..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <EnumCheckboxesEditor
-          className="p-4 h-48 min-w-72 overflow-y-auto border-t border-neutral-500 w-full"
-          value={value}
-          options={schema?.options?.filter((f) =>
-            f?.label?.toLowerCase().includes(search?.toLowerCase() ?? "")
-          )}
-          onChange={setValue}
-        />
-        <div className="flex items-center justify-end gap-2 bg-white border-t border-neutral-500 p-2 ">
-          <Button
-            variant="destructive"
-            className="border-none"
-            onClick={handleClear}
-            disabled={!value?.length}
-          >
-            Clear
-          </Button>
-          <div className="flex-1" />
-          <Button
-            variant="outline"
-            className="border-none"
-            onClick={handleCancel}
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={handleSubmit}
-            disabled={isEqual(value, initialValue)}
-          >
-            Apply
-          </Button>
-        </div>
+      <SearchableContainer
+        contentClassName="flex-none h-48 "
+        search={search}
+        onSearchChange={setSearch}
+        renderContent={(search) => (
+          <EnumCheckboxesEditor
+            className="p-4 h-48 min-w-72 overflow-y-auto border-t border-neutral-500 w-full"
+            value={value}
+            options={schema?.options?.filter((f) =>
+              f?.label?.toLowerCase().includes(search?.toLowerCase() ?? "")
+            )}
+            onChange={setValue}
+          />
+        )}
+      />
+      <div className="flex items-center justify-end gap-2 bg-white border-t border-neutral-500 p-2 ">
+        <Button
+          variant="destructive"
+          className="border-none"
+          onClick={handleClear}
+          disabled={!value?.length}
+        >
+          Clear
+        </Button>
+        <div className="flex-1" />
+        <Button
+          variant="outline"
+          className="border-none"
+          onClick={handleCancel}
+        >
+          Cancel
+        </Button>
+        <Button onClick={handleSubmit} disabled={isEqual(value, initialValue)}>
+          Apply
+        </Button>
       </div>
     </SimplePopover>
   );
