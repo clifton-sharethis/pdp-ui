@@ -3,10 +3,12 @@ import React from "react";
 
 import CenteredInfoMessage from "@/components/CenteredInforMessage";
 import IconButton from "@/components/IconButton";
+import Modal from "@/components/Modal";
 import SearchableContainer from "@/components/SearchableContainer";
 import SimplePopover, { SimplePopoverProps } from "@/components/SimplePopover";
 import Button from "@/components/ui/ShadcnButton";
 import { cn } from "@/lib/utils";
+import { useSidebarStore } from "@/stores/use-sidebar-store";
 
 export interface PopoverMenuPanelProps
   extends Omit<SimplePopoverProps, "children"> {
@@ -74,6 +76,8 @@ interface PopoverMenuPanelOption {
 }) => {
   const selectedOption = options.find((option) => option.value === value);
 
+  const { isMobile } = useSidebarStore();
+
   const contentRender = (
     <div className={cn("flex flex-col gap-0 h-full ", className)}>
       <div className={"flex sm:flex-row flex-col gap-0 flex-1 min-h-0"}>
@@ -139,6 +143,16 @@ interface PopoverMenuPanelOption {
       </div>
     </div>
   );
+
+  if (isMobile) {
+    return (
+      <>
+        <Modal className={cn("rounded-full p-0", className)} {...popoverProps}>
+          {contentRender}
+        </Modal>
+      </>
+    );
+  }
 
   return (
     <SimplePopover
