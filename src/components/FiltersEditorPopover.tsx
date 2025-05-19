@@ -34,7 +34,7 @@ interface FiltersEditorPopoverProps
  *
  * @param {Object} props - The component props
  * @param {FilterSchemaItem[]} props.schema - An array of filter schema items defining available filters
- * @param {Record<string, string[]>} [props.value] - Current selected filter values
+ * @param {Record<string, string[]>} [props.value] - Current selected filter values in a map structure {filterKey: [selectedValues]}
  * @param {(value: Record<string, string[]>) => void} [props.onChange] - Callback function when filter values change
  * @returns {React.ReactElement} A PopoverMenuPanel with filter editing capabilities
  */
