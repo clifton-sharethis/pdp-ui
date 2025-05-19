@@ -188,7 +188,7 @@ const Sidebar = ({ logoSrc = "" }) => {
       closed: "-translate-x-full",
     },
     dynamic: {
-      base: "fixed top-0 left-0 h-full z-20 transition-[width] duration-200 ease-linear max-w-[300px]",
+      base: "absolute top-0 left-0 h-full z-20 transition-[width] duration-200 ease-linear max-w-[300px]",
       open: "w-[280px]",
       closed: "w-[60px]",
     },
