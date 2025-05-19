@@ -37,6 +37,7 @@ async function exportCustomInsights(
 
   if (logoImage instanceof HTMLImageElement) {
     try {
+      logoImage.crossOrigin = "anonymous";
       logoData = getBase64FromImg(logoImage);
       companyLogoAspectRatio = logoImage.naturalWidth / logoImage.naturalHeight;
     } catch (error) {
