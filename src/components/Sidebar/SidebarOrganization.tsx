@@ -123,6 +123,7 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
           )}
         >
           <img
+            crossOrigin="anonymous"
             src={logoSrc}
             alt="Logo"
             className="object-contain object-center"
