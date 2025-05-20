@@ -1,10 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Plus, SlidersHorizontal, Users } from "lucide-react";
+import {
+  Database,
+  Hash,
+  Loader2,
+  Plus,
+  SlidersHorizontal,
+  Users,
+} from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
 import Card from "@/components/Card";
-import { FieldContainer } from "@/components/FieldContainer";
+import FieldCard from "@/components/FieldCard";
+import FilterEditorCard from "@/components/FilterEditorCard";
 import Select from "@/components/Select";
 import SelectMultiFreeform from "@/components/SelectMultiFreeform";
 import SparklesIcon from "@/components/SparklesIcon";
@@ -12,11 +20,7 @@ import Toggle from "@/components/Toggle";
 import { useAuth } from "@/contexts/Auth";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
-import {
-  countryIsoA2ToName,
-  formatHumanReadableNumber,
-} from "@/lib/valueFormatters";
-import { countries } from "@/models/Audience/constants";
+import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Conversation } from "@/models/Conversation";
 import { getConversationQueryKey } from "@/queries/conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
@@ -33,13 +37,15 @@ const AudienceDefinition = ({
   const queryClient = useQueryClient();
   const { data: tokenData } = useAuth();
   const feautureFlags = useOrganizationFeatureFlags();
-  const { data: orgDataSources } = useOrgDataSourcesQuery(tokenData?.current_organization?._id);
-  
+  const { data: orgDataSources } = useOrgDataSourcesQuery(
+    tokenData?.current_organization?._id
+  );
+
   const {
     data: size,
     isFetching: isLoadingSize,
     isError: isSizeError,
-  } = useQuery({  
+  } = useQuery({
     queryKey: [
       "audienceSize",
       conversation._id,
@@ -66,7 +72,7 @@ const AudienceDefinition = ({
       const oldConversation = queryClient.getQueryData<Conversation>(
         getConversationQueryKey(conversation._id)
       );
-      
+
       queryClient.setQueryData(
         getConversationQueryKey(conversation._id),
         newConversation
@@ -85,7 +91,9 @@ const AudienceDefinition = ({
       queryClient.invalidateQueries({
         queryKey: ["audienceSize", conversation._id],
       });
-      queryClient.invalidateQueries({ queryKey: getConversationQueryKey(conversation._id) })
+      queryClient.invalidateQueries({
+        queryKey: getConversationQueryKey(conversation._id),
+      });
       onUpdateAudience();
     },
     retry: 3,
@@ -146,10 +154,11 @@ const AudienceDefinition = ({
       !conversation.dataSource ||
       (!conversation.dataSource._id && hasDataSources)
     ) {
-      let defaultDataSource = null
-      if ( tokenData?.current_organization?.default_data_source ) {
-        defaultDataSource = tokenData?.current_organization?.default_data_source
-      }else {
+      let defaultDataSource = null;
+      if (tokenData?.current_organization?.default_data_source) {
+        defaultDataSource =
+          tokenData?.current_organization?.default_data_source;
+      } else {
         defaultDataSource = orgDataSources?.[0];
       }
       if (defaultDataSource) {
@@ -160,6 +169,19 @@ const AudienceDefinition = ({
   }, [conversation.dataSource, tokenData, hasDataSources]);
 
   const selectFieldContainerAdjust = "-ml-2 !w-[calc(100%_+_1rem)] -mb-2";
+
+  function handleFilterChange(newFilter?: Record<string, string[]>) {
+    const newConversation = {
+      ...conversation,
+      audience: { ...conversation.audience, filters: newFilter },
+    };
+    if (newFilter?.countries) {
+      newConversation.audience.countries = newFilter.countries;
+    } else {
+      newConversation.audience.countries = [];
+    }
+    mutate(newConversation);
+  }
 
   return (
     <div
@@ -212,7 +234,11 @@ const AudienceDefinition = ({
           </Card>
 
           {hasDataSources && (
-            <FieldContainer label="Data Source">
+            <FieldCard
+              className="[&>label>*:first-child]:mb-1"
+              label="Data Source"
+              icon={<Database size={16} />}
+            >
               <Select
                 className={selectFieldContainerAdjust}
                 name="dataSource"
@@ -233,62 +259,57 @@ const AudienceDefinition = ({
                 }}
                 isSearchable
               />
-            </FieldContainer>
+            </FieldCard>
           )}
 
-          <FieldContainer label="Keywords" data-cy="keywords-container">
-            <SelectMultiFreeform
-              className={selectFieldContainerAdjust}
-              name="keywords"
-              freeform
-              options={undefined}
-              value={conversation.audience.keywords}
-              onValueChange={(val) => {
-                // @ts-expect-error TODO: Fix Value type and select field
-                handleEdit("keywords", val);
-              }}
-            />
-            {conversation.audience.suggested_keywords &&
-              conversation.audience.suggested_keywords.length > 0 && (
-                <>
-                  <hr className="mx-3 py-1 mt-1 border-t border-neutral-400" />
-                  <h3 className="text-p pl-2.5 mb-2">
-                    Similar suggested keywords:
-                  </h3>
-                  <div
-                    className="flex gap-2 flex-wrap px-2.5 pb-1"
-                    data-cy="suggested-keywords"
-                  >
-                    {conversation.audience.suggested_keywords.map((keyword) => (
-                      <button
-                        className="px-2 py-1 rounded-md flex items-center gap-1 bg-yellow-200 hover:bg-yellow-100/50"
-                        key={keyword}
-                        onClick={() => handleAddSuggestedKeyword(keyword)}
-                      >
-                        <span className="text-small">{keyword}</span>
-                        <Plus size={14} />
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-          </FieldContainer>
+          <FieldCard
+            label="Keywords"
+            icon={<Hash size={16} />}
+            data-cy="keywords-container"
+          >
+            <div className="flex flex-col gap-2">
+              <SelectMultiFreeform
+                className={selectFieldContainerAdjust}
+                name="keywords"
+                freeform
+                options={undefined}
+                value={conversation.audience.keywords}
+                onValueChange={(val) => {
+                  // @ts-expect-error TODO: Fix Value type and select field
+                  handleEdit("keywords", val);
+                }}
+              />
+              {conversation.audience.suggested_keywords &&
+                conversation.audience.suggested_keywords.length > 0 && (
+                  <>
+                    <hr className="mt-2 mb-1 border-t border-neutral-400" />
+                    <h3 className="text-p  mb-1">Similar suggested keywords</h3>
+                    <div
+                      className="flex gap-2 flex-wrap pb-1"
+                      data-cy="suggested-keywords"
+                    >
+                      {conversation.audience.suggested_keywords.map(
+                        (keyword) => (
+                          <button
+                            className="px-2 py-1 rounded-md flex items-center gap-1 bg-yellow-200 hover:bg-yellow-100/50"
+                            key={keyword}
+                            onClick={() => handleAddSuggestedKeyword(keyword)}
+                          >
+                            <span className="text-small">{keyword}</span>
+                            <Plus size={14} />
+                          </button>
+                        )
+                      )}
+                    </div>
+                  </>
+                )}
+            </div>
+          </FieldCard>
 
-          <FieldContainer label="Countries">
-            <SelectMultiFreeform
-              className={selectFieldContainerAdjust}
-              options={countries.map((country) => ({
-                label: country,
-                value: country,
-                type: "select-option" as const,
-              }))}
-              value={conversation.audience.countries}
-              chipsTransformer={(value) => countryIsoA2ToName(`${value}`)}
-              allValue="Global"
-              // @ts-expect-error TODO: Fix Value type and select field
-              onValueChange={(val) => handleEdit("countries", val)}
-            />
-          </FieldContainer>
+          <FilterEditorCard
+            value={conversation.audience.filters}
+            onChange={handleFilterChange}
+          />
         </div>
       </div>
     </div>

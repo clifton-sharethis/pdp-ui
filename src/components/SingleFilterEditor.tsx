@@ -1,0 +1,86 @@
+import { ListFilter } from "lucide-react";
+import React from "react";
+
+import EnumEditorPopover from "@/components/EnumEditorPopover";
+import Button from "@/components/ui/ShadcnButton";
+
+interface SingleFilterSchema {
+  key: string;
+  label?: string;
+  options?: {
+    label?: string;
+    value: string;
+  }[];
+}
+
+/**
+ * Render a button that displays a single filter label and value and allows
+ * the user to edit the filter values by a popover menu.
+ *
+ * @param schema - The filter schema defining the available options and label.
+ * @param value - An array of selected filter values.
+ * @param onChange - Callback function triggered when filter values change.
+ */
+export interface SingleFilterEditorProps {
+  popoverClassName?: string;
+  schema?: SingleFilterSchema;
+  value?: string[];
+  onChange?: (newValue?: string[]) => void;
+}
+
+const OPTIONS_LIMIT = 10;
+
+const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
+  popoverClassName,
+  schema,
+  value,
+  onChange,
+}) => {
+  const labelOptions =
+    schema?.options?.filter((option) => value?.includes(option.value)) || [];
+
+  const button = (
+    <Button className="bg-[#EFEFF3] text-[#6B6A8D] rounded-md text-xs hover:bg-[#EFEFF3] flex flex-row flex-wrap items-start justify-start gap-2 p-1.5 pr-2 h-auto whitespace-normal text-left">
+      <ListFilter size={16} />
+      {labelOptions?.length ? (
+        <>
+          <span className="font-semibold">{schema?.label}:</span>
+
+          {/* values should follow schema order */}
+          {labelOptions
+            .filter((_option, index) => index <= OPTIONS_LIMIT)
+            .map((option, i) => (
+              <span key={i}>
+                {option.label}
+                {i < labelOptions!.length - 1 ? ", " : ""}
+              </span>
+            ))}
+
+          {labelOptions.length > OPTIONS_LIMIT && (
+            <span className="text-gray-500 font-semibold">
+              +{labelOptions.length - OPTIONS_LIMIT} more...
+            </span>
+          )}
+        </>
+      ) : (
+        <span className="font-semibold">Unknown filter</span>
+      )}
+    </Button>
+  );
+
+  if (!schema?.options?.length) {
+    return button;
+  }
+
+  return (
+    <EnumEditorPopover
+      className={popoverClassName}
+      trigger={button}
+      schema={schema}
+      value={value}
+      onChange={onChange}
+    />
+  );
+};
+
+export default SingleFilterEditor;

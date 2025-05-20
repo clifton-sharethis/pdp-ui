@@ -6,7 +6,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "../Collapsible";
-import SidebarItem from "./SidebarItem";
+import SidebarItem, { SidebarItemProps } from "./SidebarItem";
 
 interface CollapsibleSidebarItemProps {
   icon?: React.ReactNode;
@@ -16,7 +16,7 @@ interface CollapsibleSidebarItemProps {
   href?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  onClick?: () => void;
+  onClick?: SidebarItemProps["onClick"];
 }
 
 const CollapsibleSidebarItem = ({

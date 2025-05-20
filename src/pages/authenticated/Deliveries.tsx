@@ -165,9 +165,11 @@ export function Deliveries() {
     setPage(page);
   }
 
-  const handleRowAction = async (actionId: string, audience: Audience) => {
+  const handleRowAction = (actionId: string, audience: Audience) => {
     if (actionId === "go-audience-delivery" && audience.apa?.conversationId) {
-      navigate(`/conversations/${audience.apa.conversationId}/audience-delivery`);
+      navigate(
+        `/conversations/${audience.apa.conversationId}/audience-delivery`
+      );
       return;
     }
   };
@@ -252,6 +254,7 @@ export function Deliveries() {
     </ListViewPageLayout>
   );
 }
+
 interface AudienceHeaderProps {
   tagsFilter?: string | null;
   tagsOptions?: { label: string; value: string }[];
