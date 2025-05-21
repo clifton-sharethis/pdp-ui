@@ -2,10 +2,13 @@ import isEqual from "lodash.isequal";
 import React, { useEffect, useRef, useState } from "react";
 
 import EnumCheckboxesEditor from "@/components/EnumCheckboxesEditor";
+import Modal from "@/components/Modal";
 import SearchableContainer from "@/components/SearchableContainer";
 import SimplePopover, { SimplePopoverProps } from "@/components/SimplePopover";
 import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import { cn } from "@/lib/utils";
+import { useSidebarStore } from "@/stores/use-sidebar-store";
 
 interface EnumValue {
   value: string;
@@ -23,6 +26,7 @@ interface EnumEditorPopoverProps
     SimplePopoverProps,
     "value" | "onChange" | "options" | "children"
   > {
+  className?: string;
   schema: EnumSchema;
   value?: string[];
   onChange?: (value?: string[]) => void;
@@ -38,17 +42,20 @@ interface EnumEditorPopoverProps
  * @param {(value?: string[]) => void} [props.onChange] - Callback function when enum values change
  */
 const EnumEditorPopover: React.FC<EnumEditorPopoverProps> = ({
+  className,
   schema,
   value: initialValue,
   onChange,
   ...popoverProps
 }) => {
+  const pendingConfirmation = useRef(false);
+
+  const { isMobile } = useSidebarStore();
+  const confirm = useConfirmDialog();
+
   const [search, setSearch] = useState<string>("");
   const [value, setValue] = useState(initialValue);
-
-  const confirm = useConfirmDialog();
   const [open, setOpen] = useState(false);
-  const pendingConfirmation = useRef(false);
 
   useEffect(() => {
     setValue(initialValue);
@@ -100,29 +107,29 @@ const EnumEditorPopover: React.FC<EnumEditorPopoverProps> = ({
     });
   };
 
-  return (
-    <SimplePopover
-      {...popoverProps}
-      open={open}
-      onOpenChange={(open) => {
-        if (!open && pendingConfirmation.current) {
-          return;
-        } else {
-          if (!open) {
-            handleCancel();
-            return;
-          }
-          setOpen(open);
-        }
-      }}
-    >
+  const handleOpenChange = (open: boolean) => {
+    if (!open && pendingConfirmation.current) {
+      return;
+    } else {
+      if (!open) {
+        handleCancel();
+        return;
+      }
+      setOpen(open);
+    }
+  };
+
+  const content = (
+    <div className="flex flex-col gap-2 h-full">
       <SearchableContainer
-        contentClassName="flex-none h-48 "
+        className="flex-1 min-h-0"
+        contentClassName="h-auto sm:h-48"
+        inputClassName="py-8 sm:py-6"
         search={search}
         onSearchChange={setSearch}
         renderContent={(search) => (
           <EnumCheckboxesEditor
-            className="p-4 h-48 min-w-72 overflow-y-auto border-t border-neutral-500 w-full"
+            className="p-4 h-auto sm:h-48 min-w-72 overflow-y-auto border-t border-neutral-500 w-full"
             value={value}
             options={schema?.options?.filter((f) =>
               f?.label?.toLowerCase().includes(search?.toLowerCase() ?? "")
@@ -152,6 +159,31 @@ const EnumEditorPopover: React.FC<EnumEditorPopoverProps> = ({
           Apply
         </Button>
       </div>
+    </div>
+  );
+
+  if (isMobile) {
+    return (
+      <Modal
+        className={cn("rounded-none p-0", className)}
+        contentClassName="p-0"
+        {...popoverProps}
+        open={open}
+        onOpenChange={handleOpenChange}
+      >
+        {content}
+      </Modal>
+    );
+  }
+
+  return (
+    <SimplePopover
+      className={className}
+      {...popoverProps}
+      open={open}
+      onOpenChange={handleOpenChange}
+    >
+      {content}
     </SimplePopover>
   );
 };

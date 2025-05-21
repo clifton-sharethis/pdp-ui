@@ -78,7 +78,10 @@ const Modal: React.FC<ModalProps> = ({
             </Transition.Child>
 
             <Transition.Child
-              className={twMerge("w-full max-w-md", wrapperClassName)}
+              className={twMerge(
+                "w-full max-w-md sm:h-auto h-screen",
+                wrapperClassName
+              )}
               enter="ease-out duration-300"
               enterFrom="opacity-0 scale-95"
               enterTo="opacity-100 scale-100"
@@ -86,15 +89,21 @@ const Modal: React.FC<ModalProps> = ({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full bg-white rounded-md shadow-lg transform transition-all max-h-[80vh] flex flex-col relative">
-                <div className="p-4 border-b space-y-2">
-                  <Dialog.Title className="text-lg font-semibold">
-                    {title}
-                  </Dialog.Title>
-                  <Dialog.Description className="text-sm text-neutral-300 !mt-0.5">
-                    {description}
-                  </Dialog.Description>
-                </div>
+              <Dialog.Panel className="w-full bg-white rounded-md shadow-lg transform transition-all sm:max-h-[80vh] h-full flex flex-col relative">
+                {(title || description) && (
+                  <div className="p-4 border-b space-y-2">
+                    {title && (
+                      <Dialog.Title className="text-lg font-semibold">
+                        {title}
+                      </Dialog.Title>
+                    )}
+                    {description && (
+                      <Dialog.Description className="text-sm text-neutral-300 !mt-0.5">
+                        {description}
+                      </Dialog.Description>
+                    )}
+                  </div>
+                )}
                 <IconButton className="absolute top-4 right-4">
                   <X size={20} onClick={() => handleChange(false)} />
                 </IconButton>
