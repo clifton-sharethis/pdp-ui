@@ -65,7 +65,7 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
           icon: <ListFilterPlus size={16} />,
           wrapper: (button) => (
             <FiltersEditorPopover
-              className="h-[400px]"
+              className="h-full sm:h-96"
               trigger={button}
               value={value}
               onChange={onChange}
