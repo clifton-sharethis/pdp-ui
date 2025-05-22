@@ -43,7 +43,7 @@ async function refreshToken(): Promise<void> {
         const response = await SSO.getRefreshToken({
           jwt: cookies.get("apa_token")!,
         });
-        cookies.set("apa_token", response.apa_token);
+        cookies.set("apa_token", response.apa_token, {secure: true});
 
         await getUserToken();
 
@@ -67,7 +67,7 @@ export async function getUserToken() {
       headers: { apa_user_token: undefined },
     }
   );
-  cookies.set("apa_user_token", userToken);
+  cookies.set("apa_user_token", userToken, {secure: true});
   authEvents.dispatchEvent(new Event(AUTH_EVENTS.APA_USER_TOKEN_UPDATED));
   return userToken;
 }
