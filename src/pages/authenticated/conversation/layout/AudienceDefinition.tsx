@@ -209,7 +209,7 @@ const AudienceDefinition = ({
       </div>
 
       <div className="flex-1 min-h-0">
-        <div className="relative space-y-2 -translate-y-24 h-[calc(100%+6rem)] overflow-auto custom-scrollbar px-4 pb-4">
+        <div className="relative space-y-2 -translate-y-24 h-[calc(100%+6rem)] overflow-auto custom-scrollbar px-4 pb-4 scrollbar-none sm:custom-scrollbar">
           <Card>
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2 flex-1">
