@@ -110,7 +110,7 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
 
   return (
     <PopoverMenuPanel
-      className="h-96"
+      className="h-full sm:h-96"
       renderAreaClassName="p-0"
       {...popoverProps}
       open={open}
@@ -153,6 +153,7 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
             return (
               <SearchableContainer
                 contentClassName="p-3 overflow-auto"
+                inputClassName="py-8 sm:py-6"
                 search={filterValueSearch}
                 onSearchChange={setFilterValueSearch}
                 renderContent={(search) => {

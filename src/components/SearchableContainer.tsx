@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 export interface SearchableContainerProps {
   className?: string;
   contentClassName?: string;
+  inputClassName?: string;
   search?: string;
   searchPlaceholder?: string;
   onSearchChange?: (search: string) => void;
@@ -20,6 +21,7 @@ export interface SearchableContainerProps {
  * @param {Object} props - The component properties
  * @param {string} [props.className] - Optional CSS class for the container
  * @param {string} [props.contentClassName] - Optional CSS class for the content area
+ * @param {string} [props.inputClassName] - Optional CSS class for the input field
  * @param {string} [props.search] - Controlled search value
  * @param {(search: string) => void} [props.onSearchChange] - Controlled callback when search value changes
  * @param {(search: string) => React.ReactNode} [props.renderContent] - Content renderer
@@ -30,6 +32,7 @@ export interface SearchableContainerProps {
 const SearchableContainer: React.FC<SearchableContainerProps> = ({
   className,
   contentClassName,
+  inputClassName,
   search: initialValue,
   onSearchChange,
   renderContent,
@@ -54,7 +57,8 @@ const SearchableContainer: React.FC<SearchableContainerProps> = ({
       <Input
         className={cn(
           "rounded-none px-4 py-6",
-          "border-0 border-b border-neutral-500  focus:shadow-none focus:border-neutral-500"
+          "border-0 border-b border-neutral-500  focus:shadow-none focus:border-neutral-500",
+          inputClassName
         )}
         placeholder={searchPlaceholder}
         value={search}
