@@ -69,7 +69,7 @@ export function Tabs({
   return (
     <div
       ref={containerRef}
-      className="flex flex-0 gap-4 pt-1 px-4 relative border-b pb-1 overflow-auto"
+      className="flex flex-0 gap-4 pt-1 px-4 relative border-b pb-1 overflow-auto scrollbar-none sm:scrollbar-thin"
     >
       <div
         className="absolute bottom-1 left-0 h-1 bg-royal rounded-full transition-all duration-300"
