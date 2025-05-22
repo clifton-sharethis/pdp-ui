@@ -81,7 +81,6 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
             const schema = audienceFiltersSchema.find(
               (filter) => filter.key === filterKey
             );
-            console.log({ filterKey, schema, audienceFiltersSchema });
 
             return (
               <SingleFilterEditor
