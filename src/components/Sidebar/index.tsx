@@ -206,8 +206,6 @@ const Sidebar = ({ logoSrc = "" }) => {
     "grid grid-rows-[auto_1fr_auto] bg-white text-neutral-100 border-r overflow-hidden"
   );
 
-  console.log({ sidebarGroupOpen });
-
   return (
     <aside
       className={sidebarClassName}
