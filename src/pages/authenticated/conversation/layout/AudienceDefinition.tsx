@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import Card from "@/components/Card";
 import FieldCard from "@/components/FieldCard";
 import FilterEditorCard from "@/components/FilterEditorCard";
+import PredictorCard from "@/components/MLIntelligentFieldContainer";
 import Select from "@/components/Select";
 import SelectMultiFreeform from "@/components/SelectMultiFreeform";
 import SparklesIcon from "@/components/SparklesIcon";
@@ -305,6 +306,8 @@ const AudienceDefinition = ({
                 )}
             </div>
           </FieldCard>
+
+          <PredictorCard />
 
           <FilterEditorCard
             value={conversation.audience.filters}
