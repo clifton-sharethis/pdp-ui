@@ -177,13 +177,13 @@ export function ConversationLayout() {
                 "pointer-events-none opacity-0": !definitionOpen,
               }
             )}
-            onTouchStart={handleToggleDefinitionOpen}
+            onTouchEnd={handleToggleDefinitionOpen}
             onMouseDown={handleToggleDefinitionOpen}
           />
 
           <div
             className="bg-neutral-500 rounded-t-[24px] pt-2 relative z-20 border-t border-neutral-400 h-[calc(80vh)]"
-            onTouchStart={
+            onTouchEnd={
               !definitionOpen ? handleToggleDefinitionOpen : undefined
             }
             onMouseDown={
