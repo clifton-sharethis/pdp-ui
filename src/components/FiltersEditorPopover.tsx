@@ -17,6 +17,7 @@ interface FilterSchemaItem {
   key: string;
   label: string;
   options: FilterEnumValue[];
+  disabled?: boolean;
 }
 
 interface FiltersEditorPopoverProps
@@ -142,7 +143,7 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
           label: schemaItem.label,
           value: schemaItem.key,
           count: value?.[schemaItem.key!]?.length ?? undefined,
-          disabled: schemaItem?.options?.length === 0,
+          disabled: schemaItem.disabled || schemaItem?.options?.length === 0,
           render: ({ value: filterKey }) => {
             const filterOptions = schema.find(
               (f) => f.key === filterKey

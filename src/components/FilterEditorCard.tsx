@@ -5,7 +5,9 @@ import React from "react";
 import EditorCard, { EditorCardProps } from "@/components/EditorCard";
 import FiltersEditorPopover from "@/components/FiltersEditorPopover";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
+import filtersFeatureFlagMap from "@/lib/services/filters-feature-flag-map";
 import { countryIsoA2ToName } from "@/lib/valueFormatters";
 
 interface FilterEditorCardProps
@@ -30,13 +32,26 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
   onChange,
   ...editorCardProps
 }) => {
+  const featureFlags = useOrganizationFeatureFlags();
+
+  function isFilterEnabled(filterKey: string) {
+    const result = Object.entries(filtersFeatureFlagMap).some(
+      ([groupKey, groupFilterKeys]) =>
+        featureFlags[groupKey] === true && groupFilterKeys.includes(filterKey)
+    );
+    return result;
+  }
+
   const { data: audienceFiltersSchema } = useQuery({
     queryKey: ["conversations", "audience", "filters", "schema"],
     queryFn: () => API.getAudienceFiltersSchema(),
-    enabled: true,
+    enabled: Object.values(featureFlags).some((flag) => flag === true),
     select: (data) =>
       Object.entries(data)
-        .filter(([key]) => key !== "filters")
+        .filter(
+          ([key]) =>
+            key !== "filters" && (isFilterEnabled(key) || value?.[key]?.length)
+        )
         .map(([key, values]) => ({
           key,
           label: key
@@ -47,6 +62,7 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
             label: key === "countries" ? countryIsoA2ToName(value) : value,
             value,
           })),
+          disabled: !isFilterEnabled(key),
         })),
   });
 
