@@ -215,12 +215,11 @@ const PopoverMenuItem = ({
     <div
       className={cn(
         "select-none cursor-pointer flex items-center gap-2 px-4 py-2 pr-2 h-10 text-left justify-between whitespace-nowrap outline-none data-[state=closed]:justify-center hover:bg-neutral-500 hover:text-neutral-100 ring-royal-100 focus-visible:ring-2 ml-0.5 w-[calc(100%-0.25rem)] text-sm rounded-md font-normal truncate group",
-        { "bg-neutral-500 font-medium text-neutral-100": selected },
-        { "cursor-not-allowed opacity-50": disabled }
+        { "bg-neutral-500 font-medium text-neutral-100": selected }
       )}
       onClick={onSelect}
     >
-      {label}
+      <span className={cn({ "opacity-50": disabled })}>{label}</span>
       {count > 0 && (
         <div className="flex items-center gap-1">
           <IconButton
@@ -229,7 +228,12 @@ const PopoverMenuItem = ({
           >
             <X size={18} />
           </IconButton>{" "}
-          <div className="rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center">
+          <div
+            className={cn(
+              "rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center",
+              { "opacity-50": disabled }
+            )}
+          >
             {count}
           </div>
         </div>

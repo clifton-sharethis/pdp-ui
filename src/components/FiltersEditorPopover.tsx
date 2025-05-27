@@ -112,7 +112,7 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
   return (
     <PopoverMenuPanel
       className="h-full sm:h-96"
-      renderAreaClassName="p-0"
+      renderAreaClassName="p-0 sm:w-80"
       {...popoverProps}
       open={open}
       onOpenChange={(open) => {
