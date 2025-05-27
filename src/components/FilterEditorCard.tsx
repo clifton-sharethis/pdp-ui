@@ -58,10 +58,13 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
             .split("_")
             .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
             .join(" "),
-          options: values.map((value) => ({
-            label: key === "countries" ? countryIsoA2ToName(value) : value,
-            value,
-          })),
+          options: (isFilterEnabled(key) ? values : (value?.[key] ?? [])).map(
+            (value) => ({
+              label: key === "countries" ? countryIsoA2ToName(value) : value,
+              value,
+              disabled: !isFilterEnabled(key),
+            })
+          ),
           disabled: !isFilterEnabled(key),
         })),
   });
