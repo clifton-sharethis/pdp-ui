@@ -33,23 +33,23 @@ const EnumCheckboxesEditor = ({
 }: EnumCheckboxesEditorProps) => {
   return options?.length ? (
     <div className={cn("flex flex-col items-start gap-4 pb-8", className)}>
-      {options.map((option) => {
-        return (
-          <Checkbox
-            className="select-none"
-            label={option?.label ?? option?.value}
-            checked={value?.includes(option.value) ?? false}
-            disabled={option?.disabled ?? false}
-            onChange={(e) =>
-              onChange?.(
-                e.target.checked
-                  ? [...(value ?? []), option.value]
-                  : (value ?? []).filter((v) => v !== option.value)
-              )
-            }
-          />
-        );
-      })}
+      {options.map((option) => (
+        <Checkbox
+          key={option.value}
+          className="select-none"
+          label={option?.label ?? option?.value}
+          checked={value?.includes(option.value) ?? false}
+          disabled={option?.disabled ?? false}
+          onChange={(e) =>
+            onChange?.(
+              e.target.checked
+                ? [...(value ?? []), option.value]
+                : (value ?? []).filter((v) => v !== option.value)
+            )
+          }
+          value={option.value}
+        />
+      ))}
     </div>
   ) : (
     <CenteredInfoMessage>{noOptionsMessage}</CenteredInfoMessage>
