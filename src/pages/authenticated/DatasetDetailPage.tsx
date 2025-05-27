@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import {
   Copy,
+  Database,
   File,
   FileDigit,
   FileJson,
@@ -401,48 +402,39 @@ const DatasetDetailPage: React.FC = () => {
     },
   ];
 
-  const header = () => {
-    return (
-      !isLoading &&
-      dataset && (
-        <>
-          <div className="flex flex-row items-center justify-start gap-4 w-full">
-            <h2 className="text-h4">{`My Data > ${dataset.name}`}</h2>
-            <div className="flex flex-row items-center gap-2">
-              <Badge
-                className="flex flex-row items-center gap-1 py-1.5"
-                variant="gray"
-              >
-                <StyledDateFromNow value={dayjs(dataset?.createdAt).toDate()} />
-              </Badge>
-              <StorageUsageBadge usedBytes={calcDatasetSize(dataset)} />
-            </div>
-            {isAdmin && (
-              <div className="flex ml-auto">
-                <Button
-                  variant="outline"
-                  className="self-end py-2 bg-error gap-2 text-white hover:bg-error-50"
-                  onClick={handleDataSetActions}
-                  disabled={false}
-                >
-                  <Trash size={20} className="flex-0" />
-                  Delete
-                </Button>
-              </div>
-            )}
-          </div>
-        </>
-      )
-    );
-  };
+  const header = !isLoading && dataset && (
+    <>
+      <div className="flex flex-row items-center justify-start gap-4 w-full">
+        <h2 className="text-h4">{`My Data > ${dataset.name}`}</h2>
+        <div className="flex flex-row items-center gap-2">
+          <Badge
+            className="flex flex-row items-center gap-1 py-1.5"
+            variant="gray"
+          >
+            <StyledDateFromNow value={dayjs(dataset?.createdAt).toDate()} />
+          </Badge>
+          <StorageUsageBadge usedBytes={calcDatasetSize(dataset)} />
+        </div>
+      </div>
+    </>
+  );
 
   return (
-    <DatasetsLayout header={header()}>
+    <DatasetsLayout
+      header={
+        <DatasetDetailPageHeader
+          isAdmin={isAdmin}
+          handleDataSetActions={handleDataSetActions}
+        />
+      }
+    >
       {isLoading && <h2 className="text-h4">Loading...</h2>}
       {!isLoading && !dataset && <h2 className="text-h4">Dataset not found</h2>}
       {!isLoading && dataset && (
         <>
+          {header}
           <SimpleTabs<TabItem>
+            className="mt-2"
             options={getDatasetTabSettings(TABS, dataset)}
             active={activeTab}
             onClick={setActiveTab}
@@ -655,5 +647,35 @@ const DatasetDetailPage: React.FC = () => {
     </DatasetsLayout>
   );
 };
+
+function DatasetDetailPageHeader({
+  isAdmin,
+  handleDataSetActions,
+}: {
+  isAdmin: boolean;
+  handleDataSetActions: () => void;
+}) {
+  return (
+    <div className="flex flex-row items-center justify-between gap-4 w-full">
+      <h2 className="text-h5 sb flex flex-row items-center gap-2">
+        <Database />
+        Dataset
+      </h2>
+      {isAdmin && (
+        <div className="flex ml-auto">
+          <Button
+            variant="outline"
+            className="self-end py-2 bg-error gap-2 text-white hover:bg-error-50"
+            onClick={handleDataSetActions}
+            disabled={false}
+          >
+            <Trash size={20} className="flex-0" />
+            Delete
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default DatasetDetailPage;
