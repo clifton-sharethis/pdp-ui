@@ -171,7 +171,12 @@ const Sidebar = ({ logoSrc = "" }) => {
     mouseInside.current = false;
 
     if (isDynamic && !isMobile) {
-      closeSidebar();
+      // Delay closing sidebar to match mouse enter delay
+      setTimeout(() => {
+        if (!mouseInside.current) {
+          closeSidebar();
+        }
+      }, 300);
     }
   };
 
