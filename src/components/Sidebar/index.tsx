@@ -157,7 +157,13 @@ const Sidebar = ({ logoSrc = "" }) => {
     mouseInside.current = true;
 
     if (isDynamic && !isMobile && !autoExpandLocked) {
-      openSidebar();
+      // Delay opening sidebar to prevent quick mouse enter/leave triggers
+      const timeoutId = setTimeout(() => {
+        if (mouseInside.current) {
+          openSidebar();
+        }
+      }, 300);
+      return () => clearTimeout(timeoutId);
     }
   };
 
