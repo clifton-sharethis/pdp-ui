@@ -9,13 +9,11 @@ const filtersFeatureFlagMap = {
     "home_owner",
     "marital_statuses",
     "household_incomes",
-  ],
-  miscellaneous_filters: [
-    "language",
     "net_worths",
     "occupation_categories",
     "political_parties",
   ],
+  miscellaneous_filters: ["languages"],
 };
 
 export default filtersFeatureFlagMap;

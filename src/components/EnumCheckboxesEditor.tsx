@@ -8,6 +8,7 @@ export interface EnumCheckboxesEditorProps {
   options?: {
     label?: string;
     value: string;
+    disabled?: boolean;
   }[];
   onChange?: (value: string[]) => void;
   noOptionsMessage?: string;
@@ -38,6 +39,7 @@ const EnumCheckboxesEditor = ({
             className="select-none"
             label={option?.label ?? option?.value}
             checked={value?.includes(option.value) ?? false}
+            disabled={option?.disabled ?? false}
             onChange={(e) =>
               onChange?.(
                 e.target.checked
