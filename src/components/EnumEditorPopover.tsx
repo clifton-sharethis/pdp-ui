@@ -37,6 +37,7 @@ interface EnumEditorPopoverProps
  *
  * @component
  * @param {Object} props - The component props
+ * @param {string} [props.className] - Optional additional CSS classes to apply to the container
  * @param {EnumSchema} props.schema - The schema defining the enum options
  * @param {string[]} [props.value] - The currently selected enum values
  * @param {(value?: string[]) => void} [props.onChange] - Callback function when enum values change
@@ -120,16 +121,16 @@ const EnumEditorPopover: React.FC<EnumEditorPopoverProps> = ({
   };
 
   const content = (
-    <div className="flex flex-col gap-2 h-full">
+    <div className="flex flex-col gap-0 h-full">
       <SearchableContainer
         className="flex-1 min-h-0"
-        contentClassName="h-auto sm:h-48"
+        contentClassName="h-auto sm:h-48 sm:min-h-[12rem] flex-none"
         inputClassName="py-8 sm:py-6"
         search={search}
         onSearchChange={setSearch}
         renderContent={(search) => (
           <EnumCheckboxesEditor
-            className="p-4 h-auto sm:h-48 min-w-72 overflow-y-auto border-t border-neutral-500 w-full"
+            className="p-4 min-w-72 overflow-y-auto border-t border-neutral-500 h-full w-full"
             value={value}
             options={schema?.options?.filter((f) =>
               f?.label?.toLowerCase().includes(search?.toLowerCase() ?? "")

@@ -3,6 +3,7 @@ import React from "react";
 
 import EnumEditorPopover from "@/components/EnumEditorPopover";
 import Button from "@/components/ui/ShadcnButton";
+import { cn } from "@/lib/utils";
 
 interface SingleFilterSchema {
   key: string;
@@ -74,7 +75,7 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
 
   return (
     <EnumEditorPopover
-      className={popoverClassName}
+      className={cn(popoverClassName, "w-80")}
       trigger={button}
       schema={schema}
       value={value}
