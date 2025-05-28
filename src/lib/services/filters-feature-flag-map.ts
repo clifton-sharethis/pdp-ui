@@ -1,7 +1,7 @@
 const filtersFeatureFlagMap = {
   country_filter: ["countries"],
   demographic_filters: [
-    "age",
+    "ages",
     "genders",
     "incomes",
     "dwelling_types",
