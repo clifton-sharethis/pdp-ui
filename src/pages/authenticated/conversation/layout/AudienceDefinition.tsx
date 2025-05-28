@@ -95,6 +95,10 @@ const AudienceDefinition = ({
       queryClient.invalidateQueries({
         queryKey: getConversationQueryKey(conversation._id),
       });
+      queryClient.invalidateQueries({
+        queryKey: ["suggested-predictors", conversation._id],
+      });
+      
       onUpdateAudience();
     },
     retry: 3,
@@ -309,7 +313,11 @@ const AudienceDefinition = ({
             </div>
           </FieldCard>
 
-          <PredictorCard />
+          <PredictorCard
+            onConfirm={handleEdit}
+            predictors={conversation?.audience?.predictors || []}
+            conversationId={conversation._id}
+          />
 
           <FilterEditorCard
             value={conversation.audience.filters}

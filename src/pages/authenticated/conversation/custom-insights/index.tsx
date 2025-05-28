@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import Button from "@/components/Button";
 import CollapsibleGraph from "@/components/CollapsibleGraph";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import exportCustomInsights from "@/lib/pptx-export/exportCustomInsights";
 import { GraphMetric, GraphType } from "@/models/HistoryItem/Graph";
 import { useConversationQuery } from "@/queries/conversation";
@@ -131,7 +132,8 @@ export const CustomInsights: React.FC = () => {
   const params = useParams();
   const conversationId = params.id as string;
   const { data: conversation } = useConversationQuery(conversationId);
-  
+  const featureFlags = useOrganizationFeatureFlags();
+
   const isFetching = useIsFetching({
     predicate: (query) => query.queryKey[0] === "dashboardData",
   });
@@ -157,12 +159,30 @@ export const CustomInsights: React.FC = () => {
     });
   };
 
-  let isEmptyConversation = false
+  const checkIsEmptyConversation = () => {
+    let isKeywordEmpty = false;
+    let isPredictorEmpty = false;
+    if (!conversation.audience.keywords || conversation.audience.keywords.length === 0) {
+      isKeywordEmpty = true;
+    }
 
-  if ( !conversation.audience.keywords || conversation.audience.keywords.length === 0 ) {
-    isEmptyConversation = true;
+    // If feature flag is enabled, check if predictors are empty
+    // If feature flag is disabled, consider predictors empty
+    // to maintain backward compatibility
+    if (featureFlags?.predictors === true) {
+      if (!conversation.audience.predictors || conversation.audience.predictors.length === 0) {
+        isPredictorEmpty = true;
+      }
+    }else{
+      isPredictorEmpty = true;
+    }
+
+    return isKeywordEmpty && isPredictorEmpty;
   }
-  
+
+  const isEmptyConversation = checkIsEmptyConversation();
+  console.log("isEmptyConversation", isEmptyConversation);
+
   const graphsToDisplay = conversation?.dataSource?.refreshType === ONE_TIME_INDEX ? MOCKED_GRAPHS_NO_TRENDS : MOCKED_GRAPHS;
   
   return (
