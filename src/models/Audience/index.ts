@@ -39,6 +39,7 @@ export const AudienceSchema = z
         conversationId: z.string(),
       })
       .optional(),
+    predictors: z.array(z.string()).optional(),
   })
   .passthrough();
 
