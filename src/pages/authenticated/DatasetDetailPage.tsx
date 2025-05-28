@@ -605,16 +605,6 @@ const DatasetDetailPage: React.FC = () => {
                         </span>
                       </div>
                       <div>
-                        Total Unique IDs:{" "}
-                        <span className="font-semibold">
-                          {row.overlapTotalUniqueIds
-                            ? formatHumanReadableNumber(
-                                row.overlapTotalUniqueIds
-                              )
-                            : "NA"}
-                        </span>
-                      </div>
-                      <div>
                         Matched:{" "}
                         <span className="font-semibold">
                           {row.overlapMatchRate
