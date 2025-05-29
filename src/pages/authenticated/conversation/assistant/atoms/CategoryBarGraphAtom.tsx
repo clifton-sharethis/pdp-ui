@@ -119,8 +119,6 @@ export function useCategoryGraphActions() {
   const params = useParams();
   const conversationId = params.id as string;
 
-  console.log("conversationId", conversationId);
-
   const handleOpenWordCloud = (category: string) => {
     setView({ view: "wordcloud", category });
   };
