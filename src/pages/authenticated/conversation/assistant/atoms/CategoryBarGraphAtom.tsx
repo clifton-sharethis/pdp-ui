@@ -238,9 +238,6 @@ export function useCategoryGraphActions() {
                   >
                     <Plus className="text-purple-700" size={18} />
                   </IconButton>
-                  <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs rounded px-2 py-1 opacity-0 group-hover:opacity-100 pointer-events-none transition">
-                    Add as Predictor Signal
-                  </div>
                 </>
               )}
             </div>
