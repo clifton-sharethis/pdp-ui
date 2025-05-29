@@ -8,6 +8,7 @@ import {
 import TableData from "@/components/charts/TableData";
 import { formatCategories } from "@/lib/categories";
 import formatMetric from "@/lib/formatMetric";
+import { Conversation } from "@/models/Conversation";
 import { CategoryBarGraph } from "@/models/HistoryItem/Graph";
 
 import useDashboardDataHandling from "./useDashboardDataHandling";
@@ -17,6 +18,7 @@ import Graph from "../assistant/atoms/Graph";
 type CategoryBarGraphAtom = {
   className?: string;
   selectedData: string[];
+  conversation: Conversation;
 } & CategoryBarGraph;
 
 export const categoryColors = ["#590094", "#CE4789", "#2F82C4"];
@@ -33,6 +35,7 @@ const CategoryGraphTile = ({
   title,
   description,
   metric,
+  conversation,
 }: CategoryBarGraphAtom) => {
   const tableHeaders = [
     {
@@ -58,7 +61,8 @@ const CategoryGraphTile = ({
     },
   ];
 
-  const { view, levels, Actions, labelFormatter } = useCategoryGraphActions();
+  const { view, levels, Actions, labelFormatter } =
+    useCategoryGraphActions(conversation);
 
   const {
     dataIterator,

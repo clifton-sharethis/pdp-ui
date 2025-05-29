@@ -7,6 +7,7 @@ import { API } from "@/lib/services/api";
 
 import PredictorAttributesModal from "./PredictorAttributesModal";
 import PredictorTag from "./PredictorTag";
+import SimpleTooltip from "../SimpleTooltip";
 
 interface MLIntelligentFieldContainerProps {
   conversationId: string;
@@ -105,13 +106,19 @@ const MLIntelligentFieldContainer = ({
           <div className="flex flex-col gap-2 max-h-40 overflow-y-auto">
             {predictors && predictors?.length > 0 ? (
               predictors?.map((predictor, index) => (
-                <PredictorTag
-                  format={transformPredictorAttribute}
-                  key={index}
-                  text={predictor}
-                  onChange={handleRemovePredictor}
-                  className="bg-gray-100 gap-2 text-[#6B6A8D] font-semibold text-[10px] flex items-center w-fit px-3 py-1 rounded-[5px]"
-                />
+                <SimpleTooltip
+                  side="top"
+                  className="bg-black text-white text-[10px] px-2 py-1 rounded shadow-sm"
+                  value={transformPredictorAttribute(predictor)}
+                >
+                  <PredictorTag
+                    format={transformPredictorAttribute}
+                    key={index}
+                    text={predictor}
+                    onChange={handleRemovePredictor}
+                    className="bg-gray-100 gap-2 text-[#6B6A8D] font-semibold text-[10px] flex items-center w-fit px-3 py-1 rounded-[5px]"
+                  />
+                </SimpleTooltip>
               ))
             ) : (
               <p className="text-xs text-gray-500">No predictors applied</p>
@@ -136,14 +143,20 @@ const MLIntelligentFieldContainer = ({
           {topCategories && topCategories?.length > 0 ? (
             <div className="flex flex-col gap-2">
               {topCategories?.map((category, index) => (
-                <PredictorTag
-                  key={index}
-                  isSuggested={true}
-                  format={transformPredictorAttribute}
-                  text={category}
-                  onChange={handleAddSuggestedPredictor}
-                  className="bg-yellow-200 gap-2 text-gray-800 text-[10px] px-3 py-1 rounded-[5px] flex items-center w-fit hover:bg-yellow-100/50"
-                />
+                <SimpleTooltip
+                  side="top"
+                  className="bg-black text-white text-[10px] px-2 py-1 rounded shadow-sm"
+                  value={transformPredictorAttribute(category)}
+                >
+                  <PredictorTag
+                    key={index}
+                    isSuggested={true}
+                    format={transformPredictorAttribute}
+                    text={category}
+                    onChange={handleAddSuggestedPredictor}
+                    className="bg-yellow-200 gap-2 text-gray-800 text-[10px] px-3 py-1 rounded-[5px] flex items-center w-fit hover:bg-yellow-100/50"
+                  />
+                </SimpleTooltip>
               ))}
             </div>
           ) : topCategories && topCategories?.length <= 0 ? (
