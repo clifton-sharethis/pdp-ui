@@ -7,24 +7,24 @@ import { Conversation } from "@/models/Conversation";
 import { getConversationQueryKey } from "@/queries/conversation";
 
 export const useConversationMutation = (
-  conversation: Conversation,
+  conversationId: string,
   onUpdateAudience?: () => void
 ) => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (newConversation: Conversation) =>
-      API.updateConversation(conversation._id, newConversation),
+      API.updateConversation(conversationId, newConversation),
 
-    mutationKey: ["conversation", conversation._id],
+    mutationKey: ["conversation", conversationId],
 
     onMutate: (newConversation) => {
       const oldConversation = queryClient.getQueryData<Conversation>(
-        getConversationQueryKey(conversation._id)
+        getConversationQueryKey(conversationId)
       );
 
       queryClient.setQueryData(
-        getConversationQueryKey(conversation._id),
+        getConversationQueryKey(conversationId),
         newConversation
       );
 
@@ -33,7 +33,7 @@ export const useConversationMutation = (
 
     onError: (_, __, context) => {
       queryClient.setQueryData(
-        getConversationQueryKey(conversation._id),
+        getConversationQueryKey(conversationId),
         context?.oldConversation
       );
       toast.error("There was an issue updating the audience definition.");
@@ -41,13 +41,13 @@ export const useConversationMutation = (
 
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["audienceSize", conversation._id],
+        queryKey: ["audienceSize", conversationId],
       });
       queryClient.invalidateQueries({
-        queryKey: getConversationQueryKey(conversation._id),
+        queryKey: getConversationQueryKey(conversationId),
       });
       queryClient.invalidateQueries({
-        queryKey: ["suggested-predictors", conversation._id],
+        queryKey: ["suggested-predictors", conversationId],
       });
 
       if (onUpdateAudience) {

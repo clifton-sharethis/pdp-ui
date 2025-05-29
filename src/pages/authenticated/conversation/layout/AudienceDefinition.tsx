@@ -65,7 +65,7 @@ const AudienceDefinition = ({
   });
 
   const { mutate, isPending } = useConversationMutation(
-    conversation,
+    conversation?._id,
     onUpdateAudience
   );
 

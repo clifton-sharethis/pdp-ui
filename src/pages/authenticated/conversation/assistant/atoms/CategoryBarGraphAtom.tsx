@@ -1,5 +1,6 @@
 import { ArrowLeft, Cloudy, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useParams } from "react-router";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
@@ -15,8 +16,8 @@ import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { formatCategories } from "@/lib/categories";
 import formatMetric from "@/lib/formatMetric";
-import { Conversation } from "@/models/Conversation";
 import { CategoryBarGraph } from "@/models/HistoryItem/Graph";
+import { useConversationQuery } from "@/queries/conversation";
 
 import Graph from "./Graph";
 import useEntryDataHandling from "./useEntryDataHandling";
@@ -24,7 +25,6 @@ import useEntryDataHandling from "./useEntryDataHandling";
 type CategoryBarGraphAtom = {
   className?: string;
   historyIndex?: string;
-  conversation: Conversation;
 } & CategoryBarGraph;
 
 const colors = ["#590094", "#CE4789", "#2F82C4"];
@@ -112,10 +112,14 @@ const CategoryGraphActions = ({
   }
 };
 
-export function useCategoryGraphActions(conversation: Conversation) {
+export function useCategoryGraphActions() {
   const [levels, setLevels] = useState<Array<Levels>>(["L2", "L3"]);
   const [view, setView] = useState<View>(null);
   const featureFlags = useOrganizationFeatureFlags();
+  const params = useParams();
+  const conversationId = params.id as string;
+
+  console.log("conversationId", conversationId);
 
   const handleOpenWordCloud = (category: string) => {
     setView({ view: "wordcloud", category });
@@ -125,10 +129,11 @@ export function useCategoryGraphActions(conversation: Conversation) {
     setView({ view: "category", category });
   };
 
-  const { mutate } = useConversationMutation(conversation);
+  const { mutate } = useConversationMutation(conversationId);
+  const { data: conversation } = useConversationQuery(conversationId);
 
   const addCategoryAsPredictor = (category: string) => {
-    if (featureFlags?.predictors) {
+    if (featureFlags?.predictors && conversation) {
       const existingPredictors = Array.isArray(
         conversation?.audience?.predictors
       )
@@ -265,10 +270,8 @@ const CategoryBarGraphAtom = ({
   description,
   metric,
   historyIndex,
-  conversation,
 }: CategoryBarGraphAtom) => {
-  const { view, levels, Actions, labelFormatter } =
-    useCategoryGraphActions(conversation);
+  const { view, levels, Actions, labelFormatter } = useCategoryGraphActions();
 
   const tableHeaders = [
     {
