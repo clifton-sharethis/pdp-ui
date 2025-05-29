@@ -128,11 +128,7 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
         )}
       >
         {paginatedEntries.map((entry) => (
-          <Entry
-            conversation={conversation}
-            key={`entry-${entry.historyIndex}`}
-            {...entry}
-          />
+          <Entry key={`entry-${entry.historyIndex}`} {...entry} />
         ))}
 
         <Transition {...scaleOpacitySlow} show={streamedMessage.loading}>
