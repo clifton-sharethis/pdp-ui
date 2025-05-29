@@ -113,7 +113,7 @@ const DashboardTile = ({
   }
 
   if (isCategoryBarGraph(graphProps)) {
-    return <CategoryGraphTile conversation={conversation} {...graphProps} />;
+    return <CategoryGraphTile {...graphProps} />;
   }
 
   if (isBarGraph(graphProps)) {

@@ -3,7 +3,6 @@ import { useMemo } from "react";
 
 import SparklesCheckedIcon from "@/components/SparklesCheckedIcon";
 import { scaleOpacitySlow } from "@/lib/transitions";
-import { Conversation } from "@/models/Conversation";
 import { HistoryItem } from "@/models/HistoryItem";
 import { isCommon } from "@/models/HistoryItem/Common";
 import {
@@ -28,13 +27,7 @@ import PieGraphAtom from "./atoms/PieGraphAtom";
 import TextAtom from "./atoms/TextAtom";
 import USStatesGraphAtom from "./atoms/USStatesGraphAtom";
 
-type EntryProps = HistoryItem & {
-  conversation: Conversation;
-};
-
-export function Entry(props: EntryProps) {
-  const { conversation, ...entry } = props;
-
+export function Entry(entry: HistoryItem) {
   const MessageComponent = useMemo(
     () => isCommon(entry) && <TextAtom {...entry} />,
     [entry]
@@ -104,7 +97,6 @@ export function Entry(props: EntryProps) {
       if (isCategoryBarGraph(entry.graph)) {
         return (
           <CategoryBarGraphAtom
-            conversation={conversation}
             {...entry.graph}
             historyIndex={entry.historyIndex}
           />
@@ -114,7 +106,6 @@ export function Entry(props: EntryProps) {
       if (isCategoryPieGraph(entry.graph)) {
         return (
           <CategoryBarGraphAtom
-            conversation={conversation}
             {...entry.graph}
             type="bar"
             historyIndex={entry.historyIndex}
