@@ -48,6 +48,7 @@ export interface SortBy {
 
 export interface SimpleTableProps<T> {
   className?: string;
+  headerClassName?: string;
   stickyHeader?: boolean;
   loading?: boolean;
   loadingSkeletonCount?: number;
@@ -79,6 +80,7 @@ const rowDetailsConfigDefaults = {
 
 export default function SimpleTable<T extends Record<string, unknown>>({
   className,
+  headerClassName,
   stickyHeader,
   columns,
   actions,
@@ -113,7 +115,10 @@ export default function SimpleTable<T extends Record<string, unknown>>({
   return (
     <Table className={className} data-testid="simple-table">
       <TableHeader
-        className={twMerge(stickyHeader && "sticky z-10 top-0 bg-white")}
+        className={twMerge(
+          stickyHeader && "sticky z-10 top-0 bg-white",
+          headerClassName
+        )}
         data-testid="simple-table-header"
       >
         <TableRow className="group/row hover:!bg-inherit">
@@ -132,7 +137,11 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                 {column.sortable &&
                   (sortedBy?.key === column.key ? (
                     sortedBy.direction === "asc" ? (
-                      <SimpleTooltip value="Sort descending" asChild>
+                      <SimpleTooltip
+                        value="Sort descending"
+                        side="bottom"
+                        asChild
+                      >
                         <SimpleTableButton
                           data-testid={`sort-button-${column.key}-asc`}
                           className="bg-neutral-500"
@@ -149,7 +158,11 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                         </SimpleTableButton>
                       </SimpleTooltip>
                     ) : (
-                      <SimpleTooltip value="Sort ascending" asChild>
+                      <SimpleTooltip
+                        value="Sort ascending"
+                        side="bottom"
+                        asChild
+                      >
                         <SimpleTableButton
                           data-testid={`sort-button-${column.key}-desc`}
                           className="bg-neutral-500"
@@ -167,7 +180,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                       </SimpleTooltip>
                     )
                   ) : (
-                    <SimpleTooltip value="Sort ascending" asChild>
+                    <SimpleTooltip value="Sort ascending" side="bottom" asChild>
                       <SimpleTableButton
                         data-testid={`sort-button-${column.key}`}
                         variant="ghost"

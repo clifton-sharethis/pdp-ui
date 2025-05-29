@@ -17,13 +17,9 @@ const DatasetsLayout: React.FC<DatasetsLayoutProps> = ({
   return (
     <ListViewPageLayout
       header={header || <DatasetsPageHeader />}
-      headerClassName="mb-0"
       footer={footer}
-      contentClassName="p-0"
     >
-      <div className="flex flex-row gap-0 h-full [&>*]:px-4 [&>*]:py-6">
-        <div className="flex flex-col gap-2 flex-1">{children}</div>
-      </div>
+      {children}
     </ListViewPageLayout>
   );
 };
