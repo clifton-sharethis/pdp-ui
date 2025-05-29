@@ -1,4 +1,4 @@
-import { ArrowLeft, Cloudy } from "lucide-react";
+import { ArrowLeft, Cloudy, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
@@ -11,8 +11,11 @@ import {
 import TableData from "@/components/charts/TableData";
 import Checkbox from "@/components/Checkbox";
 import IconButton from "@/components/IconButton";
+import { useConversationMutation } from "@/hooks/useConversationMutation";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { formatCategories } from "@/lib/categories";
 import formatMetric from "@/lib/formatMetric";
+import { Conversation } from "@/models/Conversation";
 import { CategoryBarGraph } from "@/models/HistoryItem/Graph";
 
 import Graph from "./Graph";
@@ -21,6 +24,7 @@ import useEntryDataHandling from "./useEntryDataHandling";
 type CategoryBarGraphAtom = {
   className?: string;
   historyIndex?: string;
+  conversation: Conversation;
 } & CategoryBarGraph;
 
 const colors = ["#590094", "#CE4789", "#2F82C4"];
@@ -108,9 +112,10 @@ const CategoryGraphActions = ({
   }
 };
 
-export function useCategoryGraphActions() {
+export function useCategoryGraphActions(conversation: Conversation) {
   const [levels, setLevels] = useState<Array<Levels>>(["L2", "L3"]);
   const [view, setView] = useState<View>(null);
+  const featureFlags = useOrganizationFeatureFlags();
 
   const handleOpenWordCloud = (category: string) => {
     setView({ view: "wordcloud", category });
@@ -118,6 +123,36 @@ export function useCategoryGraphActions() {
 
   const handleOpenCategory = (category: string) => {
     setView({ view: "category", category });
+  };
+
+  const { mutate } = useConversationMutation(conversation);
+
+  const addCategoryAsPredictor = (category: string) => {
+    if (featureFlags?.predictors) {
+      const existingPredictors = Array.isArray(
+        conversation?.audience?.predictors
+      )
+        ? [...conversation.audience.predictors]
+        : [];
+
+      if (!existingPredictors.includes(category)) {
+        const newConversation = {
+          ...conversation,
+          audience: {
+            ...conversation.audience,
+            predictors: [...existingPredictors, category],
+          },
+        };
+        mutate(newConversation);
+        toast.success(
+          `Category "${formatCategories(category)}" added as a predictor.`
+        );
+      } else {
+        toast.warning(
+          `Category "${formatCategories(category)}" is already a predictor.`
+        );
+      }
+    }
   };
 
   const Actions = useMemo(
@@ -176,15 +211,36 @@ export function useCategoryGraphActions() {
             width={width}
             height="40"
           >
-            <IconButton
-              onClick={() => handleOpenWordCloud(datum.name)}
-              className="p-0 remove-from-png"
-              style={{
-                color: fill,
-              }}
-            >
-              <Cloudy size={18} />
-            </IconButton>
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <IconButton
+                onClick={() => handleOpenWordCloud(datum.name)}
+                className="p-0 remove-from-png"
+                style={{
+                  color: fill,
+                }}
+              >
+                <Cloudy size={18} />
+              </IconButton>
+              {featureFlags?.predictors && (
+                <>
+                  <IconButton
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      addCategoryAsPredictor(datum.name);
+                    }}
+                    className="p-0 remove-from-png ml-2"
+                    style={{
+                      color: fill,
+                    }}
+                  >
+                    <Plus className="text-purple-700" size={18} />
+                  </IconButton>
+                  <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs rounded px-2 py-1 opacity-0 group-hover:opacity-100 pointer-events-none transition">
+                    Add as Predictor Signal
+                  </div>
+                </>
+              )}
+            </div>
           </foreignObject>
         </>
       );
@@ -209,8 +265,10 @@ const CategoryBarGraphAtom = ({
   description,
   metric,
   historyIndex,
+  conversation,
 }: CategoryBarGraphAtom) => {
-  const { view, levels, Actions, labelFormatter } = useCategoryGraphActions();
+  const { view, levels, Actions, labelFormatter } =
+    useCategoryGraphActions(conversation);
 
   const tableHeaders = [
     {
