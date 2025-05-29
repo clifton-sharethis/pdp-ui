@@ -36,7 +36,7 @@ const AudienceDefinition = ({
   onUpdateAudience,
 }: AudienceDefinitionProps) => {
   const { data: tokenData } = useAuth();
-  const feautureFlags = useOrganizationFeatureFlags();
+  const featureFlags = useOrganizationFeatureFlags();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     tokenData?.current_organization?._id
   );
@@ -113,7 +113,7 @@ const AudienceDefinition = ({
   }, [isSizeError]);
 
   const hasDataSources = !!(
-    feautureFlags.data_source_config &&
+    featureFlags.data_source_config &&
     tokenData?.current_organization &&
     orgDataSources &&
     orgDataSources.length > 0
@@ -278,11 +278,13 @@ const AudienceDefinition = ({
             </div>
           </FieldCard>
 
-          <PredictorCard
-            onConfirm={handleEdit}
-            predictors={conversation?.audience?.predictors || []}
-            conversationId={conversation._id}
-          />
+          {featureFlags?.predictors === true && (
+            <PredictorCard
+              onConfirm={handleEdit}
+              predictors={conversation?.audience?.predictors || []}
+              conversationId={conversation._id}
+            />
+          )}
 
           <FilterEditorCard
             value={conversation.audience.filters}
