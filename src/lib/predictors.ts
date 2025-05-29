@@ -12,3 +12,4 @@ export function transformPredictorAttribute(input: string) {
       )
       .join(' > ');
   }
+  

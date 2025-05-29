@@ -181,7 +181,6 @@ export const CustomInsights: React.FC = () => {
   }
 
   const isEmptyConversation = checkIsEmptyConversation();
-  console.log("isEmptyConversation", isEmptyConversation);
 
   const graphsToDisplay = conversation?.dataSource?.refreshType === ONE_TIME_INDEX ? MOCKED_GRAPHS_NO_TRENDS : MOCKED_GRAPHS;
   
