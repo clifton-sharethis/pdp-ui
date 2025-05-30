@@ -25,12 +25,22 @@ const MLIntelligentFieldContainer = ({
   const { data: topCategories, isFetching: isFetchingTopCategories } = useQuery(
     {
       queryKey: ["suggested-predictors", conversationId],
-      queryFn: () =>
-        API.getEnhancedQuery(conversationId, {
-          field: "categories",
-          metric: "overindex",
-          type: "bar",
-        }),
+      queryFn: () => {
+        if (predictors?.length) {
+          return API.getEnhancedQuery(conversationId, {
+            field: "categories",
+            metric: "overindex",
+            type: "bar",
+          });
+        } else {
+          return API.getDataSourceInsightsQuery(conversationId, {
+            field: "categories",
+            metric: "overindex",
+            type: "bar",
+          });
+        }
+      },
+
       refetchOnWindowFocus: false,
       select: (data) => {
         const filteredSuggested = data?.selectedData?.filter(
@@ -38,7 +48,7 @@ const MLIntelligentFieldContainer = ({
         );
         return filteredSuggested?.slice(0, 5) || [];
       },
-      enabled: !!conversationId && !!predictors?.length,
+      enabled: !!conversationId,
     }
   );
 
