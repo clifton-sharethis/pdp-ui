@@ -78,6 +78,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
 
   function handleConfirmSelection(): void {
     onConfirm("predictors", selected);
+    onOpenChange(false);
   }
 
   return (
