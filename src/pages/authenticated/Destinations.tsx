@@ -51,8 +51,7 @@ export const Destinations = () => {
       }
     >
       <SimpleTable<Destination>
-        className="h-[56px] bg-white"
-        stickyHeader
+        headerClassName="sticky top-[54px] z-10"
         loading={destinationsQuery.isLoading}
         columns={columns}
         data={destinationsQuery.data}

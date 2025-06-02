@@ -14,11 +14,11 @@ type Props = {
 
 /**
  * Renders:
- * - sticky navbar header
- * - main content
- * - and optional sticky footer.
+ * - Sticky navbar header
+ * - Main content
+ * - Optional sticky footer.
  *
- * Obs:Assumes that the container has display flex with direction column.
+ * Obs: Assumes that the container has display flex with direction column.
  *
  * @param {Object} props - The component props
  * @param {React.ReactNode} props.header - Content to be rendered in the navbar header

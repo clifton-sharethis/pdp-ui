@@ -235,7 +235,7 @@ export function Deliveries() {
       }
     >
       <SimpleTable<Audience>
-        className="h-[56px] bg-white"
+        headerClassName="sticky top-[54px] z-10"
         loading={audiences.isLoading}
         loadingSkeletonCount={ROWS_PER_PAGE}
         error={
@@ -244,7 +244,6 @@ export function Deliveries() {
             : undefined
         }
         data={audiences.data?.items}
-        stickyHeader
         sortedBy={sortBy}
         columns={columns}
         actions={actions}
