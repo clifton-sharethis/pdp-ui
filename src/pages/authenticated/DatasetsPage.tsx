@@ -218,7 +218,6 @@ export function DatasetsPage() {
       </div>
 
       <SimpleTable<Dataset>
-        className="mb-auto bg-white  mx-4 w-[calc(100%-2rem)] mt-2"
         headerClassName="sticky top-[54px] z-10"
         loading={datasetsQuery.isLoading}
         loadingSkeletonCount={ROWS_PER_PAGE}
@@ -228,7 +227,6 @@ export function DatasetsPage() {
             : undefined
         }
         data={datasetsQuery.data?.items}
-        stickyHeader
         sortedBy={sortBy}
         columns={columns}
         onSortedByChange={handleSortByChange}
@@ -255,7 +253,7 @@ function DataPageHeader() {
         <Database />
         Data
       </h2>
-      <Input className="w-60" placeholder="Search..." disabled />
+      <Input className="max-w-xs flex-1" placeholder="Search..." disabled />
     </div>
   );
 }

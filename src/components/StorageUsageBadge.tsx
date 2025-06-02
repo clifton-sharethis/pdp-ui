@@ -17,7 +17,10 @@ const StorageUsageBadge: React.FC<StorageUsageBadgeProps> = ({
   const freeBytes = usedBytes && totalBytes ? totalBytes - usedBytes : null;
 
   return (
-    <Badge className="flex flex-row items-center gap-4 py-1.5" variant="gray">
+    <Badge
+      className="flex flex-row items-center gap-4 py-1.5 whitespace-nowrap"
+      variant="gray"
+    >
       <div className="flex flex-row items-center gap-3">
         <StorageItem type="used" value={usedBytes} total={totalBytes} />
         {freeBytes && (
@@ -64,7 +67,7 @@ const StorageItem = ({
             {percentage !== null ? `${Number(percentage.toFixed(2))}% ` : ""}
             <span className="text-2xs font-normal">
               {percentage !== null ? "| " : ""}
-              {bytesFormatted} {type}
+              {value !== 0 ? `${bytesFormatted} ${type}` : "No data yet"}
             </span>
           </span>
         ) : (
