@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Info, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { transformPredictorAttribute } from "@/lib/predictors";
 import { API } from "@/lib/services/api";
 
 import PredictorAttributesModal from "./PredictorAttributesModal";
 import PredictorTag from "./PredictorTag";
-import SimpleTooltip from "../SimpleTooltip";
+import Checkbox from "../Checkbox";
 
 interface MLIntelligentFieldContainerProps {
   conversationId: string;
@@ -21,6 +21,8 @@ const MLIntelligentFieldContainer = ({
   predictors,
 }: MLIntelligentFieldContainerProps) => {
   const [isPredictorsModalOpen, setIsPredictorsModalOpen] = useState(false);
+  const [selectedSuggestedPredictors, setSelectedSuggestedPredictors] =
+    useState<string[]>([]);
 
   const { data: topCategories, isFetching: isFetchingTopCategories } = useQuery(
     {
@@ -52,6 +54,12 @@ const MLIntelligentFieldContainer = ({
     }
   );
 
+  useEffect(() => {
+    if (predictors?.length) {
+      setSelectedSuggestedPredictors([]);
+    }
+  }, [predictors]);
+
   const handleAddPredictor = () => {
     setIsPredictorsModalOpen(!isPredictorsModalOpen);
   };
@@ -69,10 +77,27 @@ const MLIntelligentFieldContainer = ({
     onConfirm("predictors", selectedPredictors);
   }
 
-  function handleAddSuggestedPredictor(predictor: string): void {
+  function handleAddSuggestedPredictor(): void {
+    console.log("selectedSuggestedPredictors", selectedSuggestedPredictors);
+    if (selectedSuggestedPredictors.length <= 0) return;
+
     const currentPredictors = predictors?.length ? [...predictors] : [];
-    currentPredictors.push(predictor);
-    onConfirm("predictors", currentPredictors);
+    const suggestedPredictors = [...selectedSuggestedPredictors];
+    const newPredictors = currentPredictors.concat(suggestedPredictors);
+    onConfirm("predictors", newPredictors);
+  }
+
+  function handleSelectSuggestedPredictor(
+    e: React.ChangeEvent<HTMLInputElement>,
+    predictor: string
+  ): void {
+    let updatedSelected = [...selectedSuggestedPredictors];
+    if (e.target.checked) {
+      updatedSelected.push(predictor);
+    } else {
+      updatedSelected = updatedSelected.filter((item) => item !== predictor);
+    }
+    setSelectedSuggestedPredictors(updatedSelected);
   }
 
   return (
@@ -116,19 +141,13 @@ const MLIntelligentFieldContainer = ({
           <div className="flex flex-col gap-2 max-h-40 overflow-y-auto">
             {predictors && predictors?.length > 0 ? (
               predictors?.map((predictor, index) => (
-                <SimpleTooltip
-                  side="top"
-                  className="bg-black text-white text-[10px] px-2 py-1 rounded shadow-sm"
-                  value={transformPredictorAttribute(predictor)}
-                >
-                  <PredictorTag
-                    format={transformPredictorAttribute}
-                    key={index}
-                    text={predictor}
-                    onChange={handleRemovePredictor}
-                    className="bg-gray-100 gap-2 text-[#6B6A8D] font-semibold text-[10px] flex items-center w-fit px-3 py-1 rounded-[5px]"
-                  />
-                </SimpleTooltip>
+                <PredictorTag
+                  format={transformPredictorAttribute}
+                  key={index}
+                  text={predictor}
+                  onChange={handleRemovePredictor}
+                  className="bg-gray-100 gap-2 text-[#6B6A8D] font-semibold text-[10px] flex items-center w-full px-3 py-1 rounded-[5px]"
+                />
               ))
             ) : (
               <p className="text-xs text-gray-500">No predictors applied</p>
@@ -147,26 +166,27 @@ const MLIntelligentFieldContainer = ({
               <div className="flex items-center justify-center">
                 <Loader2 size={24} className="animate-spin text-royal mb-3" />
               </div>
-            ) : null}
+            ) : (
+              <button
+                onClick={handleAddSuggestedPredictor}
+                className="text-xs text-purple-600 hover:underline mb-3"
+              >
+                Confirm Selection
+              </button>
+            )}
           </div>
 
           {topCategories && topCategories?.length > 0 ? (
             <div className="flex flex-col gap-2">
-              {topCategories?.map((category, index) => (
-                <SimpleTooltip
-                  side="top"
-                  className="bg-black text-white text-[10px] px-2 py-1 rounded shadow-sm"
-                  value={transformPredictorAttribute(category)}
-                >
-                  <PredictorTag
-                    key={index}
-                    isSuggested={true}
-                    format={transformPredictorAttribute}
-                    text={category}
-                    onChange={handleAddSuggestedPredictor}
-                    className="bg-yellow-200 gap-2 text-gray-800 text-[10px] px-3 py-1 rounded-[5px] flex items-center w-fit hover:bg-yellow-100/50"
-                  />
-                </SimpleTooltip>
+              {topCategories?.map((category) => (
+                <Checkbox
+                  key={category}
+                  value={category}
+                  label={transformPredictorAttribute(category)}
+                  checked={!!selectedSuggestedPredictors?.includes(category)}
+                  onChange={(e) => handleSelectSuggestedPredictor(e, category)}
+                  className="w-full [&_span]:whitespace-normal [&_span]:text-gray-800 [&_span]:font-normal [&_span]:text-[10px]"
+                />
               ))}
             </div>
           ) : topCategories && topCategories?.length <= 0 ? (
