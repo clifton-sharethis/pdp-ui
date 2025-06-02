@@ -111,7 +111,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
   );
 
   return (
-    <div className="m-4 mb-auto px-0.5 py-0.5 border rounded-lg w-fit lg:w-[calc(100%-2rem)]">
+    <div className="m-4 mb-auto px-0.5 py-0.5 border rounded-lg w-[calc(100%-2rem)] min-w-fit">
       <Table className={className} data-testid="simple-table">
         <TableHeader
           className={twMerge("sticky z-10 top-0 bg-white", headerClassName)}
