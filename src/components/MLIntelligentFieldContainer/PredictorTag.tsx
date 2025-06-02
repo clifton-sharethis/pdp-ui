@@ -21,15 +21,27 @@ const PredictorTag: React.FC<PredictorTagProps> = ({
   return (
     <div
       className={cn(
-        "flex items-center min-h-[28px] max-w-full overflow-hidden whitespace-nowrap text-ellipsis",
+        "flex justify-between items-center max-w-full overflow-visible whitespace-normal",
         className
       )}
     >
-      <span className="truncate">{format ? format(text): text}</span>
+      <span className="mx-auto text-center break-words">
+        {format ? format(text) : text}
+      </span>
       {isSuggested ? (
-        <Plus  onClick={() => {onChange(text)}} className="w-4 h-4 cursor-pointer text-gray-500" />
+        <Plus
+          onClick={() => {
+            onChange(text);
+          }}
+          className="w-4 h-4 cursor-pointer text-gray-500 shrink-0"
+        />
       ) : (
-        <X   onClick={() => {onChange(text)}} className="w-4 h-4 cursor-pointer text-gray-500" />
+        <X
+          onClick={() => {
+            onChange(text);
+          }}
+          className="w-4 h-4 cursor-pointer text-gray-500 "
+        />
       )}
     </div>
   );
