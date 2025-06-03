@@ -21,6 +21,7 @@ import {
   OrganizationInvitationCreate,
 } from "@/models/Organization";
 import { OrgDataSources, orgDataSourceSchema } from "@/models/OrgDataSources";
+import { PredictorAttribute } from "@/models/PredictorAttribute";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
@@ -692,6 +693,15 @@ export const API = {
       `${baseUrl}/organizations/${organizationId}/s3-access-keys`,
       {
         method: "POST",
+      }
+    );
+  },
+
+  async getPredictorAttributes(query: string) {
+    return request<PredictorAttribute[]>(
+      `${baseUrl}/predictors?query=${query}`,
+      {
+        method: "GET",
       }
     );
   },
