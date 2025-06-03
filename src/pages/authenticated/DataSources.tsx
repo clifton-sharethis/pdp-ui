@@ -89,7 +89,7 @@ export const DataSources = () => {
       format: (value: unknown) => dayjs(`${value}`).format("YYYY-MM-DD"),
     },
   ];
-  
+
   return (
     <ListViewPageLayout
       header={
@@ -102,7 +102,7 @@ export const DataSources = () => {
       }
     >
       <SimpleTable<Datasource>
-        stickyHeader
+        headerClassName="sticky top-[54px] z-10"
         loading={dataSourcesQuery.isLoading}
         columns={columns}
         data={dataSourcesQuery.data}
