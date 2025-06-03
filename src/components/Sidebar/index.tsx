@@ -157,7 +157,13 @@ const Sidebar = ({ logoSrc = "" }) => {
     mouseInside.current = true;
 
     if (isDynamic && !isMobile && !autoExpandLocked) {
-      openSidebar();
+      // Delay opening sidebar to prevent quick mouse enter/leave triggers
+      const timeoutId = setTimeout(() => {
+        if (mouseInside.current) {
+          openSidebar();
+        }
+      }, 300);
+      return () => clearTimeout(timeoutId);
     }
   };
 
@@ -165,7 +171,12 @@ const Sidebar = ({ logoSrc = "" }) => {
     mouseInside.current = false;
 
     if (isDynamic && !isMobile) {
-      closeSidebar();
+      // Delay closing sidebar to match mouse enter delay
+      setTimeout(() => {
+        if (!mouseInside.current) {
+          closeSidebar();
+        }
+      }, 300);
     }
   };
 
@@ -205,8 +216,6 @@ const Sidebar = ({ logoSrc = "" }) => {
     isOpen ? classes.open : classes.closed,
     "grid grid-rows-[auto_1fr_auto] bg-white text-neutral-100 border-r overflow-hidden"
   );
-
-  console.log({ sidebarGroupOpen });
 
   return (
     <aside

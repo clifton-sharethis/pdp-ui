@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import {
   Copy,
+  Database,
   File,
   FileDigit,
   FileJson,
@@ -401,259 +402,479 @@ const DatasetDetailPage: React.FC = () => {
     },
   ];
 
-  const header = () => {
-    return (
-      !isLoading &&
-      dataset && (
-        <>
-          <div className="flex flex-row items-center justify-start gap-4 w-full">
-            <h2 className="text-h4">{`My Data > ${dataset.name}`}</h2>
-            <div className="flex flex-row items-center gap-2">
-              <Badge
-                className="flex flex-row items-center gap-1 py-1.5"
-                variant="gray"
-              >
-                <StyledDateFromNow value={dayjs(dataset?.createdAt).toDate()} />
-              </Badge>
-              <StorageUsageBadge usedBytes={calcDatasetSize(dataset)} />
-            </div>
-            {isAdmin && (
-              <div className="flex ml-auto">
-                <Button
-                  variant="outline"
-                  className="self-end py-2 bg-error gap-2 text-white hover:bg-error-50"
-                  onClick={handleDataSetActions}
-                  disabled={false}
-                >
-                  <Trash size={20} className="flex-0" />
-                  Delete
-                </Button>
-              </div>
-            )}
-          </div>
-        </>
-      )
-    );
-  };
+  const header = !isLoading && dataset && (
+    <>
+      <div className="flex flex-row items-center justify-start gap-4 w-full overflow-x-auto scrollbar-none">
+        <h2 className="text-h4 whitespace-nowrap">{`My Data > ${dataset.name}`}</h2>
+        <div className="flex flex-row items-center gap-2">
+          <Badge
+            className="flex flex-row items-center gap-1 py-1.5 whitespace-nowrap"
+            variant="gray"
+          >
+            <StyledDateFromNow value={dayjs(dataset?.createdAt).toDate()} />
+          </Badge>
+          <StorageUsageBadge usedBytes={calcDatasetSize(dataset)} />
+        </div>
+      </div>
+    </>
+  );
 
   return (
-    <DatasetsLayout header={header()}>
-      {isLoading && <h2 className="text-h4">Loading...</h2>}
-      {!isLoading && !dataset && <h2 className="text-h4">Dataset not found</h2>}
-      {!isLoading && dataset && (
-        <>
-          <SimpleTabs<TabItem>
-            options={getDatasetTabSettings(TABS, dataset)}
-            active={activeTab}
-            onClick={setActiveTab}
-          />
-          <div className="w-full overflow-auto">
-            {activeTab === TAB_SETTINGS && (
-              <div className="flex flex-col gap-4">
-                <form
-                  className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-4"
-                  onSubmit={handleSave}
-                >
-                  <label className="flex flex-col gap-2">
-                    <span className="text-small">Dataset Name</span>
-                    <Input
-                      type="text"
-                      placeholder="Enter dataset name..."
-                      name="name"
-                      value={form.name}
-                      required
-                      disabled={true}
-                    />
-                  </label>
-                  <label className="flex flex-col gap-2">
-                    <span className="text-small">Category</span>
-                    <Select
-                      className="border border-gray-300 !rounded-md text-sm"
-                      placeholder="Select a category"
-                      options={[
-                        { value: "Audience Data", label: "Audience Data" },
-                      ]}
-                      value={
-                        form.category
-                          ? { label: form.category, value: form.category }
-                          : null
-                      }
-                      isDisabled={true}
-                    />
-                  </label>
-                  <label className="flex flex-col gap-2">
-                    <span className="text-small">Description</span>
-                    <Textarea
-                      placeholder="Enter a description..."
-                      name="description"
-                      value={form.description}
-                      rows={4}
-                      onChange={handleDescriptionChange}
-                    />
-                  </label>
-                  {error && (
-                    <p className="text-red-700 text-small text-left">
-                      {error.message}
-                    </p>
-                  )}
-                  <Button
-                    type="submit"
-                    className="self-end py-2"
-                    // disabled={error}
+    <DatasetsLayout
+      header={
+        <DatasetDetailPageHeader
+          isAdmin={isAdmin}
+          handleDataSetActions={handleDataSetActions}
+        />
+      }
+    >
+      <div className="m-4">
+        {isLoading && <h2 className="text-h4">Loading...</h2>}
+        {!isLoading && !dataset && (
+          <h2 className="text-h4">Dataset not found</h2>
+        )}
+        {!isLoading && dataset && (
+          <>
+            {header}
+            <SimpleTabs<TabItem>
+              className="mt-2"
+              options={getDatasetTabSettings(TABS, dataset)}
+              active={activeTab}
+              onClick={setActiveTab}
+            />
+            <div className="w-full overflow-auto">
+              {activeTab === TAB_SETTINGS && (
+                <div className="flex flex-col gap-4">
+                  <form
+                    className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-4"
+                    onSubmit={handleSave}
                   >
-                    Save
-                  </Button>
-                </form>
-                <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
-                  <label className="flex flex-col gap-2">
-                    <span className="text-small">Storage Location</span>
-                    <div className="flex items-center gap-2">
+                    <label className="flex flex-col gap-2">
+                      <span className="text-small">Dataset Name</span>
                       <Input
-                        name="description"
-                        value={dataset.s3StorageLocation || ""}
+                        type="text"
+                        placeholder="Enter dataset name..."
+                        name="name"
+                        value={form.name}
+                        required
                         disabled={true}
-                        className="flex-1"
                       />
-                      <Copy
-                        className="cursor-pointer"
-                        onClick={() => {
-                          copyToClipboard(dataset.s3StorageLocation);
-                        }}
-                      />{" "}
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-500">
-                        AWS S3 path and credential will be generated after first
-                        time configuration. <br />
-                        <span className="font-bold">
-                          To ensure proper recognition and placement into the
-                          designated location, please upload your file with the
-                          suffix “dt=YYYYMMDD”
+                    </label>
+                    <label className="flex flex-col gap-2">
+                      <span className="text-small">Category</span>
+                      <Select
+                        className="border border-gray-300 !rounded-md text-sm"
+                        placeholder="Select a category"
+                        options={[
+                          { value: "Audience Data", label: "Audience Data" },
+                        ]}
+                        value={
+                          form.category
+                            ? { label: form.category, value: form.category }
+                            : null
+                        }
+                        isDisabled={true}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-2">
+                      <span className="text-small">Description</span>
+                      <Textarea
+                        placeholder="Enter a description..."
+                        name="description"
+                        value={form.description}
+                        rows={4}
+                        onChange={handleDescriptionChange}
+                      />
+                    </label>
+                    {error && (
+                      <p className="text-red-700 text-small text-left">
+                        {error.message}
+                      </p>
+                    )}
+                    <Button
+                      type="submit"
+                      className="self-end py-2"
+                      // disabled={error}
+                    >
+                      Save
+                    </Button>
+                  </form>
+                  <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
+                    <label className="flex flex-col gap-2">
+                      <span className="text-small">Storage Location</span>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          name="description"
+                          value={dataset.s3StorageLocation || ""}
+                          disabled={true}
+                          className="flex-1"
+                        />
+                        <Copy
+                          className="cursor-pointer"
+                          onClick={() => {
+                            copyToClipboard(dataset.s3StorageLocation);
+                          }}
+                        />{" "}
+                      </div>
+                      <div>
+                        <span className="text-sm text-gray-500">
+                          AWS S3 path and credential will be generated after
+                          first time configuration. <br />
+                          <span className="font-bold">
+                            To ensure proper recognition and placement into the
+                            designated location, please upload your file with
+                            the suffix “dt=YYYYMMDD”
+                          </span>
                         </span>
-                      </span>
+                      </div>
+                      <Button
+                        variant="outline"
+                        className="self-end py-2 bg-mint text-white hover:bg-mint-50"
+                        onClick={() => navigate(`/organization`)}
+                      >
+                        {" "}
+                        Manage Keys
+                      </Button>
+                    </label>
+                  </div>
+                  <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
+                    <label className="flex flex-col gap-2">
+                      <span className="text-small">One-time File Upload</span>
+                      <UploadBox
+                        onSelect={(file) => uploadDatasetFile.mutate(file)}
+                      />
+                    </label>
+                  </div>
+                </div>
+              )}
+              {activeTab === TAB_COLUMNS && (
+                <div className="flex flex-col gap-4">
+                  <div className="flex justify-end">
+                    <Button
+                      className="py-2"
+                      disabled={isEditingDescription}
+                      onClick={handleEditDescriptions}
+                    >
+                      <Pen size={16} className="mr-[5px]" />
+                      Edit Descriptions
+                    </Button>
+                  </div>
+                  <SimpleTable<Dataset["columns"][number]>
+                    columns={datasetColumnsPropertyColumns}
+                    data={datasetColumns || []}
+                  />
+                  {isEditingDescription && (
+                    <div className="flex justify-end py-4 gap-2">
+                      <Button
+                        variant="outline"
+                        onClick={handleEditDescriptionsCancel}
+                      >
+                        Cancel
+                      </Button>
+                      <Button onClick={handleEditDescriptionsSave}>Save</Button>
                     </div>
-                    <Button
-                      variant="outline"
-                      className="self-end py-2 bg-mint text-white hover:bg-mint-50"
-                      onClick={() => navigate(`/organization`)}
-                    >
-                      {" "}
-                      Manage Keys
-                    </Button>
-                  </label>
+                  )}
                 </div>
-                <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
-                  <label className="flex flex-col gap-2">
-                    <span className="text-small">One-time File Upload</span>
-                    <UploadBox
-                      onSelect={(file) => uploadDatasetFile.mutate(file)}
-                    />
-                  </label>
-                </div>
-              </div>
-            )}
-            {activeTab === TAB_COLUMNS && (
-              <div className="flex flex-col gap-4">
-                <div className="flex justify-end">
-                  <Button
-                    className="py-2"
-                    disabled={isEditingDescription}
-                    onClick={handleEditDescriptions}
-                  >
-                    <Pen size={16} className="mr-[5px]" />
-                    Edit Descriptions
-                  </Button>
-                </div>
-                <SimpleTable<Dataset["columns"][number]>
-                  columns={datasetColumnsPropertyColumns}
-                  data={datasetColumns || []}
+              )}
+              {activeTab === TAB_HISTORY && (
+                <SimpleTable<Dataset["history"][number]>
+                  columns={datasetHistoryColumns}
+                  data={dataset?.history || []}
+                  rowDetailsConfig={{
+                    render: (row) => (
+                      <div className="flex flex-row gap-6">
+                        <div>
+                          Identifier:{" "}
+                          <span className="font-semibold">
+                            {row.overlapIdentifier || "NA"}
+                          </span>
+                        </div>
+                        <div>
+                          Total Records Received:{" "}
+                          <span className="font-semibold">
+                            {row.overlapRecordsReceived
+                              ? formatHumanReadableNumber(
+                                  row.overlapRecordsReceived
+                                )
+                              : "NA"}
+                          </span>
+                        </div>
+                        <div>
+                          Matched:{" "}
+                          <span className="font-semibold">
+                            {row.overlapMatchRate
+                              ? (row.overlapMatchRate * 100).toFixed(2)
+                              : "NA"}{" "}
+                            %
+                          </span>
+                        </div>{" "}
+                        <div>
+                          Total Unique IDs:{" "}
+                          <span className="font-semibold">
+                            {row.overlapTotalUniqueIds
+                              ? formatHumanReadableNumber(
+                                  row.overlapTotalUniqueIds
+                                )
+                              : "NA"}
+                          </span>
+                        </div>
+                      </div>
+                    ),
+                  }}
+                  rowDetailsDisabled={dataset?.history?.map((item, index) =>
+                    item.status !== "processed" ? index : null
+                  )}
+                  rowDetailsOpen={historyDetailOpen}
+                  onRowDetailsOpenChange={setHistoryDetailOpen}
                 />
-                {isEditingDescription && (
-                  <div className="flex justify-end py-4 gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={handleEditDescriptionsCancel}
+              )}
+              <SimpleDialog
+                open={deletionRequestModalOpen}
+                onClose={() => setDeletionRequestModalOpen(false)}
+                title="Delete Dataset"
+                description="Dataset is currently in use. Please remove associated conversations and deliveries before deletion."
+              />
+              <div className="w-full overflow-auto">
+                {activeTab === TAB_SETTINGS && (
+                  <div className="flex flex-col gap-4">
+                    <form
+                      className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-4"
+                      onSubmit={handleSave}
                     >
-                      Cancel
-                    </Button>
-                    <Button onClick={handleEditDescriptionsSave}>Save</Button>
+                      <label className="flex flex-col gap-2">
+                        <span className="text-small">Dataset Name</span>
+                        <Input
+                          type="text"
+                          placeholder="Enter dataset name..."
+                          name="name"
+                          value={form.name}
+                          required
+                          disabled={true}
+                        />
+                      </label>
+                      <label className="flex flex-col gap-2">
+                        <span className="text-small">Category</span>
+                        <Select
+                          className="border border-gray-300 !rounded-md text-sm"
+                          placeholder="Select a category"
+                          options={[
+                            { value: "Audience Data", label: "Audience Data" },
+                          ]}
+                          value={
+                            form.category
+                              ? { label: form.category, value: form.category }
+                              : null
+                          }
+                          isDisabled={true}
+                        />
+                      </label>
+                      <label className="flex flex-col gap-2">
+                        <span className="text-small">Description</span>
+                        <Textarea
+                          placeholder="Enter a description..."
+                          name="description"
+                          value={form.description}
+                          rows={4}
+                          onChange={handleDescriptionChange}
+                        />
+                      </label>
+                      {error && (
+                        <p className="text-red-700 text-small text-left">
+                          {error.message}
+                        </p>
+                      )}
+                      <Button
+                        type="submit"
+                        className="self-end py-2"
+                        // disabled={error}
+                      >
+                        Save
+                      </Button>
+                    </form>
+                    <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
+                      <label className="flex flex-col gap-2">
+                        <span className="text-small">Storage Location</span>
+                        <div className="flex items-center gap-2">
+                          <Input
+                            name="description"
+                            value={dataset.s3StorageLocation || ""}
+                            disabled={true}
+                            className="flex-1"
+                          />
+                          <Copy
+                            className="cursor-pointer"
+                            onClick={() => {
+                              copyToClipboard(dataset.s3StorageLocation);
+                            }}
+                          />{" "}
+                        </div>
+                        <div>
+                          <span className="text-sm text-gray-500">
+                            AWS S3 path and credential will be generated after
+                            first time configuration. <br />
+                            <span className="font-bold">
+                              To ensure proper recognition and placement into
+                              the designated location, please upload your file
+                              with the suffix “dt=YYYYMMDD”
+                            </span>
+                          </span>
+                        </div>
+                        <Button
+                          variant="outline"
+                          className="self-end py-2 bg-mint text-white hover:bg-mint-50"
+                          onClick={() => navigate(`/organization`)}
+                        >
+                          {" "}
+                          Manage Keys
+                        </Button>
+                      </label>
+                    </div>
+                    <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
+                      <label className="flex flex-col gap-2">
+                        <span className="text-small">One-time File Upload</span>
+                        <UploadBox
+                          onSelect={(file) => uploadDatasetFile.mutate(file)}
+                        />
+                      </label>
+                    </div>
                   </div>
                 )}
-              </div>
-            )}
-            {activeTab === TAB_HISTORY && (
-              <SimpleTable<Dataset["history"][number]>
-                columns={datasetHistoryColumns}
-                data={dataset?.history || []}
-                rowDetailsConfig={{
-                  render: (row) => (
-                    <div className="flex flex-row gap-6">
-                      <div>
-                        Identifier:{" "}
-                        <span className="font-semibold">
-                          {row.overlapIdentifier || "NA"}
-                        </span>
-                      </div>
-                      <div>
-                        Total Records Received:{" "}
-                        <span className="font-semibold">
-                          {row.overlapRecordsReceived
-                            ? formatHumanReadableNumber(
-                                row.overlapRecordsReceived
-                              )
-                            : "NA"}
-                        </span>
-                      </div>
-                      <div>
-                        Total Unique IDs:{" "}
-                        <span className="font-semibold">
-                          {row.overlapTotalUniqueIds
-                            ? formatHumanReadableNumber(
-                                row.overlapTotalUniqueIds
-                              )
-                            : "NA"}
-                        </span>
-                      </div>
-                      <div>
-                        Matched:{" "}
-                        <span className="font-semibold">
-                          {row.overlapMatchRate
-                            ? (row.overlapMatchRate * 100).toFixed(2)
-                            : "NA"}{" "}
-                          %
-                        </span>
-                      </div>{" "}
-                      <div>
-                        Total Unique IDs:{" "}
-                        <span className="font-semibold">
-                          {row.overlapTotalUniqueIds
-                            ? formatHumanReadableNumber(
-                                row.overlapTotalUniqueIds
-                              )
-                            : "NA"}
-                        </span>
-                      </div>
+                {activeTab === TAB_COLUMNS && (
+                  <div className="flex flex-col gap-4">
+                    <div className="flex justify-end">
+                      <Button
+                        className="py-2"
+                        disabled={isEditingDescription}
+                        onClick={handleEditDescriptions}
+                      >
+                        <Pen size={16} className="mr-[5px]" />
+                        Edit Descriptions
+                      </Button>
                     </div>
-                  ),
-                }}
-                rowDetailsDisabled={dataset?.history?.map((item, index) =>
-                  item.status !== "processed" ? index : null
+                    <SimpleTable<Dataset["columns"][number]>
+                      columns={datasetColumnsPropertyColumns}
+                      data={datasetColumns || []}
+                    />
+                    {isEditingDescription && (
+                      <div className="flex justify-end py-4 gap-2">
+                        <Button
+                          variant="outline"
+                          onClick={handleEditDescriptionsCancel}
+                        >
+                          Cancel
+                        </Button>
+                        <Button onClick={handleEditDescriptionsSave}>
+                          Save
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 )}
-                rowDetailsOpen={historyDetailOpen}
-                onRowDetailsOpenChange={setHistoryDetailOpen}
-              />
-            )}
-            <SimpleDialog
-              open={deletionRequestModalOpen}
-              onClose={() => setDeletionRequestModalOpen(false)}
-              title="Delete Dataset"
-              description="Dataset is currently in use. Please remove associated conversations and deliveries before deletion."
-            />
-          </div>
-        </>
-      )}
+                {activeTab === TAB_HISTORY && (
+                  <SimpleTable<Dataset["history"][number]>
+                    columns={datasetHistoryColumns}
+                    data={dataset?.history || []}
+                    rowDetailsConfig={{
+                      render: (row) => (
+                        <div className="flex flex-row gap-6">
+                          <div>
+                            Identifier:{" "}
+                            <span className="font-semibold">
+                              {row.overlapIdentifier || "NA"}
+                            </span>
+                          </div>
+                          <div>
+                            Total Records Received:{" "}
+                            <span className="font-semibold">
+                              {row.overlapRecordsReceived
+                                ? formatHumanReadableNumber(
+                                    row.overlapRecordsReceived
+                                  )
+                                : "NA"}
+                            </span>
+                          </div>
+                          <div>
+                            Total Unique IDs:{" "}
+                            <span className="font-semibold">
+                              {row.overlapTotalUniqueIds
+                                ? formatHumanReadableNumber(
+                                    row.overlapTotalUniqueIds
+                                  )
+                                : "NA"}
+                            </span>
+                          </div>
+                          <div>
+                            Matched:{" "}
+                            <span className="font-semibold">
+                              {row.overlapMatchRate
+                                ? (row.overlapMatchRate * 100).toFixed(2)
+                                : "NA"}{" "}
+                              %
+                            </span>
+                          </div>{" "}
+                          <div>
+                            Total Unique IDs:{" "}
+                            <span className="font-semibold">
+                              {row.overlapTotalUniqueIds
+                                ? formatHumanReadableNumber(
+                                    row.overlapTotalUniqueIds
+                                  )
+                                : "NA"}
+                            </span>
+                          </div>
+                        </div>
+                      ),
+                    }}
+                    rowDetailsDisabled={dataset?.history?.map((item, index) =>
+                      item.status !== "processed" ? index : null
+                    )}
+                    rowDetailsOpen={historyDetailOpen}
+                    onRowDetailsOpenChange={setHistoryDetailOpen}
+                  />
+                )}
+                <SimpleDialog
+                  open={deletionRequestModalOpen}
+                  onClose={() => setDeletionRequestModalOpen(false)}
+                  title="Delete Dataset"
+                  description="Dataset is currently in use. Please remove associated conversations and deliveries before deletion."
+                />
+              </div>
+            </div>
+          </>
+        )}
+      </div>
     </DatasetsLayout>
   );
 };
+
+function DatasetDetailPageHeader({
+  isAdmin,
+  handleDataSetActions,
+}: {
+  isAdmin: boolean;
+  handleDataSetActions: () => void;
+}) {
+  return (
+    <div className="flex flex-row items-center justify-between gap-4 w-full">
+      <h2 className="text-h5 sb flex flex-row items-center gap-2">
+        <Database />
+        Dataset
+      </h2>
+      {isAdmin && (
+        <div className="flex ml-auto">
+          <Button
+            variant="outline"
+            className="self-end py-2 bg-error gap-2 text-white hover:bg-error-50"
+            onClick={handleDataSetActions}
+            disabled={false}
+          >
+            <Trash size={20} className="flex-0" />
+            Delete
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default DatasetDetailPage;

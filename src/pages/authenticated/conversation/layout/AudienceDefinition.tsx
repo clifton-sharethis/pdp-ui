@@ -158,26 +158,28 @@ const AudienceDefinition = ({
       data-cy="audience-definition"
       className="flex flex-col h-full md:border-r border-neutral-400 bg-gray-50"
     >
-      <div className="flex justify-between items-center gap-2 mb-12 bg-neutral-500 px-4 pt-2 md:pt-4 pb-16 relative">
-        <h2 className="text-h5 sb flex items-center gap-2">
-          <SlidersHorizontal />
-          Audience Definition
-        </h2>
+      <div className="relative top-0 mb-12 bg-neutral-500">
+        <div className="flex justify-between items-center gap-2 w-[calc(100%-2rem)] mx-4 mt-2 md:mt-4 pb-16 bg-neutral-500">
+          <h2 className="text-h5 sb flex items-center gap-2">
+            <SlidersHorizontal />
+            Audience Definition
+          </h2>
 
-        {!isSizeError && (
-          <div className="flex gap-2 flex-0 items-center text-p sb">
-            {size?.value !== undefined && !isLoadingSize && !isPending ? (
-              formatHumanReadableNumber(size.value)
-            ) : (
-              <Loader2 size={16} className="animate-spin" />
-            )}
-            <Users size={16} className="inline" />
-          </div>
-        )}
+          {!isSizeError && (
+            <div className="flex gap-2 flex-0 items-center text-p sb">
+              {size?.value !== undefined && !isLoadingSize && !isPending ? (
+                formatHumanReadableNumber(size.value)
+              ) : (
+                <Loader2 size={16} className="animate-spin" />
+              )}
+              <Users size={16} className="inline" />
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className=" flex-1 min-h-0">
-        <div className="relative space-y-2 -translate-y-24 h-[calc(100%+6rem)] overflow-auto custom-scrollbar px-4 pb-4">
+      <div className="flex-1 min-h-0">
+        <div className="relative space-y-2 -translate-y-24 h-[calc(100%+6rem)] overflow-auto custom-scrollbar px-4 pb-4 scrollbar-none sm:custom-scrollbar">
           <Card>
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2 flex-1">

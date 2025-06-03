@@ -82,8 +82,12 @@ interface PopoverMenuPanelOption {
     <div className={cn("flex flex-col gap-0 h-full ", className)}>
       <div className={"flex sm:flex-row flex-col gap-0 flex-1 min-h-0"}>
         <SearchableContainer
-          className="w-72 flex flex-col gap-0 border-r border-neutral-500 "
+          className={cn(
+            "flex flex-col gap-0 sm:border-r border-b sm:border-b-0 border-neutral-500",
+            "w-full sm:w-72 h-auto sm:h-full flex-1 sm:flex-0 min-h-0"
+          )}
           contentClassName="overflow-auto"
+          inputClassName="py-8 sm:py-6"
           search={search}
           onSearchChange={onSearchChange}
           searchPlaceholder={searchPlaceholder}
@@ -118,7 +122,13 @@ interface PopoverMenuPanelOption {
             );
           }}
         />
-        <div className={cn("w-72 h-full flex flex-1 p-3", renderAreaClassName)}>
+        <div
+          className={cn(
+            "flex p-3",
+            "w-full sm:w-72 h-auto sm:h-full flex-1 sm:flex-0 min-h-0",
+            renderAreaClassName
+          )}
+        >
           {selectedOption ? (
             selectedOption.render({
               label: selectedOption.label,
@@ -133,7 +143,11 @@ interface PopoverMenuPanelOption {
         <Button
           variant="outline"
           className="border-none"
-          onClick={() => onCancel?.()}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onCancel?.();
+          }}
         >
           Cancel
         </Button>
@@ -147,7 +161,11 @@ interface PopoverMenuPanelOption {
   if (isMobile) {
     return (
       <>
-        <Modal className={cn("rounded-full p-0", className)} {...popoverProps}>
+        <Modal
+          className={cn("rounded-none p-0", className)}
+          contentClassName="p-0"
+          {...popoverProps}
+        >
           {contentRender}
         </Modal>
       </>
@@ -185,12 +203,11 @@ const PopoverMenuItem = ({
     <div
       className={cn(
         "select-none cursor-pointer flex items-center gap-2 px-4 py-2 pr-2 h-10 text-left justify-between whitespace-nowrap outline-none data-[state=closed]:justify-center hover:bg-neutral-500 hover:text-neutral-100 ring-royal-100 focus-visible:ring-2 ml-0.5 w-[calc(100%-0.25rem)] text-sm rounded-md font-normal truncate group",
-        { "bg-neutral-500 font-medium text-neutral-100": selected },
-        { "cursor-not-allowed opacity-50": disabled }
+        { "bg-neutral-500 font-medium text-neutral-100": selected }
       )}
       onClick={onSelect}
     >
-      {label}
+      <span className={cn({ "opacity-50": disabled })}>{label}</span>
       {count > 0 && (
         <div className="flex items-center gap-1">
           <IconButton
@@ -199,7 +216,12 @@ const PopoverMenuItem = ({
           >
             <X size={18} />
           </IconButton>{" "}
-          <div className="rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center">
+          <div
+            className={cn(
+              "rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center",
+              { "opacity-50": disabled }
+            )}
+          >
             {count}
           </div>
         </div>

@@ -17,6 +17,7 @@ interface FilterSchemaItem {
   key: string;
   label: string;
   options: FilterEnumValue[];
+  disabled?: boolean;
 }
 
 interface FiltersEditorPopoverProps
@@ -110,8 +111,8 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
 
   return (
     <PopoverMenuPanel
-      className="h-96"
-      renderAreaClassName="p-0"
+      className="h-full sm:h-96"
+      renderAreaClassName="p-0 sm:w-80"
       {...popoverProps}
       open={open}
       onOpenChange={(open) => {
@@ -142,7 +143,7 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
           label: schemaItem.label,
           value: schemaItem.key,
           count: value?.[schemaItem.key!]?.length ?? undefined,
-          disabled: schemaItem?.options?.length === 0,
+          disabled: schemaItem.disabled || schemaItem?.options?.length === 0,
           render: ({ value: filterKey }) => {
             const filterOptions = schema.find(
               (f) => f.key === filterKey
@@ -153,6 +154,7 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
             return (
               <SearchableContainer
                 contentClassName="p-3 overflow-auto"
+                inputClassName="py-8 sm:py-6"
                 search={filterValueSearch}
                 onSearchChange={setFilterValueSearch}
                 renderContent={(search) => {

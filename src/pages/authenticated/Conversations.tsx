@@ -308,7 +308,7 @@ export function Conversations() {
           )
         }
       >
-        <div className="block lg:hidden space-y-4">
+        <div className="m-4 lg:m-0 block lg:hidden space-y-4">
           {conversations.data?.items.map((conversation) => (
             <div
               key={conversation._id}
@@ -361,8 +361,7 @@ export function Conversations() {
         <div className="hidden lg:block">
           <SimpleTable<Conversation>
             {...tableConfig}
-            className="h-[56px] flex-1"
-            stickyHeader
+            headerClassName="sticky top-[54px] z-10"
             loading={conversations.isLoading}
             data={conversations.data?.items}
             sortedBy={sortBy}
