@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import {
+  Blend,
   Database,
-  Hash,
   Loader2,
   Plus,
   SlidersHorizontal,
@@ -11,6 +11,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import Card from "@/components/Card";
+import EditorCard from "@/components/EditorCard";
 import FieldCard from "@/components/FieldCard";
 import FilterEditorCard from "@/components/FilterEditorCard";
 import PredictorCard from "@/components/MLIntelligentFieldContainer";
@@ -233,50 +234,60 @@ const AudienceDefinition = ({
               />
             </FieldCard>
           )}
-
-          <FieldCard
-            label="Keywords"
-            icon={<Hash size={16} />}
-            data-cy="keywords-container"
+          <EditorCard
+            contentClassName="px-2"
+            label="Signals"
+            icon={<Blend size={16} />}
+            tooltip="Signals"
+            actions={[{ id: "add", label: "Add Signal" }]}
           >
-            <div className="flex flex-col gap-2">
-              <SelectMultiFreeform
-                className={selectFieldContainerAdjust}
-                name="keywords"
-                freeform
-                options={undefined}
-                value={conversation.audience.keywords}
-                onValueChange={(val) => {
-                  // @ts-expect-error TODO: Fix Value type and select field
-                  handleEdit("keywords", val);
-                }}
-              />
-              {conversation.audience.suggested_keywords &&
-                conversation.audience.suggested_keywords.length > 0 && (
-                  <>
-                    <hr className="mt-2 mb-1 border-t border-neutral-400" />
-                    <h3 className="text-p  mb-1">Similar suggested keywords</h3>
-                    <div
-                      className="flex gap-2 flex-wrap pb-1"
-                      data-cy="suggested-keywords"
-                    >
-                      {conversation.audience.suggested_keywords.map(
-                        (keyword) => (
-                          <button
-                            className="px-2 py-1 rounded-md flex items-center gap-1 bg-yellow-200 hover:bg-yellow-100/50"
-                            key={keyword}
-                            onClick={() => handleAddSuggestedKeyword(keyword)}
-                          >
-                            <span className="text-small">{keyword}</span>
-                            <Plus size={14} />
-                          </button>
-                        )
-                      )}
-                    </div>
-                  </>
-                )}
-            </div>
-          </FieldCard>
+            <EditorCard
+              variant="inner"
+              label="Keywords"
+              data-cy="keywords-container"
+              actions={[{ id: "add", label: "Autoscale Topics" }]}
+            >
+              <div className="flex flex-col gap-2">
+                <SelectMultiFreeform
+                  className={selectFieldContainerAdjust}
+                  name="keywords"
+                  freeform
+                  options={undefined}
+                  value={conversation.audience.keywords}
+                  onValueChange={(val) => {
+                    // @ts-expect-error TODO: Fix Value type and select field
+                    handleEdit("keywords", val);
+                  }}
+                />
+                {conversation.audience.suggested_keywords &&
+                  conversation.audience.suggested_keywords.length > 0 && (
+                    <>
+                      <hr className="mt-2 mb-1 border-t border-neutral-400" />
+                      <h3 className="text-p  mb-1">
+                        Similar suggested keywords
+                      </h3>
+                      <div
+                        className="flex gap-2 flex-wrap pb-1"
+                        data-cy="suggested-keywords"
+                      >
+                        {conversation.audience.suggested_keywords.map(
+                          (keyword) => (
+                            <button
+                              className="px-2 py-1 rounded-md flex items-center gap-1 bg-yellow-200 hover:bg-yellow-100/50"
+                              key={keyword}
+                              onClick={() => handleAddSuggestedKeyword(keyword)}
+                            >
+                              <span className="text-small">{keyword}</span>
+                              <Plus size={14} />
+                            </button>
+                          )
+                        )}
+                      </div>
+                    </>
+                  )}
+              </div>
+            </EditorCard>
+          </EditorCard>
 
           {featureFlags?.predictors === true && (
             <PredictorCard

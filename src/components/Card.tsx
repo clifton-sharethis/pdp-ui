@@ -2,16 +2,87 @@ import React from "react";
 
 import { cn } from "@/lib/utils";
 
+import InfoTooltip from "./InfoTooltip";
+import Button from "./ui/ShadcnButton";
+
 export interface CardProps {
+  variant?: "inner" | "outer";
+  className?: string;
+  contentClassName?: string;
+  label: string;
+  icon?: React.ReactNode;
+  tooltip?: string;
+  actions?: EditorCardAction[];
+  children: React.ReactNode;
+}
+
+export interface EditorCardAction {
+  id: string;
+  icon?: React.ReactNode;
+  label?: string;
+  wrapper?: (children: React.ReactNode) => React.ReactNode;
+}
+
+const Card: React.FC<CardProps> = ({
+  variant = "outer",
+  className,
+  contentClassName,
+  icon,
+  label,
+  tooltip,
+  actions,
+  children,
+}) => {
+  if (variant === "outer") {
+    return (
+      <Container type="outer" className={cn(className)}>
+        <Header
+          type={variant}
+          icon={icon}
+          label={label}
+          tooltip={tooltip}
+          actions={actions}
+        />
+        <Content className={contentClassName}>{children}</Content>
+      </Container>
+    );
+  }
+
+  if (variant === "inner") {
+    return (
+      <Container type="inner" className={cn(className)}>
+        <Header
+          type={variant}
+          icon={icon}
+          label={label}
+          tooltip={tooltip}
+          actions={actions}
+        />
+        <Container type="outer" className="m-2">
+          <Content>{children}</Content>
+        </Container>
+      </Container>
+    );
+  }
+};
+
+export interface ContainerProps {
+  type: "outer" | "inner";
   className?: string;
   children: React.ReactNode;
 }
 
-const Card: React.FC<CardProps> = ({ className, children }) => {
+const Container = ({ type, className, children }: ContainerProps) => {
+  const baseClassName = "rounded-xl text-p flex flex-col gap-0";
+  const borderedWhiteClassName = "bg-white border border-gray-300";
+  const darkerWrapperClassName = "bg-neutral-600";
+
   return (
     <div
       className={cn(
-        "border rounded-2xl border-gray-300 p-4 text-p bg-white flex gap-1",
+        baseClassName,
+        { [borderedWhiteClassName]: type === "outer" },
+        { [darkerWrapperClassName]: type === "inner" },
         className
       )}
     >
@@ -20,23 +91,69 @@ const Card: React.FC<CardProps> = ({ className, children }) => {
   );
 };
 
+export interface HeaderProps {
+  type: "inner" | "outer";
+  label: string;
+  icon?: React.ReactNode;
+  tooltip?: string;
+  actions?: EditorCardAction[];
+}
+
+const Header = ({ type, icon, label, tooltip, actions }: HeaderProps) => {
+  if (!label && !icon && !tooltip && !actions) return <div className="h-4" />;
+  return (
+    <div className="flex justify-between items-start gap-4 p-4 pb-2">
+      <label>
+        <span className="flex items-center gap-1 text-p font-medium">
+          {icon && <span className="flex items-center">{icon}</span>}
+          <span className={type === "outer" ? "" : "text-royal-50"}>
+            {label}
+          </span>
+          {tooltip && <InfoTooltip tooltip={tooltip} />}
+        </span>
+      </label>
+      {actions && (
+        <div className="flex items-center gap-2">
+          {actions.map((action) => {
+            const buttonRender = (
+              <Button
+                variant={type === "outer" ? undefined : "outline"}
+                className={cn("gap-1.5", { "pr-3": action.icon })}
+                size="sm"
+              >
+                {action.icon}
+                {action.label}
+              </Button>
+            );
+
+            if (action.wrapper) {
+              return (
+                <React.Fragment key={action.id}>
+                  {action.wrapper(buttonRender)}
+                </React.Fragment>
+              );
+            }
+            return (
+              <React.Fragment key={action.id}>{buttonRender}</React.Fragment>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export interface ContentProps {
+  className?: string;
+  children: React.ReactNode;
+}
+
+export const Content = ({ className, children }: ContentProps) => {
+  return (
+    <div className={cn("flex flex-col gap-1 w-full p-4 pt-0", className)}>
+      {children}
+    </div>
+  );
+};
+
 export default Card;
-
-//highlight ? "border-royal-light" : "",
-//animateGradientBorder ? "gradient-border running shadow-md" : ""
-
-// const [animateGradientBorder, setAnimateGradientBorder] = useState(false);
-
-//   useEffect(() => {
-//     if (highlight) {
-//       setAnimateGradientBorder(true);
-
-//       const timeout2 = setTimeout(() => {
-//         setAnimateGradientBorder(false);
-//       }, 5000);
-
-//       return () => {
-//         clearTimeout(timeout2);
-//       };
-//     }
-//   }, [highlight]);

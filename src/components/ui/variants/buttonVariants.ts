@@ -8,7 +8,7 @@ export const buttonVariants = cva(
         default: "bg-royal text-neutral-white hover:bg-royal-50",
         destructive: "hover:text-red-700 hover:underline",
         outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+          "border border-royal bg-background hover:bg-accent hover:text-accent-foreground",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
