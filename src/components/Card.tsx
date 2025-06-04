@@ -59,7 +59,9 @@ const Card: React.FC<CardProps> = ({
           actions={actions}
         />
         <Container type="outer" className="m-2">
-          <Content>{children}</Content>
+          <Content className={cn("p-4 px-3", contentClassName)}>
+            {children}
+          </Content>
         </Container>
       </Container>
     );
@@ -102,11 +104,21 @@ export interface HeaderProps {
 const Header = ({ type, icon, label, tooltip, actions }: HeaderProps) => {
   if (!label && !icon && !tooltip && !actions) return <div className="h-4" />;
   return (
-    <div className="flex justify-between items-start gap-4 p-4 pb-2">
+    <div
+      className={cn("flex justify-between items-start gap-4", {
+        "p-4 pb-3": type === "outer",
+        "p-3 pb-0": type === "inner",
+      })}
+    >
       <label>
-        <span className="flex items-center gap-1 text-p font-medium">
+        <span className="flex items-center gap-1 text-p font-normal">
           {icon && <span className="flex items-center">{icon}</span>}
-          <span className={type === "outer" ? "" : "text-royal-50"}>
+          <span
+            className={cn({
+              "text-lg": type === "outer",
+              "text-royal-50 font-medium mt-1": type === "inner",
+            })}
+          >
             {label}
           </span>
           {tooltip && <InfoTooltip tooltip={tooltip} />}

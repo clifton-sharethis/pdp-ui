@@ -6,6 +6,7 @@ import {
   Plus,
   SlidersHorizontal,
   Users,
+  Wifi,
 } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -238,16 +239,20 @@ const AudienceDefinition = ({
             contentClassName="px-2"
             label="Signals"
             icon={<Blend size={16} />}
-            tooltip="Signals"
-            actions={[{ id: "add", label: "Add Signal" }]}
+            tooltip="Quickly explain what are Signals"
+            actions={[
+              { id: "add", label: "Add Signal", icon: <Wifi size={16} /> },
+            ]}
           >
             <EditorCard
               variant="inner"
               label="Keywords"
+              tooltip="Quickly explain what are Keywords"
               data-cy="keywords-container"
               actions={[{ id: "add", label: "Autoscale Topics" }]}
             >
               <div className="flex flex-col gap-2">
+                <h3 className="text-p  mb-1">Applied keywords</h3>
                 <SelectMultiFreeform
                   className={selectFieldContainerAdjust}
                   name="keywords"
