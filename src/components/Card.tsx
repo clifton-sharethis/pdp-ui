@@ -112,7 +112,7 @@ const Header = ({ type, icon, label, tooltip, actions }: HeaderProps) => {
     >
       <label>
         <span className="flex items-center gap-1 text-p font-normal">
-          {icon && <span className="flex items-center">{icon}</span>}
+          {icon && <span className="flex items-center text-royal">{icon}</span>}
           <span
             className={cn({
               "text-lg": type === "outer",

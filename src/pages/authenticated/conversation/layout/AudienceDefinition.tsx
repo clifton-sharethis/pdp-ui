@@ -2,11 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Blend,
   Database,
+  ListFilter,
   Loader2,
   Plus,
   SlidersHorizontal,
   Users,
-  Wifi,
 } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -241,7 +241,11 @@ const AudienceDefinition = ({
             icon={<Blend size={16} />}
             tooltip="Quickly explain what are Signals"
             actions={[
-              { id: "add", label: "Add Signal", icon: <Wifi size={16} /> },
+              {
+                id: "add",
+                label: "Add Signal",
+                icon: <ListFilter size={16} />,
+              },
             ]}
           >
             <EditorCard
