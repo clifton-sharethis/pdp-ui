@@ -19,6 +19,7 @@ export const AudienceSchema = z
     countries: z.array(z.string()).optional(),
     filters: z.record(z.array(z.string())).optional(),
     name: z.string().optional().default(""),
+    name_prefix: z.string().optional(),
     destinations: z
       .array(
         z.object({
