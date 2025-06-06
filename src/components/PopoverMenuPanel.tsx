@@ -138,18 +138,6 @@ interface PopoverMenuPanelOption {
             <CenteredInfoMessage>Select a filter type</CenteredInfoMessage>
           )}
         </div>
-        <div className="flex items-center justify-end gap-2 bg-white border-t border-neutral-500 p-2">
-          <Button
-            variant="outline"
-            className="border-none"
-            onClick={() => onCancel?.()}
-          >
-            Cancel
-          </Button>
-          <Button onClick={() => onSubmit?.()} disabled={submitDisabled}>
-            Apply
-          </Button>
-        </div>
       </div>
       <div className="flex items-center justify-end gap-2 bg-white border-t border-neutral-500 p-2">
         <Button
