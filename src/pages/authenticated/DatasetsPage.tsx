@@ -207,7 +207,7 @@ export function DatasetsPage() {
         )
       }
     >
-      <div className="flex flex-row items-center justify-start gap-4 w-full mb-4">
+      <div className="flex flex-row items-center justify-start gap-4 w-full sticky left-0 p-4 pb-0 bg-white z-20">
         <h2 className="text-h4">My Data</h2>
         <div className="flex flex-row items-center gap-2">
           <StorageUsageBadge
@@ -216,8 +216,9 @@ export function DatasetsPage() {
           />
         </div>
       </div>
+
       <SimpleTable<Dataset>
-        className="h-[56px] bg-white"
+        headerClassName="sticky top-[54px] z-10"
         loading={datasetsQuery.isLoading}
         loadingSkeletonCount={ROWS_PER_PAGE}
         error={
@@ -226,7 +227,6 @@ export function DatasetsPage() {
             : undefined
         }
         data={datasetsQuery.data?.items}
-        stickyHeader
         sortedBy={sortBy}
         columns={columns}
         onSortedByChange={handleSortByChange}
@@ -245,6 +245,7 @@ export function DatasetsPage() {
     </DatasetsLayout>
   );
 }
+
 function DataPageHeader() {
   return (
     <div className="flex flex-row items-center justify-between gap-4 w-full">
@@ -252,7 +253,7 @@ function DataPageHeader() {
         <Database />
         Data
       </h2>
-      <Input className="w-60" placeholder="Search..." disabled />
+      <Input className="max-w-xs flex-1" placeholder="Search..." disabled />
     </div>
   );
 }

@@ -11,7 +11,7 @@ import {
   UserRoundSearch,
   Plus,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 
@@ -67,10 +67,19 @@ const Sidebar = ({ logoSrc = "" }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const mouseInside = useRef(false);
+
   const { currentOrganization } = useUserStore();
   const { data: tokenData, logout } = useAuth();
-  const { mode, isOpen, openSidebar, closeSidebar, isMobile, setIsMobile } =
-    useSidebarStore();
+  const {
+    mode,
+    isOpen,
+    openSidebar,
+    closeSidebar,
+    isMobile,
+    setIsMobile,
+    autoExpandLocked,
+  } = useSidebarStore();
 
   const { data: recentConversations, isLoading: isRecentLoading } =
     useRecentConversations();
@@ -116,6 +125,13 @@ const Sidebar = ({ logoSrc = "" }) => {
     }
   };
 
+  const preventIfLocked = (e: React.MouseEvent) => {
+    if (autoExpandLocked) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
   const handleCreateNewAudience = async () => {
     setIsCreateLoading(true);
 
@@ -138,16 +154,43 @@ const Sidebar = ({ logoSrc = "" }) => {
   };
 
   const handleMouseEnter = () => {
-    if (isDynamic && !isMobile) {
-      openSidebar();
+    mouseInside.current = true;
+
+    if (isDynamic && !isMobile && !autoExpandLocked) {
+      // Delay opening sidebar to prevent quick mouse enter/leave triggers
+      const timeoutId = setTimeout(() => {
+        if (mouseInside.current) {
+          openSidebar();
+        }
+      }, 300);
+      return () => clearTimeout(timeoutId);
     }
   };
 
   const handleMouseLeave = () => {
+    mouseInside.current = false;
+
     if (isDynamic && !isMobile) {
-      closeSidebar();
+      // Delay closing sidebar to match mouse enter delay
+      setTimeout(() => {
+        if (!mouseInside.current) {
+          closeSidebar();
+        }
+      }, 300);
     }
   };
+
+  useEffect(() => {
+    if (
+      isDynamic &&
+      !isMobile &&
+      mouseInside.current === true &&
+      !autoExpandLocked
+    ) {
+      openSidebar();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoExpandLocked]);
 
   const sidebarClasses = {
     mobile: {
@@ -156,7 +199,7 @@ const Sidebar = ({ logoSrc = "" }) => {
       closed: "-translate-x-full",
     },
     dynamic: {
-      base: "fixed top-0 left-0 h-full z-20 transition-[width] duration-200 ease-linear max-w-[300px]",
+      base: "absolute top-0 left-0 h-full z-20 transition-[width] duration-200 ease-linear max-w-[300px]",
       open: "w-[280px]",
       closed: "w-[60px]",
     },
@@ -210,7 +253,6 @@ const Sidebar = ({ logoSrc = "" }) => {
         {featureFlags.data_onboarding === true && (
           <CollapsibleSidebarItem
             label="My Data"
-            onClick={maybeClose}
             icon={<Database size={24} />}
             isOpen={isOpen}
             open={sidebarGroupOpen === "datasets"}
@@ -218,6 +260,7 @@ const Sidebar = ({ logoSrc = "" }) => {
               if (open) {
                 setSidebarGroupOpen("datasets");
               } else {
+                if (sidebarGroupOpen === "datasets") return;
                 setSidebarGroupOpen(null);
               }
             }}
@@ -274,13 +317,13 @@ const Sidebar = ({ logoSrc = "" }) => {
         <CollapsibleSidebarItem
           icon={<UserRoundSearch size={24} />}
           label="Audience Builder"
-          onClick={maybeClose}
           isOpen={isOpen}
           open={sidebarGroupOpen === "conversations"}
           onOpenChange={(open) => {
             if (open) {
               setSidebarGroupOpen("conversations");
             } else {
+              if (sidebarGroupOpen === "conversations") return;
               setSidebarGroupOpen(null);
             }
           }}
@@ -368,6 +411,7 @@ const Sidebar = ({ logoSrc = "" }) => {
           isOpen={isOpen}
           open={settingsOpen}
           onOpenChange={setSettingsOpen}
+          onClick={preventIfLocked}
         >
           <SidebarGroup>
             <SidebarGroupContent>
@@ -398,6 +442,7 @@ const Sidebar = ({ logoSrc = "" }) => {
           label="Logout"
         />
       </div>
+
       <NewDatasetModal
         open={newDatasetModalOpen}
         onOpenChange={setNewDatasetModalOpen}
@@ -417,7 +462,7 @@ const SidebarGroupItem = ({
       variant="subitem"
       onClick={props.onClick}
       className={twMerge(
-        "text-sm rounded-md font-normal min-h-0 truncate",
+        "text-sm rounded-md font-normal min-h-0 truncate pr-8",
         className
       )}
       href={href}

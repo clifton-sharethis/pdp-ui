@@ -1,22 +1,40 @@
 import { useEffect, useRef, useState } from "react";
 
+import { cn } from "@/lib/utils";
+
+export interface SimpleTabsProps<T extends string = string> {
+  className?: string;
+  options: SimpleTabOption<T>[];
+  active: T;
+  hidden?: T[] | T;
+  onClick: (newTab: T) => void;
+}
+
 export interface SimpleTabOption<T extends string = string> {
   label: string;
   value: T;
   disabled?: boolean;
 }
 
+/**
+ * Renders a set of tabs with an animated active bar indicator.
+ *
+ * @template T - The type of tab values, defaulting to string
+ * @param {Object} props - The component props
+ * @param {string} [props.className] - Additional CSS classes for styling the tabs container
+ * @param {SimpleTabOption<T>[]} props.options - Array of tab options to render
+ * @param {T} props.active - The currently active tab value
+ * @param {T[] | T} [props.hidden=[]] - Tab values to hide from rendering
+ * @param {(newTab: T) => void} props.onClick - Callback function triggered when a tab is clicked
+ * @returns {React.ReactElement} A tabs component with an animated active bar
+ */
 export function SimpleTabs<T extends string = string>({
+  className,
   options,
   active,
   hidden = [],
   onClick,
-}: {
-  options: SimpleTabOption<T>[];
-  active: T;
-  hidden?: T[] | T;
-  onClick: (newTab: T) => void;
-}) {
+}: SimpleTabsProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [activeBarPosition, setActiveBarPosition] = useState(0);
@@ -33,7 +51,10 @@ export function SimpleTabs<T extends string = string>({
   }, [active]);
 
   return (
-    <div ref={containerRef} className="flex flex-0 gap-4 relative pb-1 mb-2">
+    <div
+      ref={containerRef}
+      className={cn("flex flex-0 gap-4 relative pb-1 mb-2", className)}
+    >
       <div
         className="absolute bottom-0 left-0 h-1 bg-royal rounded-full transition-all duration-300"
         style={{

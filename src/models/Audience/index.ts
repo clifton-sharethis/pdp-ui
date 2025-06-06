@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { activationIdFields } from "./constants";
-import { countries, mappingIds, types } from "./constants";
+import { mappingIds, types } from "./constants";
 
 const MappingIdSchema = z.enum(mappingIds);
 
@@ -16,7 +16,8 @@ export const AudienceSchema = z
     type: z.enum(types).optional(),
     keywords: z.array(z.string()).optional(),
     urls: z.array(z.string()).optional(),
-    countries: z.array(z.enum(countries)).optional(),
+    countries: z.array(z.string()).optional(),
+    filters: z.record(z.array(z.string())).optional(),
     name: z.string().optional().default(""),
     destinations: z
       .array(

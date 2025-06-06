@@ -4,12 +4,12 @@ import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { Outlet, useNavigate } from "react-router";
 import { Toaster } from "sonner";
-import { twMerge } from "tailwind-merge";
 
 import Sidebar from "@/components/Sidebar";
 import { getNextAuthStep, useAuth } from "@/contexts/Auth";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
+import { cn } from "@/lib/utils";
 import { User } from "@/models/User";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 import { useUserStore } from "@/stores/use-user-store";
@@ -27,7 +27,7 @@ export function AuthenticatedLayout() {
   const { logout } = useAuth();
   const { setUser } = useUserStore();
   const { data: orgData, isLoading: isOrgLoading } = useCurrentOrganization();
-  const { mode } = useSidebarStore();
+  const { mode, isOpen, isMobile } = useSidebarStore();
   const isDynamic = mode === "dynamic";
 
   useEffect(() => {
@@ -111,10 +111,12 @@ export function AuthenticatedLayout() {
       <div className="relative flex h-full w-full">
         <Sidebar logoSrc={orgData?.logo} />
         <main
-          className={twMerge(
-            "flex-1 h-full overflow-auto z-10",
-            isDynamic && "md:pl-[60px]"
-          )}
+          className={cn("flex-1 h-full overflow-auto z-10 flex flex-col", {
+            "transition-all duration-200 ease-linear": isDynamic && !isMobile,
+            "ml-[280px] w-[calc(100%-280px)]": isDynamic && !isMobile && isOpen,
+            "ml-[60px] w-[calc(100%-60px)]": isDynamic && !isMobile && !isOpen,
+            "w-full": isMobile,
+          })}
         >
           <Outlet />
         </main>

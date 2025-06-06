@@ -1,7 +1,7 @@
 import { useParams } from "react-router";
-import { twMerge } from "tailwind-merge";
 
 import useSchema from "@/hooks/useSchema";
+import { cn } from "@/lib/utils";
 import { useConversationQuery } from "@/queries/conversation";
 
 import ConversationEntries from "./ConversationEntries";
@@ -25,9 +25,9 @@ export const Assistant: React.FC = () => {
       )}
 
       <ConversationEntries
-        className={twMerge(
-          "min-w-0 flex-1 overflow-y-auto custom-scrollbar",
-          conversation.history.length < 2 && "hidden"
+        className={cn(
+          "min-w-0 flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar",
+          { hidden: conversation.history.length < 2 }
         )}
         conversation={conversation}
       />

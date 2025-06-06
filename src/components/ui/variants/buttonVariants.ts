@@ -6,8 +6,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-royal text-neutral-white hover:bg-royal-50",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        destructive: "hover:text-red-700 hover:underline",
         outline:
           "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
         secondary:
@@ -17,7 +16,7 @@ export const buttonVariants = cva(
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-9 px-3",
+        sm: "h-6 p-2 text-xs",
         lg: "h-11 px-8",
         icon: "h-10 w-10",
       },
