@@ -48,7 +48,7 @@ export interface SortBy {
 
 export interface SimpleTableProps<T> {
   className?: string;
-  stickyHeader?: boolean;
+  headerClassName?: string;
   loading?: boolean;
   loadingSkeletonCount?: number;
   error?: string;
@@ -79,7 +79,7 @@ const rowDetailsConfigDefaults = {
 
 export default function SimpleTable<T extends Record<string, unknown>>({
   className,
-  stickyHeader,
+  headerClassName,
   columns,
   actions,
   loading,
@@ -111,48 +111,78 @@ export default function SimpleTable<T extends Record<string, unknown>>({
   );
 
   return (
-    <Table className={className} data-testid="simple-table">
-      <TableHeader
-        className={twMerge(stickyHeader && "sticky z-10 top-0 bg-white")}
-        data-testid="simple-table-header"
-      >
-        <TableRow className="group/row hover:!bg-inherit">
-          {rowDetailsConfig?.render && <TableHead className="w-10" />}
-          {columns.map((column) => (
-            <TableHead
-              key={column.key}
-              className={twMerge(
-                "font-semibold whitespace-nowrap",
-                column.headClassName
-              )}
-              data-testid={`column-header-${column.key}`}
-            >
-              <div className="flex items-center gap-2">
-                {column.label || column.key}{" "}
-                {column.sortable &&
-                  (sortedBy?.key === column.key ? (
-                    sortedBy.direction === "asc" ? (
-                      <SimpleTooltip value="Sort descending" asChild>
-                        <SimpleTableButton
-                          data-testid={`sort-button-${column.key}-asc`}
-                          className="bg-neutral-500"
-                          variant="ghost"
-                          disabled={loading}
-                          onClick={() =>
-                            onSortedByChange?.({
-                              key: column.key,
-                              direction: "desc",
-                            })
-                          }
+    <div className="m-4 mb-auto px-0.5 py-0.5 border rounded-lg w-[calc(100%-2rem)] min-w-fit">
+      <Table className={className} data-testid="simple-table">
+        <TableHeader
+          className={twMerge("sticky z-10 top-0 bg-white", headerClassName)}
+          data-testid="simple-table-header"
+        >
+          <TableRow className="group/row hover:!bg-inherit">
+            {rowDetailsConfig?.render && <TableHead className="w-10" />}
+            {columns.map((column) => (
+              <TableHead
+                key={column.key}
+                className={twMerge(
+                  "font-semibold whitespace-nowrap",
+                  column.headClassName
+                )}
+                data-testid={`column-header-${column.key}`}
+              >
+                <div className="flex items-center gap-2">
+                  {column.label || column.key}{" "}
+                  {column.sortable &&
+                    (sortedBy?.key === column.key ? (
+                      sortedBy.direction === "asc" ? (
+                        <SimpleTooltip
+                          value="Sort descending"
+                          side="bottom"
+                          asChild
                         >
-                          <ArrowDownNarrowWide size={14} />
-                        </SimpleTableButton>
-                      </SimpleTooltip>
+                          <SimpleTableButton
+                            data-testid={`sort-button-${column.key}-asc`}
+                            className="bg-neutral-500"
+                            variant="ghost"
+                            disabled={loading}
+                            onClick={() =>
+                              onSortedByChange?.({
+                                key: column.key,
+                                direction: "desc",
+                              })
+                            }
+                          >
+                            <ArrowDownNarrowWide size={14} />
+                          </SimpleTableButton>
+                        </SimpleTooltip>
+                      ) : (
+                        <SimpleTooltip
+                          value="Sort ascending"
+                          side="bottom"
+                          asChild
+                        >
+                          <SimpleTableButton
+                            data-testid={`sort-button-${column.key}-desc`}
+                            className="bg-neutral-500"
+                            variant="ghost"
+                            disabled={loading}
+                            onClick={() =>
+                              onSortedByChange?.({
+                                key: column.key,
+                                direction: "asc",
+                              })
+                            }
+                          >
+                            <ArrowUpNarrowWide size={14} />
+                          </SimpleTableButton>
+                        </SimpleTooltip>
+                      )
                     ) : (
-                      <SimpleTooltip value="Sort ascending" asChild>
+                      <SimpleTooltip
+                        value="Sort ascending"
+                        side="bottom"
+                        asChild
+                      >
                         <SimpleTableButton
-                          data-testid={`sort-button-${column.key}-desc`}
-                          className="bg-neutral-500"
+                          data-testid={`sort-button-${column.key}`}
                           variant="ghost"
                           disabled={loading}
                           onClick={() =>
@@ -162,158 +192,147 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                             })
                           }
                         >
-                          <ArrowUpNarrowWide size={14} />
+                          <ArrowDownUp size={14} />
                         </SimpleTableButton>
                       </SimpleTooltip>
-                    )
-                  ) : (
-                    <SimpleTooltip value="Sort ascending" asChild>
-                      <SimpleTableButton
-                        data-testid={`sort-button-${column.key}`}
-                        variant="ghost"
-                        disabled={loading}
-                        onClick={() =>
-                          onSortedByChange?.({
-                            key: column.key,
-                            direction: "asc",
-                          })
-                        }
-                      >
-                        <ArrowDownUp size={14} />
-                      </SimpleTableButton>
-                    </SimpleTooltip>
+                    ))}
+                </div>
+              </TableHead>
+            ))}
+            {actions && <TableHead></TableHead>}
+          </TableRow>
+        </TableHeader>
+        <TableBody data-testid="simple-table-body">
+          {loading ? (
+            new Array(loadingSkeletonCount || 10).fill(0).map((_, index) => (
+              <TableRow key={index}>
+                {columns.map((column) => {
+                  return (
+                    <TableCell
+                      key={column.key}
+                      className={column.cellClassName}
+                    >
+                      <Skeleton className="w-full h-8" />
+                    </TableCell>
+                  );
+                })}
+                <TableCell className="flex gap-2">
+                  {actions?.map((_action, index) => (
+                    <Skeleton key={index} className="w-8 h-8" />
                   ))}
-              </div>
-            </TableHead>
-          ))}
-          {actions && <TableHead></TableHead>}
-        </TableRow>
-      </TableHeader>
-      <TableBody data-testid="simple-table-body">
-        {loading ? (
-          new Array(loadingSkeletonCount || 10).fill(0).map((_, index) => (
-            <TableRow key={index}>
-              {columns.map((column) => {
-                return (
-                  <TableCell key={column.key} className={column.cellClassName}>
-                    <Skeleton className="w-full h-8" />
-                  </TableCell>
-                );
-              })}
-              <TableCell className="flex gap-2">
-                {actions?.map((_action, index) => (
-                  <Skeleton key={index} className="w-8 h-8" />
-                ))}
+                </TableCell>
+              </TableRow>
+            ))
+          ) : error ? (
+            <TableRow data-testid="error-row">
+              <TableCell colSpan={columns.length || 1} className="text-red-600">
+                {error}
               </TableCell>
             </TableRow>
-          ))
-        ) : error ? (
-          <TableRow data-testid="error-row">
-            <TableCell colSpan={columns.length || 1} className="text-red-600">
-              {error}
-            </TableCell>
-          </TableRow>
-        ) : !data?.length ? (
-          <TableRow data-testid="empty-row">
-            <TableCell colSpan={columns.length || 1}>{emptyMessage}</TableCell>
-          </TableRow>
-        ) : (
-          data.map((row, index) => (
-            <TableRow
-              key={index}
-              className={cn(
-                "group/row relative",
-                onRowClick && "cursor-pointer"
-              )}
-              onClick={onRowClick && (() => onRowClick(row))}
-              data-testid={`table-row-${index}`}
-            >
-              {rowDetailsConfig?.render && (
-                <TableCell className="w-10">
-                  <SimpleCollapsible
-                    isOpen={!rowDetailsDisabled?.includes(index)}
-                    open={rowDetailsOpen === index}
-                    onOpenChange={(open) => {
-                      onRowDetailsOpenChange?.(open ? index : null, open);
-                    }}
-                  >
-                    <div
-                      style={{ width: 0, height: rowDetailsConfig.height }}
-                    />
-                    <div
-                      className="absolute right-0 ml-1.5 h-20 text-gray-500 flex flex-row gap-4"
-                      style={{
-                        height: rowDetailsConfig.height,
-                        top: rowDetailsConfig.top,
-                        left: rowDetailsConfig.left,
+          ) : !data?.length ? (
+            <TableRow data-testid="empty-row">
+              <TableCell colSpan={columns.length || 1}>
+                {emptyMessage}
+              </TableCell>
+            </TableRow>
+          ) : (
+            data.map((row, index) => (
+              <TableRow
+                key={index}
+                className={cn(
+                  "group/row relative align-middle",
+                  onRowClick && "cursor-pointer"
+                )}
+                onClick={onRowClick && (() => onRowClick(row))}
+                data-testid={`table-row-${index}`}
+              >
+                {rowDetailsConfig?.render && (
+                  <TableCell className="w-10">
+                    <SimpleCollapsible
+                      isOpen={!rowDetailsDisabled?.includes(index)}
+                      open={rowDetailsOpen === index}
+                      onOpenChange={(open) => {
+                        onRowDetailsOpenChange?.(open ? index : null, open);
                       }}
                     >
-                      {rowDetailsConfig.render(row)}
-                    </div>
-                  </SimpleCollapsible>
-                </TableCell>
-              )}
-              {columns.map((column) => {
-                const formatFn = column.format || ((value) => `${value}`);
-                const renderFn =
-                  column.render || ((_value, formatted) => formatted);
-                const columnValue = get(row, column.key);
-
-                return (
-                  <TableCell
-                    key={column.key}
-                    className={twMerge(
-                      "whitespace-nowrap align-top",
-                      column.cellClassName
-                    )}
-                  >
-                    {hasValueToRender(columnValue)
-                      ? renderFn(columnValue, formatFn(columnValue), row)
-                      : noValueRender()}
+                      <div
+                        style={{ width: 0, height: rowDetailsConfig.height }}
+                      />
+                      <div
+                        className="absolute right-0 ml-1.5 h-20 text-gray-500 flex flex-row gap-4"
+                        style={{
+                          height: rowDetailsConfig.height,
+                          top: rowDetailsConfig.top,
+                          left: rowDetailsConfig.left,
+                        }}
+                      >
+                        {rowDetailsConfig.render(row)}
+                      </div>
+                    </SimpleCollapsible>
                   </TableCell>
-                );
-              })}
-              {actions && (
-                <TableCell>
-                  <div className="flex gap-2">
-                    {actions.map((action, index) => {
-                      if (loading)
-                        return <Skeleton key={index} className="w-8 h-8" />;
+                )}
+                {columns.map((column) => {
+                  const formatFn = column.format || ((value) => `${value}`);
+                  const renderFn =
+                    column.render || ((_value, formatted) => formatted);
+                  const columnValue = get(row, column.key);
 
-                      if (action.hidden?.(row)) return null;
+                  return (
+                    <TableCell
+                      key={column.key}
+                      className={twMerge(
+                        "whitespace-nowrap align-top pt-5",
+                        column.cellClassName
+                      )}
+                    >
+                      {hasValueToRender(columnValue)
+                        ? renderFn(columnValue, formatFn(columnValue), row)
+                        : noValueRender()}
+                    </TableCell>
+                  );
+                })}
+                {actions && (
+                  <TableCell>
+                    <div className="flex gap-2">
+                      {actions.map((action, index) => {
+                        if (loading)
+                          return <Skeleton key={index} className="w-8 h-8" />;
 
-                      const button = (
-                        <SimpleTableButton
-                          key={index}
-                          data-testid={`action-button-${action.id}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onActionTrigger?.(action.id, row);
-                          }}
-                        >
-                          {action.icon}
-                        </SimpleTableButton>
-                      );
-                      return action.tooltip ? (
-                        <SimpleTooltip
-                          key={index}
-                          value={action.tooltip}
-                          asChild
-                        >
-                          {button}
-                        </SimpleTooltip>
-                      ) : (
-                        button
-                      );
-                    })}
-                  </div>
-                </TableCell>
-              )}
-            </TableRow>
-          ))
-        )}
-      </TableBody>
-    </Table>
+                        if (action.hidden?.(row)) return null;
+
+                        const button = (
+                          <SimpleTableButton
+                            key={index}
+                            data-testid={`action-button-${action.id}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onActionTrigger?.(action.id, row);
+                            }}
+                          >
+                            {action.icon}
+                          </SimpleTableButton>
+                        );
+                        return action.tooltip ? (
+                          <SimpleTooltip
+                            key={index}
+                            value={action.tooltip}
+                            asChild
+                          >
+                            {button}
+                          </SimpleTooltip>
+                        ) : (
+                          button
+                        );
+                      })}
+                    </div>
+                  </TableCell>
+                )}
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </div>
   );
 }
 

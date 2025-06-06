@@ -1,12 +1,12 @@
 import { Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useNavigate, useParams, useLocation, Outlet } from "react-router";
+import React, { useEffect, useState } from "react";
+import { Outlet, useLocation, useNavigate, useParams } from "react-router";
 
 import Navbar from "@/components/Navbar";
-import OnClickOutside from "@/components/OnClickOutside";
 import { ConversationUIStoreProvider } from "@/contexts/Conversation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import useWindowSize from "@/hooks/useWindowSize";
+import { cn } from "@/lib/utils";
 import { useConversationQuery } from "@/queries/conversation";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 import { useUserStore } from "@/stores/use-user-store";
@@ -131,18 +131,28 @@ export function ConversationLayout() {
     </div>;
   }
 
+  const handleToggleDefinitionOpen = (
+    e:
+      | React.MouseEvent<HTMLDivElement | HTMLButtonElement, MouseEvent>
+      | React.TouchEvent<HTMLDivElement | HTMLButtonElement>
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDefinitionOpen((prev) => !prev);
+  };
+
   return (
     <ConversationUIStoreProvider>
-      <div className="flex flex-col h-full">
+      <div className="flex flex-col h-full overflow-hidden">
         <ConversationNavbar conversation={conversation} />
-        <div className="flex flex-1 min-h-0 max-md:pb-[55px]">
+        <div className="flex flex-1 min-h-0 max-md:pb-[55px] overflow-hidden">
           <div className="flex-0 w-80 lg:w-96 h-full max-md:hidden">
             <AudienceDefinition
               conversation={conversation}
               onUpdateAudience={handleOnUpdateAudience}
             />
           </div>
-          <div className="flex flex-col flex-1 h-full min-w-0 relative">
+          <div className="flex flex-col flex-1 h-full min-w-0 relative overflow-hidden">
             <Tabs
               tabs={tabs}
               active={currentTab}
@@ -155,31 +165,37 @@ export function ConversationLayout() {
         </div>
       </div>
       {size.width < 768 && (
-        <OnClickOutside onClickOutside={() => setDefinitionOpen(false)}>
+        <div
+          data-headlessui-state={definitionOpen ? "open" : "not-open"}
+          className="fixed bottom-0 left-0 right-0 transition-all translate-y-[calc(100%-20vh-55px)] ui-open:translate-y-0 duration-300"
+          id="audience-definition-mobile"
+        >
           <div
-            data-headlessui-state={definitionOpen ? "open" : "not-open"}
-            className="fixed bottom-0 left-0 right-0 transition-all translate-y-[calc(100%-55px)] ui-open:translate-y-0 duration-300"
-            id="audience-definition-mobile"
-          >
-            <div
-              className="bg-black/20 rounded-t-[24px] absolute -z-10 -top-2 w-full h-6 blur-lg"
-              onTouchStart={() => setDefinitionOpen((prev) => !prev)}
-              onMouseDown={() => setDefinitionOpen((prev) => !prev)}
-            />
+            className={cn(
+              "bg-black/20 rounded-t-[24px] w-full h-[20vh] blur-lg",
+              {
+                "pointer-events-none opacity-0": !definitionOpen,
+              }
+            )}
+            onTouchEnd={handleToggleDefinitionOpen}
+            onMouseDown={handleToggleDefinitionOpen}
+          />
 
-            <div className="bg-neutral-500 rounded-t-[24px] pt-2 relative z-20 border-t border-neutral-400 max-h-[calc(80vh)] overflow-auto scrollbar-none">
-              <button
-                onTouchStart={() => setDefinitionOpen((prev) => !prev)}
-                onMouseDown={() => setDefinitionOpen((prev) => !prev)}
-                className="w-16 h-1.5 rounded-full bg-neutral-400 absolute top-1.5 z-20 left-1/2 -translate-x-1/2"
-              ></button>
-              <AudienceDefinition
-                conversation={conversation}
-                onUpdateAudience={handleOnUpdateAudience}
-              />
-            </div>
+          <div
+            className="bg-neutral-500 rounded-t-[24px] pt-2 relative z-20 border-t border-neutral-400 h-[calc(80vh)]"
+            onTouchEnd={
+              !definitionOpen ? handleToggleDefinitionOpen : undefined
+            }
+            onMouseDown={
+              !definitionOpen ? handleToggleDefinitionOpen : undefined
+            }
+          >
+            <AudienceDefinition
+              conversation={conversation}
+              onUpdateAudience={handleOnUpdateAudience}
+            />
           </div>
-        </OnClickOutside>
+        </div>
       )}
     </ConversationUIStoreProvider>
   );

@@ -3,6 +3,7 @@ import { twMerge } from "tailwind-merge";
 
 import IconButton from "@/components/IconButton";
 import { getInitials } from "@/lib/getInitials";
+import { cn } from "@/lib/utils";
 import { CommonHistoryItem } from "@/models/HistoryItem/Common";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -22,7 +23,11 @@ const TextAtom = ({
 
   if (role === "assistant") {
     return (
-      <div className="flex justify-start items-start gap-6 max-md:px-4">
+      <div
+        className={cn("flex justify-start items-start gap-6 max-md:px-4", {
+          "mr-[40px]": feedbackDisabled === false,
+        })}
+      >
         <svg
           width="39"
           height="39"
