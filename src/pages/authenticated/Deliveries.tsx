@@ -11,10 +11,12 @@ import ListViewPageLayout from "@/components/ListViewPageLayout";
 import Select from "@/components/Select";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, { Column, SortBy } from "@/components/SimpleTable";
+import SimpleTooltip from "@/components/SimpleTooltip";
 import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
 import { API } from "@/lib/services/api";
 import { truncateArray } from "@/lib/utils/truncateArray";
 import { Audience } from "@/models/Audience";
+import { SimpleDestination } from "@/models/SimpleDestination";
 import { useUserStore } from "@/stores/use-user-store";
 
 dayjs.extend(RelativeTime);
@@ -28,6 +30,36 @@ const columns: Column<Audience>[] = [
     sortable: true,
     headClassName: "w-full",
     cellClassName: "w-full",
+  },
+  {
+    key: "destinations",
+    label: "id",
+    headClassName: "w-full",
+    cellClassName: "w-full",
+    render: (_value: unknown, _formatted: string, row: Audience) => {
+      const destinations = row?.destinations as SimpleDestination[]
+      if (destinations?.length) {
+        return destinations.map((dest: SimpleDestination, index: number) => (
+          <div key={index}>
+            <span>{dest.name}</span>:{" "}
+            {dest?.externalId?.length > 10 ? (
+              <SimpleTooltip
+                value={dest.externalId}
+                side="bottom"
+              >
+                <span className="inline-block max-w-[100px] truncate align-middle cursor-help">
+                  {dest.externalId.slice(0, 20) + " …"}
+                </span>
+              </SimpleTooltip>
+            ) : (
+              <span>{dest.externalId}</span>
+            )}
+          </div>
+        ));
+      }
+
+      return (<div>"-"</div>);
+    },
   },
   {
     key: "status",
