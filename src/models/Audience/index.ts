@@ -26,6 +26,8 @@ export const AudienceSchema = z
           name: z.string(),
           _id: z.string(),
           slug: z.string(),
+          externalId: z.string().optional(),
+          apiIntegration: z.string().optional(),
         })
       )
       .optional(),
