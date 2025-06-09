@@ -342,7 +342,7 @@ const SimpleTableButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <Button
         ref={ref}
         className={twMerge("w-8 h-8 p-1.5", className)}
-        variant="outline"
+        variant="icon"
         size="icon"
         {...props}
       >
