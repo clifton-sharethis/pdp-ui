@@ -8,6 +8,7 @@ import { API } from "@/lib/services/api";
 import PredictorAttributesModal from "./PredictorAttributesModal";
 import PredictorTag from "./PredictorTag";
 import Checkbox from "../Checkbox";
+import SimpleTooltip from "../SimpleTooltip";
 
 interface MLIntelligentFieldContainerProps {
   conversationId: string;
@@ -107,7 +108,13 @@ const MLIntelligentFieldContainer = ({
           <h2 className="text-purple-600 text-xs font-bold">
             Intelligent ML Signals
           </h2>
-          <Info size={16} className="text-purple-500" />
+          <SimpleTooltip
+            value="Intelligent Behavioral Signals Powered by Machine Learning"
+            side="top"
+            className="text-[10px]"
+          >
+            <Info size={16} className="text-purple-500" />
+          </SimpleTooltip>
         </div>
         <div>
           <button
@@ -123,9 +130,14 @@ const MLIntelligentFieldContainer = ({
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center space-x-2">
             <h3 className="text-xs text-purple-600 font-bold">Predictors</h3>
-            <Info size={16} className="text-purple-500" />
+            <SimpleTooltip
+              value="Predictors are ML-generated signals that reflect a user’s inferred interests over time."
+              side="top"
+              className="text-[10px] w-fit whitespace-normal break-words ml-[54px] flex flex-wrap items-center"
+            >
+              <Info size={16} className="text-purple-500" />
+            </SimpleTooltip>
           </div>
-
           <button
             onClick={handleClearPredictors}
             className="text-xs text-purple-600 hover:underline"

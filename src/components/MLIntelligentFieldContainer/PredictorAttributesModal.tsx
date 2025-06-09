@@ -84,7 +84,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
   return (
     <Modal
       {...props}
-      title="Predictor Attributes"
+      title="Add Predictors"
       wrapperClassName="max-w-2xl"
       contentClassName="!p-0"
       onOpenChange={handleModalOpenChange}
@@ -142,7 +142,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
         <hr className="border-t border-gray-200 mt-4" />
 
         <div className="flex justify-end mt-3">
-          <Button onClick={handleConfirmSelection}>Confirm Selection</Button>
+          <Button onClick={handleConfirmSelection}>Apply Selection</Button>
         </div>
       </div>
     </Modal>
