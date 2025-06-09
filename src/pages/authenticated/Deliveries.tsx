@@ -37,16 +37,13 @@ const columns: Column<Audience>[] = [
     headClassName: "w-full",
     cellClassName: "w-full",
     render: (_value: unknown, _formatted: string, row: Audience) => {
-      const destinations = row?.destinations as SimpleDestination[]
+      const destinations = row?.destinations as SimpleDestination[];
       if (destinations?.length) {
         return destinations.map((dest: SimpleDestination, index: number) => (
           <div key={index}>
             <span>{dest.name}</span>:{" "}
             {dest?.externalId?.length > 10 ? (
-              <SimpleTooltip
-                value={dest.externalId}
-                side="bottom"
-              >
+              <SimpleTooltip value={dest.externalId} side="bottom">
                 <span className="inline-block max-w-[100px] truncate align-middle cursor-help">
                   {dest.externalId.slice(0, 20) + " …"}
                 </span>
@@ -58,7 +55,7 @@ const columns: Column<Audience>[] = [
         ));
       }
 
-      return (<div>"-"</div>);
+      return <div>"-"</div>;
     },
   },
   {
