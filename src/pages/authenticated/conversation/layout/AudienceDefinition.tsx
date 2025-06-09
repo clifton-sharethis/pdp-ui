@@ -11,13 +11,13 @@ import {
 import { useEffect } from "react";
 import { toast } from "sonner";
 
+import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card from "@/components/Card";
 import EditorCard from "@/components/EditorCard";
 import FieldCard from "@/components/FieldCard";
 import FilterEditorCard from "@/components/FilterEditorCard";
 import PredictorCard from "@/components/MLIntelligentFieldContainer";
 import Select from "@/components/Select";
-import SelectMultiFreeform from "@/components/SelectMultiFreeform";
 import SparklesIcon from "@/components/SparklesIcon";
 import Toggle from "@/components/Toggle";
 import { useAuth } from "@/contexts/Auth";
@@ -64,6 +64,37 @@ const AudienceDefinition = ({
     ],
     queryFn: () => API.getScale(conversation._id),
     enabled: true,
+  });
+
+  const {
+    data: suggestedPredictors,
+    isFetching: isFetchingSuggestedPredictors,
+  } = useQuery({
+    queryKey: ["suggested-predictors", conversation._id],
+    queryFn: () => {
+      if (conversation.audience.predictors?.length) {
+        return API.getEnhancedQuery(conversation._id, {
+          field: "categories",
+          metric: "overindex",
+          type: "bar",
+        });
+      } else {
+        return API.getDataSourceInsightsQuery(conversation._id, {
+          field: "categories",
+          metric: "overindex",
+          type: "bar",
+        });
+      }
+    },
+
+    refetchOnWindowFocus: false,
+    select: (data) => {
+      const filteredSuggested = data?.selectedData?.filter(
+        (item) => !conversation?.audience?.predictors?.includes(item)
+      );
+      return filteredSuggested?.slice(0, 5) || [];
+    },
+    enabled: !!conversation._id,
   });
 
   const { mutate, isPending } = useConversationMutation(
@@ -182,7 +213,7 @@ const AudienceDefinition = ({
 
       <div className="flex-1 min-h-0">
         <div className="relative space-y-2 -translate-y-24 h-[calc(100%+6rem)] overflow-auto custom-scrollbar px-4 pb-4 scrollbar-none sm:custom-scrollbar">
-          <Card>
+          <Card contentClassName="flex-row">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2 flex-1">
                 <SparklesIcon className="text-royal" />
@@ -236,7 +267,7 @@ const AudienceDefinition = ({
             </FieldCard>
           )}
           <EditorCard
-            contentClassName="px-2"
+            contentClassName="px-2 gap-3"
             label="Signals"
             icon={<Blend size={16} />}
             tooltip="Quickly explain what are Signals"
@@ -253,49 +284,51 @@ const AudienceDefinition = ({
               label="Keywords"
               tooltip="Quickly explain what are Keywords"
               data-cy="keywords-container"
-              actions={[{ id: "add", label: "Autoscale Topics" }]}
+              // actions={[{ id: "add", label: "Autoscale Topics" }]}
             >
-              <div className="flex flex-col gap-2">
-                <h3 className="text-p  mb-1">Applied keywords</h3>
-                <SelectMultiFreeform
-                  className={selectFieldContainerAdjust}
-                  name="keywords"
-                  freeform
-                  options={undefined}
-                  value={conversation.audience.keywords}
-                  onValueChange={(val) => {
-                    // @ts-expect-error TODO: Fix Value type and select field
-                    handleEdit("keywords", val);
-                  }}
-                />
-                {conversation.audience.suggested_keywords &&
-                  conversation.audience.suggested_keywords.length > 0 && (
-                    <>
-                      <hr className="mt-2 mb-1 border-t border-neutral-400" />
-                      <h3 className="text-p  mb-1">
-                        Similar suggested keywords
-                      </h3>
-                      <div
-                        className="flex gap-2 flex-wrap pb-1"
-                        data-cy="suggested-keywords"
-                      >
-                        {conversation.audience.suggested_keywords.map(
-                          (keyword) => (
-                            <button
-                              className="px-2 py-1 rounded-md flex items-center gap-1 bg-yellow-200 hover:bg-yellow-100/50"
-                              key={keyword}
-                              onClick={() => handleAddSuggestedKeyword(keyword)}
-                            >
-                              <span className="text-small">{keyword}</span>
-                              <Plus size={14} />
-                            </button>
-                          )
-                        )}
-                      </div>
-                    </>
-                  )}
-              </div>
+              <AppliedSuggestedPanel
+                sufix="keywords"
+                applied={conversation.audience.keywords?.map((item) => ({
+                  value: item,
+                }))}
+                suggested={conversation.audience.suggested_keywords?.map(
+                  (item) => ({ value: item })
+                )}
+                onAppliedChange={(items) => {
+                  handleEdit(
+                    "keywords",
+                    items.map((item) => item.value)
+                  );
+                }}
+                onSuggestedAdd={handleAddSuggestedKeyword}
+              />
             </EditorCard>
+            {featureFlags?.predictors === true && (
+              <EditorCard
+                variant="inner"
+                label="Intelligent ML Signals"
+                tooltip="Quickly explain what are Intelligent ML"
+                data-cy="keywords-container"
+                // actions={[{ id: "add", label: "Autoscale Topics" }]}
+              >
+                <AppliedSuggestedPanel
+                  sufix="predictors"
+                  applied={conversation.audience.predictors?.map((item) => ({
+                    value: item,
+                  }))}
+                  suggested={suggestedPredictors?.map((item) => ({
+                    value: item,
+                  }))}
+                  onAppliedChange={(items) => {
+                    handleEdit(
+                      "keywords",
+                      items.map((item) => item.value)
+                    );
+                  }}
+                  onSuggestedAdd={handleAddSuggestedKeyword}
+                />
+              </EditorCard>
+            )}
           </EditorCard>
 
           {featureFlags?.predictors === true && (
