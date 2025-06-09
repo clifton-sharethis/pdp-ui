@@ -44,7 +44,7 @@ const columns: Column<Audience>[] = [
             <span>{dest.name}</span>:{" "}
             {dest?.externalId?.length > 10 ? (
               <SimpleTooltip value={dest.externalId} side="bottom">
-                <span className="inline-block max-w-[100px] truncate align-middle cursor-help">
+                <span className="inline-block max-w-[100px] truncate align-middle cursor-pointer">
                   {dest.externalId.slice(0, 20) + " …"}
                 </span>
               </SimpleTooltip>
