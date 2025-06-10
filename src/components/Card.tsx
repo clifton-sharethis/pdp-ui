@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 import InfoTooltip from "./InfoTooltip";
+import SimpleCollapsible from "./SimpleCollapsible";
 import Button from "./ui/ShadcnButton";
 
 export interface CardProps {
@@ -15,6 +16,8 @@ export interface CardProps {
   tooltip?: string;
   actions?: EditorCardAction[];
   children: React.ReactNode;
+  collapsible?: boolean;
+  defaultOpen?: boolean;
 }
 
 export interface EditorCardAction {
@@ -34,19 +37,46 @@ const Card: React.FC<CardProps> = ({
   tooltip,
   actions,
   children,
+  collapsible = false,
+  defaultOpen = true,
 }) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+
+  const hasHeader = label || icon || tooltip || actions;
+
   if (variant === "outer") {
     return (
       <Container type="outer" className={cn(className)}>
-        <Header
-          className={headerClassName}
-          type={variant}
-          icon={icon}
-          label={label}
-          tooltip={tooltip}
-          actions={actions}
-        />
-        <Content className={contentClassName}>{children}</Content>
+        {hasHeader && (
+          <Header
+            className={headerClassName}
+            type={variant}
+            icon={icon}
+            label={label}
+            tooltip={tooltip}
+            actions={actions}
+            collapsible={collapsible}
+            isOpen={isOpen}
+            onToggle={() => setIsOpen(!isOpen)}
+          />
+        )}
+        {collapsible ? (
+          <SimpleCollapsible
+            icon={icon}
+            label={label}
+            open={isOpen}
+            onOpenChange={setIsOpen}
+            renderTrigger={() => null}
+          >
+            <Content className={cn({ "mt-2": hasHeader }, contentClassName)}>
+              {children}
+            </Content>
+          </SimpleCollapsible>
+        ) : (
+          <Content className={cn({ "mt-2": hasHeader }, contentClassName)}>
+            {children}
+          </Content>
+        )}
       </Container>
     );
   }
@@ -60,12 +90,28 @@ const Card: React.FC<CardProps> = ({
           label={label}
           tooltip={tooltip}
           actions={actions}
+          collapsible={collapsible}
+          isOpen={isOpen}
+          onToggle={() => setIsOpen(!isOpen)}
         />
-        <Container type="outer" className="m-2">
+        {collapsible ? (
+          <SimpleCollapsible
+            icon={icon}
+            open={isOpen}
+            onOpenChange={setIsOpen}
+            renderTrigger={() => null}
+          >
+            <Container type="outer" className="p-0 mx-2 mt-2">
+              <Content className={cn("p-4 px-3", contentClassName)}>
+                {children}
+              </Content>
+            </Container>
+          </SimpleCollapsible>
+        ) : (
           <Content className={cn("p-4 px-3", contentClassName)}>
             {children}
           </Content>
-        </Container>
+        )}
       </Container>
     );
   }
@@ -78,7 +124,7 @@ export interface ContainerProps {
 }
 
 const Container = ({ type, className, children }: ContainerProps) => {
-  const baseClassName = "rounded-xl text-p flex flex-col gap-0";
+  const baseClassName = "rounded-xl text-p flex flex-col gap-0 py-4";
   const borderedWhiteClassName = "bg-white border border-gray-300";
   const darkerWrapperClassName = "bg-neutral-600";
 
@@ -103,6 +149,9 @@ export interface HeaderProps {
   icon?: React.ReactNode;
   tooltip?: string;
   actions?: EditorCardAction[];
+  collapsible?: boolean;
+  isOpen?: boolean;
+  onToggle?: () => void;
 }
 
 const Header = ({
@@ -112,20 +161,24 @@ const Header = ({
   label,
   tooltip,
   actions,
+  collapsible = false,
+  isOpen = true,
+  onToggle,
 }: HeaderProps) => {
-  if (!label && !icon && !tooltip && !actions) return <div className="h-4" />;
   return (
     <div
       className={cn(
-        "flex justify-between items-start gap-2",
+        "flex justify-between items-center gap-2",
         {
-          "p-4 pb-2": type === "outer",
-          "p-3 pb-0": type === "inner",
+          "px-4": type === "outer",
+          "px-3": type === "inner",
         },
+        { "cursor-pointer": collapsible },
         className
       )}
+      onClick={collapsible ? onToggle : undefined}
     >
-      <label>
+      <label className="flex-1">
         <span className="flex items-center gap-1 text-p font-normal">
           {icon && <span className="flex items-center text-royal">{icon}</span>}
           {label && (
@@ -141,6 +194,7 @@ const Header = ({
           {tooltip && <InfoTooltip tooltip={tooltip} />}
         </span>
       </label>
+
       {actions && (
         <div className="flex items-center gap-2">
           {actions.map((action) => {
@@ -168,6 +222,25 @@ const Header = ({
           })}
         </div>
       )}
+      {collapsible && (
+        <div className="flex items-center ml-2">
+          <svg
+            className={cn("w-4 h-4 transition-transform", {
+              "rotate-180": !isOpen,
+            })}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
+        </div>
+      )}
     </div>
   );
 };
@@ -179,7 +252,7 @@ export interface ContentProps {
 
 export const Content = ({ className, children }: ContentProps) => {
   return (
-    <div className={cn("flex flex-col gap-1 w-full p-4 pt-0", className)}>
+    <div className={cn("flex flex-col gap-1 w-full px-4", className)}>
       {children}
     </div>
   );

@@ -27,9 +27,13 @@ const SignalsCard: React.FC<Omit<CardProps, "children">> = (props) => {
       tooltip="Quickly explain what are Signals"
       {...props}
     >
-      <KeywordsCard variant="inner" />
+      <KeywordsCard variant="inner" collapsible defaultOpen={false} />
       {featureFlags?.predictors === true && (
-        <IntelligentMLSignalsCard variant="inner" />
+        <IntelligentMLSignalsCard
+          variant="inner"
+          collapsible
+          defaultOpen={false}
+        />
       )}
     </Card>
   );
