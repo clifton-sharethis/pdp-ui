@@ -116,14 +116,7 @@ const MLIntelligentFieldContainer = ({
             <Info size={16} className="text-purple-500" />
           </SimpleTooltip>
         </div>
-        <div>
-          <button
-            onClick={handleAddPredictor}
-            className="text-purple-700 text-xs font-bold hover:underline border-2 border-purple-700 px-3 py-1 rounded-full"
-          >
-            Add Predictors
-          </button>
-        </div>
+        <div></div>
       </div>
 
       <div className="flex flex-col border border-purple-200 rounded-md p-3 bg-white w-full">
@@ -138,12 +131,20 @@ const MLIntelligentFieldContainer = ({
               <Info size={16} className="text-purple-500" />
             </SimpleTooltip>
           </div>
-          <button
-            onClick={handleClearPredictors}
-            className="text-xs text-purple-600 hover:underline"
-          >
-            Clear
-          </button>
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={handleAddPredictor}
+              className="text-purple-700 text-xs font-bold hover:underline border-2 border-purple-700 px-3 py-1 rounded-full"
+            >
+              Add Predictors
+            </button>
+            <button
+              onClick={handleClearPredictors}
+              className="text-purple-700 text-xs font-bold hover:underline border-2 border-purple-700 px-3 py-1 rounded-full"
+            >
+              Clear
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-col mb-4">
@@ -197,7 +198,7 @@ const MLIntelligentFieldContainer = ({
                   label={transformPredictorAttribute(category)}
                   checked={!!selectedSuggestedPredictors?.includes(category)}
                   onChange={(e) => handleSelectSuggestedPredictor(e, category)}
-                  className="w-full [&_span]:whitespace-normal [&_span]:text-gray-800 [&_span]:font-normal [&_span]:text-[10px]"
+                  className="w-full [&_span]:w-[250px] [&_span]:whitespace-normal [&_span]:text-gray-800 [&_span]:font-normal [&_span]:text-[10px]"
                 />
               ))}
             </div>

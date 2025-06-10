@@ -25,7 +25,7 @@ const PredictorTag: React.FC<PredictorTagProps> = ({
         className
       )}
     >
-      <span className="mx-auto text-center break-words">
+      <span className="text-left break-words">
         {format ? format(text) : text}
       </span>
       {isSuggested ? (
@@ -40,7 +40,7 @@ const PredictorTag: React.FC<PredictorTagProps> = ({
           onClick={() => {
             onChange(text);
           }}
-          className="w-4 h-4 cursor-pointer text-gray-500 "
+          className="w-4 h-4 cursor-pointer text-gray-500 shrink-0"
         />
       )}
     </div>
