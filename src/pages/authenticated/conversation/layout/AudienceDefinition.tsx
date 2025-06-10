@@ -7,19 +7,21 @@ import {
   SlidersHorizontal,
   Users,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card from "@/components/Card";
 import FilterCard from "@/components/FilterCard";
 import PredictorCard from "@/components/MLIntelligentFieldContainer";
+import PredictorAttributesModal from "@/components/MLIntelligentFieldContainer/PredictorAttributesModal";
 import Select from "@/components/Select";
 import SparklesIcon from "@/components/SparklesIcon";
 import Toggle from "@/components/Toggle";
 import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import { transformPredictorAttribute } from "@/lib/predictors";
 import { API } from "@/lib/services/api";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Conversation } from "@/models/Conversation";
@@ -63,10 +65,14 @@ const AudienceDefinition = ({
     enabled: true,
   });
 
-  const {
-    data: suggestedPredictors,
-    isFetching: isFetchingSuggestedPredictors,
-  } = useQuery({
+  const { data: predictorAttributes } = useQuery({
+    queryKey: ["predictors"],
+    queryFn: () => API.getPredictorAttributes(""),
+    refetchOnWindowFocus: false,
+    refetchOnMount: true,
+  });
+
+  const { data: suggestedPredictors } = useQuery({
     queryKey: ["suggested-predictors", conversation._id],
     queryFn: () => {
       if (conversation.audience.predictors?.length) {
@@ -93,6 +99,8 @@ const AudienceDefinition = ({
     },
     enabled: !!conversation._id,
   });
+
+  const [isPredictorsModalOpen, setIsPredictorsModalOpen] = useState(false);
 
   const { mutate, isPending } = useConversationMutation(
     conversation?._id,
@@ -264,6 +272,7 @@ const AudienceDefinition = ({
             </Card>
           )}
           <Card
+            headerClassName="pr-2"
             contentClassName="px-2 gap-3"
             label="Signals"
             icon={<Blend size={16} />}
@@ -277,6 +286,7 @@ const AudienceDefinition = ({
             ]}
           >
             <Card
+              headerClassName="pr-2"
               variant="inner"
               label="Keywords"
               tooltip="Quickly explain what are Keywords"
@@ -309,16 +319,23 @@ const AudienceDefinition = ({
                 actions={[{ id: "add", label: "Add Predictors" }]}
               >
                 <AppliedSuggestedPanel
+                  suggestedButtonClassName="w-full"
                   sufix="predictors"
                   applied={conversation.audience.predictors?.map((item) => ({
+                    label: transformPredictorAttribute(item),
                     value: item,
                   }))}
+                  appliedOptions={predictorAttributes?.map((item) => ({
+                    label: item.transformed,
+                    value: item.original,
+                  }))}
                   suggested={suggestedPredictors?.map((item) => ({
+                    label: transformPredictorAttribute(item),
                     value: item,
                   }))}
                   onAppliedChange={(items) => {
                     handleEdit(
-                      "keywords",
+                      "predictors",
                       items.map((item) => item.value)
                     );
                   }}
@@ -342,6 +359,14 @@ const AudienceDefinition = ({
           />
         </div>
       </div>
+      {isPredictorsModalOpen && (
+        <PredictorAttributesModal
+          predictors={predictorAttributes?.map((item) => item.original)}
+          onConfirm={handleEdit}
+          open={isPredictorsModalOpen}
+          onOpenChange={setIsPredictorsModalOpen}
+        />
+      )}
     </div>
   );
 };

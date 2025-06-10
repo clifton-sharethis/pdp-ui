@@ -13,6 +13,7 @@ type MLIntelligentFieldContainerProps = {
   onConfirm: (key: string, value: string | string[] | boolean) => void;
   predictors?: string[];
 } & ModalProps;
+
 const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
   onConfirm,
   onOpenChange,
@@ -31,7 +32,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
       refetchOnWindowFocus: false,
       refetchOnMount: true,
     });
-  
+
   useEffect(() => {
     const initialSelected = predictorAttributes
       ?.filter((attribute) => predictors.includes(attribute.original))
