@@ -31,7 +31,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
       refetchOnWindowFocus: false,
       refetchOnMount: true,
     });
-  
+
   useEffect(() => {
     const initialSelected = predictorAttributes
       ?.filter((attribute) => predictors.includes(attribute.original))
@@ -101,6 +101,14 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm mb-4"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault(); // prevent form submission or other default behavior
+                if (search.trim() !== "") {
+                  handleSearch();
+                }
+              }
+            }}
           />
           {isPredictorsLoading && (
             <Loader2 size={36} className="animate-spin text-royal mb-3" />

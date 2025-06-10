@@ -79,7 +79,6 @@ const MLIntelligentFieldContainer = ({
   }
 
   function handleAddSuggestedPredictor(): void {
-    console.log("selectedSuggestedPredictors", selectedSuggestedPredictors);
     if (selectedSuggestedPredictors.length <= 0) return;
 
     const currentPredictors = predictors?.length ? [...predictors] : [];
@@ -105,7 +104,7 @@ const MLIntelligentFieldContainer = ({
     <div className="flex flex-wrap  border rounded-xl p-4 shadow-md w-full max-w-md mx-auto bg-neutral-600">
       <div className="flex flex-wrap items-center mb-4 w-full justify-between">
         <div className="flex items-center space-x-2">
-          <h2 className="text-purple-600 text-xs font-bold">
+          <h2 className="text-purple-600 text-[14px] font-bold">
             Intelligent ML Signals
           </h2>
           <SimpleTooltip
@@ -121,8 +120,10 @@ const MLIntelligentFieldContainer = ({
 
       <div className="flex flex-col border border-purple-200 rounded-md p-3 bg-white w-full">
         <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center space-x-2">
-            <h3 className="text-xs text-purple-600 font-bold">Predictors</h3>
+          <div className="flex items-center space-x-1">
+            <h3 className="text-[14px] text-purple-600 font-bold">
+              Predictors
+            </h3>
             <SimpleTooltip
               value="Predictors are ML-generated signals that reflect a user’s inferred interests over time."
               side="top"
@@ -134,13 +135,13 @@ const MLIntelligentFieldContainer = ({
           <div className="flex items-center space-x-2">
             <button
               onClick={handleAddPredictor}
-              className="text-purple-700 text-xs font-bold hover:underline border-2 border-purple-700 px-3 py-1 rounded-full"
+              className="text-purple-700 text-[10px] font-bold hover:underline border-2 border-purple-700 px-3 py-1 rounded-full"
             >
               Add Predictors
             </button>
             <button
               onClick={handleClearPredictors}
-              className="text-purple-700 text-xs font-bold hover:underline border-2 border-purple-700 px-3 py-1 rounded-full"
+              className="text-purple-700 text-[10px] font-bold hover:underline border-2 border-purple-700 px-3 py-1 rounded-full"
             >
               Clear
             </button>
@@ -171,21 +172,24 @@ const MLIntelligentFieldContainer = ({
         <div
           className={`flex flex-col ${isFetchingTopCategories ? "pointer-events-none opacity-50" : ""}`}
         >
-          <div className="flex items-center justify-between w-full ">
-            <p className="text-xs font-medium text-gray-600 mb-3">
+          <div className="flex items-center justify-between w-full mb-3">
+            <p className="text-xs font-medium text-gray-600 mb-0">
               Suggested Predictors
             </p>
+
             {isFetchingTopCategories ? (
               <div className="flex items-center justify-center">
                 <Loader2 size={24} className="animate-spin text-royal mb-3" />
               </div>
             ) : (
-              <button
-                onClick={handleAddSuggestedPredictor}
-                className="text-xs text-purple-600 hover:underline mb-3"
-              >
-                Confirm Selection
-              </button>
+              <div>
+                <button
+                  onClick={handleAddSuggestedPredictor}
+                  className="text-purple-700 text-[10px] font-bold border-2 border-purple-700 px-3 py-1 rounded-full"
+                >
+                  Confirm Selection
+                </button>
+              </div>
             )}
           </div>
 
