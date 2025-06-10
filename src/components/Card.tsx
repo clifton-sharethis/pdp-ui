@@ -8,6 +8,7 @@ import Button from "./ui/ShadcnButton";
 export interface CardProps {
   variant?: "inner" | "outer";
   className?: string;
+  headerClassName?: string;
   contentClassName?: string;
   label?: string;
   icon?: React.ReactNode;
@@ -26,6 +27,7 @@ export interface EditorCardAction {
 const Card: React.FC<CardProps> = ({
   variant = "outer",
   className,
+  headerClassName,
   contentClassName,
   icon,
   label,
@@ -37,6 +39,7 @@ const Card: React.FC<CardProps> = ({
     return (
       <Container type="outer" className={cn(className)}>
         <Header
+          className={headerClassName}
           type={variant}
           icon={icon}
           label={label}
@@ -94,21 +97,33 @@ const Container = ({ type, className, children }: ContainerProps) => {
 };
 
 export interface HeaderProps {
+  className?: string;
   type: "inner" | "outer";
-  label: string;
+  label?: string;
   icon?: React.ReactNode;
   tooltip?: string;
   actions?: EditorCardAction[];
 }
 
-const Header = ({ type, icon, label, tooltip, actions }: HeaderProps) => {
+const Header = ({
+  className,
+  type,
+  icon,
+  label,
+  tooltip,
+  actions,
+}: HeaderProps) => {
   if (!label && !icon && !tooltip && !actions) return <div className="h-4" />;
   return (
     <div
-      className={cn("flex justify-between items-start gap-4", {
-        "p-4 pb-3": type === "outer",
-        "p-3 pb-0": type === "inner",
-      })}
+      className={cn(
+        "flex justify-between items-start gap-2",
+        {
+          "p-4 pb-2": type === "outer",
+          "p-3 pb-0": type === "inner",
+        },
+        className
+      )}
     >
       <label>
         <span className="flex items-center gap-1 text-p font-normal">
@@ -116,8 +131,8 @@ const Header = ({ type, icon, label, tooltip, actions }: HeaderProps) => {
           {label && (
             <span
               className={cn({
-                "text-lg": type === "outer",
-                "text-royal-50 font-medium mt-1": type === "inner",
+                "font-medium": type === "outer",
+                "text-royal-50  mt-1": type === "inner",
               })}
             >
               {label}

@@ -4,7 +4,6 @@ import {
   Database,
   ListFilter,
   Loader2,
-  Plus,
   SlidersHorizontal,
   Users,
 } from "lucide-react";
@@ -13,9 +12,7 @@ import { toast } from "sonner";
 
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card from "@/components/Card";
-import EditorCard from "@/components/EditorCard";
-import FieldCard from "@/components/FieldCard";
-import FilterEditorCard from "@/components/FilterEditorCard";
+import FilterCard from "@/components/FilterCard";
 import PredictorCard from "@/components/MLIntelligentFieldContainer";
 import Select from "@/components/Select";
 import SparklesIcon from "@/components/SparklesIcon";
@@ -239,8 +236,8 @@ const AudienceDefinition = ({
           </Card>
 
           {hasDataSources && (
-            <FieldCard
-              className="[&>label>*:first-child]:mb-1"
+            <Card
+              headerClassName="pb-1"
               label="Data Source"
               icon={<Database size={16} />}
             >
@@ -264,9 +261,9 @@ const AudienceDefinition = ({
                 }}
                 isSearchable
               />
-            </FieldCard>
+            </Card>
           )}
-          <EditorCard
+          <Card
             contentClassName="px-2 gap-3"
             label="Signals"
             icon={<Blend size={16} />}
@@ -279,7 +276,7 @@ const AudienceDefinition = ({
               },
             ]}
           >
-            <EditorCard
+            <Card
               variant="inner"
               label="Keywords"
               tooltip="Quickly explain what are Keywords"
@@ -302,14 +299,14 @@ const AudienceDefinition = ({
                 }}
                 onSuggestedAdd={handleAddSuggestedKeyword}
               />
-            </EditorCard>
+            </Card>
             {featureFlags?.predictors === true && (
-              <EditorCard
+              <Card
                 variant="inner"
                 label="Intelligent ML Signals"
                 tooltip="Quickly explain what are Intelligent ML"
                 data-cy="keywords-container"
-                // actions={[{ id: "add", label: "Autoscale Topics" }]}
+                actions={[{ id: "add", label: "Add Predictors" }]}
               >
                 <AppliedSuggestedPanel
                   sufix="predictors"
@@ -327,9 +324,9 @@ const AudienceDefinition = ({
                   }}
                   onSuggestedAdd={handleAddSuggestedKeyword}
                 />
-              </EditorCard>
+              </Card>
             )}
-          </EditorCard>
+          </Card>
 
           {featureFlags?.predictors === true && (
             <PredictorCard
@@ -339,7 +336,7 @@ const AudienceDefinition = ({
             />
           )}
 
-          <FilterEditorCard
+          <FilterCard
             value={conversation.audience.filters}
             onChange={handleFilterChange}
           />
