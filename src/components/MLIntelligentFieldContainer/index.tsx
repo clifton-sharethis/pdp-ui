@@ -127,23 +127,23 @@ const MLIntelligentFieldContainer = ({
             <SimpleTooltip
               value="Predictors are ML-generated signals that reflect a user’s inferred interests over time."
               side="top"
-              className="text-[10px] w-fit whitespace-normal break-words ml-[54px] flex flex-wrap items-center"
+              className="text-[10px] w-[300px] whitespace-normal break-words ml-[54px] flex flex-wrap items-center"
             >
               <Info size={16} className="text-purple-500" />
             </SimpleTooltip>
           </div>
           <div className="flex items-center space-x-2">
             <button
-              onClick={handleAddPredictor}
-              className="text-purple-700 text-[10px] font-bold hover:underline border-2 border-purple-700 px-3 py-1 rounded-full"
-            >
-              Add Predictors
-            </button>
-            <button
               onClick={handleClearPredictors}
               className="text-purple-700 text-[10px] font-bold hover:underline border-2 border-purple-700 px-3 py-1 rounded-full"
             >
               Clear
+            </button>
+            <button
+              onClick={handleAddPredictor}
+              className="text-purple-700 text-[10px] font-bold hover:underline border-2 border-purple-700 px-3 py-1 rounded-full"
+            >
+              Add Predictors
             </button>
           </div>
         </div>
