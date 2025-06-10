@@ -1,32 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  Blend,
-  Database,
-  ListFilter,
-  Loader2,
-  SlidersHorizontal,
-  Users,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { Database, Loader2, SlidersHorizontal, Users } from "lucide-react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
-import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card from "@/components/Card";
 import FilterCard from "@/components/FilterCard";
-import PredictorCard from "@/components/MLIntelligentFieldContainer";
-import PredictorAttributesModal from "@/components/MLIntelligentFieldContainer/PredictorAttributesModal";
 import Select from "@/components/Select";
 import SparklesIcon from "@/components/SparklesIcon";
 import Toggle from "@/components/Toggle";
 import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
-import { transformPredictorAttribute } from "@/lib/predictors";
 import { API } from "@/lib/services/api";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Conversation } from "@/models/Conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 
+import SignalsCard from "../../signals/SignalsCard";
 interface AudienceDefinitionProps {
   conversation: Conversation;
   onUpdateAudience: () => void;
@@ -65,43 +55,6 @@ const AudienceDefinition = ({
     enabled: true,
   });
 
-  const { data: predictorAttributes } = useQuery({
-    queryKey: ["predictors"],
-    queryFn: () => API.getPredictorAttributes(""),
-    refetchOnWindowFocus: false,
-    refetchOnMount: true,
-  });
-
-  const { data: suggestedPredictors } = useQuery({
-    queryKey: ["suggested-predictors", conversation._id],
-    queryFn: () => {
-      if (conversation.audience.predictors?.length) {
-        return API.getEnhancedQuery(conversation._id, {
-          field: "categories",
-          metric: "overindex",
-          type: "bar",
-        });
-      } else {
-        return API.getDataSourceInsightsQuery(conversation._id, {
-          field: "categories",
-          metric: "overindex",
-          type: "bar",
-        });
-      }
-    },
-
-    refetchOnWindowFocus: false,
-    select: (data) => {
-      const filteredSuggested = data?.selectedData?.filter(
-        (item) => !conversation?.audience?.predictors?.includes(item)
-      );
-      return filteredSuggested?.slice(0, 5) || [];
-    },
-    enabled: !!conversation._id,
-  });
-
-  const [isPredictorsModalOpen, setIsPredictorsModalOpen] = useState(false);
-
   const { mutate, isPending } = useConversationMutation(
     conversation?._id,
     onUpdateAudience
@@ -122,21 +75,6 @@ const AudienceDefinition = ({
     const newConversation = {
       ...conversation,
       dataSource: value,
-    };
-
-    mutate(newConversation);
-  };
-
-  const handleAddSuggestedKeyword = (keyword: string) => {
-    const newConversation = {
-      ...conversation,
-      audience: {
-        ...conversation.audience,
-        keywords: [...(conversation.audience.keywords || []), keyword],
-        suggested_keywords: conversation.audience.suggested_keywords!.filter(
-          (k) => k !== keyword
-        ),
-      },
     };
 
     mutate(newConversation);
@@ -271,87 +209,8 @@ const AudienceDefinition = ({
               />
             </Card>
           )}
-          <Card
-            headerClassName="pr-2"
-            contentClassName="px-2 gap-3"
-            label="Signals"
-            icon={<Blend size={16} />}
-            tooltip="Quickly explain what are Signals"
-            actions={[
-              {
-                id: "add",
-                label: "Add Signal",
-                icon: <ListFilter size={16} />,
-              },
-            ]}
-          >
-            <Card
-              headerClassName="pr-2"
-              variant="inner"
-              label="Keywords"
-              tooltip="Quickly explain what are Keywords"
-              data-cy="keywords-container"
-              // actions={[{ id: "add", label: "Autoscale Topics" }]}
-            >
-              <AppliedSuggestedPanel
-                sufix="keywords"
-                applied={conversation.audience.keywords?.map((item) => ({
-                  value: item,
-                }))}
-                suggested={conversation.audience.suggested_keywords?.map(
-                  (item) => ({ value: item })
-                )}
-                onAppliedChange={(items) => {
-                  handleEdit(
-                    "keywords",
-                    items.map((item) => item.value)
-                  );
-                }}
-                onSuggestedAdd={handleAddSuggestedKeyword}
-              />
-            </Card>
-            {featureFlags?.predictors === true && (
-              <Card
-                variant="inner"
-                label="Intelligent ML Signals"
-                tooltip="Quickly explain what are Intelligent ML"
-                data-cy="keywords-container"
-                actions={[{ id: "add", label: "Add Predictors" }]}
-              >
-                <AppliedSuggestedPanel
-                  suggestedButtonClassName="w-full"
-                  sufix="predictors"
-                  applied={conversation.audience.predictors?.map((item) => ({
-                    label: transformPredictorAttribute(item),
-                    value: item,
-                  }))}
-                  appliedOptions={predictorAttributes?.map((item) => ({
-                    label: item.transformed,
-                    value: item.original,
-                  }))}
-                  suggested={suggestedPredictors?.map((item) => ({
-                    label: transformPredictorAttribute(item),
-                    value: item,
-                  }))}
-                  onAppliedChange={(items) => {
-                    handleEdit(
-                      "predictors",
-                      items.map((item) => item.value)
-                    );
-                  }}
-                  onSuggestedAdd={handleAddSuggestedKeyword}
-                />
-              </Card>
-            )}
-          </Card>
 
-          {featureFlags?.predictors === true && (
-            <PredictorCard
-              onConfirm={handleEdit}
-              predictors={conversation?.audience?.predictors || []}
-              conversationId={conversation._id}
-            />
-          )}
+          <SignalsCard />
 
           <FilterCard
             value={conversation.audience.filters}
@@ -359,14 +218,6 @@ const AudienceDefinition = ({
           />
         </div>
       </div>
-      {isPredictorsModalOpen && (
-        <PredictorAttributesModal
-          predictors={predictorAttributes?.map((item) => item.original)}
-          onConfirm={handleEdit}
-          open={isPredictorsModalOpen}
-          onOpenChange={setIsPredictorsModalOpen}
-        />
-      )}
     </div>
   );
 };

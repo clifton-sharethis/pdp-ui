@@ -49,7 +49,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
           }}
         />
       )}
-      {suggested?.length && (
+      {suggested?.length ? (
         <>
           <hr className="mt-2 mb-1 border-t border-neutral-400" />
           <h3 className="text-p  mb-1">
@@ -71,7 +71,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
             ))}
           </div>
         </>
-      )}
+      ) : null}
     </div>
   );
 };
