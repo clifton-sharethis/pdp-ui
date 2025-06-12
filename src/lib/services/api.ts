@@ -705,4 +705,17 @@ export const API = {
       }
     );
   },
+
+
+  async fetchSimilarKeywords(keywords: string[]) {
+    return request<string[]>(
+      `${baseUrl}/conversations//similar-keywords`,
+      {
+        method: "POST",
+        body: {
+          keywords,
+        },
+      }
+    );
+  },
 };

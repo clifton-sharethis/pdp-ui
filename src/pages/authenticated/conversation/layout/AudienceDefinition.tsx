@@ -64,6 +64,21 @@ const AudienceDefinition = ({
     enabled: true,
   });
 
+  // const {
+  //   data: similarKeyWords,
+  //   isFetching: isLoadingSimilarKeyWords,
+  //   isError: isSimilarError,
+  // } = useQuery({
+  //   queryKey: [
+  //     "similarKeywords",
+  //     conversation.audience.keywords,
+  //   ],
+  //   queryFn: () => API.fetchSimilarKeywords(conversation.audience.keywords || []),
+  //   enabled: (conversation?.audience?.keywords ?? []).length > 0,
+  // });
+
+  // console.log("similarKeyWords", similarKeyWords); 
+
   const { mutate, isPending } = useConversationMutation(
     conversation?._id,
     onUpdateAudience
@@ -152,6 +167,20 @@ const AudienceDefinition = ({
     }
     mutate(newConversation);
   }
+
+  // const fetchSuggestedSimilarKeywords = () => { 
+  //   const suggestedKeywords: string[] = [];
+  //   if (conversation?.audience?.suggested_keywords && conversation?.audience?.suggested_keywords?.length > 0) {
+  //     suggestedKeywords.push(...conversation.audience.suggested_keywords);
+  //   }
+
+  //   // if (similarKeyWords && similarKeyWords.length > 0) {
+  //   //   suggestedKeywords.push(...similarKeyWords);
+  //   // }
+  //   return suggestedKeywords;
+  // }
+
+  // const suggestedSimilarKeywords = fetchSuggestedSimilarKeywords();
 
   return (
     <div
@@ -251,8 +280,8 @@ const AudienceDefinition = ({
                   handleEdit("keywords", val);
                 }}
               />
-              {conversation.audience.suggested_keywords &&
-                conversation.audience.suggested_keywords.length > 0 && (
+              {/* {suggestedSimilarKeywords &&
+                suggestedSimilarKeywords.length > 0 && (
                   <>
                     <hr className="mt-2 mb-1 border-t border-neutral-400" />
                     <h3 className="text-p  mb-1">Similar suggested keywords</h3>
@@ -260,7 +289,7 @@ const AudienceDefinition = ({
                       className="flex gap-2 flex-wrap pb-1"
                       data-cy="suggested-keywords"
                     >
-                      {conversation.audience.suggested_keywords.map(
+                      {suggestedSimilarKeywords.map(
                         (keyword) => (
                           <button
                             className="px-2 py-1 rounded-md flex items-center gap-1 bg-yellow-200 hover:bg-yellow-100/50"
@@ -274,7 +303,7 @@ const AudienceDefinition = ({
                       )}
                     </div>
                   </>
-                )}
+                )} */}
             </div>
           </FieldCard>
 
