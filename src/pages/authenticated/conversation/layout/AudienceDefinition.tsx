@@ -71,8 +71,6 @@ const AudienceDefinition = ({
     enabled: (conversation?.audience?.keywords ?? []).length > 0,
   });
 
-  console.log("similarKeyWords", similarKeyWords);
-
   const { mutate, isPending } = useConversationMutation(
     conversation?._id,
     onUpdateAudience
