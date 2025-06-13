@@ -24,8 +24,8 @@ export default function Article() {
     async function loadContent() {
       try {
         // Using Vite's glob import to get all MD/MDX files
-        const mdxFiles = import.meta.glob<MDXModule>("/help/**/*.mdx");
-        const mdFiles = import.meta.glob<MDXModule>("/help/**/*.md");
+        const mdxFiles = import.meta.glob<MDXModule>("/pdp-ui-help-submodule/help/**/*.mdx");
+        const mdFiles = import.meta.glob<MDXModule>("/pdp-ui-help-submodule/help/**/*.md");
         const allFiles = { ...mdxFiles, ...mdFiles };
 
         // Find the matching file

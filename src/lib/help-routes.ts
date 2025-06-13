@@ -22,15 +22,15 @@ function prettifyTitle(title: string): string {
 async function loadRoutes(): Promise<Routes> {
   // In development, use Vite's import.meta.glob to scan for MDX files
   if (import.meta.env.DEV) {
-    const mdxFiles = import.meta.glob("/help/**/*.mdx", { eager: true });
-    const mdFiles = import.meta.glob("/help/**/*.md", { eager: true });
+    const mdxFiles = import.meta.glob("/pdp-ui-help-submodule/help/**/*.mdx", { eager: true });
+    const mdFiles = import.meta.glob("/pdp-ui-help-submodule/help/**/*.md", { eager: true });
     const allFiles = { ...mdxFiles, ...mdFiles };
 
     // Convert the glob result into our routes structure
     const routeMap = new Map<string, Array<Route>>();
 
     Object.keys(allFiles).forEach((file) => {
-      const parts = file.replace("/help/", "").split("/");
+      const parts = file.replace("/pdp-ui-help-submodule/help/", "").split("/");
       const fileName = parts.pop()!;
       const dirPath = parts.join("/");
       const route: Route = {
