@@ -60,7 +60,7 @@ function scanDirectory(directory, basePath = "/help") {
 }
 
 // Generate the routes
-const helpDirectory = path.resolve(__dirname, "..", "help");
+const helpDirectory = path.resolve(__dirname, "..", "pdp-ui-help-submodule/help");
 const routes = scanDirectory(helpDirectory);
 
 // Generate the routes file
