@@ -1,5 +1,6 @@
-import { ArrowLeft, Cloudy } from "lucide-react";
+import { ArrowLeft, Cloudy, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useParams } from "react-router";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
@@ -11,9 +12,12 @@ import {
 import TableData from "@/components/charts/TableData";
 import Checkbox from "@/components/Checkbox";
 import IconButton from "@/components/IconButton";
+import { useConversationMutation } from "@/hooks/useConversationMutation";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { formatCategories } from "@/lib/categories";
 import formatMetric from "@/lib/formatMetric";
 import { CategoryBarGraph } from "@/models/HistoryItem/Graph";
+import { useConversationQuery } from "@/queries/conversation";
 
 import Graph from "./Graph";
 import useEntryDataHandling from "./useEntryDataHandling";
@@ -111,6 +115,9 @@ const CategoryGraphActions = ({
 export function useCategoryGraphActions() {
   const [levels, setLevels] = useState<Array<Levels>>(["L2", "L3"]);
   const [view, setView] = useState<View>(null);
+  const featureFlags = useOrganizationFeatureFlags();
+  const params = useParams();
+  const conversationId = params.id as string;
 
   const handleOpenWordCloud = (category: string) => {
     setView({ view: "wordcloud", category });
@@ -118,6 +125,37 @@ export function useCategoryGraphActions() {
 
   const handleOpenCategory = (category: string) => {
     setView({ view: "category", category });
+  };
+
+  const { mutate } = useConversationMutation(conversationId);
+  const { data: conversation } = useConversationQuery(conversationId);
+
+  const addCategoryAsPredictor = (category: string) => {
+    if (featureFlags?.predictors && conversation) {
+      const existingPredictors = Array.isArray(
+        conversation?.audience?.predictors
+      )
+        ? [...conversation.audience.predictors]
+        : [];
+
+      if (!existingPredictors.includes(category)) {
+        const newConversation = {
+          ...conversation,
+          audience: {
+            ...conversation.audience,
+            predictors: [...existingPredictors, category],
+          },
+        };
+        mutate(newConversation);
+        toast.success(
+          `Category "${formatCategories(category)}" added as a predictor.`
+        );
+      } else {
+        toast.warning(
+          `Category "${formatCategories(category)}" is already a predictor.`
+        );
+      }
+    }
   };
 
   const Actions = useMemo(
@@ -176,15 +214,33 @@ export function useCategoryGraphActions() {
             width={width}
             height="40"
           >
-            <IconButton
-              onClick={() => handleOpenWordCloud(datum.name)}
-              className="p-0 remove-from-png"
-              style={{
-                color: fill,
-              }}
-            >
-              <Cloudy size={18} />
-            </IconButton>
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <IconButton
+                onClick={() => handleOpenWordCloud(datum.name)}
+                className="p-0 remove-from-png"
+                style={{
+                  color: fill,
+                }}
+              >
+                <Cloudy size={18} />
+              </IconButton>
+              {featureFlags?.predictors && (
+                <>
+                  <IconButton
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      addCategoryAsPredictor(datum.name);
+                    }}
+                    className="p-0 remove-from-png ml-2"
+                    style={{
+                      color: fill,
+                    }}
+                  >
+                    <Plus className="text-purple-700" size={18} />
+                  </IconButton>
+                </>
+              )}
+            </div>
           </foreignObject>
         </>
       );
