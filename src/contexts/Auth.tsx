@@ -187,7 +187,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const setAuth = (newToken: string) => {
     queryClient.setQueryData(["apa_token"], newToken);
-    cookies.set("apa_token", newToken);
+    cookies.set("apa_token", newToken, {secure: true});
   };
 
   const handleSuccessfulAuth = async (email: string): Promise<User> => {
