@@ -64,6 +64,13 @@ const AudienceDefinition = ({
     enabled: true,
   });
 
+  const { data: similarKeyWords } = useQuery({
+    queryKey: ["similarKeywords", conversation.audience.keywords],
+    queryFn: () =>
+      API.fetchSimilarKeywords(conversation.audience.keywords || []),
+    enabled: (conversation?.audience?.keywords ?? []).length > 0,
+  });
+
   const { mutate, isPending } = useConversationMutation(
     conversation?._id,
     onUpdateAudience
@@ -152,6 +159,22 @@ const AudienceDefinition = ({
     }
     mutate(newConversation);
   }
+
+  // show conversational suggested keywords if exists, otherwise show similar keywords
+  const fetchSuggestedSimilarKeywords = () => {
+    let suggestedKeywords: string[] = [];
+    if (
+      conversation?.audience?.suggested_keywords &&
+      conversation?.audience?.suggested_keywords?.length > 0
+    ) {
+      suggestedKeywords = [...conversation.audience.suggested_keywords];
+    } else if (similarKeyWords && similarKeyWords.length > 0) {
+      suggestedKeywords = [...similarKeyWords];
+    }
+    return suggestedKeywords;
+  };
+
+  const suggestedSimilarKeywords = fetchSuggestedSimilarKeywords();
 
   return (
     <div
@@ -251,8 +274,8 @@ const AudienceDefinition = ({
                   handleEdit("keywords", val);
                 }}
               />
-              {conversation.audience.suggested_keywords &&
-                conversation.audience.suggested_keywords.length > 0 && (
+              {suggestedSimilarKeywords &&
+                suggestedSimilarKeywords.length > 0 && (
                   <>
                     <hr className="mt-2 mb-1 border-t border-neutral-400" />
                     <h3 className="text-p  mb-1">Similar suggested keywords</h3>
@@ -260,18 +283,16 @@ const AudienceDefinition = ({
                       className="flex gap-2 flex-wrap pb-1"
                       data-cy="suggested-keywords"
                     >
-                      {conversation.audience.suggested_keywords.map(
-                        (keyword) => (
-                          <button
-                            className="px-2 py-1 rounded-md flex items-center gap-1 bg-yellow-200 hover:bg-yellow-100/50"
-                            key={keyword}
-                            onClick={() => handleAddSuggestedKeyword(keyword)}
-                          >
-                            <span className="text-small">{keyword}</span>
-                            <Plus size={14} />
-                          </button>
-                        )
-                      )}
+                      {suggestedSimilarKeywords.map((keyword) => (
+                        <button
+                          className="px-2 py-1 rounded-md flex items-center gap-1 bg-yellow-200 hover:bg-yellow-100/50"
+                          key={keyword}
+                          onClick={() => handleAddSuggestedKeyword(keyword)}
+                        >
+                          <span className="text-small">{keyword}</span>
+                          <Plus size={14} />
+                        </button>
+                      ))}
                     </div>
                   </>
                 )}
