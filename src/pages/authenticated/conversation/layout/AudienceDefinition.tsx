@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   Database,
   Hash,
@@ -13,16 +13,17 @@ import { toast } from "sonner";
 import Card from "@/components/Card";
 import FieldCard from "@/components/FieldCard";
 import FilterEditorCard from "@/components/FilterEditorCard";
+import PredictorCard from "@/components/MLIntelligentFieldContainer";
 import Select from "@/components/Select";
 import SelectMultiFreeform from "@/components/SelectMultiFreeform";
 import SparklesIcon from "@/components/SparklesIcon";
 import Toggle from "@/components/Toggle";
 import { useAuth } from "@/contexts/Auth";
+import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Conversation } from "@/models/Conversation";
-import { getConversationQueryKey } from "@/queries/conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 
 interface AudienceDefinitionProps {
@@ -34,9 +35,8 @@ const AudienceDefinition = ({
   conversation,
   onUpdateAudience,
 }: AudienceDefinitionProps) => {
-  const queryClient = useQueryClient();
   const { data: tokenData } = useAuth();
-  const feautureFlags = useOrganizationFeatureFlags();
+  const featureFlags = useOrganizationFeatureFlags();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     tokenData?.current_organization?._id
   );
@@ -64,40 +64,10 @@ const AudienceDefinition = ({
     enabled: true,
   });
 
-  const { mutate, isPending } = useMutation({
-    mutationFn: (newConversation: Conversation) =>
-      API.updateConversation(conversation._id, newConversation),
-    mutationKey: ["conversation", conversation._id],
-    onMutate: (newConversation) => {
-      const oldConversation = queryClient.getQueryData<Conversation>(
-        getConversationQueryKey(conversation._id)
-      );
-
-      queryClient.setQueryData(
-        getConversationQueryKey(conversation._id),
-        newConversation
-      );
-
-      return { oldConversation, newConversation };
-    },
-    onError: (_, __, context) => {
-      queryClient.setQueryData(
-        getConversationQueryKey(conversation._id),
-        context?.oldConversation
-      );
-      toast.error("There was an issue updating the audience definition.");
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["audienceSize", conversation._id],
-      });
-      queryClient.invalidateQueries({
-        queryKey: getConversationQueryKey(conversation._id),
-      });
-      onUpdateAudience();
-    },
-    retry: 3,
-  });
+  const { mutate, isPending } = useConversationMutation(
+    conversation?._id,
+    onUpdateAudience
+  );
 
   const handleEdit = async (
     key: string,
@@ -143,7 +113,7 @@ const AudienceDefinition = ({
   }, [isSizeError]);
 
   const hasDataSources = !!(
-    feautureFlags.data_source_config &&
+    featureFlags.data_source_config &&
     tokenData?.current_organization &&
     orgDataSources &&
     orgDataSources.length > 0
@@ -307,6 +277,14 @@ const AudienceDefinition = ({
                 )}
             </div>
           </FieldCard>
+
+          {featureFlags?.predictors === true && (
+            <PredictorCard
+              onConfirm={handleEdit}
+              predictors={conversation?.audience?.predictors || []}
+              conversationId={conversation._id}
+            />
+          )}
 
           <FilterEditorCard
             value={conversation.audience.filters}
