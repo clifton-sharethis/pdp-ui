@@ -1,17 +1,20 @@
 import { Plus, X } from "lucide-react";
 import React from "react";
 
-import SelectMultiFreeform from "@/components/SelectMultiFreeform";
 import { cn } from "@/lib/utils";
 
+import { Input } from "./Input";
+
 export interface AppliedSuggestedPanelProps {
+  appliedButtonClassName?: string;
   suggestedButtonClassName?: string;
   sufix?: string;
   applied?: Item[];
   appliedOptions?: Item[];
   suggested?: Item[];
+  suggestedOptions?: Item[];
   onAppliedChange: (applied: Item[]) => void;
-  onSuggestedAdd: (value: string) => void;
+  onSuggestedChange: (suggested: Item[]) => void;
 }
 
 interface Item {
@@ -20,58 +23,72 @@ interface Item {
 }
 
 const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
+  appliedButtonClassName,
   suggestedButtonClassName,
   sufix,
   applied,
   appliedOptions,
   suggested,
+  suggestedOptions,
   onAppliedChange,
-  onSuggestedAdd,
+  onSuggestedChange,
 }) => {
-  const selectFieldContainerAdjust = "-ml-2 !w-[calc(100%_+_1rem)] -mb-2";
-
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-p  mb-1">
-        Applied{sufix && <> {sufix}</>}
-        <br />
-      </h3>
-      {appliedOptions ? (
-        <div>test</div>
-      ) : (
-        <SelectMultiFreeform
-          className={selectFieldContainerAdjust}
-          name="keywords"
-          freeform
-          value={applied?.map((item) => item.value)}
-          onValueChange={(newValue) => {
-            onAppliedChange(newValue.map((value) => ({ value }) as Item));
-          }}
-        />
-      )}
-      {suggested?.length ? (
-        <>
-          <hr className="mt-2 mb-1 border-t border-neutral-400" />
-          <h3 className="text-p  mb-1">
-            Similar suggested {sufix && <> {sufix}</>}
-          </h3>
-          <div
-            className="flex gap-2 flex-wrap pb-1"
-            data-cy="suggested-keywords"
+      <Section
+        variant="applied"
+        className={appliedButtonClassName}
+        title={`Applied${sufix ? ` ${sufix}` : ""}`}
+        values={applied}
+        options={appliedOptions}
+        onChange={onAppliedChange}
+      />
+      <hr className="mt-2 mb-1 border-t border-neutral-400" />
+      <Section
+        variant="suggested"
+        className={suggestedButtonClassName}
+        title={`Similar Suggested${sufix ? ` ${sufix}` : ""}`}
+        values={suggested}
+        options={suggestedOptions}
+        onChange={onSuggestedChange}
+      />
+    </div>
+  );
+};
+
+interface SectionProps {
+  className?: string;
+  title: string;
+  variant: "applied" | "suggested";
+  values?: Item[];
+  options?: Item[];
+  onChange?: (value: Item[]) => void;
+}
+
+const Section = ({
+  className,
+  title,
+  variant,
+  values,
+  options,
+  onChange,
+}: SectionProps) => {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-p  mb-1">{title}</h3>
+      <div className="flex gap-2 flex-wrap">
+        {values?.map(({ label, value }) => (
+          <Badge
+            key={value}
+            variant={variant}
+            className={className}
+            onClick={() => onChange?.(value)}
           >
-            {suggested.map(({ label, value }) => (
-              <Badge
-                key={value}
-                variant="suggested"
-                className={suggestedButtonClassName}
-                onClick={() => onSuggestedAdd(value)}
-              >
-                {label || value}
-              </Badge>
-            ))}
-          </div>
-        </>
-      ) : null}
+            {label || value}
+          </Badge>
+        ))}
+        <Input className="border-none h-6 w-fit" />
+      </div>
     </div>
   );
 };
@@ -89,14 +106,22 @@ const Badge = ({
 }) => {
   return (
     <button
-      className={cn("px-2 py-1 rounded-md flex items-center gap-1", className, {
-        "bg-yellow-200 hover:bg-yellow-100/50": variant === "suggested",
-        "bg-gray-200 hover:bg-gray-100/50": variant === "applied",
-      })}
+      className={cn(
+        "px-2 py-0.5 rounded-md flex items-center gap-1",
+        className,
+        {
+          "bg-yellow-200 hover:bg-yellow-100/50 text-neutral-100":
+            variant === "suggested",
+          "bg-gray-200 hover:bg-gray-300 text-neutral-100":
+            variant === "applied",
+        }
+      )}
       {...props}
     >
-      <span className="text-small text-left leading-5 flex-1">{children}</span>
-      {variant === "applied" && <X size={14} />}
+      <span className="font-medium text-xs text-left leading-5 flex-1">
+        {children}
+      </span>
+      {variant === "applied" && <X size={12} />}
       {variant === "suggested" && <Plus size={14} />}
     </button>
   );

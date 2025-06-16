@@ -97,7 +97,7 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children">> = (
     <>
       <Card
         label="Intelligent ML Signals"
-        tooltip="Quickly explain what are Intelligent ML"
+        tooltip="Intelligent Behavioral Signals Powered by Machine Learning"
         data-cy="intelligent-ml-signals-container"
         actions={[{ id: "add", label: "Add Predictors" }]}
         {...props}

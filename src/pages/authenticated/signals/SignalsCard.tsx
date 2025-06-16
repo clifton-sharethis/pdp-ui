@@ -21,13 +21,17 @@ const SignalsCard: React.FC<Omit<CardProps, "children">> = (props) => {
   return (
     <Card
       headerClassName="pr-2"
-      contentClassName="px-2 gap-3"
+      contentClassName="px-2 gap-1"
       label="Signals"
       icon={<Blend size={16} />}
       tooltip="Quickly explain what are Signals"
       {...props}
     >
-      <KeywordsCard variant="inner" collapsible defaultOpen={false} />
+      <KeywordsCard
+        variant="inner"
+        collapsible
+        defaultOpen={!!conversation.audience.keywords?.length}
+      />
       {featureFlags?.predictors === true && (
         <IntelligentMLSignalsCard
           variant="inner"

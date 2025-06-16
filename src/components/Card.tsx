@@ -124,7 +124,7 @@ export interface ContainerProps {
 }
 
 const Container = ({ type, className, children }: ContainerProps) => {
-  const baseClassName = "rounded-xl text-p flex flex-col gap-0 py-4";
+  const baseClassName = "rounded-xl text-p flex flex-col gap-0 py-3";
   const borderedWhiteClassName = "bg-white border border-gray-300";
   const darkerWrapperClassName = "bg-neutral-600";
 
