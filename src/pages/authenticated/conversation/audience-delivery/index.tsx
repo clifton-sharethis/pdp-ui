@@ -260,15 +260,22 @@ export const AudienceDelivery = () => {
       <form className="grid gap-4" onSubmit={handleSubmit}>
         <label className="flex flex-col gap-2">
           <span className="text-small sb">Audience Name</span>
-          {/* Add LG > to beginning of input that cannotbe changed */}
-          <Input
-            type="text"
-            placeholder="Type here"
-            name="name"
-            value={form.name || ""}
-            onChange={handleInputChange}
-            required
-          />
+          <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
+            {audience.name_prefix && (
+              <div className="flex h-10 bg-white whitespace-nowrap text-black border border-gray-400 rounded-md px-3 py-1 items-center">
+                {audience.name_prefix}
+              </div>
+            )}
+            <Input
+              type="text"
+              placeholder="Type here"
+              name="name"
+              value={form.name || ""}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+
           {errors.name !== null && <ErrorMessage>{errors.name}</ErrorMessage>}
         </label>
 
