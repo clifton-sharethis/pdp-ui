@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "help-submodule": "git submodule update --init --recursive && node scripts/generate-help-routes.js && mkdir -p public/images/help && cp -R pdp-ui-help-submodule/images/help/* public/images/help/",
+    "postinstall": "git submodule update --init --recursive",
     "prebuild": "node scripts/generate-help-routes.js && mkdir -p public/images/help && cp -R pdp-ui-help-submodule/images/help/* public/images/help/",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
