@@ -1,11 +1,12 @@
 {
-  "name": "apa-spa",
+  "name": "pdp-ui",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/generate-help-routes.js",
+    "help-submodule": "git submodule update --init --recursive && node scripts/generate-help-routes.js && mkdir -p public/images/help && cp -R pdp-ui-help-submodule/images/help/* public/images/help/",
+    "prebuild": "node scripts/generate-help-routes.js && mkdir -p public/images/help && cp -R pdp-ui-help-submodule/images/help/* public/images/help/",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"

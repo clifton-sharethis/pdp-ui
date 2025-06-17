@@ -1,50 +1,76 @@
-# React + TypeScript + Vite
+# PDP-UI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Description
 
-Currently, two official plugins are available:
+**Predactiv Data Platform UI** — This is a React.js-based web application that serves as the user interface for the Predactiv Data Platform.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Prerequisites
 
-## Expanding the ESLint configuration
+- **Node.js** version 20  
+- **pdp-ui-help** repository:
+  - All help content and images are stored in a separate repository: [`pdp-ui-help`](https://github.com/sharethis-github/pdp-ui-help)
+  - This repository is added as a Git submodule named `pdp-ui-help-submodule`
+  - ⚠️ **Do not modify** any files inside the `pdp-ui-help-submodule`.  
+    To update help content, make changes in the `pdp-ui-help` repository directly.
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+## Running Locally
 
-- Configure the top-level `parserOptions` property like this:
+### Step 1: Add a `.env` file with your backend API URL
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-});
+Example `.env` file:
+
+```env
+VITE_API_URL=https://platform-api-dev.predactiv.com
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+### Step 2: Get npm packages
 
-```js
-// eslint.config.js
-import react from "eslint-plugin-react";
+```bash
+npm install
+```
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: "18.3" } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs["jsx-runtime"].rules,
-  },
-});
+### Step 3: Get help content submodule  
+
+```bash
+npm run help-submodule
+```
+
+### Step 4: Start the development server
+
+```bash
+npm run dev
+```
+
+## Building and Running for Production
+
+### Step 1: Add a `.env` file with the production API URL
+
+Example `.env` file:
+
+```env
+VITE_API_URL=https://platform-api.predactiv.com
+```
+
+### Step 2: Get npm packages
+
+```bash
+npm install
+```
+
+### Step 3: Get help content submodule  
+
+```bash
+npm run help-submodule
+```
+
+### Step 4: Build the application
+
+```bash
+npm run build
+```
+
+### Step 5: Preview the production build locally
+
+```bash
+npm run preview
 ```

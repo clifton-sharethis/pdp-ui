@@ -12,6 +12,11 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+      
+      - name: Configure submodules with token
+        run: |
+          git config --global url."https://${{ secrets.PDP_UI_HELP_SUBMODULE_PAT }}@github.com/".insteadOf "https://github.com/"
+          git submodule update --init --remote --recursive
 
       - name: Use Node.js
         uses: actions/setup-node@v4
