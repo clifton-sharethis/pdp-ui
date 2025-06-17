@@ -1,9 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import React, { useMemo } from "react";
 import { useParams } from "react-router";
 
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
+import { API } from "@/lib/services/api";
 import { useConversationQuery } from "@/queries/conversation";
 
 const KeywordsCard: React.FC<Omit<CardProps, "children">> = (props) => {
@@ -13,6 +15,13 @@ const KeywordsCard: React.FC<Omit<CardProps, "children">> = (props) => {
   const { data: conversation } = useConversationQuery(conversationId);
   const { mutate } = useConversationMutation(conversationId);
 
+  const { data: similarKeywords } = useQuery({
+    queryKey: ["similarKeywords", conversation!.audience.keywords],
+    queryFn: () =>
+      API.fetchSimilarKeywords(conversation!.audience.keywords || []),
+    enabled: !!conversation?.audience?.keywords?.length,
+  });
+
   const appliedKeywords = useMemo(
     () =>
       conversation?.audience.keywords?.map((value) => ({
@@ -21,13 +30,23 @@ const KeywordsCard: React.FC<Omit<CardProps, "children">> = (props) => {
     [conversation?.audience.keywords]
   );
 
-  const suggestedKeywords = useMemo(
-    () =>
-      conversation?.audience.suggested_keywords?.map((value) => ({
+  const suggestedKeywords = useMemo(() => {
+    const suggested = conversation?.audience.suggested_keywords?.map(
+      (value) => ({
         value,
-      })),
-    [conversation?.audience.suggested_keywords]
-  );
+      })
+    );
+
+    if (suggested?.length) {
+      return suggested;
+    }
+
+    return (
+      similarKeywords?.map((value) => ({
+        value,
+      })) || []
+    );
+  }, [conversation?.audience.suggested_keywords, similarKeywords]);
 
   if (!conversation) return null;
 
@@ -39,21 +58,6 @@ const KeywordsCard: React.FC<Omit<CardProps, "children">> = (props) => {
       ...conversation,
       audience: { ...conversation.audience, [key]: value },
     };
-    mutate(newConversation);
-  };
-
-  const handleAddSuggestedKeyword = (keyword: string) => {
-    const newConversation = {
-      ...conversation,
-      audience: {
-        ...conversation.audience,
-        keywords: [...(conversation.audience.keywords || []), keyword],
-        suggested_keywords: conversation.audience.suggested_keywords!.filter(
-          (k) => k !== keyword
-        ),
-      },
-    };
-
     mutate(newConversation);
   };
 
@@ -71,12 +75,8 @@ const KeywordsCard: React.FC<Omit<CardProps, "children">> = (props) => {
         applied={appliedKeywords}
         suggested={suggestedKeywords}
         onAppliedChange={(items) => {
-          handleEdit(
-            "keywords",
-            items.map((item) => item.value)
-          );
+          handleEdit("keywords", items?.map((item) => item.value) || []);
         }}
-        onSuggestedAdd={handleAddSuggestedKeyword}
       />
     </Card>
   );

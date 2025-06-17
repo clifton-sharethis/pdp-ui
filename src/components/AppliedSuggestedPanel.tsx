@@ -1,20 +1,30 @@
 import { Plus, X } from "lucide-react";
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 import { Input } from "./Input";
+import Button from "./ui/ShadcnButton";
 
 export interface AppliedSuggestedPanelProps {
+  //styling
   appliedButtonClassName?: string;
   suggestedButtonClassName?: string;
+
+  // display customization
   sufix?: string;
+
+  // applied items
   applied?: Item[];
   appliedOptions?: Item[];
+
+  // suggested items
   suggested?: Item[];
   suggestedOptions?: Item[];
-  onAppliedChange: (applied: Item[]) => void;
-  onSuggestedChange: (suggested: Item[]) => void;
+
+  // callbacks
+  onAppliedChange?: (applied?: Item[]) => void;
+  onSuggestedChange?: (suggested?: Item[]) => void;
 }
 
 interface Item {
@@ -27,67 +37,213 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
   suggestedButtonClassName,
   sufix,
   applied,
-  appliedOptions,
   suggested,
   suggestedOptions,
   onAppliedChange,
-  onSuggestedChange,
 }) => {
+  const handleSuggestedAdd = (selectedItems: Item[] | undefined) => {
+    if (!selectedItems?.length) return;
+    if (
+      selectedItems.some((item) =>
+        applied?.find((appliedItem) => appliedItem.value === item.value)
+      )
+    )
+      return;
+
+    onAppliedChange?.([...(applied || []), ...selectedItems]);
+  };
+
   return (
     <div className="flex flex-col gap-2">
-      <Section
-        variant="applied"
+      <AppliedSection
         className={appliedButtonClassName}
-        title={`Applied${sufix ? ` ${sufix}` : ""}`}
+        sufix={sufix}
         values={applied}
-        options={appliedOptions}
         onChange={onAppliedChange}
       />
-      <hr className="mt-2 mb-1 border-t border-neutral-400" />
-      <Section
-        variant="suggested"
-        className={suggestedButtonClassName}
-        title={`Similar Suggested${sufix ? ` ${sufix}` : ""}`}
-        values={suggested}
-        options={suggestedOptions}
-        onChange={onSuggestedChange}
-      />
+      {suggested?.length ? (
+        <>
+          <hr className="mt-2 mb-1 border-t border-neutral-400" />
+          <SuggestedSection
+            className={suggestedButtonClassName}
+            sufix={sufix}
+            values={suggested}
+            options={suggestedOptions}
+            onAdd={handleSuggestedAdd}
+          />
+        </>
+      ) : null}
     </div>
   );
 };
 
-interface SectionProps {
-  className?: string;
-  title: string;
-  variant: "applied" | "suggested";
-  values?: Item[];
-  options?: Item[];
-  onChange?: (value: Item[]) => void;
-}
-
-const Section = ({
+const AppliedSection = ({
   className,
-  title,
-  variant,
-  values,
-  options,
+  sufix,
+  values: initialValues,
   onChange,
-}: SectionProps) => {
+}: {
+  className?: string;
+  sufix?: string;
+  values: Item[] | undefined;
+  onChange?: (values: Item[] | undefined) => void;
+}) => {
+  const [inputValue, setInputValue] = useState("");
+  const [values, setValues] = useState<Item[]>();
+
+  useEffect(
+    function refreshValues() {
+      setValues(initialValues);
+    },
+    [initialValues]
+  );
+
+  const handleAdd = (apply: boolean = false) => {
+    const hasInputValidValue =
+      inputValue.trim() !== "" &&
+      !values?.find((item) => item.value === inputValue);
+
+    const newValues = [...(values || [])];
+    if (hasInputValidValue) {
+      newValues.push({
+        value: inputValue,
+        label: inputValue,
+      });
+      setValues?.(newValues);
+    }
+
+    setInputValue("");
+
+    if (apply) {
+      onChange?.(newValues);
+    }
+  };
+
+  const handleRemove = (item: Item) => {
+    const withoutClickedItem = values?.filter(
+      ({ value }) => item.value !== value
+    );
+    setValues?.(withoutClickedItem);
+  };
+
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-p  mb-1">{title}</h3>
-      <div className="flex gap-2 flex-wrap">
-        {values?.map(({ label, value }) => (
+      <div className="flex flex-row items-center justify-between">
+        <h3 className="text-p">Applied{sufix && ` ${sufix}`}</h3>
+        <Button
+          className={cn("text-royal", {
+            "opacity-0":
+              JSON.stringify(values) === JSON.stringify(initialValues) &&
+              !inputValue,
+          })}
+          variant="link"
+          size="sm"
+          onClick={() => handleAdd(true)}
+        >
+          Apply
+        </Button>
+      </div>
+      <div className="flex gap-1.5 flex-wrap">
+        {[...(initialValues || []), ...(values || [])]
+          .filter(
+            (item, index, self) =>
+              index === self.findIndex((t) => t.value === item.value)
+          )
+          .map((item) => {
+            const isNew = !initialValues?.find(
+              ({ value }) => value === item.value
+            );
+            const isToRemove =
+              !isNew && !values?.find(({ value }) => value === item.value);
+
+            return (
+              <Badge
+                key={item.value}
+                variant="applied"
+                className={className}
+                selected={
+                  isToRemove ? "to-remove" : isNew ? "to-add" : undefined
+                }
+                onClick={() => handleRemove(item)}
+              >
+                {item.label || item.value}
+              </Badge>
+            );
+          })}
+
+        <Input
+          className="border-none h-7 flex-1 min-w-fit flex-shrink-0"
+          placeholder="Add new..."
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              handleAdd();
+            }
+            if (e.key === "Backspace" && inputValue === "" && values?.length) {
+              e.preventDefault();
+              handleRemove(values.slice(-1)[0]);
+            }
+          }}
+        />
+      </div>
+    </div>
+  );
+};
+
+const SuggestedSection = ({
+  className,
+  sufix,
+  values,
+  onAdd,
+}: {
+  className?: string;
+  sufix?: string;
+  values: Item[] | undefined;
+  options: Item[] | undefined;
+  onAdd?: (value: Item[] | undefined) => void;
+}) => {
+  const [toAdd, setToAdd] = useState<Item[]>([]);
+
+  const handleApply = () => {
+    onAdd?.(toAdd);
+    setToAdd([]);
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-row items-center justify-between">
+        <h3 className="text-p">Similar suggested {sufix && ` ${sufix}`}</h3>
+        <Button
+          className={cn("text-royal", {
+            "opacity-0": !toAdd?.length,
+          })}
+          variant="link"
+          size="sm"
+          onClick={handleApply}
+        >
+          Apply
+        </Button>
+      </div>
+      <div className="flex gap-1.5 flex-wrap">
+        {values?.map((item) => (
           <Badge
-            key={value}
-            variant={variant}
+            key={item.value}
+            variant="suggested"
+            selected={
+              toAdd.find((toAddItem) => toAddItem.value === item.value)
+                ? "to-add"
+                : undefined
+            }
             className={className}
-            onClick={() => onChange?.(value)}
+            onClick={() => {
+              setToAdd([...toAdd, item]);
+            }}
           >
-            {label || value}
+            {item.label || item.value}
           </Badge>
         ))}
-        <Input className="border-none h-6 w-fit" />
       </div>
     </div>
   );
@@ -97,9 +253,11 @@ const Badge = ({
   variant,
   className,
   children,
+  selected,
   ...props
 }: {
   variant?: "applied" | "suggested";
+  selected?: "to-remove" | "to-add";
   className?: string;
   children: React.ReactNode;
   onClick?: () => void;
@@ -107,13 +265,15 @@ const Badge = ({
   return (
     <button
       className={cn(
-        "px-2 py-0.5 rounded-md flex items-center gap-1",
+        "px-2 py-0.5 rounded-md flex items-center gap-1 border-2 border-solid border-transparent",
         className,
         {
-          "bg-yellow-200 hover:bg-yellow-100/50 text-neutral-100":
+          "bg-yellow-200 hover:bg-yellow-100/50 text-neutral-800":
             variant === "suggested",
           "bg-gray-200 hover:bg-gray-300 text-neutral-100":
             variant === "applied",
+          "border-green-500 text-gray-950": selected === "to-add",
+          "border-red-500 text-gray-500": selected === "to-remove",
         }
       )}
       {...props}

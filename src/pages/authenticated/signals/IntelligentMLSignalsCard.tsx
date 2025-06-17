@@ -69,27 +69,12 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children">> = (
 
   const handleEdit = async (
     key: string,
-    value: string | string[] | boolean
+    value: string | string[] | boolean | undefined
   ) => {
     const newConversation = {
       ...conversation,
       audience: { ...conversation.audience, [key]: value },
     };
-    mutate(newConversation);
-  };
-
-  const handleAddSuggestedKeyword = (keyword: string) => {
-    const newConversation = {
-      ...conversation,
-      audience: {
-        ...conversation.audience,
-        keywords: [...(conversation.audience.keywords || []), keyword],
-        suggested_keywords: conversation.audience.suggested_keywords!.filter(
-          (k) => k !== keyword
-        ),
-      },
-    };
-
     mutate(newConversation);
   };
 
@@ -110,13 +95,9 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children">> = (
             label: transformPredictorAttribute(item),
             value: item,
           }))}
-          onAppliedChange={(items) => {
-            handleEdit(
-              "predictors",
-              items.map((item) => item.value)
-            );
-          }}
-          onSuggestedAdd={handleAddSuggestedKeyword}
+          onAppliedChange={(items) =>
+            handleEdit("predictors", items?.map((item) => item.value) || [])
+          }
         />
       </Card>
     </>
