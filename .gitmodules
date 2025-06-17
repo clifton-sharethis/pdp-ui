@@ -1,0 +1,3 @@
+[submodule "pdp-ui-help-submodule"]
+	path = pdp-ui-help-submodule
+	url = https://github.com/sharethis-github/pdp-ui-help.git
