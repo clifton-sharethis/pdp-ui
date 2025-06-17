@@ -29,13 +29,7 @@ VITE_API_URL=https://platform-api-dev.predactiv.com
 npm install
 ```
 
-### Step 3: Get help content submodule  
-
-```bash
-npm run help-submodule
-```
-
-### Step 4: Start the development server
+### Step 3: Start the development server
 
 ```bash
 npm run dev
@@ -57,13 +51,7 @@ VITE_API_URL=https://platform-api.predactiv.com
 npm install
 ```
 
-### Step 3: Get help content submodule  
-
-```bash
-npm run help-submodule
-```
-
-### Step 4: Build the application
+### Step 3: Build the application
 
 ```bash
 npm run build
