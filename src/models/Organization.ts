@@ -46,6 +46,13 @@ export const OrganizationSchema = z.object({
       })
     )
     .optional(),
+  audienceFeatures: z
+    .object({
+      hasCountryRestrictions: z.boolean(),
+      defaultCountries: z.array(z.string()),
+      allowedCountries: z.array(z.string()),
+    })
+    .optional(),
   dataSources: z.array(datasourceSchema),
   defaultDataSource: datasourceSchema,
 });

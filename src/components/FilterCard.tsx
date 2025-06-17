@@ -5,6 +5,7 @@ import React from "react";
 import Card, { CardProps } from "@/components/Card";
 import FiltersEditorPopover from "@/components/FiltersEditorPopover";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 import filtersFeatureFlagMap from "@/lib/services/filters-feature-flag-map";
@@ -41,6 +42,19 @@ const FilterCard: React.FC<FilterCardProps> = ({
     return result;
   }
 
+  const { data: { organization: currentOrganization } = {} } =
+    useCurrentOrganization();
+
+  function restrictFilterValues(key: string, values: string[]) {
+    if (
+      key === "countries" &&
+      currentOrganization?.audienceFeatures?.hasCountryRestrictions
+    ) {
+      return currentOrganization.audienceFeatures.allowedCountries;
+    }
+    return values;
+  }
+
   const { data: audienceFiltersSchema } = useQuery({
     queryKey: ["conversations", "audience", "filters", "schema"],
     queryFn: () => API.getAudienceFiltersSchema(),
@@ -57,13 +71,14 @@ const FilterCard: React.FC<FilterCardProps> = ({
             .split("_")
             .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
             .join(" "),
-          options: (isFilterEnabled(key) ? values : (value?.[key] ?? [])).map(
-            (value) => ({
-              label: key === "countries" ? countryIsoA2ToName(value) : value,
-              value,
-              disabled: !isFilterEnabled(key),
-            })
-          ),
+          options: (isFilterEnabled(key)
+            ? restrictFilterValues(key, values)
+            : (value?.[key] ?? [])
+          ).map((value) => ({
+            label: key === "countries" ? countryIsoA2ToName(value) : value,
+            value,
+            disabled: !isFilterEnabled(key),
+          })),
           disabled: !isFilterEnabled(key),
         })),
   });

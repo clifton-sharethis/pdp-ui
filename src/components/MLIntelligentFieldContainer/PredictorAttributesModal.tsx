@@ -85,7 +85,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
   return (
     <Modal
       {...props}
-      title="Predictor Attributes"
+      title="Add Predictors"
       wrapperClassName="max-w-2xl"
       contentClassName="!p-0"
       onOpenChange={handleModalOpenChange}
@@ -102,6 +102,14 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm mb-4"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault(); // prevent form submission or other default behavior
+                if (search.trim() !== "") {
+                  handleSearch();
+                }
+              }
+            }}
           />
           {isPredictorsLoading && (
             <Loader2 size={36} className="animate-spin text-royal mb-3" />
@@ -143,7 +151,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
         <hr className="border-t border-gray-200 mt-4" />
 
         <div className="flex justify-end mt-3">
-          <Button onClick={handleConfirmSelection}>Confirm Selection</Button>
+          <Button onClick={handleConfirmSelection}>Apply Selection</Button>
         </div>
       </div>
     </Modal>

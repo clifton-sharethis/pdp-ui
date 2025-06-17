@@ -141,7 +141,14 @@ export const API = {
   },
 
   async getOrganizations() {
-    const fields = ["_id", "name", "logo", "features", "destinations"];
+    const fields = [
+      "_id",
+      "name",
+      "logo",
+      "features",
+      "destinations",
+      "audience_features",
+    ];
 
     const queryParams = new URLSearchParams({
       fields: fields.join(","),
@@ -704,5 +711,14 @@ export const API = {
         method: "GET",
       }
     );
+  },
+
+  async fetchSimilarKeywords(keywords: string[]) {
+    return request<string[]>(`${baseUrl}/conversations//similar-keywords`, {
+      method: "POST",
+      body: {
+        keywords,
+      },
+    });
   },
 };

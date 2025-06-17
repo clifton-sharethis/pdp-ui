@@ -55,6 +55,13 @@ const AudienceDefinition = ({
     enabled: true,
   });
 
+  const { data: similarKeyWords } = useQuery({
+    queryKey: ["similarKeywords", conversation.audience.keywords],
+    queryFn: () =>
+      API.fetchSimilarKeywords(conversation.audience.keywords || []),
+    enabled: (conversation?.audience?.keywords ?? []).length > 0,
+  });
+
   const { mutate, isPending } = useConversationMutation(
     conversation?._id,
     onUpdateAudience
@@ -128,6 +135,22 @@ const AudienceDefinition = ({
     }
     mutate(newConversation);
   }
+
+  // show conversational suggested keywords if exists, otherwise show similar keywords
+  const fetchSuggestedSimilarKeywords = () => {
+    let suggestedKeywords: string[] = [];
+    if (
+      conversation?.audience?.suggested_keywords &&
+      conversation?.audience?.suggested_keywords?.length > 0
+    ) {
+      suggestedKeywords = [...conversation.audience.suggested_keywords];
+    } else if (similarKeyWords && similarKeyWords.length > 0) {
+      suggestedKeywords = [...similarKeyWords];
+    }
+    return suggestedKeywords;
+  };
+
+  const suggestedSimilarKeywords = fetchSuggestedSimilarKeywords();
 
   return (
     <div
