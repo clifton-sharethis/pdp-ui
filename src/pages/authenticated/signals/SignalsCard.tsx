@@ -1,5 +1,5 @@
 import { Blend } from "lucide-react";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router";
 
 import Card, { CardProps } from "@/components/Card";
@@ -16,6 +16,37 @@ const SignalsCard: React.FC<Omit<CardProps, "children">> = (props) => {
   const featureFlags = useOrganizationFeatureFlags();
   const { data: conversation } = useConversationQuery(conversationId);
 
+  const [keywordsOpen, setKeywordsOpen] = useState(
+    !!conversation?.audience.keywords?.length
+  );
+
+  useEffect(
+    function refreshKeywordsOpen() {
+      if (keywordsOpen === false && !!conversation?.audience.keywords?.length) {
+        setKeywordsOpen(true);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [conversation?.audience.keywords?.length]
+  );
+
+  const [predictorsOpen, setPredictorsOpen] = useState(
+    !!conversation?.audience.predictors?.length
+  );
+
+  useEffect(
+    function refreshPredictorsOpen() {
+      if (
+        predictorsOpen === false &&
+        !!conversation?.audience.predictors?.length
+      ) {
+        setPredictorsOpen(true);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [conversation?.audience.predictors?.length]
+  );
+
   if (!conversation) return null;
 
   return (
@@ -30,13 +61,15 @@ const SignalsCard: React.FC<Omit<CardProps, "children">> = (props) => {
       <KeywordsCard
         variant="inner"
         collapsible
-        defaultOpen={!!conversation.audience.keywords?.length}
+        open={keywordsOpen}
+        onOpenChange={setKeywordsOpen}
       />
       {featureFlags?.predictors === true && (
         <IntelligentMLSignalsCard
           variant="inner"
           collapsible
-          defaultOpen={false}
+          open={predictorsOpen}
+          onOpenChange={setPredictorsOpen}
         />
       )}
     </Card>

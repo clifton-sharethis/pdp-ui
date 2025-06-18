@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,8 @@ export interface CardProps {
   actions?: EditorCardAction[];
   children: React.ReactNode;
   collapsible?: boolean;
-  defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   closedText?: string;
 }
 
@@ -39,11 +40,10 @@ const Card: React.FC<CardProps> = ({
   actions,
   children,
   collapsible = false,
-  defaultOpen = true,
+  open = true,
+  onOpenChange,
   closedText,
 }) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen);
-
   const hasHeader = label || icon || tooltip || actions;
 
   if (variant === "outer") {
@@ -58,17 +58,17 @@ const Card: React.FC<CardProps> = ({
             tooltip={tooltip}
             actions={actions}
             collapsible={collapsible}
-            isOpen={isOpen}
+            open={open}
             closedText={closedText}
-            onToggle={() => setIsOpen(!isOpen)}
+            onToggle={() => onOpenChange?.(!open)}
           />
         )}
         {collapsible ? (
           <SimpleCollapsible
             icon={icon}
             label={label}
-            open={isOpen}
-            onOpenChange={setIsOpen}
+            open={open}
+            onOpenChange={onOpenChange}
             renderTrigger={() => null}
           >
             <Content className={cn({ "mt-2": hasHeader }, contentClassName)}>
@@ -94,15 +94,15 @@ const Card: React.FC<CardProps> = ({
           tooltip={tooltip}
           actions={actions}
           collapsible={collapsible}
-          isOpen={isOpen}
+          open={open}
           closedText={closedText}
-          onToggle={() => setIsOpen(!isOpen)}
+          onToggle={() => onOpenChange?.(!open)}
         />
         {collapsible ? (
           <SimpleCollapsible
             icon={icon}
-            open={isOpen}
-            onOpenChange={setIsOpen}
+            open={open}
+            onOpenChange={onOpenChange}
             renderTrigger={() => null}
           >
             <Container type="outer" className="p-0 mx-2 mt-2">
@@ -154,7 +154,7 @@ export interface HeaderProps {
   tooltip?: string;
   actions?: EditorCardAction[];
   collapsible?: boolean;
-  isOpen?: boolean;
+  open?: boolean;
   closedText?: string;
   onToggle?: () => void;
 }
@@ -167,7 +167,7 @@ const Header = ({
   tooltip,
   actions,
   collapsible = false,
-  isOpen = true,
+  open = true,
   closedText,
   onToggle,
 }: HeaderProps) => {
@@ -198,13 +198,13 @@ const Header = ({
             </span>
           )}
           {tooltip && <InfoTooltip tooltip={tooltip} />}
-          {closedText && !isOpen && (
+          {closedText && !open && (
             <p className="ml-2 text-xs text-gray-400">{closedText}</p>
           )}
         </span>
       </label>
 
-      {actions && isOpen && (
+      {actions && open && (
         <div className="flex items-center gap-2">
           {actions.map((action) => {
             const buttonRender = (
@@ -235,7 +235,7 @@ const Header = ({
         <div className="flex items-center ml-2">
           <svg
             className={cn("w-4 h-4 transition-transform", {
-              "rotate-180": !isOpen,
+              "rotate-180": !open,
             })}
             fill="none"
             stroke="currentColor"
