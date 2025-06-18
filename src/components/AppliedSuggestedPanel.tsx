@@ -190,7 +190,7 @@ const AppliedSection = ({
 
 const SuggestedSection = ({
   className,
-  placeholder = "No suggestions available",
+  placeholder = "No suggestions yet",
   sufix,
   values,
   onAdd,
