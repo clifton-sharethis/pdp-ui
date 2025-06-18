@@ -8,7 +8,9 @@ import { useConversationMutation } from "@/hooks/useConversationMutation";
 import { API } from "@/lib/services/api";
 import { useConversationQuery } from "@/queries/conversation";
 
-const KeywordsCard: React.FC<Omit<CardProps, "children">> = (props) => {
+const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
+  props
+) => {
   const params = useParams();
   const conversationId = params.id as string;
 
@@ -48,6 +50,10 @@ const KeywordsCard: React.FC<Omit<CardProps, "children">> = (props) => {
     );
   }, [conversation?.audience.suggested_keywords, similarKeywords]);
 
+  const closedText = appliedKeywords?.length
+    ? `${appliedKeywords.length} applied`
+    : "No keywords yet";
+
   if (!conversation) return null;
 
   const handleEdit = async (
@@ -68,6 +74,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children">> = (props) => {
       tooltip="Quickly explain what are Keywords"
       data-cy="keywords-container"
       // actions={[{ id: "add", label: "Autoscale Topics" }]}
+      closedText={closedText}
       {...props}
     >
       <AppliedSuggestedPanel

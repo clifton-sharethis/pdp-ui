@@ -65,6 +65,10 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children">> = (
     enabled: !!conversationId,
   });
 
+  const closedText = appliedPredictors?.length
+    ? `${appliedPredictors.length} applied`
+    : "No predictors yet";
+
   if (!conversation) return null;
 
   const handleEdit = async (
@@ -85,6 +89,7 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children">> = (
         tooltip="Intelligent Behavioral Signals Powered by Machine Learning"
         data-cy="intelligent-ml-signals-container"
         actions={[{ id: "add", label: "Add Predictors" }]}
+        closedText={closedText}
         {...props}
       >
         <AppliedSuggestedPanel

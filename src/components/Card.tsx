@@ -18,6 +18,7 @@ export interface CardProps {
   children: React.ReactNode;
   collapsible?: boolean;
   defaultOpen?: boolean;
+  closedText?: string;
 }
 
 export interface EditorCardAction {
@@ -39,6 +40,7 @@ const Card: React.FC<CardProps> = ({
   children,
   collapsible = false,
   defaultOpen = true,
+  closedText,
 }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
@@ -57,6 +59,7 @@ const Card: React.FC<CardProps> = ({
             actions={actions}
             collapsible={collapsible}
             isOpen={isOpen}
+            closedText={closedText}
             onToggle={() => setIsOpen(!isOpen)}
           />
         )}
@@ -92,6 +95,7 @@ const Card: React.FC<CardProps> = ({
           actions={actions}
           collapsible={collapsible}
           isOpen={isOpen}
+          closedText={closedText}
           onToggle={() => setIsOpen(!isOpen)}
         />
         {collapsible ? (
@@ -151,6 +155,7 @@ export interface HeaderProps {
   actions?: EditorCardAction[];
   collapsible?: boolean;
   isOpen?: boolean;
+  closedText?: string;
   onToggle?: () => void;
 }
 
@@ -163,6 +168,7 @@ const Header = ({
   actions,
   collapsible = false,
   isOpen = true,
+  closedText,
   onToggle,
 }: HeaderProps) => {
   return (
@@ -178,24 +184,27 @@ const Header = ({
       )}
       onClick={collapsible ? onToggle : undefined}
     >
-      <label className="flex-1">
+      <label className="flex-1 my-1">
         <span className="flex items-center gap-1 text-p font-normal">
           {icon && <span className="flex items-center text-royal">{icon}</span>}
           {label && (
             <span
               className={cn({
                 "font-medium": type === "outer",
-                "text-royal-50  mt-1": type === "inner",
+                "text-royal-50": type === "inner",
               })}
             >
               {label}
             </span>
           )}
           {tooltip && <InfoTooltip tooltip={tooltip} />}
+          {closedText && !isOpen && (
+            <p className="ml-2 text-xs text-gray-400">{closedText}</p>
+          )}
         </span>
       </label>
 
-      {actions && (
+      {actions && isOpen && (
         <div className="flex items-center gap-2">
           {actions.map((action) => {
             const buttonRender = (
