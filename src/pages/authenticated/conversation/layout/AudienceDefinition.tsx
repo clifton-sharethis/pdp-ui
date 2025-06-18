@@ -158,7 +158,7 @@ const AudienceDefinition = ({
         <div className="relative space-y-2 -translate-y-24 h-[calc(100%+6rem)] overflow-y-scroll custom-scrollbar px-4 pr-2 pb-4 scrollbar-none sm:custom-scrollbar">
           <Card contentClassName="flex-row">
             <div className="flex-1">
-              <div className="flex items-center gap-2 flex-1">
+              <div className="flex items-center gap-2 flex-1 mb-2">
                 <SparklesIcon className="text-royal" />
                 <p className="text-h5">Smart definition</p>
               </div>
@@ -182,7 +182,11 @@ const AudienceDefinition = ({
           </Card>
 
           {hasDataSources && (
-            <Card label="Data Source" icon={<Database size={16} />}>
+            <Card
+              label="Data Source"
+              icon={<Database size={16} />}
+              contentClassName="mt-0"
+            >
               <Select
                 className={selectFieldContainerAdjust}
                 name="dataSource"
