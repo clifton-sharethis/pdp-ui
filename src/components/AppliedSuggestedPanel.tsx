@@ -61,18 +61,14 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
         values={applied}
         onChange={onAppliedChange}
       />
-      {suggested?.length ? (
-        <>
-          <hr className="mt-2 mb-1 border-t border-neutral-400" />
-          <SuggestedSection
-            className={suggestedButtonClassName}
-            sufix={sufix}
-            values={suggested}
-            options={suggestedOptions}
-            onAdd={handleSuggestedAdd}
-          />
-        </>
-      ) : null}
+      <hr className="my-0.5 border-t border-neutral-400" />
+      <SuggestedSection
+        className={suggestedButtonClassName}
+        sufix={sufix}
+        values={suggested}
+        options={suggestedOptions}
+        onAdd={handleSuggestedAdd}
+      />
     </div>
   );
 };
@@ -194,11 +190,13 @@ const AppliedSection = ({
 
 const SuggestedSection = ({
   className,
+  placeholder = "No suggestions available",
   sufix,
   values,
   onAdd,
 }: {
   className?: string;
+  placeholder?: string;
   sufix?: string;
   values: Item[] | undefined;
   options: Item[] | undefined;
@@ -226,25 +224,29 @@ const SuggestedSection = ({
           Apply
         </Button>
       </div>
-      <div className="flex gap-1.5 flex-wrap">
-        {values?.map((item) => (
-          <Badge
-            key={item.value}
-            variant="suggested"
-            selected={
-              toAdd.find((toAddItem) => toAddItem.value === item.value)
-                ? "to-add"
-                : undefined
-            }
-            className={className}
-            onClick={() => {
-              setToAdd([...toAdd, item]);
-            }}
-          >
-            {item.label || item.value}
-          </Badge>
-        ))}
-      </div>
+      {values?.length ? (
+        <div className="flex gap-1.5 flex-wrap">
+          {values?.map((item) => (
+            <Badge
+              key={item.value}
+              variant="suggested"
+              selected={
+                toAdd.find((toAddItem) => toAddItem.value === item.value)
+                  ? "to-add"
+                  : undefined
+              }
+              className={className}
+              onClick={() => {
+                setToAdd([...toAdd, item]);
+              }}
+            >
+              {item.label || item.value}
+            </Badge>
+          ))}
+        </div>
+      ) : (
+        <p className="ml-2 text-sm text-gray-400">{placeholder}</p>
+      )}
     </div>
   );
 };
