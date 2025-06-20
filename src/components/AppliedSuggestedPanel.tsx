@@ -118,11 +118,23 @@ const AppliedSection = ({
     }
   };
 
-  const handleRemove = (item: Item) => {
-    const withoutClickedItem = values?.filter(
-      ({ value }) => item.value !== value
-    );
-    setValues?.(withoutClickedItem);
+  const handleToggleItem = (item: Item) => {
+    const isNew = !initialValues?.find(({ value }) => value === item.value);
+    const isToRemove = !isNew && !values?.find(({ value }) => value === item.value);
+
+    if (isNew) {
+      const withoutClickedItem = values?.filter(
+        ({ value }) => item.value !== value
+      );
+      setValues?.(withoutClickedItem);
+    } else if (isToRemove) {
+      setValues?.([...(values || []), item]);
+    } else {
+      const withoutClickedItem = values?.filter(
+        ({ value }) => item.value !== value
+      );
+      setValues?.(withoutClickedItem);
+    }
   };
 
   return (
@@ -161,7 +173,7 @@ const AppliedSection = ({
                 selected={
                   isToRemove ? "to-remove" : isNew ? "to-add" : undefined
                 }
-                onClick={() => handleRemove(item)}
+                onClick={() => handleToggleItem(item)}
               >
                 {item.label || item.value}
               </Badge>
@@ -181,7 +193,7 @@ const AppliedSection = ({
             }
             if (e.key === "Backspace" && inputValue === "" && values?.length) {
               e.preventDefault();
-              handleRemove(values.slice(-1)[0]);
+              handleToggleItem(values.slice(-1)[0]);
             }
           }}
         />
