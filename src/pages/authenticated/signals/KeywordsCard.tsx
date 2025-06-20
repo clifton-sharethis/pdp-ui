@@ -40,15 +40,23 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     );
 
     if (suggested?.length) {
-      return suggested;
+      const filteredSuggested = suggested.filter(
+        (item) => !appliedKeywords?.find((applied) => applied.value === item.value)
+      );
+      
+      if (filteredSuggested.length > 0) {
+        return filteredSuggested;
+      }
     }
 
     return (
       similarKeywords?.map((value) => ({
         value,
-      })) || []
+      })).filter(
+        (item) => !appliedKeywords?.find((applied) => applied.value === item.value)
+      ) || []
     );
-  }, [conversation?.audience.suggested_keywords, similarKeywords]);
+  }, [conversation?.audience.suggested_keywords, similarKeywords, appliedKeywords]);
 
   const closedText = appliedKeywords?.length
     ? `${appliedKeywords.length} applied`
