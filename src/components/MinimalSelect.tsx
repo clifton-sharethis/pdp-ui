@@ -32,12 +32,19 @@ const MinimalSelect: React.FC<MinimalSelectProps> = ({
       isSearchable
       isClearable
       styles={{
-        control: (base: unknown) => ({
+        control: (base: unknown, state: { isFocused: boolean }) => ({
           ...(base as object),
+          display: "flex",
+          width: "100%",
+          height: "1.75rem",
+          borderRadius: "0.375rem",
           border: "none",
-          boxShadow: "none",
-          minHeight: "24px",
           backgroundColor: "transparent",
+          padding: "0 0.5rem",
+          fontSize: "0.875rem",
+          color: "#20262A",
+          boxShadow: state.isFocused ? "0 0 0 2px #F3E9F9" : "none",
+          minHeight: "1.75rem",
           "&:hover": {
             border: "none",
           },
@@ -49,6 +56,10 @@ const MinimalSelect: React.FC<MinimalSelectProps> = ({
         input: (base: unknown) => ({
           ...(base as object),
           margin: "0",
+        }),
+        placeholder: (base: unknown) => ({
+          ...(base as object),
+          color: "#A4A4B8",
         }),
         indicatorSeparator: () => ({
           display: "none",
