@@ -10,9 +10,9 @@ import { transformPredictorAttribute } from "@/lib/predictors";
 import { API } from "@/lib/services/api";
 import { useConversationQuery } from "@/queries/conversation";
 
-const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
-  props
-) => {
+const IntelligentMLSignalsCard: React.FC<
+  Omit<CardProps, "children" | "closedText">
+> = (props) => {
   const params = useParams();
   const conversationId = params.id as string;
 
@@ -45,7 +45,11 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children" | "closedTex
   );
 
   const { data: suggestedPredictors, isLoading: suggestedLoading } = useQuery({
-    queryKey: ["suggested-predictors", conversationId, appliedPredictors?.length ? "enhanced-query" : "datasource-insights"],
+    queryKey: [
+      "suggested-predictors",
+      conversationId,
+      appliedPredictors?.length ? "enhanced-query" : "datasource-insights",
+    ],
     queryFn: () => {
       if (appliedPredictors?.length) {
         return API.getEnhancedQuery(conversationId, {
@@ -79,7 +83,6 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children" | "closedTex
     ? `${appliedPredictors.length} applied`
     : "No predictors yet";
 
-
   if (!conversation) return null;
 
   const handleEdit = async (
@@ -107,6 +110,7 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children" | "closedTex
       >
         <AppliedSuggestedPanel
           sufix="predictors"
+          appliedControlClassName="min-w-full"
           applied={appliedPredictorsLabeled}
           appliedOptions={predictorOptions}
           suggested={suggestedPredictors?.map((item) => ({

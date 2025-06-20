@@ -10,6 +10,7 @@ import Button from "./ui/ShadcnButton";
 
 export interface AppliedSuggestedPanelProps {
   //styling
+  appliedControlClassName?: string;
   appliedButtonClassName?: string;
   suggestedButtonClassName?: string;
 
@@ -36,6 +37,7 @@ interface Item {
 }
 
 const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
+  appliedControlClassName,
   appliedButtonClassName,
   suggestedButtonClassName,
   sufix,
@@ -68,6 +70,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
     <div className="flex flex-col gap-2">
       <AppliedSection
         className={appliedButtonClassName}
+        controlClassName={appliedControlClassName}
         sufix={sufix}
         values={applied}
         appliedOptions={appliedOptions}
@@ -88,12 +91,14 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
 
 const AppliedSection = ({
   className,
+  controlClassName,
   sufix,
   values: initialValues,
   appliedOptions,
   onChange,
 }: {
   className?: string;
+  controlClassName?: string;
   sufix?: string;
   values: Item[] | undefined;
   appliedOptions?: Item[];
@@ -171,10 +176,15 @@ const AppliedSection = ({
     }
   };
 
-  const handleSelectAdd = (selectedOption: { label?: string; value: string }) => {
+  const handleSelectAdd = (selectedOption: {
+    label?: string;
+    value: string;
+  }) => {
     const newValues = [...(values || [])];
-    const alreadyExists = newValues.find(item => item.value === selectedOption.value);
-    
+    const alreadyExists = newValues.find(
+      (item) => item.value === selectedOption.value
+    );
+
     if (!alreadyExists) {
       newValues.push(selectedOption);
       setValues?.(newValues);
@@ -204,10 +214,11 @@ const AppliedSection = ({
 
   const availableOptions = useMemo(() => {
     if (!appliedOptions) return undefined;
-    
-    return appliedOptions.filter(option => 
-      !values?.find(item => item.value === option.value) &&
-      !initialValues?.find(item => item.value === option.value)
+
+    return appliedOptions.filter(
+      (option) =>
+        !values?.find((item) => item.value === option.value) &&
+        !initialValues?.find((item) => item.value === option.value)
     );
   }, [appliedOptions, values, initialValues]);
 
@@ -256,24 +267,32 @@ const AppliedSection = ({
 
         {availableOptions ? (
           <MinimalSelect
-            className="flex-1 min-w-fit flex-shrink-0"
+            className={cn("flex-1 min-w-fit flex-shrink-0", controlClassName)}
             placeholder="Add new..."
             options={availableOptions}
             onSelect={handleSelectAdd}
           />
         ) : (
           <Input
-            className="border-none h-7 flex-1 min-w-fit flex-shrink-0"
+            className={cn(
+              "border-none h-7 flex-1 min-w-fit flex-shrink-0",
+              controlClassName
+            )}
             placeholder="Add new..."
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
-                const shouldApply = inputValue.trim() === "" && hasPendingChanges;
+                const shouldApply =
+                  inputValue.trim() === "" && hasPendingChanges;
                 handleAdd(shouldApply);
               }
-              if (e.key === "Backspace" && inputValue === "" && values?.length) {
+              if (
+                e.key === "Backspace" &&
+                inputValue === "" &&
+                values?.length
+              ) {
                 if (canDeleteWithBackspace) {
                   e.preventDefault();
                   handleToggleItem(values.slice(-1)[0]);
