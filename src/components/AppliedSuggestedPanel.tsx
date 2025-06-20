@@ -55,6 +55,12 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
     onAppliedChange?.([...(applied || []), ...selectedItemsFiltered]);
   };
 
+  const filteredSuggested = useMemo(() => {
+    return suggested?.filter(
+      (item) => !applied?.find((appliedItem) => appliedItem.value === item.value)
+    );
+  }, [suggested, applied]);
+
   return (
     <div className="flex flex-col gap-2">
       <AppliedSection
@@ -67,7 +73,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
       <SuggestedSection
         className={suggestedButtonClassName}
         sufix={sufix}
-        values={suggested}
+        values={filteredSuggested}
         options={suggestedOptions}
         loading={suggestedLoading}
         onAdd={handleSuggestedAdd}
