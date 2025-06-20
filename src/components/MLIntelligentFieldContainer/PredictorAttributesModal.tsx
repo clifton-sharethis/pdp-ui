@@ -104,7 +104,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
         <div className="flex items-center gap-2">
           <input
             type="text"
-            placeholder="Search Predictors"
+            placeholder="Search predictors..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm mb-4"
@@ -119,7 +119,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
             <Loader2 size={36} className="animate-spin text-royal mb-3" />
           )}
           {!isPredictorsLoading && (
-            <Button className="mb-3" onClick={handleSearch}>
+            <Button variant="outline" className="mb-3" onClick={handleSearch}>
               Search
             </Button>
           )}
@@ -155,7 +155,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
         <hr className="border-t border-gray-200 mt-4" />
 
         <div className="flex justify-end mt-3">
-          <Button onClick={handleConfirmSelection}>Apply Selection</Button>
+          <Button onClick={handleConfirmSelection}>Apply</Button>
         </div>
       </div>
     </Modal>
