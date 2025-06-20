@@ -124,34 +124,44 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
             </Button>
           )}
         </div>
-        {predictorAttributes?.length && (
-          <div className="max-h-[300px] overflow-y-auto space-y-2 pr-1">
-            <label
-              key="all predictors"
-              className="flex items-center space-x-2 cursor-pointer hover:bg-gray-100 px-2 py-1 rounded"
-            >
-              <Checkbox
-                checked={isAllSelected}
-                onChange={handleIsAllSelected}
-              />
-              <span className="text-sm text-gray-800">All Attributes</span>
-            </label>
-            {predictorAttributes.map((attribute) => (
+        <div className="h-[300px] max-h-[300px] overflow-y-auto space-y-2 pr-1">
+          {predictorAttributes?.length ? (
+            <>
               <label
-                key={attribute?.original}
+                key="all predictors"
                 className="flex items-center space-x-2 cursor-pointer hover:bg-gray-100 px-2 py-1 rounded"
               >
                 <Checkbox
-                  checked={selected.includes(attribute.original)}
-                  onChange={(e) => toggleAttribute(e, attribute.original)}
+                  checked={isAllSelected}
+                  onChange={handleIsAllSelected}
                 />
-                <span className="text-sm text-gray-800">
-                  {attribute?.transformed}
-                </span>
+                <span className="text-sm text-gray-800">All Attributes</span>
               </label>
-            ))}
-          </div>
-        )}
+              {predictorAttributes.map((attribute) => (
+                <label
+                  key={attribute?.original}
+                  className="flex items-center space-x-2 cursor-pointer hover:bg-gray-100 px-2 py-1 rounded"
+                >
+                  <Checkbox
+                    checked={selected.includes(attribute.original)}
+                    onChange={(e) => toggleAttribute(e, attribute.original)}
+                  />
+                  <span className="text-sm text-gray-800">
+                    {attribute?.transformed}
+                  </span>
+                </label>
+              ))}
+            </>
+          ) : (
+            <div className="flex items-center justify-center h-full">
+              {isPredictorsLoading ? (
+                <Loader2 size={24} className="animate-spin text-royal" />
+              ) : (
+                <span className="text-sm text-gray-500">No predictors found</span>
+              )}
+            </div>
+          )}
+        </div>
         <hr className="border-t border-gray-200 mt-4" />
 
         <div className="flex justify-end mt-3">
