@@ -44,7 +44,7 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children" | "closedTex
     [appliedPredictors]
   );
 
-  const { data: suggestedPredictors } = useQuery({
+  const { data: suggestedPredictors, isLoading: suggestedLoading } = useQuery({
     queryKey: ["suggested-predictors", conversationId, appliedPredictors?.length ? "enhanced-query" : "datasource-insights"],
     queryFn: () => {
       if (appliedPredictors?.length) {
@@ -113,6 +113,7 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children" | "closedTex
             label: transformPredictorAttribute(item),
             value: item,
           }))}
+          suggestedLoading={suggestedLoading}
           onAppliedChange={(items) =>
             handleEdit("predictors", items?.map((item) => item.value) || [])
           }
