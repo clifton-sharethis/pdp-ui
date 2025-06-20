@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { Input } from "./Input";
+import MinimalSelect from "./MinimalSelect";
 import { Skeleton } from "./Skeleton";
 import Button from "./ui/ShadcnButton";
 
@@ -39,6 +40,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
   suggestedButtonClassName,
   sufix,
   applied,
+  appliedOptions,
   suggested,
   suggestedOptions,
   suggestedLoading,
@@ -68,6 +70,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
         className={appliedButtonClassName}
         sufix={sufix}
         values={applied}
+        appliedOptions={appliedOptions}
         onChange={onAppliedChange}
       />
       <hr className="my-0.5 border-t border-neutral-400" />
@@ -87,11 +90,13 @@ const AppliedSection = ({
   className,
   sufix,
   values: initialValues,
+  appliedOptions,
   onChange,
 }: {
   className?: string;
   sufix?: string;
   values: Item[] | undefined;
+  appliedOptions?: Item[];
   onChange?: (values: Item[] | undefined) => void;
 }) => {
   const [inputValue, setInputValue] = useState("");
@@ -166,6 +171,17 @@ const AppliedSection = ({
     }
   };
 
+  const handleSelectAdd = (selectedOption: { label?: string; value: string }) => {
+    const newValues = [...(values || [])];
+    const alreadyExists = newValues.find(item => item.value === selectedOption.value);
+    
+    if (!alreadyExists) {
+      newValues.push(selectedOption);
+      setValues?.(newValues);
+      onChange?.(newValues);
+    }
+  };
+
   const handleToggleItem = (item: Item) => {
     const isNew = !initialValues?.find(({ value }) => value === item.value);
     const isToRemove =
@@ -185,6 +201,15 @@ const AppliedSection = ({
       setValues?.(withoutClickedItem);
     }
   };
+
+  const availableOptions = useMemo(() => {
+    if (!appliedOptions) return undefined;
+    
+    return appliedOptions.filter(option => 
+      !values?.find(item => item.value === option.value) &&
+      !initialValues?.find(item => item.value === option.value)
+    );
+  }, [appliedOptions, values, initialValues]);
 
   return (
     <div className="flex flex-col gap-2">
@@ -229,34 +254,43 @@ const AppliedSection = ({
             );
           })}
 
-        <Input
-          className="border-none h-7 flex-1 min-w-fit flex-shrink-0"
-          placeholder="Add new..."
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              const shouldApply = inputValue.trim() === "" && hasPendingChanges;
-              handleAdd(shouldApply);
-            }
-            if (e.key === "Backspace" && inputValue === "" && values?.length) {
-              if (canDeleteWithBackspace) {
+        {availableOptions ? (
+          <MinimalSelect
+            className="flex-1 min-w-fit flex-shrink-0"
+            placeholder="Add new..."
+            options={availableOptions}
+            onSelect={handleSelectAdd}
+          />
+        ) : (
+          <Input
+            className="border-none h-7 flex-1 min-w-fit flex-shrink-0"
+            placeholder="Add new..."
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
                 e.preventDefault();
-                handleToggleItem(values.slice(-1)[0]);
-              } else if (!hasDelayExpiredOnce) {
-                // Restart timer when backspace pressed before delay expires
-                if (timerRef.current) {
-                  clearTimeout(timerRef.current);
-                }
-                timerRef.current = setTimeout(() => {
-                  setCanDeleteWithBackspace(true);
-                  setHasDelayExpiredOnce(true);
-                }, 500);
+                const shouldApply = inputValue.trim() === "" && hasPendingChanges;
+                handleAdd(shouldApply);
               }
-            }
-          }}
-        />
+              if (e.key === "Backspace" && inputValue === "" && values?.length) {
+                if (canDeleteWithBackspace) {
+                  e.preventDefault();
+                  handleToggleItem(values.slice(-1)[0]);
+                } else if (!hasDelayExpiredOnce) {
+                  // Restart timer when backspace pressed before delay expires
+                  if (timerRef.current) {
+                    clearTimeout(timerRef.current);
+                  }
+                  timerRef.current = setTimeout(() => {
+                    setCanDeleteWithBackspace(true);
+                    setHasDelayExpiredOnce(true);
+                  }, 500);
+                }
+              }
+            }}
+          />
+        )}
       </div>
     </div>
   );
