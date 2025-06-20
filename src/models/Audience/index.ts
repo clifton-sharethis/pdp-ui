@@ -31,6 +31,7 @@ export const AudienceSchema = z
         })
       )
       .optional(),
+    destinationSizes: z.record(z.number()).optional(),
     tags: z.array(z.string()).optional(),
     status: z
       .enum(["draft", "approved", "submitted", "processed", "archived"])
