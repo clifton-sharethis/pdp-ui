@@ -1,5 +1,5 @@
 import { Plus, X } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -94,6 +94,10 @@ const AppliedSection = ({
     [initialValues]
   );
 
+  const hasPendingChanges = useMemo(() => {
+    return JSON.stringify(values) !== JSON.stringify(initialValues);
+  }, [values, initialValues]);
+
   const handleAdd = (apply: boolean = false) => {
     const hasInputValidValue =
       inputValue.trim() !== "" &&
@@ -128,9 +132,7 @@ const AppliedSection = ({
         <h3 className="text-p">Applied{sufix && ` ${sufix}`}</h3>
         <Button
           className={cn("text-royal", {
-            "opacity-0":
-              JSON.stringify(values) === JSON.stringify(initialValues) &&
-              !inputValue,
+            "opacity-0": !hasPendingChanges && !inputValue,
           })}
           variant="link"
           size="sm"
@@ -175,7 +177,8 @@ const AppliedSection = ({
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
-              handleAdd();
+              const shouldApply = inputValue.trim() === "" && hasPendingChanges;
+              handleAdd(shouldApply);
             }
             if (e.key === "Backspace" && inputValue === "" && values?.length) {
               e.preventDefault();
