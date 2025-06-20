@@ -1,5 +1,5 @@
 import { Plus, X } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -57,7 +57,8 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
 
   const filteredSuggested = useMemo(() => {
     return suggested?.filter(
-      (item) => !applied?.find((appliedItem) => appliedItem.value === item.value)
+      (item) =>
+        !applied?.find((appliedItem) => appliedItem.value === item.value)
     );
   }, [suggested, applied]);
 
@@ -95,12 +96,49 @@ const AppliedSection = ({
 }) => {
   const [inputValue, setInputValue] = useState("");
   const [values, setValues] = useState<Item[]>();
+  const [canDeleteWithBackspace, setCanDeleteWithBackspace] = useState(false);
+  const [hasDelayExpiredOnce, setHasDelayExpiredOnce] = useState(false);
+  const timerRef = useRef<number | null>(null);
 
   useEffect(
     function refreshValues() {
       setValues(initialValues);
     },
     [initialValues]
+  );
+
+  useEffect(
+    function enableBackspaceDeletionAfterDelay() {
+      if (inputValue === "") {
+        if (hasDelayExpiredOnce) {
+          // Delay already expired - allow immediate deletion
+          setCanDeleteWithBackspace(true);
+        } else {
+          // First time empty - start delay to prevent accidental deletion
+          setCanDeleteWithBackspace(false);
+          timerRef.current = setTimeout(() => {
+            setCanDeleteWithBackspace(true);
+            setHasDelayExpiredOnce(true);
+          }, 500);
+        }
+      } else {
+        // User is typing - reset everything
+        setCanDeleteWithBackspace(false);
+        setHasDelayExpiredOnce(false);
+        if (timerRef.current) {
+          clearTimeout(timerRef.current);
+          timerRef.current = null;
+        }
+      }
+
+      return () => {
+        if (timerRef.current) {
+          clearTimeout(timerRef.current);
+          timerRef.current = null;
+        }
+      };
+    },
+    [inputValue, hasDelayExpiredOnce]
   );
 
   const hasPendingChanges = useMemo(() => {
@@ -203,8 +241,19 @@ const AppliedSection = ({
               handleAdd(shouldApply);
             }
             if (e.key === "Backspace" && inputValue === "" && values?.length) {
-              e.preventDefault();
-              handleToggleItem(values.slice(-1)[0]);
+              if (canDeleteWithBackspace) {
+                e.preventDefault();
+                handleToggleItem(values.slice(-1)[0]);
+              } else if (!hasDelayExpiredOnce) {
+                // Restart timer when backspace pressed before delay expires
+                if (timerRef.current) {
+                  clearTimeout(timerRef.current);
+                }
+                timerRef.current = setTimeout(() => {
+                  setCanDeleteWithBackspace(true);
+                  setHasDelayExpiredOnce(true);
+                }, 500);
+              }
             }
           }}
         />
@@ -253,9 +302,11 @@ const SuggestedSection = ({
       </div>
       {loading ? (
         <div className="flex gap-1.5 flex-wrap">
-          {['w-20', 'w-32', 'w-24', 'w-36', 'w-24', 'w-28', 'w-32', 'w-20'].map((width, index) => (
-            <Skeleton key={index} className={`h-7 ${width}`} />
-          ))}
+          {["w-20", "w-32", "w-24", "w-36", "w-24", "w-28", "w-32", "w-20"].map(
+            (width, index) => (
+              <Skeleton key={index} className={`h-7 ${width}`} />
+            )
+          )}
         </div>
       ) : values?.length ? (
         <div className="flex gap-1.5 flex-wrap">
