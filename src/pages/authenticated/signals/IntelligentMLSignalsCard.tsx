@@ -10,7 +10,7 @@ import { transformPredictorAttribute } from "@/lib/predictors";
 import { API } from "@/lib/services/api";
 import { useConversationQuery } from "@/queries/conversation";
 
-const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children">> = (
+const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   props
 ) => {
   const params = useParams();
