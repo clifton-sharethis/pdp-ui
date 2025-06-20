@@ -27,6 +27,7 @@ export interface EditorCardAction {
   icon?: React.ReactNode;
   label?: string;
   wrapper?: (children: React.ReactNode) => React.ReactNode;
+  onClick?: () => void;
 }
 
 const Card: React.FC<CardProps> = ({
@@ -212,6 +213,7 @@ const Header = ({
                 variant={type === "outer" ? undefined : "outline"}
                 className={cn("gap-1.5", { "pr-3": action.icon })}
                 size="sm"
+                onClick={action.onClick}
               >
                 {action.icon}
                 {action.label}
@@ -231,6 +233,7 @@ const Header = ({
           })}
         </div>
       )}
+
       {collapsible && (
         <div className="flex items-center ml-2">
           <svg

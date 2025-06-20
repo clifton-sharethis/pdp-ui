@@ -17,7 +17,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   const { data: conversation } = useConversationQuery(conversationId);
   const { mutate } = useConversationMutation(conversationId);
 
-  const { data: similarKeywords } = useQuery({
+  const { data: similarKeywords, isLoading: similarKeywordsLoading } = useQuery({
     queryKey: ["similarKeywords", conversation!.audience.keywords],
     queryFn: () =>
       API.fetchSimilarKeywords(conversation!.audience.keywords || []),
@@ -89,6 +89,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         sufix="keywords"
         applied={appliedKeywords}
         suggested={suggestedKeywords}
+        suggestedLoading={similarKeywordsLoading}
         onAppliedChange={(items) => {
           handleEdit("keywords", items?.map((item) => item.value) || []);
         }}

@@ -30,21 +30,18 @@ const SignalsCard: React.FC<Omit<CardProps, "children">> = (props) => {
     [conversation?.audience.keywords?.length]
   );
 
-  const [predictorsOpen, setPredictorsOpen] = useState(
-    !!conversation?.audience.predictors?.length
-  );
+  const hasPredictors = !!conversation?.audience.predictors?.length;
+  
+  const [predictorsOpen, setPredictorsOpen] = useState(() => hasPredictors);
+
 
   useEffect(
     function refreshPredictorsOpen() {
-      if (
-        predictorsOpen === false &&
-        !!conversation?.audience.predictors?.length
-      ) {
+      if (predictorsOpen === false && hasPredictors) {
         setPredictorsOpen(true);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [conversation?.audience.predictors?.length]
+    [predictorsOpen, hasPredictors]
   );
 
   if (!conversation) return null;

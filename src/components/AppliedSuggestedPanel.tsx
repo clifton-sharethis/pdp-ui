@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { Input } from "./Input";
+import { Skeleton } from "./Skeleton";
 import Button from "./ui/ShadcnButton";
 
 export interface AppliedSuggestedPanelProps {
@@ -21,6 +22,7 @@ export interface AppliedSuggestedPanelProps {
   // suggested items
   suggested?: Item[];
   suggestedOptions?: Item[];
+  suggestedLoading?: boolean;
 
   // callbacks
   onAppliedChange?: (applied?: Item[]) => void;
@@ -39,6 +41,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
   applied,
   suggested,
   suggestedOptions,
+  suggestedLoading,
   onAppliedChange,
 }) => {
   const handleSuggestedAdd = (selectedItems: Item[] | undefined) => {
@@ -66,6 +69,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
         sufix={sufix}
         values={suggested}
         options={suggestedOptions}
+        loading={suggestedLoading}
         onAdd={handleSuggestedAdd}
       />
     </div>
@@ -120,7 +124,8 @@ const AppliedSection = ({
 
   const handleToggleItem = (item: Item) => {
     const isNew = !initialValues?.find(({ value }) => value === item.value);
-    const isToRemove = !isNew && !values?.find(({ value }) => value === item.value);
+    const isToRemove =
+      !isNew && !values?.find(({ value }) => value === item.value);
 
     if (isNew) {
       const withoutClickedItem = values?.filter(
@@ -207,6 +212,7 @@ const SuggestedSection = ({
   placeholder = "No suggestions yet",
   sufix,
   values,
+  loading,
   onAdd,
 }: {
   className?: string;
@@ -214,6 +220,7 @@ const SuggestedSection = ({
   sufix?: string;
   values: Item[] | undefined;
   options: Item[] | undefined;
+  loading?: boolean;
   onAdd?: (value: Item[] | undefined) => void;
 }) => {
   const [toAdd, setToAdd] = useState<Item[]>([]);
@@ -238,7 +245,13 @@ const SuggestedSection = ({
           Apply
         </Button>
       </div>
-      {values?.length ? (
+      {loading ? (
+        <div className="flex gap-1.5 flex-wrap">
+          {['w-20', 'w-32', 'w-24', 'w-36', 'w-24', 'w-28', 'w-32', 'w-20'].map((width, index) => (
+            <Skeleton key={index} className={`h-7 ${width}`} />
+          ))}
+        </div>
+      ) : values?.length ? (
         <div className="flex gap-1.5 flex-wrap">
           {values?.map((item) => (
             <Badge

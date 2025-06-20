@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { useParams } from "react-router";
 
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
+import PredictorAttributesModal from "@/components/MLIntelligentFieldContainer/PredictorAttributesModal";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
 import { transformPredictorAttribute } from "@/lib/predictors";
 import { API } from "@/lib/services/api";
@@ -20,8 +21,6 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children">> = (
   const { data: predictorOptions } = useQuery({
     queryKey: ["predictors"],
     queryFn: () => API.getPredictorAttributes(""),
-    refetchOnWindowFocus: false,
-    refetchOnMount: true,
     select: (data) =>
       data?.map((item) => ({
         label: item.transformed,
@@ -29,17 +28,24 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children">> = (
       })),
   });
 
+  const [isPredictorsModalOpen, setIsPredictorsModalOpen] = useState(false);
+
   const appliedPredictors = useMemo(
-    () =>
-      conversation?.audience.predictors?.map((item) => ({
-        label: transformPredictorAttribute(item),
-        value: item,
-      })),
+    () => conversation?.audience.predictors,
     [conversation?.audience.predictors]
   );
 
+  const appliedPredictorsLabeled = useMemo(
+    () =>
+      appliedPredictors?.map((item) => ({
+        label: transformPredictorAttribute(item),
+        value: item,
+      })),
+    [appliedPredictors]
+  );
+
   const { data: suggestedPredictors } = useQuery({
-    queryKey: ["suggested-predictors", conversationId],
+    queryKey: ["suggested-predictors", conversationId, appliedPredictors?.length ? "enhanced-query" : "datasource-insights"],
     queryFn: () => {
       if (appliedPredictors?.length) {
         return API.getEnhancedQuery(conversationId, {
@@ -58,16 +64,21 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children">> = (
     refetchOnWindowFocus: false,
     select: (data) => {
       const filteredSuggested = data?.selectedData?.filter(
-        (item) => !appliedPredictors?.map((p) => p.value).includes(item)
+        (item) => !appliedPredictors?.includes(item)
       );
       return filteredSuggested?.slice(0, 5) || [];
     },
     enabled: !!conversationId,
   });
 
+  const handleAddPredictor = () => {
+    setIsPredictorsModalOpen(!isPredictorsModalOpen);
+  };
+
   const closedText = appliedPredictors?.length
     ? `${appliedPredictors.length} applied`
     : "No predictors yet";
+
 
   if (!conversation) return null;
 
@@ -88,13 +99,15 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children">> = (
         label="Intelligent ML Signals"
         tooltip="Intelligent Behavioral Signals Powered by Machine Learning"
         data-cy="intelligent-ml-signals-container"
-        actions={[{ id: "add", label: "Add Predictors" }]}
+        actions={[
+          { id: "add", label: "Add Predictors", onClick: handleAddPredictor },
+        ]}
         closedText={closedText}
         {...props}
       >
         <AppliedSuggestedPanel
           sufix="predictors"
-          applied={appliedPredictors}
+          applied={appliedPredictorsLabeled}
           appliedOptions={predictorOptions}
           suggested={suggestedPredictors?.map((item) => ({
             label: transformPredictorAttribute(item),
@@ -105,6 +118,14 @@ const IntelligentMLSignalsCard: React.FC<Omit<CardProps, "children">> = (
           }
         />
       </Card>
+      {isPredictorsModalOpen && (
+        <PredictorAttributesModal
+          predictors={appliedPredictors}
+          onConfirm={handleEdit}
+          open={isPredictorsModalOpen}
+          onOpenChange={setIsPredictorsModalOpen}
+        />
+      )}
     </>
   );
 };
