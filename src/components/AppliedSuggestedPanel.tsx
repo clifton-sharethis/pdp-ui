@@ -43,14 +43,13 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
 }) => {
   const handleSuggestedAdd = (selectedItems: Item[] | undefined) => {
     if (!selectedItems?.length) return;
-    if (
-      selectedItems.some((item) =>
-        applied?.find((appliedItem) => appliedItem.value === item.value)
-      )
-    )
-      return;
 
-    onAppliedChange?.([...(applied || []), ...selectedItems]);
+    const selectedItemsFiltered = selectedItems.filter(
+      (item) =>
+        !applied?.find((appliedItem) => appliedItem.value === item.value)
+    );
+
+    onAppliedChange?.([...(applied || []), ...selectedItemsFiltered]);
   };
 
   return (
