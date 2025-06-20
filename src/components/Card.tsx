@@ -27,7 +27,7 @@ export interface EditorCardAction {
   icon?: React.ReactNode;
   label?: string;
   wrapper?: (children: React.ReactNode) => React.ReactNode;
-  onClick?: () => void;
+  onClick?: (e?: React.MouseEvent) => void;
 }
 
 const Card: React.FC<CardProps> = ({
@@ -213,7 +213,7 @@ const Header = ({
                 variant={type === "outer" ? undefined : "outline"}
                 className={cn("gap-1.5", { "pr-3": action.icon })}
                 size="sm"
-                onClick={action.onClick}
+                onClick={(e) => action.onClick?.(e)}
               >
                 {action.icon}
                 {action.label}

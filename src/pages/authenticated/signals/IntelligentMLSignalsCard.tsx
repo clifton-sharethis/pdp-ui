@@ -12,7 +12,10 @@ import { useConversationQuery } from "@/queries/conversation";
 
 const IntelligentMLSignalsCard: React.FC<
   Omit<CardProps, "children" | "closedText">
-> = (props) => {
+> = ({ onOpenChange, ...props }) => {
+  const wrappedOnOpenChange = (open: boolean) => {
+    onOpenChange?.(open);
+  };
   const params = useParams();
   const conversationId = params.id as string;
 
@@ -103,9 +106,17 @@ const IntelligentMLSignalsCard: React.FC<
         tooltip="Intelligent Behavioral Signals Powered by Machine Learning"
         data-cy="intelligent-ml-signals-container"
         actions={[
-          { id: "add", label: "Add Predictors", onClick: handleAddPredictor },
+          {
+            id: "add",
+            label: "Add Predictors",
+            onClick: (e) => {
+              e?.stopPropagation();
+              handleAddPredictor();
+            },
+          },
         ]}
         closedText={closedText}
+        onOpenChange={wrappedOnOpenChange}
         {...props}
       >
         <AppliedSuggestedPanel

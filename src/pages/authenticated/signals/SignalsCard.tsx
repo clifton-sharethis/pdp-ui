@@ -34,9 +34,16 @@ const SignalsCard: React.FC<Omit<CardProps, "children">> = (props) => {
     !!conversation?.audience.predictors?.length
   );
 
+  const handlePredictorsOpenChange = (open: boolean) => {
+    setPredictorsOpen(open);
+  };
+
   useEffect(
     function refreshPredictorsOpen() {
-      if (predictorsOpen === false && !!conversation?.audience.predictors?.length) {
+      if (
+        predictorsOpen === false &&
+        !!conversation?.audience.predictors?.length
+      ) {
         setPredictorsOpen(true);
       }
     },
@@ -66,7 +73,7 @@ const SignalsCard: React.FC<Omit<CardProps, "children">> = (props) => {
           variant="inner"
           collapsible
           open={predictorsOpen}
-          onOpenChange={setPredictorsOpen}
+          onOpenChange={handlePredictorsOpenChange}
         />
       )}
     </Card>

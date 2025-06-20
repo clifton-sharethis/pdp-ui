@@ -157,7 +157,9 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
               {isPredictorsLoading ? (
                 <Loader2 size={24} className="animate-spin text-royal" />
               ) : (
-                <span className="text-sm text-gray-500">No predictors found</span>
+                <span className="text-sm text-gray-500">
+                  No predictors found
+                </span>
               )}
             </div>
           )}
