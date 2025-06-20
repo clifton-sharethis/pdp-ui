@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
@@ -22,23 +22,33 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
 }) => {
   const [selected, setSelected] = useState<string[]>([]);
   const [search, setSearch] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [isAllSelected, setIsAllSelected] = useState(false);
-  const queryClient = useQueryClient();
 
   const { data: predictorAttributes, isFetching: isPredictorsLoading } =
     useQuery({
-      queryKey: ["predictors"],
-      queryFn: () => API.getPredictorAttributes(search),
+      queryKey: ["predictors", searchQuery],
+      queryFn: () => API.getPredictorAttributes(searchQuery),
       refetchOnWindowFocus: false,
       refetchOnMount: true,
     });
 
   useEffect(() => {
+    if (!predictorAttributes) return;
+
     const initialSelected = predictorAttributes
-      ?.filter((attribute) => predictors.includes(attribute.original))
+      .filter((attribute) => predictors.includes(attribute.original))
       .map((attribute) => attribute.original);
-    setSelected(initialSelected || []);
-    setIsAllSelected(initialSelected?.length === predictorAttributes?.length);
+
+    // Only update if the selection actually changed
+    setSelected((prev) => {
+      const hasChanged =
+        prev.length !== initialSelected.length ||
+        !prev.every((item) => initialSelected.includes(item));
+      return hasChanged ? initialSelected : prev;
+    });
+
+    setIsAllSelected(initialSelected.length === predictorAttributes.length);
   }, [predictors, predictorAttributes]);
 
   const handleIsAllSelected = () => {
@@ -54,7 +64,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
   };
 
   const handleSearch = () => {
-    queryClient.invalidateQueries({ queryKey: ["predictors"] });
+    setSearchQuery(search);
   };
 
   const handleModalOpenChange = (change: boolean) => {
@@ -105,9 +115,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault(); // prevent form submission or other default behavior
-                if (search.trim() !== "") {
-                  handleSearch();
-                }
+                handleSearch();
               }
             }}
           />
