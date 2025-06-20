@@ -24,6 +24,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
   const [search, setSearch] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [isAllSelected, setIsAllSelected] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
 
   const { data: predictorAttributes, isFetching: isPredictorsLoading } =
     useQuery({
@@ -34,22 +35,16 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
     });
 
   useEffect(() => {
-    if (!predictorAttributes) return;
+    if (!predictorAttributes || isInitialized) return;
 
     const initialSelected = predictorAttributes
       .filter((attribute) => predictors.includes(attribute.original))
       .map((attribute) => attribute.original);
 
-    // Only update if the selection actually changed
-    setSelected((prev) => {
-      const hasChanged =
-        prev.length !== initialSelected.length ||
-        !prev.every((item) => initialSelected.includes(item));
-      return hasChanged ? initialSelected : prev;
-    });
-
+    setSelected(initialSelected);
     setIsAllSelected(initialSelected.length === predictorAttributes.length);
-  }, [predictors, predictorAttributes]);
+    setIsInitialized(true);
+  }, [predictors, predictorAttributes, isInitialized]);
 
   const handleIsAllSelected = () => {
     const selectAllState = !isAllSelected;
@@ -85,6 +80,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
       );
     }
     setSelected(selectedPredictors);
+    setIsAllSelected(selectedPredictors.length === predictorAttributes?.length);
   }
 
   function handleConfirmSelection(): void {
