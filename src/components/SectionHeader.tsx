@@ -15,30 +15,22 @@ export interface SectionHeaderAction {
 }
 
 interface SectionHeaderProps {
-  /** Main label text */
   label?: string;
-  /** Optional icon to display before the label */
   icon?: React.ReactNode;
-  /** Tooltip text to show next to the label */
   tooltip?: string;
-  /** Status text to show when collapsed or in secondary state */
   statusText?: string;
-  /** Whether to hide the status text */
   hideStatus?: boolean;
-  /** Action buttons to display on the right */
   actions?: SectionHeaderAction[];
-  /** Whether to hide actions (useful for collapsed states) */
   hideActions?: boolean;
-  /** Visual variant affecting styling */
   variant?: "primary" | "secondary";
-  /** Additional CSS classes */
   className?: string;
+  labelClassName?: string;
 }
 
 /**
  * A flexible header component for sections, cards, and panels.
  * Combines label, icon, tooltip, status text, and action buttons.
- * 
+ *
  * @example
  * ```tsx
  * <SectionHeader
@@ -54,6 +46,9 @@ interface SectionHeaderProps {
  * ```
  */
 const SectionHeader: React.FC<SectionHeaderProps> = ({
+  variant = "primary",
+  className,
+  labelClassName,
   label,
   icon,
   tooltip,
@@ -61,8 +56,6 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
   hideStatus = false,
   actions,
   hideActions = false,
-  variant = "primary",
-  className,
 }) => {
   return (
     <div className={cn("flex justify-between items-center gap-2", className)}>
@@ -71,10 +64,13 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
           {icon && <span className="flex items-center text-royal">{icon}</span>}
           {label && (
             <span
-              className={cn({
-                "font-medium": variant === "primary",
-                "text-royal-50": variant === "secondary",
-              })}
+              className={cn(
+                {
+                  "font-medium": variant === "primary",
+                  "text-royal-50": variant === "secondary",
+                },
+                labelClassName
+              )}
             >
               {label}
             </span>
