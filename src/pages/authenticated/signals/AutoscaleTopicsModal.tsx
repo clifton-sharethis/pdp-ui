@@ -15,7 +15,12 @@ interface AutoscaleTopicsModalProps extends Omit<ModalProps, "children"> {
   onApply: (topics: string[]) => void;
 }
 
-const sizes = ["1M", "2M", "5M", "10M", "20M", "30M", "50M"];
+const sizeValues = [1000000, 2000000, 5000000, 10000000, 20000000, 30000000, 50000000];
+
+const formatSize = (value: number): string => {
+  return `${value / 1000000}M`;
+};
+
 const mockTopics = [
   "Technology",
   "Artificial Intelligence",
@@ -33,7 +38,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   ...props
 }) => {
   const [description, setDescription] = useState("");
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [selectedSize, setSelectedSize] = useState<number | null>(null);
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
 
   const confirm = useConfirmDialog();
@@ -137,16 +142,16 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           <InfoTooltip tooltip="Select the preferred audience size for your campaign targeting" />
         </legend>
         <div className="flex flex-wrap gap-2">
-          {sizes.map((size) => (
+          {sizeValues.map((value) => (
             <ToggleButton
-              key={size}
-              checked={selectedSize === size}
+              key={value}
+              checked={selectedSize === value}
               onCheckedChange={(checked) =>
-                setSelectedSize(checked ? size : null)
+                setSelectedSize(checked ? value : null)
               }
               size="default"
             >
-              {size}
+              {formatSize(value)}
             </ToggleButton>
           ))}
         </div>
