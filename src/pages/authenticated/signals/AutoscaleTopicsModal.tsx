@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { toast } from "sonner";
 
 import ActionBadge from "@/components/ActionBadge";
 import InfoTooltip from "@/components/InfoTooltip";
@@ -74,12 +75,14 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           }
         } catch (error) {
           console.error("Error polling process:", error);
+          toast.error("Failed to generate topics, please try again.");
           setProcessId(null);
           clearInterval(intervalId);
         }
       }, 1000);
     } catch (error) {
       console.error("Error starting autoscaling process:", error);
+      toast.error("Failed to start topic generation, please try again.");
       setProcessId(null);
     }
   };
