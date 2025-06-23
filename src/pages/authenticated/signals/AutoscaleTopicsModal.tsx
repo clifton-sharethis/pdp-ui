@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import ActionBadge from "@/components/ActionBadge";
 import InfoTooltip from "@/components/InfoTooltip";
 import Modal, { ModalProps } from "@/components/Modal";
+import SectionHeader from "@/components/SectionHeader";
 import { Textarea } from "@/components/Textarea";
 import ToggleButton from "@/components/ToggleButton";
 import { Conversation } from "@/models/Conversation";
@@ -31,12 +32,16 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
 
   const handleTopicToggle = (topic: string) => {
-    setSelectedTopics(prev => 
-      prev.includes(topic) 
-        ? prev.filter(t => t !== topic)
-        : [...prev, topic]
+    setSelectedTopics((prev) =>
+      prev.includes(topic) ? prev.filter((t) => t !== topic) : [...prev, topic]
     );
   };
+
+  const handleAddAllTopics = () => {
+    setSelectedTopics(mockTopics);
+  };
+
+  const allTopicsSelected = selectedTopics.length === mockTopics.length;
 
   return (
     <Modal
@@ -78,14 +83,26 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
         </div>
       </fieldset>
       <fieldset className="border-0 p-0">
-        <legend className="text-sm font-medium flex items-center gap-1 pb-2">
-          Autoscale Topics
-          <InfoTooltip tooltip="AI-generated topics based on your description and audience preferences" />
-        </legend>
+        <SectionHeader
+          variant="secondary"
+          className="pb-2"
+          labelClassName="text-sm font-medium text-gray-900"
+          label="Autoscale Topics"
+          tooltip="AI-generated topics based on your description and audience preferences"
+          statusText={`${selectedTopics.length} selected`}
+          actions={[
+            {
+              id: "add-all",
+              label: "Add all topics",
+              onClick: handleAddAllTopics,
+              disabled: allTopicsSelected,
+            },
+          ]}
+        />
         <div className="flex flex-wrap gap-1.5">
           {mockTopics.map((topic) => (
-            <ActionBadge 
-              key={topic} 
+            <ActionBadge
+              key={topic}
               variant="suggested"
               selected={selectedTopics.includes(topic) ? "to-add" : undefined}
               onClick={() => handleTopicToggle(topic)}
