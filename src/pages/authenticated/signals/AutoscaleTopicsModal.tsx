@@ -15,7 +15,9 @@ interface AutoscaleTopicsModalProps extends Omit<ModalProps, "children"> {
   onApply: (topics: string[]) => void;
 }
 
-const sizeValues = [1000000, 2000000, 5000000, 10000000, 20000000, 30000000, 50000000];
+const sizeValues = [
+  1000000, 2000000, 5000000, 10000000, 20000000, 30000000, 50000000,
+];
 
 const formatSize = (value: number): string => {
   return `${value / 1000000}M`;
@@ -40,6 +42,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   const [description, setDescription] = useState("");
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
+  const [availableTopics, setAvailableTopics] = useState<string[]>([]);
 
   const confirm = useConfirmDialog();
   const pendingConfirmation = useRef(false);
@@ -55,11 +58,16 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     );
   };
 
-  const handleAddAllTopics = () => {
-    setSelectedTopics(mockTopics);
+  const handleGenerateKeywords = () => {
+    // Future implementation will populate availableTopics
+    setAvailableTopics(mockTopics);
   };
 
-  const allTopicsSelected = selectedTopics.length === mockTopics.length;
+  const handleAddAllTopics = () => {
+    setSelectedTopics(availableTopics);
+  };
+
+  const allTopicsSelected = selectedTopics.length === availableTopics.length;
 
   const handleCancel = () => {
     if (hasChanges) {
@@ -108,7 +116,11 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
       }}
       footer={
         <>
-          <Button variant="outline" className="border-none" onClick={handleCancel}>
+          <Button
+            variant="outline"
+            className="border-none"
+            onClick={handleCancel}
+          >
             Cancel
           </Button>
           <Button onClick={handleApply} disabled={!hasChanges}>
@@ -154,38 +166,46 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
               {formatSize(value)}
             </ToggleButton>
           ))}
+          <Button
+            className="ml-auto bg-mint hover:bg-mint-50"
+            onClick={handleGenerateKeywords}
+          >
+            Generate
+          </Button>
         </div>
       </fieldset>
-      <fieldset className="border-0 p-0">
-        <SectionHeader
-          variant="secondary"
-          className="pb-2"
-          labelClassName="text-sm font-medium text-gray-900"
-          label="Autoscale Topics"
-          tooltip="AI-generated topics based on your description and audience preferences"
-          statusText={`${selectedTopics.length} selected`}
-          actions={[
-            {
-              id: "add-all",
-              label: "Add all topics",
-              onClick: handleAddAllTopics,
-              disabled: allTopicsSelected,
-            },
-          ]}
-        />
-        <div className="flex flex-wrap gap-1.5">
-          {mockTopics.map((topic) => (
-            <ActionBadge
-              key={topic}
-              variant="suggested"
-              selected={selectedTopics.includes(topic) ? "to-add" : undefined}
-              onClick={() => handleTopicToggle(topic)}
-            >
-              {topic}
-            </ActionBadge>
-          ))}
-        </div>
-      </fieldset>
+      {availableTopics.length > 0 && (
+        <fieldset className="border-0 p-0 pt-4 border-t border-solid">
+          <SectionHeader
+            variant="secondary"
+            className="pb-2"
+            labelClassName="text-sm font-medium text-gray-900"
+            label="Autoscale Topics"
+            tooltip="AI-generated topics based on your description and audience preferences"
+            statusText={`${selectedTopics.length} selected`}
+            actions={[
+              {
+                id: "add-all",
+                label: "Add all topics",
+                onClick: handleAddAllTopics,
+                disabled: allTopicsSelected,
+              },
+            ]}
+          />
+          <div className="flex flex-wrap gap-1.5">
+            {availableTopics.map((topic) => (
+              <ActionBadge
+                key={topic}
+                variant="suggested"
+                selected={selectedTopics.includes(topic) ? "to-add" : undefined}
+                onClick={() => handleTopicToggle(topic)}
+              >
+                {topic}
+              </ActionBadge>
+            ))}
+          </div>
+        </fieldset>
+      )}
     </Modal>
   );
 };
