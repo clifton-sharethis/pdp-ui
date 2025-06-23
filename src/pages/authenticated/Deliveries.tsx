@@ -15,6 +15,7 @@ import SimpleTooltip from "@/components/SimpleTooltip";
 import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
 import { API } from "@/lib/services/api";
 import { truncateArray } from "@/lib/utils/truncateArray";
+import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Audience } from "@/models/Audience";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -41,14 +42,14 @@ const columns: Column<Audience>[] = [
         return destinations.map((dest, index) => (
           <div key={index}>
             <span>{dest.name}</span>:{" "}
-            {(dest?.externalId?.length ?? 0) > 20 ? (
-              <SimpleTooltip value={dest.externalId || ""} side="bottom">
+            {(dest?.external_id?.length ?? 0) > 20 ? (
+              <SimpleTooltip value={dest.external_id || ""} side="bottom">
                 <span className="truncate align-middle cursor-pointer">
-                  {(dest.externalId ?? "").slice(0, 20) + " …"}
+                  {(dest.external_id ?? "").slice(0, 20) + " …"}
                 </span>
               </SimpleTooltip>
             ) : (
-              <span>{dest.externalId}</span>
+              <span>{dest.external_id}</span>
             )}
           </div>
         ));
@@ -58,18 +59,28 @@ const columns: Column<Audience>[] = [
     },
   },
   {
-    key: "destinationSizes",
+    key: "destination_sizes",
     label: "Estimated Size",
     headClassName: "w-full",
     cellClassName: "w-full",
     render: (_value: unknown, _formatted: string, row: Audience) => {
-      const destinationSizes = row?.destinationSizes;
+      const destinationSizes = row?.destination_sizes;
+      const destinations = row?.destinations;
       if (destinationSizes && Object.keys(destinationSizes).length > 0) {
-        return Object.entries(destinationSizes).map(([name, value], index) => (
-          <div key={index}>
-            <span>{name}</span>: <span>{value}</span>
-          </div>
-        ));
+        return Object.entries(destinationSizes).map(([name, value], index) => {
+          const matchedDestination = destinations?.find(
+            (dest) => dest.slug === name
+          );
+          const displayName = matchedDestination
+            ? matchedDestination?.name
+            : name;
+          return (
+            <div key={index}>
+              <span>{displayName}</span>:{" "}
+              <span>{formatHumanReadableNumber(value)}</span>
+            </div>
+          );
+        });
       }
       return <div>-</div>;
     },
@@ -140,13 +151,13 @@ const columns: Column<Audience>[] = [
     },
   },
   {
-    key: "createdBy.email",
+    key: "created_by.email",
     label: "Created By",
     sortable: true,
   },
   {
     label: "Updated At",
-    key: "updatedAt",
+    key: "updated_at",
     headClassName: "whitespace-nowrap w-[150px]",
     cellClassName: "w-[150px]",
     sortable: true,
@@ -177,13 +188,18 @@ export function Deliveries() {
     setPage,
     filters,
     setFilters,
-  } = useCrudQuery<Audience>("organizations/audiences", {
-    sortBy: {
-      key: "updatedAt",
-      direction: "desc",
+  } = useCrudQuery<Audience>(
+    "organizations/audiences",
+    {
+      sortBy: {
+        key: "updatedAt",
+        direction: "desc",
+      },
+      fields: columns.map((col) => decamelize(col.key)),
     },
-    fields: columns.map((col) => decamelize(col.key)),
-  });
+    {},
+    false
+  );
 
   const createdByOptionsQuery = useQuery({
     queryKey: ["audiences", "createdByOptions", userId, currentOrganization],
