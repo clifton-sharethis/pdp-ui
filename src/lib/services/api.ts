@@ -721,4 +721,38 @@ export const API = {
       },
     });
   },
+
+  async processAutoscaling(payload: {
+    size: number;
+    keywords: string[];
+    description: string;
+  }) {
+    return request<{ _id: string }>(
+      `${baseUrl}/conversation//autoscaling-processes`,
+      {
+        method: "POST",
+        body: payload,
+      }
+    );
+  },
+
+  async getAutoscallingProcess(processId: string) {
+    return request<{
+      id: string;
+      audience: Record<string, unknown>;
+      description: string;
+      keywords: string[];
+
+      outputSize: number;
+      progressPercentage: number;
+      size: number;
+      status: string;
+      topics: string[];
+
+      createdAt: string;
+      updatedAt: string;
+    }>(`${baseUrl}/conversation//autoscaling-processes/${processId}`, {
+      method: "GET",
+    });
+  },
 };
