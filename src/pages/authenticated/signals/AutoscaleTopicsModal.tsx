@@ -8,10 +8,10 @@ import { Textarea } from "@/components/Textarea";
 import ToggleButton from "@/components/ToggleButton";
 import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
-import { Conversation } from "@/models/Conversation";
+import { API } from "@/lib/services/api";
 
 interface AutoscaleTopicsModalProps extends Omit<ModalProps, "children"> {
-  conversation: Conversation;
+  keywords: string[];
   onApply: (topics: string[]) => void;
 }
 
@@ -23,18 +23,8 @@ const formatSize = (value: number): string => {
   return `${value / 1000000}M`;
 };
 
-const mockTopics = [
-  "Technology",
-  "Artificial Intelligence",
-  "Machine Learning",
-  "Web Development",
-  "Mobile Apps",
-  "Data Science",
-  "Cloud Computing",
-  "Cybersecurity",
-];
-
 const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
+  keywords,
   onApply,
   onOpenChange,
   ...props
@@ -43,6 +33,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [availableTopics, setAvailableTopics] = useState<string[]>([]);
+  const [processId, setProcessId] = useState<string | null>(null);
 
   const confirm = useConfirmDialog();
   const pendingConfirmation = useRef(false);
@@ -58,9 +49,39 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     );
   };
 
-  const handleGenerateKeywords = () => {
-    // Future implementation will populate availableTopics
-    setAvailableTopics(mockTopics);
+  const handleGenerateKeywords = async () => {
+    if (!selectedSize) return;
+
+    setAvailableTopics([]);
+
+    try {
+      const response = await API.processAutoscaling({
+        size: selectedSize,
+        keywords,
+        description: description.trim(),
+      });
+
+      setProcessId(response._id);
+
+      const intervalId = setInterval(async () => {
+        try {
+          const processStatus = await API.getAutoscallingProcess(response._id);
+
+          if (processStatus.status === "finished") {
+            setAvailableTopics(processStatus.topics || []);
+            setProcessId(null);
+            clearInterval(intervalId);
+          }
+        } catch (error) {
+          console.error("Error polling process:", error);
+          setProcessId(null);
+          clearInterval(intervalId);
+        }
+      }, 1000);
+    } catch (error) {
+      console.error("Error starting autoscaling process:", error);
+      setProcessId(null);
+    }
   };
 
   const handleAddAllTopics = () => {
@@ -169,8 +190,9 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           <Button
             className="ml-auto bg-mint hover:bg-mint-50"
             onClick={handleGenerateKeywords}
+            disabled={!selectedSize || processId !== null}
           >
-            Generate
+            {processId !== null ? "Generating..." : "Generate"}
           </Button>
         </div>
       </fieldset>
