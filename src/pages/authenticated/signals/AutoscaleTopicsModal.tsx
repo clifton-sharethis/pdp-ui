@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 
+import ActionBadge from "@/components/ActionBadge";
 import InfoTooltip from "@/components/InfoTooltip";
 import Modal, { ModalProps } from "@/components/Modal";
 import { Textarea } from "@/components/Textarea";
@@ -12,11 +13,30 @@ interface AutoscaleTopicsModalProps extends Omit<ModalProps, "children"> {
 }
 
 const sizes = ["1M", "2M", "5M", "10M", "20M", "30M", "50M"];
+const mockTopics = [
+  "Technology",
+  "Artificial Intelligence",
+  "Machine Learning",
+  "Web Development",
+  "Mobile Apps",
+  "Data Science",
+  "Cloud Computing",
+  "Cybersecurity",
+];
 
 const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   ...props
 }) => {
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
+
+  const handleTopicToggle = (topic: string) => {
+    setSelectedTopics(prev => 
+      prev.includes(topic) 
+        ? prev.filter(t => t !== topic)
+        : [...prev, topic]
+    );
+  };
 
   return (
     <Modal
@@ -54,6 +74,24 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             >
               {size}
             </ToggleButton>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="border-0 p-0">
+        <legend className="text-sm font-medium flex items-center gap-1 pb-2">
+          Autoscale Topics
+          <InfoTooltip tooltip="AI-generated topics based on your description and audience preferences" />
+        </legend>
+        <div className="flex flex-wrap gap-1.5">
+          {mockTopics.map((topic) => (
+            <ActionBadge 
+              key={topic} 
+              variant="suggested"
+              selected={selectedTopics.includes(topic) ? "to-add" : undefined}
+              onClick={() => handleTopicToggle(topic)}
+            >
+              {topic}
+            </ActionBadge>
           ))}
         </div>
       </fieldset>
