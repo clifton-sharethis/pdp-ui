@@ -11,6 +11,7 @@ export interface SectionHeaderAction {
   label?: string;
   wrapper?: (children: React.ReactNode) => React.ReactNode;
   onClick?: (e?: React.MouseEvent) => void;
+  disabled?: boolean;
 }
 
 interface SectionHeaderProps {
@@ -93,6 +94,7 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
                 variant={variant === "primary" ? undefined : "outline"}
                 className={cn("gap-1.5", { "pr-3": action.icon })}
                 size="sm"
+                disabled={action.disabled}
                 onClick={(e) => {
                   e?.stopPropagation();
                   action.onClick?.(e);
