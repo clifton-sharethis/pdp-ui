@@ -14,6 +14,7 @@ export interface ModalProps {
   trigger?: React.ReactNode;
   title?: string;
   description?: string;
+  footer?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
@@ -36,6 +37,7 @@ const Modal: React.FC<ModalProps> = ({
   trigger,
   title,
   description,
+  footer,
   open: externalOpen,
   wrapperClassName,
   contentClassName,
@@ -116,6 +118,12 @@ const Modal: React.FC<ModalProps> = ({
                 >
                   {children}
                 </Dialog.Panel>
+
+                {footer && (
+                  <div className="p-4 border-t bg-gray-50 flex justify-end gap-2">
+                    {footer}
+                  </div>
+                )}
               </Dialog.Panel>
             </Transition.Child>
           </div>
