@@ -1,8 +1,8 @@
-import { Plus, X } from "lucide-react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+import ActionBadge from "./ActionBadge";
 import { Input } from "./Input";
 import MinimalSelect from "./MinimalSelect";
 import { Skeleton } from "./Skeleton";
@@ -251,7 +251,7 @@ const AppliedSection = ({
               !isNew && !values?.find(({ value }) => value === item.value);
 
             return (
-              <Badge
+              <ActionBadge
                 key={item.value}
                 variant="applied"
                 className={className}
@@ -261,7 +261,7 @@ const AppliedSection = ({
                 onClick={() => handleToggleItem(item)}
               >
                 {item.label || item.value}
-              </Badge>
+              </ActionBadge>
             );
           })}
 
@@ -364,7 +364,7 @@ const SuggestedSection = ({
       ) : values?.length ? (
         <div className="flex gap-1.5 flex-wrap">
           {values?.map((item) => (
-            <Badge
+            <ActionBadge
               key={item.value}
               variant="suggested"
               selected={
@@ -378,7 +378,7 @@ const SuggestedSection = ({
               }}
             >
               {item.label || item.value}
-            </Badge>
+            </ActionBadge>
           ))}
         </div>
       ) : (
@@ -388,42 +388,5 @@ const SuggestedSection = ({
   );
 };
 
-const Badge = ({
-  variant,
-  className,
-  children,
-  selected,
-  ...props
-}: {
-  variant?: "applied" | "suggested";
-  selected?: "to-remove" | "to-add";
-  className?: string;
-  children: React.ReactNode;
-  onClick?: () => void;
-}) => {
-  return (
-    <button
-      className={cn(
-        "px-2 py-0.5 rounded-md flex items-center gap-1 border-2 border-solid border-transparent",
-        className,
-        {
-          "bg-yellow-200 hover:bg-yellow-100/50 text-neutral-800":
-            variant === "suggested",
-          "bg-gray-200 hover:bg-gray-300 text-neutral-100":
-            variant === "applied",
-          "border-green-500 text-gray-950": selected === "to-add",
-          "border-red-500 text-gray-500": selected === "to-remove",
-        }
-      )}
-      {...props}
-    >
-      <span className="font-medium text-xs text-left leading-5 flex-1">
-        {children}
-      </span>
-      {variant === "applied" && <X size={12} />}
-      {variant === "suggested" && <Plus size={14} />}
-    </button>
-  );
-};
 
 export default AppliedSuggestedPanel;
