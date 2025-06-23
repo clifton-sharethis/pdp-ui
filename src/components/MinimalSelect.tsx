@@ -1,0 +1,80 @@
+import React from "react";
+import ReactSelect from "react-select";
+
+interface Option {
+  label?: string;
+  value: string;
+}
+
+interface MinimalSelectProps {
+  className?: string;
+  placeholder?: string;
+  options?: Option[];
+  onSelect: (option: Option) => void;
+}
+
+const MinimalSelect: React.FC<MinimalSelectProps> = ({
+  options,
+  onSelect,
+  placeholder = "Add new...",
+  className,
+}) => {
+  return (
+    <ReactSelect
+      options={options}
+      value={null}
+      onChange={(selectedOption) => {
+        if (selectedOption) {
+          onSelect(selectedOption as Option);
+        }
+      }}
+      placeholder={placeholder}
+      isSearchable
+      isClearable
+      styles={{
+        control: (base: unknown, state: { isFocused: boolean }) => ({
+          ...(base as object),
+          display: "flex",
+          width: "100%",
+          height: "1.75rem",
+          borderRadius: "0.375rem",
+          border: "none",
+          backgroundColor: "transparent",
+          padding: "0 0.5rem",
+          fontSize: "0.875rem",
+          color: "#20262A",
+          boxShadow: state.isFocused ? "0 0 0 2px #F3E9F9" : "none",
+          minHeight: "1.75rem",
+          "&:hover": {
+            border: "none",
+          },
+        }),
+        valueContainer: (base: unknown) => ({
+          ...(base as object),
+          padding: "0",
+        }),
+        input: (base: unknown) => ({
+          ...(base as object),
+          margin: "0",
+        }),
+        placeholder: (base: unknown) => ({
+          ...(base as object),
+          color: "#A4A4B8",
+        }),
+        indicatorSeparator: () => ({
+          display: "none",
+        }),
+        dropdownIndicator: () => ({
+          display: "none",
+        }),
+        clearIndicator: (base: unknown) => ({
+          ...(base as object),
+          padding: "0",
+        }),
+      }}
+      className={className}
+    />
+  );
+};
+
+export default MinimalSelect;

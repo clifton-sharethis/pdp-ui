@@ -1,21 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  Database,
-  Hash,
-  Loader2,
-  Plus,
-  SlidersHorizontal,
-  Users,
-} from "lucide-react";
+import { Database, Loader2, SlidersHorizontal, Users } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
 import Card from "@/components/Card";
-import FieldCard from "@/components/FieldCard";
-import FilterEditorCard from "@/components/FilterEditorCard";
-import PredictorCard from "@/components/MLIntelligentFieldContainer";
+import FilterCard from "@/components/FilterCard";
 import Select from "@/components/Select";
-import SelectMultiFreeform from "@/components/SelectMultiFreeform";
 import SparklesIcon from "@/components/SparklesIcon";
 import Toggle from "@/components/Toggle";
 import { useAuth } from "@/contexts/Auth";
@@ -26,6 +16,7 @@ import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Conversation } from "@/models/Conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 
+import SignalsCard from "../../signals/SignalsCard";
 interface AudienceDefinitionProps {
   conversation: Conversation;
   onUpdateAudience: () => void;
@@ -64,13 +55,6 @@ const AudienceDefinition = ({
     enabled: true,
   });
 
-  const { data: similarKeyWords } = useQuery({
-    queryKey: ["similarKeywords", conversation.audience.keywords],
-    queryFn: () =>
-      API.fetchSimilarKeywords(conversation.audience.keywords || []),
-    enabled: (conversation?.audience?.keywords ?? []).length > 0,
-  });
-
   const { mutate, isPending } = useConversationMutation(
     conversation?._id,
     onUpdateAudience
@@ -91,21 +75,6 @@ const AudienceDefinition = ({
     const newConversation = {
       ...conversation,
       dataSource: value,
-    };
-
-    mutate(newConversation);
-  };
-
-  const handleAddSuggestedKeyword = (keyword: string) => {
-    const newConversation = {
-      ...conversation,
-      audience: {
-        ...conversation.audience,
-        keywords: [...(conversation.audience.keywords || []), keyword],
-        suggested_keywords: conversation.audience.suggested_keywords!.filter(
-          (k) => k !== keyword
-        ),
-      },
     };
 
     mutate(newConversation);
@@ -160,22 +129,6 @@ const AudienceDefinition = ({
     mutate(newConversation);
   }
 
-  // show conversational suggested keywords if exists, otherwise show similar keywords
-  const fetchSuggestedSimilarKeywords = () => {
-    let suggestedKeywords: string[] = [];
-    if (
-      conversation?.audience?.suggested_keywords &&
-      conversation?.audience?.suggested_keywords?.length > 0
-    ) {
-      suggestedKeywords = [...conversation.audience.suggested_keywords];
-    } else if (similarKeyWords && similarKeyWords.length > 0) {
-      suggestedKeywords = [...similarKeyWords];
-    }
-    return suggestedKeywords;
-  };
-
-  const suggestedSimilarKeywords = fetchSuggestedSimilarKeywords();
-
   return (
     <div
       data-cy="audience-definition"
@@ -202,10 +155,10 @@ const AudienceDefinition = ({
       </div>
 
       <div className="flex-1 min-h-0">
-        <div className="relative space-y-2 -translate-y-24 h-[calc(100%+6rem)] overflow-auto custom-scrollbar px-4 pb-4 scrollbar-none sm:custom-scrollbar">
-          <Card>
+        <div className="relative space-y-2 -translate-y-24 h-[calc(100%+6rem)] overflow-y-scroll custom-scrollbar px-4 pr-2 pb-4 scrollbar-none sm:custom-scrollbar">
+          <Card contentClassName="flex-row">
             <div className="flex-1">
-              <div className="flex items-center gap-2 mb-2 flex-1">
+              <div className="flex items-center gap-2 flex-1 mb-2">
                 <SparklesIcon className="text-royal" />
                 <p className="text-h5">Smart definition</p>
               </div>
@@ -229,10 +182,10 @@ const AudienceDefinition = ({
           </Card>
 
           {hasDataSources && (
-            <FieldCard
-              className="[&>label>*:first-child]:mb-1"
+            <Card
               label="Data Source"
               icon={<Database size={16} />}
+              contentClassName="mt-0"
             >
               <Select
                 className={selectFieldContainerAdjust}
@@ -254,60 +207,12 @@ const AudienceDefinition = ({
                 }}
                 isSearchable
               />
-            </FieldCard>
+            </Card>
           )}
 
-          <FieldCard
-            label="Keywords"
-            icon={<Hash size={16} />}
-            data-cy="keywords-container"
-          >
-            <div className="flex flex-col gap-2">
-              <SelectMultiFreeform
-                className={selectFieldContainerAdjust}
-                name="keywords"
-                freeform
-                options={undefined}
-                value={conversation.audience.keywords}
-                onValueChange={(val) => {
-                  // @ts-expect-error TODO: Fix Value type and select field
-                  handleEdit("keywords", val);
-                }}
-              />
-              {suggestedSimilarKeywords &&
-                suggestedSimilarKeywords.length > 0 && (
-                  <>
-                    <hr className="mt-2 mb-1 border-t border-neutral-400" />
-                    <h3 className="text-p  mb-1">Similar suggested keywords</h3>
-                    <div
-                      className="flex gap-2 flex-wrap pb-1"
-                      data-cy="suggested-keywords"
-                    >
-                      {suggestedSimilarKeywords.map((keyword) => (
-                        <button
-                          className="px-2 py-1 rounded-md flex items-center gap-1 bg-yellow-200 hover:bg-yellow-100/50"
-                          key={keyword}
-                          onClick={() => handleAddSuggestedKeyword(keyword)}
-                        >
-                          <span className="text-small">{keyword}</span>
-                          <Plus size={14} />
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-            </div>
-          </FieldCard>
+          <SignalsCard />
 
-          {featureFlags?.predictors === true && (
-            <PredictorCard
-              onConfirm={handleEdit}
-              predictors={conversation?.audience?.predictors || []}
-              conversationId={conversation._id}
-            />
-          )}
-
-          <FilterEditorCard
+          <FilterCard
             value={conversation.audience.filters}
             onChange={handleFilterChange}
           />

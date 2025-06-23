@@ -8,15 +8,17 @@ export const buttonVariants = cva(
         default: "bg-royal text-neutral-white hover:bg-royal-50",
         destructive: "hover:text-red-700 hover:underline",
         outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+          "border-2 border-royal text-royal bg-background hover:bg-accent hover:text-accent-foreground",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        icon: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-6 p-2 text-xs",
+        xs: "h-6 p-2 text-xs",
+        sm: "h-6 px-3 text-xs font-semibold",
         lg: "h-11 px-8",
         icon: "h-10 w-10",
       },

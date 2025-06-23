@@ -528,7 +528,6 @@ const DatasetDetailPage: React.FC = () => {
                         </span>
                       </div>
                       <Button
-                        variant="outline"
                         className="self-end py-2 bg-mint text-white hover:bg-mint-50"
                         onClick={() => navigate(`/organization`)}
                       >
@@ -658,7 +657,6 @@ function DatasetDetailPageHeader({
       {isAdmin && (
         <div className="flex ml-auto">
           <Button
-            variant="outline"
             className="self-end py-2 bg-error gap-2 text-white hover:bg-error-50"
             onClick={handleDataSetActions}
             disabled={false}
