@@ -103,7 +103,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
       }}
       footer={
         <>
-          <Button variant="outline" onClick={handleCancel}>
+          <Button variant="outline" className="border-none" onClick={handleCancel}>
             Cancel
           </Button>
           <Button onClick={handleApply} disabled={!hasChanges}>

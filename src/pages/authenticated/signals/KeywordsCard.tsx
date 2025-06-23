@@ -96,6 +96,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   return (
     <>
       <Card
+        contentClassName="gap-0"
         headerClassName="pr-2"
         label="Keywords"
         tooltip="Quickly explain what are Keywords"
@@ -115,13 +116,13 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
             handleEdit("keywords", items?.map((item) => item.value) || []);
           }}
         />
+        <AutoscaleTopicsModal
+          open={autoscaleModalOpen}
+          onOpenChange={setAutoscaleModalOpen}
+          conversation={conversation}
+          onApply={() => {}}
+        />
       </Card>
-      <AutoscaleTopicsModal
-        open={autoscaleModalOpen}
-        onOpenChange={setAutoscaleModalOpen}
-        conversation={conversation}
-        onApply={() => {}}
-      />
     </>
   );
 };
