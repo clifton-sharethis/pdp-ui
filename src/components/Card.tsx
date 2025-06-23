@@ -213,7 +213,10 @@ const Header = ({
                 variant={type === "outer" ? undefined : "outline"}
                 className={cn("gap-1.5", { "pr-3": action.icon })}
                 size="sm"
-                onClick={(e) => action.onClick?.(e)}
+                onClick={(e) => {
+                  e?.stopPropagation();
+                  action.onClick?.(e);
+                }}
               >
                 {action.icon}
                 {action.label}
