@@ -32,7 +32,7 @@ const columns: Column<Audience>[] = [
   },
   {
     key: "destinations",
-    label: "id",
+    label: "Segment Id",
     headClassName: "w-full",
     cellClassName: "w-full",
     render: (_value: unknown, _formatted: string, row: Audience) => {
@@ -55,6 +55,23 @@ const columns: Column<Audience>[] = [
       }
 
       return <div>"-"</div>;
+    },
+  },
+  {
+    key: "destinationSizes",
+    label: "Estimated Size",
+    headClassName: "w-full",
+    cellClassName: "w-full",
+    render: (_value: unknown, _formatted: string, row: Audience) => {
+      const destinationSizes = row?.destinationSizes;
+      if (destinationSizes && Object.keys(destinationSizes).length > 0) {
+        return Object.entries(destinationSizes).map(([name, value], index) => (
+          <div key={index}>
+            <span>{name}</span>: <span>{value}</span>
+          </div>
+        ));
+      }
+      return <div>-</div>;
     },
   },
   {
