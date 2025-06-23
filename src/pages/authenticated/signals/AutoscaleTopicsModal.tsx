@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 
 import ActionBadge from "@/components/ActionBadge";
 import InfoTooltip from "@/components/InfoTooltip";
@@ -6,6 +6,8 @@ import Modal, { ModalProps } from "@/components/Modal";
 import SectionHeader from "@/components/SectionHeader";
 import { Textarea } from "@/components/Textarea";
 import ToggleButton from "@/components/ToggleButton";
+import Button from "@/components/ui/ShadcnButton";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { Conversation } from "@/models/Conversation";
 
 interface AutoscaleTopicsModalProps extends Omit<ModalProps, "children"> {
@@ -26,10 +28,21 @@ const mockTopics = [
 ];
 
 const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
+  onApply,
+  onOpenChange,
   ...props
 }) => {
+  const [description, setDescription] = useState("");
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
+
+  const confirm = useConfirmDialog();
+  const pendingConfirmation = useRef(false);
+
+  const hasChanges =
+    description.trim() !== "" ||
+    selectedSize !== null ||
+    selectedTopics.length > 0;
 
   const handleTopicToggle = (topic: string) => {
     setSelectedTopics((prev) =>
@@ -43,11 +56,62 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
 
   const allTopicsSelected = selectedTopics.length === mockTopics.length;
 
+  const handleCancel = () => {
+    if (hasChanges) {
+      pendingConfirmation.current = true;
+      confirm({
+        title: "Unsaved changes",
+        description:
+          "You have unsaved changes. Are you sure you want to discard them?",
+        onConfirm: () => {
+          pendingConfirmation.current = false;
+          setDescription("");
+          setSelectedSize(null);
+          setSelectedTopics([]);
+          onOpenChange?.(false);
+        },
+        onCancel: () => {
+          pendingConfirmation.current = false;
+        },
+      });
+    } else {
+      onOpenChange?.(false);
+    }
+  };
+
+  const handleApply = () => {
+    onApply(selectedTopics);
+    onOpenChange?.(false);
+  };
+
   return (
     <Modal
       title="Autoscale Topics"
       wrapperClassName="max-w-2xl overflow-visible"
       contentClassName="flex flex-col gap-4"
+      onOpenChange={(open) => {
+        if (!open) {
+          if (pendingConfirmation.current) {
+            return;
+          }
+          if (hasChanges) {
+            handleCancel();
+            return;
+          }
+        }
+        onOpenChange?.(open);
+      }}
+      footer={
+        <>
+          <Button variant="outline" onClick={handleCancel}>
+            Cancel
+          </Button>
+          <Button onClick={handleApply} disabled={!hasChanges}>
+            Apply
+            {selectedTopics.length > 0 ? ` (${selectedTopics.length})` : ""}
+          </Button>
+        </>
+      }
       {...props}
     >
       <p className="text-sm">
@@ -60,7 +124,12 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           Description
           <InfoTooltip tooltip="A description what will help the AI to better choose the autoscale topics" />
         </span>
-        <Textarea placeholder="E.g., Movie fans" rows={4} />
+        <Textarea
+          placeholder="E.g., Movie fans"
+          rows={4}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
       </label>
       <fieldset className="border-0 p-0">
         <legend className="text-sm font-medium flex items-center gap-1 pb-2">

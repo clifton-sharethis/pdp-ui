@@ -64,7 +64,7 @@ const Modal: React.FC<ModalProps> = ({
       <Transition appear show={internalOpen}>
         <Dialog
           open={internalOpen}
-          onClose={() => handleChange(false)}
+          onClose={() => onOpenChange(false)}
           className="fixed inset-0 z-50 overflow-y-auto w-full"
         >
           <div className="flex items-center justify-center min-h-screen w-full">
@@ -107,7 +107,7 @@ const Modal: React.FC<ModalProps> = ({
                   </div>
                 )}
                 <IconButton className="absolute top-4 right-4">
-                  <X size={20} onClick={() => handleChange(false)} />
+                  <X size={20} onClick={() => onOpenChange(false)} />
                 </IconButton>
 
                 <Dialog.Panel
