@@ -197,8 +197,7 @@ export function Deliveries() {
       },
       fields: columns.map((col) => decamelize(col.key)),
     },
-    {},
-    false
+    { transformPayload: false }
   );
 
   const createdByOptionsQuery = useQuery({

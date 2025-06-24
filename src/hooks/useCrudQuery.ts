@@ -31,6 +31,7 @@ export interface CrudQuery {
   options?: {
     keyPrefix?: string[];
     enabled?: boolean;
+    transformPayload?: boolean;
   };
 }
 
@@ -46,8 +47,7 @@ export function getCrudQueryKey({ endpoint, params, options }: CrudQuery) {
 export default function useCrudQuery<T>(
   endpoint: string,
   defaultValues: QueryParams = {},
-  options?: UseQueryOptions<PaginatedResponse<T>> | CrudQuery["options"],
-  transformPayload?: boolean
+  options?: UseQueryOptions<PaginatedResponse<T>> | CrudQuery["options"]
 ) {
   const [search, setSearch] = useState<string | undefined>(
     defaultValues?.search
@@ -88,7 +88,11 @@ export default function useCrudQuery<T>(
         q: search,
       };
 
-      const response = await API.getCrud<T>(endpoint, apiParams, transformPayload);
+      const response = await API.getCrud<T>(
+        endpoint,
+        apiParams,
+        (options as CrudQuery["options"])?.transformPayload
+      );
 
       return {
         ...response,
