@@ -26,12 +26,12 @@ export const AudienceSchema = z
           name: z.string(),
           _id: z.string(),
           slug: z.string(),
-          externalId: z.string().optional(),
+          external_id: z.string().optional(),
           apiIntegration: z.string().optional(),
         })
       )
       .optional(),
-    destinationSizes: z.record(z.number()).optional(),
+    destination_sizes: z.record(z.number()).optional(),
     tags: z.array(z.string()).optional(),
     status: z
       .enum(["draft", "approved", "submitted", "processed", "archived"])

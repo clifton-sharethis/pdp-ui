@@ -222,12 +222,13 @@ export const API = {
     });
   },
 
-  async getCrud<T>(endpoint: string, options: QueryOptions) {
+  async getCrud<T>(endpoint: string, options: QueryOptions, transformPayload = true) {
     const cleanOptions = deleteUndefinedProps(options);
     return request<{ items: T[]; count: number }>(
       `${baseUrl}/${endpoint}?${new URLSearchParams(cleanOptions).toString()}`,
       {
         method: "GET",
+        transformPayload
       }
     );
   },
