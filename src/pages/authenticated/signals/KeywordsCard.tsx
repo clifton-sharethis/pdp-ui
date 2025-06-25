@@ -119,8 +119,13 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         <AutoscaleTopicsModal
           open={autoscaleModalOpen}
           onOpenChange={setAutoscaleModalOpen}
-          keywords={appliedKeywords?.map((item) => item.value) || []}
-          onApply={() => {}}
+          conversation={conversation}
+          onApply={(topics) => {
+            const currentKeywords = conversation.audience.keywords || [];
+            const newKeywords = [...currentKeywords, ...topics];
+            handleEdit("keywords", newKeywords);
+            setAutoscaleModalOpen(false);
+          }}
         />
       </Card>
     </>

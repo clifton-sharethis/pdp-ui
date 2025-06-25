@@ -714,7 +714,7 @@ export const API = {
   },
 
   async fetchSimilarKeywords(keywords: string[]) {
-    return request<string[]>(`${baseUrl}/conversations//similar-keywords`, {
+    return request<string[]>(`${baseUrl}/conversations/similar-keywords`, {
       method: "POST",
       body: {
         keywords,
@@ -728,7 +728,7 @@ export const API = {
     description: string;
   }) {
     return request<{ _id: string }>(
-      `${baseUrl}/conversation//autoscaling-processes`,
+      `${baseUrl}/conversations/autoscaling-processes`,
       {
         method: "POST",
         body: payload,
@@ -751,8 +751,20 @@ export const API = {
 
       createdAt: string;
       updatedAt: string;
-    }>(`${baseUrl}/conversation//autoscaling-processes/${processId}`, {
+    }>(`${baseUrl}/conversations/autoscaling-processes/${processId}`, {
       method: "GET",
     });
+  },
+
+  async getAutoscallingDescription(conversation: Conversation) {
+    return request<{ description: string; reason: string }>(
+      `${baseUrl}/conversations/autoscaling-description`,
+      {
+        method: "POST",
+        body: {
+          conversation,
+        },
+      }
+    );
   },
 };

@@ -1,7 +1,10 @@
-import React, { useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import hash from "object-hash";
+import React, { useRef, useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 
 import ActionBadge from "@/components/ActionBadge";
+import AnimatedDots from "@/components/AnimatedDots";
 import InfoTooltip from "@/components/InfoTooltip";
 import Modal, { ModalProps } from "@/components/Modal";
 import SectionHeader from "@/components/SectionHeader";
@@ -10,9 +13,10 @@ import ToggleButton from "@/components/ToggleButton";
 import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { API } from "@/lib/services/api";
+import { Conversation } from "@/models/Conversation";
 
 interface AutoscaleTopicsModalProps extends Omit<ModalProps, "children"> {
-  keywords: string[];
+  conversation?: Conversation;
   onApply: (topics: string[]) => void;
 }
 
@@ -25,7 +29,8 @@ const formatSize = (value: number): string => {
 };
 
 const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
-  keywords,
+  conversation,
+  open,
   onApply,
   onOpenChange,
   ...props
@@ -39,6 +44,53 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   const confirm = useConfirmDialog();
   const pendingConfirmation = useRef(false);
 
+  const conversationHash = useMemo(
+    () =>
+      conversation
+        ? hash({
+            history: conversation.history,
+            audience: conversation.audience,
+          })
+        : null,
+    [conversation]
+  );
+
+  const {
+    data: generatedDescriptionData,
+    isLoading: isGeneratingDescription,
+    isError: descriptionError,
+  } = useQuery({
+    queryKey: ["autoscaling-description", conversationHash],
+    queryFn: () => {
+      if (!conversation) throw new Error("Conversation is required");
+      return API.getAutoscallingDescription(conversation);
+    },
+    enabled: !!conversation?._id && !!open,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+  });
+
+  useEffect(
+    function populateGeneratedDescription() {
+      if (generatedDescriptionData?.description) {
+        setDescription(generatedDescriptionData.description);
+      }
+    },
+    [generatedDescriptionData]
+  );
+
+  useEffect(
+    function handleDescriptionGenerationError() {
+      if (descriptionError) {
+        toast.error(
+          "Failed to generate description. You can enter it manually."
+        );
+      }
+    },
+    [descriptionError]
+  );
+
   const hasChanges =
     description.trim() !== "" ||
     selectedSize !== null ||
@@ -51,14 +103,14 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   };
 
   const handleGenerateKeywords = async () => {
-    if (!selectedSize) return;
+    if (!selectedSize || !conversation) return;
 
     setAvailableTopics([]);
 
     try {
       const response = await API.processAutoscaling({
         size: selectedSize,
-        keywords,
+        keywords: conversation.audience.keywords || [],
         description: description.trim(),
       });
 
@@ -126,6 +178,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
       title="Autoscale Topics"
       wrapperClassName="max-w-2xl overflow-visible"
       contentClassName="flex flex-col gap-4"
+      open={open}
       onOpenChange={(open) => {
         if (!open) {
           if (pendingConfirmation.current) {
@@ -147,7 +200,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           >
             Cancel
           </Button>
-          <Button onClick={handleApply} disabled={!hasChanges}>
+          <Button onClick={handleApply} disabled={!selectedTopics.length}>
             Apply
             {selectedTopics.length > 0 ? ` (${selectedTopics.length})` : ""}
           </Button>
@@ -161,15 +214,35 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
         and preferences within your audience
       </p>
       <label className="flex flex-col gap-2">
-        <span className="text-sm font-medium flex items-center gap-1">
-          Description
-          <InfoTooltip tooltip="A description what will help the AI to better choose the autoscale topics" />
+        <span className="text-sm font-medium flex items-center gap-1 justify-between">
+          <div className="flex items-center gap-1">
+            Description
+            <InfoTooltip tooltip="A description what will help the AI to better choose the autoscale topics" />
+          </div>
+          {isGeneratingDescription && (
+            <AnimatedDots
+              isActive={isGeneratingDescription}
+              className="text-sm text-royal"
+            >
+              Autogenerating description
+            </AnimatedDots>
+          )}
         </span>
         <Textarea
-          placeholder="E.g., Movie fans"
+          placeholder={
+            isGeneratingDescription
+              ? "Autogenerating a description..."
+              : "E.g., Movie fans"
+          }
           rows={4}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
+          disabled={isGeneratingDescription && !descriptionError}
+          className={
+            isGeneratingDescription && !descriptionError
+              ? "opacity-50 cursor-not-allowed"
+              : ""
+          }
         />
       </label>
       <fieldset className="border-0 p-0">
