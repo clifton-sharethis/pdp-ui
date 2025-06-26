@@ -110,7 +110,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     try {
       const response = await API.processAutoscaling({
         size: selectedSize,
-        keywords: conversation.audience.keywords || [],
+        conversation,
         description: description.trim(),
       });
 
@@ -121,7 +121,13 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           const processStatus = await API.getAutoscallingProcess(response._id);
 
           if (processStatus.status === "finished") {
-            setAvailableTopics(processStatus.topics || []);
+            const transformedKeywords = (processStatus.keywords || []).map(
+              (keyword) =>
+                keyword
+                  .replace(/_/g, " ")
+                  .replace(/(?:^|\s)\w/g, (l) => l.toUpperCase()) //convert snake_case to Title Case
+            );
+            setAvailableTopics(transformedKeywords);
             setProcessId(null);
             clearInterval(intervalId);
           }
@@ -229,6 +235,11 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           )}
         </span>
         <Textarea
+          className={
+            isGeneratingDescription && !descriptionError
+              ? "opacity-50 cursor-not-allowed"
+              : ""
+          }
           placeholder={
             isGeneratingDescription
               ? "Autogenerating a description..."
@@ -237,11 +248,8 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           rows={4}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          disabled={isGeneratingDescription && !descriptionError}
-          className={
-            isGeneratingDescription && !descriptionError
-              ? "opacity-50 cursor-not-allowed"
-              : ""
+          disabled={
+            (isGeneratingDescription && !descriptionError) || processId !== null
           }
         />
       </label>
@@ -254,11 +262,12 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           {sizeValues.map((value) => (
             <ToggleButton
               key={value}
+              size="default"
+              disabled={processId !== null}
               checked={selectedSize === value}
               onCheckedChange={(checked) =>
                 setSelectedSize(checked ? value : null)
               }
-              size="default"
             >
               {formatSize(value)}
             </ToggleButton>
@@ -267,6 +276,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             className="ml-auto bg-mint hover:bg-mint-50"
             onClick={handleGenerateKeywords}
             disabled={!selectedSize || processId !== null}
+            loading={processId !== null}
           >
             {processId !== null ? "Generating..." : "Generate"}
           </Button>

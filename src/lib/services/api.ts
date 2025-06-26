@@ -724,7 +724,7 @@ export const API = {
 
   async processAutoscaling(payload: {
     size: number;
-    keywords: string[];
+    conversation: Conversation;
     description: string;
   }) {
     return request<{ _id: string }>(
@@ -747,7 +747,6 @@ export const API = {
       progressPercentage: number;
       size: number;
       status: string;
-      topics: string[];
 
       createdAt: string;
       updatedAt: string;
