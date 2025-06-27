@@ -14,6 +14,7 @@ import { Progress } from "@/components/ui/Progress";
 import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { API } from "@/lib/services/api";
+import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Conversation } from "@/models/Conversation";
 
 interface AutoscaleTopicsModalProps extends Omit<ModalProps, "children"> {
@@ -39,7 +40,9 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   const [description, setDescription] = useState("");
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
-  const [availableTopics, setAvailableTopics] = useState<string[]>([]);
+  const [availableTopics, setAvailableTopics] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [processId, setProcessId] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
 
@@ -123,11 +126,19 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           const processStatus = await API.getAutoscallingProcess(response._id);
 
           if (processStatus.status === "finished") {
-            const transformedKeywords = (processStatus.keywords || []).map(
-              (keyword) =>
-                keyword
+            const transformedKeywords = (processStatus.topics || []).map(
+              ({ name, sizes }) => {
+                const titleCasedName = name
                   .replace(/_/g, " ")
-                  .replace(/(?:^|\s)\w/g, (l) => l.toUpperCase()) //convert snake_case to Title Case
+                  .replace(/(?:^|\s)\w/g, (l) => l.toUpperCase()); //convert snake_case to Title Case
+
+                return {
+                  label: `${titleCasedName} ${formatHumanReadableNumber(
+                    sizes.sharethis
+                  )}`,
+                  value: titleCasedName,
+                };
+              }
             );
             setAvailableTopics(transformedKeywords);
             setProcessId(null);
@@ -151,7 +162,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   };
 
   const handleAddAllTopics = () => {
-    setSelectedTopics(availableTopics);
+    setSelectedTopics(availableTopics.map(({ value }) => value));
   };
 
   const allTopicsSelected = selectedTopics.length === availableTopics.length;
@@ -311,14 +322,14 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             ]}
           />
           <div className="flex flex-wrap gap-1.5">
-            {availableTopics.map((topic) => (
+            {availableTopics.map(({ value, label }) => (
               <ActionBadge
-                key={topic}
+                key={value}
                 variant="suggested"
-                selected={selectedTopics.includes(topic) ? "to-add" : undefined}
-                onClick={() => handleTopicToggle(topic)}
+                selected={selectedTopics.includes(value) ? "to-add" : undefined}
+                onClick={() => handleTopicToggle(value)}
               >
-                {topic}
+                {label}
               </ActionBadge>
             ))}
           </div>

@@ -747,6 +747,16 @@ export const API = {
       progressPercentage: number;
       size: number;
       status: string;
+      topics: {
+        atoms: {
+          keywords: string[];
+        };
+        kecc_type: string;
+        name: string;
+        sizes: {
+          sharethis: number;
+        };
+      }[];
 
       createdAt: string;
       updatedAt: string;
