@@ -10,6 +10,7 @@ import Modal, { ModalProps } from "@/components/Modal";
 import SectionHeader from "@/components/SectionHeader";
 import { Textarea } from "@/components/Textarea";
 import ToggleButton from "@/components/ToggleButton";
+import { Progress } from "@/components/ui/Progress";
 import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { API } from "@/lib/services/api";
@@ -40,6 +41,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [availableTopics, setAvailableTopics] = useState<string[]>([]);
   const [processId, setProcessId] = useState<string | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
 
   const confirm = useConfirmDialog();
   const pendingConfirmation = useRef(false);
@@ -129,7 +131,10 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             );
             setAvailableTopics(transformedKeywords);
             setProcessId(null);
+            setProgress(null);
             clearInterval(intervalId);
+          } else {
+            setProgress(processStatus.progressPercentage);
           }
         } catch (error) {
           console.error("Error polling process:", error);
@@ -281,6 +286,11 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             {processId !== null ? "Generating..." : "Generate"}
           </Button>
         </div>
+        {progress !== null ? (
+          <Progress className="w-full mt-4" value={progress} />
+        ) : (
+          <div className="mt-4 h-2"></div>
+        )}
       </fieldset>
       {availableTopics.length > 0 && (
         <fieldset className="border-0 p-0 pt-4 border-t border-solid">
