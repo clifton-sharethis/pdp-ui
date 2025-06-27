@@ -14,6 +14,7 @@ export interface ModalProps {
   trigger?: React.ReactNode;
   title?: string;
   description?: string;
+  footer?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
@@ -36,6 +37,7 @@ const Modal: React.FC<ModalProps> = ({
   trigger,
   title,
   description,
+  footer,
   open: externalOpen,
   wrapperClassName,
   contentClassName,
@@ -62,7 +64,7 @@ const Modal: React.FC<ModalProps> = ({
       <Transition appear show={internalOpen}>
         <Dialog
           open={internalOpen}
-          onClose={() => handleChange(false)}
+          onClose={() => onOpenChange(false)}
           className="fixed inset-0 z-50 overflow-y-auto w-full"
         >
           <div className="flex items-center justify-center min-h-screen w-full">
@@ -105,7 +107,7 @@ const Modal: React.FC<ModalProps> = ({
                   </div>
                 )}
                 <IconButton className="absolute top-4 right-4">
-                  <X size={20} onClick={() => handleChange(false)} />
+                  <X size={20} onClick={() => onOpenChange(false)} />
                 </IconButton>
 
                 <Dialog.Panel
@@ -116,6 +118,12 @@ const Modal: React.FC<ModalProps> = ({
                 >
                   {children}
                 </Dialog.Panel>
+
+                {footer && (
+                  <div className="p-4 border-t bg-gray-50 flex justify-end gap-2">
+                    {footer}
+                  </div>
+                )}
               </Dialog.Panel>
             </Transition.Child>
           </div>

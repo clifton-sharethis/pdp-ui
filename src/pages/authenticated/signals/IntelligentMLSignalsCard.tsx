@@ -109,10 +109,7 @@ const IntelligentMLSignalsCard: React.FC<
           {
             id: "add",
             label: "Add Predictors",
-            onClick: (e) => {
-              e?.stopPropagation();
-              handleAddPredictor();
-            },
+            onClick: handleAddPredictor,
           },
         ]}
         closedText={closedText}

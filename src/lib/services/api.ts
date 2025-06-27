@@ -715,11 +715,66 @@ export const API = {
   },
 
   async fetchSimilarKeywords(keywords: string[]) {
-    return request<string[]>(`${baseUrl}/conversations//similar-keywords`, {
+    return request<string[]>(`${baseUrl}/conversations/similar-keywords`, {
       method: "POST",
       body: {
         keywords,
       },
     });
+  },
+
+  async processAutoscaling(payload: {
+    size: number;
+    conversation: Conversation;
+    description: string;
+  }) {
+    return request<{ _id: string }>(
+      `${baseUrl}/conversations/autoscaling-processes`,
+      {
+        method: "POST",
+        body: payload,
+      }
+    );
+  },
+
+  async getAutoscallingProcess(processId: string) {
+    return request<{
+      id: string;
+      audience: Record<string, unknown>;
+      description: string;
+      keywords: string[];
+
+      outputSize: number;
+      progressPercentage: number;
+      size: number;
+      status: string;
+      topics: {
+        atoms: {
+          keywords: string[];
+        };
+        kecc_type: string;
+        name: string;
+        sizes: {
+          sharethis: number;
+        };
+      }[];
+
+      createdAt: string;
+      updatedAt: string;
+    }>(`${baseUrl}/conversations/autoscaling-processes/${processId}`, {
+      method: "GET",
+    });
+  },
+
+  async getAutoscallingDescription(conversation: Conversation) {
+    return request<{ description: string; reason: string }>(
+      `${baseUrl}/conversations/autoscaling-description`,
+      {
+        method: "POST",
+        body: {
+          conversation,
+        },
+      }
+    );
   },
 };
