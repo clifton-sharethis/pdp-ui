@@ -44,7 +44,7 @@ const NewDatasetModal: React.FC<ModalProps> = ({ ...props }) => {
     const { onOpenChange } = props;
     setForm(emptyDatasetDetails);
     onOpenChange?.(false);
-  }
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -54,7 +54,6 @@ const NewDatasetModal: React.FC<ModalProps> = ({ ...props }) => {
   return (
     <Modal
       className="text-neutral-200 "
-      contentClassName="w-full max-w-xl"
       title="New Dataset"
       description="Create a new dataset"
       {...props}

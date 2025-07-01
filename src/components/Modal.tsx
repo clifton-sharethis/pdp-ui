@@ -5,6 +5,7 @@ import { twMerge } from "tailwind-merge";
 
 import IconButton from "@/components/IconButton";
 import Trigger from "@/components/Trigger";
+import { cn } from "@/lib/utils";
 
 export interface ModalProps {
   className?: string;
@@ -80,10 +81,7 @@ const Modal: React.FC<ModalProps> = ({
             </Transition.Child>
 
             <Transition.Child
-              className={twMerge(
-                "w-full max-w-md sm:h-auto h-screen",
-                wrapperClassName
-              )}
+              className="w-screen h-full"
               enter="ease-out duration-300"
               enterFrom="opacity-0 scale-95"
               enterTo="opacity-100 scale-100"
@@ -91,7 +89,12 @@ const Modal: React.FC<ModalProps> = ({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full bg-white rounded-md shadow-lg transform transition-all sm:max-h-[80vh] h-full flex flex-col relative">
+              <Dialog.Panel
+                className={cn(
+                  "w-full max-w-4xl h-screen sm:h-auto bg-white rounded-md shadow-lg transform transition-all sm:mx-auto sm:my-32 sm:max-h-[calc(100vh-16rem)] flex flex-col relative",
+                  wrapperClassName
+                )}
+              >
                 {(title || description) && (
                   <div className="p-4 border-b space-y-2">
                     {title && (
@@ -104,11 +107,11 @@ const Modal: React.FC<ModalProps> = ({
                         {description}
                       </Dialog.Description>
                     )}
+                    <IconButton className="absolute top-2 right-3">
+                      <X size={20} onClick={() => onOpenChange(false)} />
+                    </IconButton>
                   </div>
                 )}
-                <IconButton className="absolute top-4 right-4">
-                  <X size={20} onClick={() => onOpenChange(false)} />
-                </IconButton>
 
                 <Dialog.Panel
                   className={twMerge(

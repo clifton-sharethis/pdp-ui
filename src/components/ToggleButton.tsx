@@ -38,7 +38,7 @@ const ToggleButton: React.FC<ToggleButtonProps> = ({
       variant={checked ? "default" : "outline"}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        "transition-colors border select-none",
+        "transition-colors border-none select-none rounded-lg",
         checked && "border-transparent",
         !checked &&
           "bg-gray-100 text-gray-600 border-gray-300 hover:bg-gray-200",
