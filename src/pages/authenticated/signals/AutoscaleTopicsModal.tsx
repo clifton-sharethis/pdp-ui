@@ -8,6 +8,7 @@ import AnimatedDots from "@/components/AnimatedDots";
 import InfoTooltip from "@/components/InfoTooltip";
 import Modal, { ModalProps } from "@/components/Modal";
 import SectionHeader from "@/components/SectionHeader";
+import { Skeleton } from "@/components/Skeleton";
 import { Textarea } from "@/components/Textarea";
 import ToggleButton from "@/components/ToggleButton";
 import { Progress } from "@/components/ui/Progress";
@@ -113,6 +114,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     setAvailableTopics([]);
 
     try {
+      setProgress(0);
       const response = await API.processAutoscaling({
         size: selectedSize,
         conversation,
@@ -198,8 +200,8 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   return (
     <Modal
       title="Autoscale Topics"
-      wrapperClassName="max-w-2xl overflow-visible"
-      contentClassName="flex flex-col gap-4"
+      wrapperClassName="max-w-2xl overflow-hidden sm:h-screen"
+      contentClassName="flex flex-col gap-4 overflow-hidden px-0 flex-1 min-h-0"
       open={open}
       onOpenChange={(open) => {
         if (!open) {
@@ -230,99 +232,110 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
       }
       {...props}
     >
-      <p className="text-sm">
-        By utilizing this feature, you can significantly broaden the range of
-        topics you present, allowing you to cater to a wider array of interests
-        and preferences within your audience
-      </p>
-      <label className="flex flex-col gap-2">
-        <span className="text-sm font-medium flex items-center gap-1 justify-between">
-          <div className="flex items-center gap-1">
-            Description
-            <InfoTooltip tooltip="A description what will help the AI to better choose the autoscale topics" />
-          </div>
-          {isGeneratingDescription && (
-            <AnimatedDots
-              isActive={isGeneratingDescription}
-              className="text-sm text-royal"
-            >
-              Autogenerating description
-            </AnimatedDots>
-          )}
-        </span>
-        <Textarea
-          className={
-            isGeneratingDescription && !descriptionError
-              ? "opacity-50 cursor-not-allowed"
-              : ""
-          }
-          placeholder={
-            isGeneratingDescription
-              ? "Autogenerating a description..."
-              : "E.g., Movie fans"
-          }
-          rows={4}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          disabled={
-            (isGeneratingDescription && !descriptionError) || processId !== null
-          }
-        />
-      </label>
-      <fieldset className="border-0 p-0">
-        <legend className="text-sm font-medium flex items-center gap-1 pb-2">
-          Preferred Size
-          <InfoTooltip tooltip="Select the preferred audience size for your campaign targeting" />
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {sizeValues.map((value) => (
-            <ToggleButton
-              key={value}
-              size="default"
-              disabled={processId !== null}
-              checked={selectedSize === value}
-              onCheckedChange={(checked) =>
-                setSelectedSize(checked ? value : null)
-              }
-            >
-              {formatSize(value)}
-            </ToggleButton>
-          ))}
-          <Button
-            className="ml-auto bg-mint hover:bg-mint-50"
-            onClick={handleGenerateKeywords}
-            disabled={!selectedSize || processId !== null}
-            loading={processId !== null}
-          >
-            {processId !== null ? "Generating..." : "Generate"}
-          </Button>
-        </div>
-        {progress !== null ? (
-          <Progress className="w-full mt-4" value={progress} />
-        ) : (
-          <div className="mt-4 h-2"></div>
-        )}
-      </fieldset>
-      {availableTopics.length > 0 && (
-        <fieldset className="border-0 p-0 pt-4 border-t border-solid">
-          <SectionHeader
-            variant="secondary"
-            className="pb-2"
-            labelClassName="text-sm font-medium text-gray-900"
-            label="Autoscale Topics"
-            tooltip="AI-generated topics based on your description and audience preferences"
-            statusText={`${selectedTopics.length} selected`}
-            actions={[
-              {
-                id: "add-all",
-                label: "Add all topics",
-                onClick: handleAddAllTopics,
-                disabled: allTopicsSelected,
-              },
-            ]}
+      <div className="flex flex-col gap-4 mx-4">
+        <p className="text-sm">
+          By utilizing this feature, you can significantly broaden the range of
+          topics you present, allowing you to cater to a wider array of
+          interests and preferences within your audience
+        </p>
+        <label className="flex flex-col gap-2">
+          <span className="text-sm font-medium flex items-center gap-1 justify-between">
+            <div className="flex items-center gap-1">
+              Description
+              <InfoTooltip tooltip="A description what will help the AI to better choose the autoscale topics" />
+            </div>
+            {isGeneratingDescription && (
+              <AnimatedDots
+                isActive={isGeneratingDescription}
+                className="text-sm text-royal"
+              >
+                Autogenerating description
+              </AnimatedDots>
+            )}
+          </span>
+          <Textarea
+            className={
+              isGeneratingDescription && !descriptionError
+                ? "opacity-50 cursor-not-allowed"
+                : ""
+            }
+            placeholder={
+              isGeneratingDescription
+                ? "Autogenerating a description..."
+                : "E.g., Movie fans"
+            }
+            rows={4}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            disabled={
+              (isGeneratingDescription && !descriptionError) ||
+              processId !== null
+            }
           />
-          <div className="flex flex-wrap gap-1.5">
-            {availableTopics.map(({ value, label }) => (
+        </label>
+        <fieldset className="border-0 p-0">
+          <legend className="text-sm font-medium flex items-center gap-1 pb-2">
+            Preferred Size
+            <InfoTooltip tooltip="Select the preferred audience size for your campaign targeting" />
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {sizeValues.map((value) => (
+              <ToggleButton
+                key={value}
+                className="w-16"
+                size="default"
+                disabled={processId !== null}
+                checked={selectedSize === value}
+                onCheckedChange={(checked) =>
+                  setSelectedSize(checked ? value : null)
+                }
+              >
+                {formatSize(value)}
+              </ToggleButton>
+            ))}
+            <Button
+              className="ml-auto"
+              onClick={handleGenerateKeywords}
+              disabled={!selectedSize || processId !== null}
+              loading={processId !== null}
+            >
+              {processId !== null ? "Generating..." : "Generate"}
+            </Button>
+          </div>
+          {progress !== null ? (
+            <Progress className="w-full mt-4" value={progress} />
+          ) : (
+            <div className="mt-4 h-2"></div>
+          )}
+        </fieldset>
+      </div>
+      <fieldset className="border-0 p-0 pt-4 border-t border-solid flex-1 min-h-0 flex flex-col">
+        <SectionHeader
+          variant="secondary"
+          className="pb-2 px-4"
+          labelClassName="text-sm font-medium text-gray-900"
+          label="Autoscale Topics"
+          tooltip="AI-generated topics based on your description and audience preferences"
+          statusText={`${selectedTopics.length} selected`}
+          actions={[
+            {
+              id: "add-all",
+              label: "Add all topics",
+              onClick: handleAddAllTopics,
+              disabled: allTopicsSelected,
+            },
+          ]}
+        />
+        <div className="flex flex-wrap gap-1.5 flex-1 overflow-y-auto min-h-0 px-4 mb-auto">
+          {progress !== null ? (
+            Array(6)
+              .fill(["w-20", "w-32", "w-24", "w-36", "w-24", "w-28", "w-32"])
+              .flat()
+              .map((width, index) => (
+                <Skeleton key={index} className={`h-7 ${width}`} />
+              ))
+          ) : availableTopics?.length ? (
+            availableTopics.map(({ value, label }) => (
               <ActionBadge
                 key={value}
                 variant="suggested"
@@ -331,10 +344,14 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
               >
                 {label}
               </ActionBadge>
-            ))}
-          </div>
-        </fieldset>
-      )}
+            ))
+          ) : (
+            <div className="text-sm text-neutral-300">
+              No topics available yet
+            </div>
+          )}
+        </div>
+      </fieldset>
     </Modal>
   );
 };

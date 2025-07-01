@@ -148,7 +148,7 @@ const InviteOrganizationMemberModal: React.FC<
   return (
     <Modal
       className="text-neutral-200"
-      contentClassName="max-w-[450px]"
+      wrapperClassName="max-w-2xl"
       title="Invite New Members"
       description="Invite new members by email to join your organization"
       onOpenChange={(newOpenValue) => {
@@ -195,7 +195,7 @@ const InviteOrganizationMemberModal: React.FC<
                   ></Select>
                 </td>
 
-                <td>
+                <td className="w-8">
                   <IconButton
                     onClick={() => handleRemoveMember(index)}
                     tooltip="Remove member invite"

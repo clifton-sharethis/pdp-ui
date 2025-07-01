@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import Checkbox from "@/components/Checkbox";
 import Modal, { ModalProps } from "@/components/Modal";
 import { API } from "@/lib/services/api";
+import { cn } from "@/lib/utils";
 
 import Button from "../ui/ShadcnButton";
 
@@ -92,15 +93,10 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
     <Modal
       {...props}
       title="Add Predictors"
-      wrapperClassName="max-w-2xl"
-      contentClassName="!p-0"
+      wrapperClassName="sm:w-full max-w-2xl"
       onOpenChange={handleModalOpenChange}
     >
-      <div
-        className={
-          isPredictorsLoading ? "pointer-events-none opacity-50 p-4" : "p-4"
-        }
-      >
+      <div className={cn({ "pointer-events-none": isPredictorsLoading })}>
         <div className="flex items-center gap-2">
           <input
             type="text"
@@ -124,7 +120,7 @@ const PredictorAttributesModal: React.FC<MLIntelligentFieldContainerProps> = ({
             </Button>
           )}
         </div>
-        <div className="h-[300px] max-h-[300px] overflow-y-auto space-y-2 pr-1">
+        <div className="h-[300px] overflow-y-auto space-y-2 pr-1">
           {predictorAttributes?.length ? (
             <>
               <label
