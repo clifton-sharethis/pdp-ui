@@ -31,6 +31,7 @@ export interface CrudQuery {
   options?: {
     keyPrefix?: string[];
     enabled?: boolean;
+    transformPayload?: boolean;
   };
 }
 
@@ -87,7 +88,11 @@ export default function useCrudQuery<T>(
         q: search,
       };
 
-      const response = await API.getCrud<T>(endpoint, apiParams);
+      const response = await API.getCrud<T>(
+        endpoint,
+        apiParams,
+        (options as CrudQuery["options"])?.transformPayload
+      );
 
       return {
         ...response,
