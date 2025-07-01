@@ -100,9 +100,13 @@ export default function SimpleTable<T extends Record<string, unknown>>({
 
   const hasValueToRender = (value: unknown) => {
     return (
-      value != null &&
-      (["string", "number", "boolean"].includes(typeof value) ||
-        (Array.isArray(value) && value.length > 0))
+      (value != null &&
+        (["string", "number", "boolean"].includes(typeof value) ||
+          (Array.isArray(value) && value.length > 0))) ||
+      (typeof value === "object" &&
+        value !== null &&
+        !Array.isArray(value) &&
+        Object.keys(value).length > 0)
     );
   };
 
