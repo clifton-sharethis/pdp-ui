@@ -79,9 +79,7 @@ const FilterCard: React.FC<FilterCardProps> = ({
       Object.entries(data)
         .filter(
           ([key]) =>
-            key !== "labels" &&
-            key !== "filters" &&
-            (isFilterEnabled(key) || value?.[key]?.length)
+            key !== "filters" && (isFilterEnabled(key) || value?.[key]?.length)
         )
         .map(([key, values]) => ({
           key,
