@@ -11,6 +11,22 @@ import { API } from "@/lib/services/api";
 import filtersFeatureFlagMap from "@/lib/services/filters-feature-flag-map";
 import { countryIsoA2ToName } from "@/lib/valueFormatters";
 
+const filterLabels = {
+  ages: "Age",
+  countries: "Country",
+  dwelling_types: "Dwelling Type",
+  education: "Education",
+  genders: "Gender",
+  home_owner: "Home Ownership",
+  household_incomes: "Household Income",
+  incomes: "Income",
+  marital_statuses: "Marital Status",
+  net_worths: "Net Worth",
+  occupation_categories: "Occupation",
+  political_parties: "Political Party",
+};
+type FilterLabelKey = keyof typeof filterLabels;
+
 interface FilterCardProps extends Omit<CardProps, "children" | "label"> {
   value?: Record<string, string[]>;
   onChange?: (newValue?: Record<string, string[]>) => void;
@@ -63,14 +79,18 @@ const FilterCard: React.FC<FilterCardProps> = ({
       Object.entries(data)
         .filter(
           ([key]) =>
-            key !== "filters" && (isFilterEnabled(key) || value?.[key]?.length)
+            key !== "labels" &&
+            key !== "filters" &&
+            (isFilterEnabled(key) || value?.[key]?.length)
         )
         .map(([key, values]) => ({
           key,
-          label: key
-            .split("_")
-            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(" "),
+          label:
+            filterLabels[key as FilterLabelKey] ||
+            key
+              .split("_")
+              .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+              .join(" "),
           options: (isFilterEnabled(key)
             ? restrictFilterValues(key, values)
             : (value?.[key] ?? [])
