@@ -15,6 +15,7 @@ export interface ModalProps {
   trigger?: React.ReactNode;
   title?: string;
   description?: string;
+  titleAppend?: React.ReactNode;
   footer?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -38,6 +39,7 @@ const Modal: React.FC<ModalProps> = ({
   trigger,
   title,
   description,
+  titleAppend,
   footer,
   open: externalOpen,
   wrapperClassName,
@@ -98,8 +100,9 @@ const Modal: React.FC<ModalProps> = ({
                 {(title || description) && (
                   <div className="p-4 border-b space-y-2">
                     {title && (
-                      <Dialog.Title className="text-lg font-semibold">
+                      <Dialog.Title className="text-lg font-semibold flex flex-row items-center">
                         {title}
+                        {titleAppend}
                       </Dialog.Title>
                     )}
                     {description && (

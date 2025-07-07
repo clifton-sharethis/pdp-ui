@@ -4,7 +4,10 @@ import React from "react";
 import useAudienceSize from "@/hooks/useAudienceSize";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 
-const AudienceSize: React.FC<{ iconSize?: number }> = ({ iconSize = 16 }) => {
+const AudienceSize: React.FC<{ iconSize?: number; percentage?: number }> = ({
+  iconSize = 16,
+  percentage = 100,
+}) => {
   const { size, isSizeError } = useAudienceSize();
 
   return (
@@ -12,7 +15,9 @@ const AudienceSize: React.FC<{ iconSize?: number }> = ({ iconSize = 16 }) => {
       <div className="flex gap-2 flex-0 items-center">
         {size?.value !== undefined ? (
           <span className="font-semibold">
-            {formatHumanReadableNumber(size.value)}
+            {formatHumanReadableNumber(
+              Math.floor(size.value * (percentage / 100))
+            )}
           </span>
         ) : (
           <Loader2 size={iconSize} className="animate-spin" />
