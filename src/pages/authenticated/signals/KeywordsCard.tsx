@@ -5,6 +5,7 @@ import { useParams } from "react-router";
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 import { useConversationQuery } from "@/queries/conversation";
 
@@ -15,6 +16,8 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
 ) => {
   const params = useParams();
   const conversationId = params.id as string;
+
+  const featureFlags = useOrganizationFeatureFlags();
 
   const { data: conversation } = useConversationQuery(conversationId);
   const { mutate } = useConversationMutation(conversationId);
@@ -101,9 +104,17 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         label="Keywords"
         tooltip="Quickly explain what are Keywords"
         data-cy="keywords-container"
-        actions={[
-          { id: "add", label: "Autoscale Topics", onClick: handleAutoscale },
-        ]}
+        actions={
+          !featureFlags?.["keywords-autoscaling"]
+            ? [
+                {
+                  id: "add",
+                  label: "Autoscale Topics",
+                  onClick: handleAutoscale,
+                },
+              ]
+            : []
+        }
         closedText={closedText}
         {...props}
       >
