@@ -222,13 +222,17 @@ export const API = {
     });
   },
 
-  async getCrud<T>(endpoint: string, options: QueryOptions, transformPayload = true) {
+  async getCrud<T>(
+    endpoint: string,
+    options: QueryOptions,
+    transformPayload = true
+  ) {
     const cleanOptions = deleteUndefinedProps(options);
     return request<{ items: T[]; count: number }>(
       `${baseUrl}/${endpoint}?${new URLSearchParams(cleanOptions).toString()}`,
       {
         method: "GET",
-        transformPayload
+        transformPayload,
       }
     );
   },
@@ -774,6 +778,18 @@ export const API = {
         body: {
           conversation,
         },
+      }
+    );
+  },
+
+  async getDatasourceSize(orgId: string, datasourceId: string) {
+    return request<{
+      description: string;
+      value: number;
+    }>(
+      `${baseUrl}/organizations/data-source-size/?org_id=${orgId}&data_source_id=${datasourceId}`,
+      {
+        method: "GET",
       }
     );
   },

@@ -338,6 +338,14 @@ const SuggestedSection = ({
     setToAdd([]);
   };
 
+  const handleClick = (item: Item) => {
+    if (toAdd.find((toAddItem) => toAddItem.value === item.value)) {
+      setToAdd(toAdd.filter((toAddItem) => toAddItem.value !== item.value));
+    } else {
+      setToAdd([...toAdd, item]);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-row items-center justify-between">
@@ -373,9 +381,7 @@ const SuggestedSection = ({
                   : undefined
               }
               className={className}
-              onClick={() => {
-                setToAdd([...toAdd, item]);
-              }}
+              onClick={() => handleClick(item)}
             >
               {item.label || item.value}
             </ActionBadge>
@@ -387,6 +393,5 @@ const SuggestedSection = ({
     </div>
   );
 };
-
 
 export default AppliedSuggestedPanel;

@@ -65,7 +65,7 @@ const Card: React.FC<CardProps> = ({
               <div className="flex items-center ml-2">
                 <svg
                   className={cn("w-4 h-4 transition-transform", {
-                    "rotate-180": !open,
+                    "rotate-180": open,
                   })}
                   fill="none"
                   stroke="currentColor"
@@ -107,10 +107,9 @@ const Card: React.FC<CardProps> = ({
     return (
       <Container type="inner" className={cn(className)}>
         <div
-          className={cn(
-            "flex justify-between items-center gap-2 px-3",
-            { "cursor-pointer": collapsible }
-          )}
+          className={cn("flex justify-between items-center gap-2 px-3", {
+            "cursor-pointer": collapsible,
+          })}
           onClick={collapsible ? () => onOpenChange?.(!open) : undefined}
         >
           <SectionHeader
@@ -128,7 +127,7 @@ const Card: React.FC<CardProps> = ({
             <div className="flex items-center ml-2">
               <svg
                 className={cn("w-4 h-4 transition-transform", {
-                  "rotate-180": !open,
+                  "rotate-180": open,
                 })}
                 fill="none"
                 stroke="currentColor"

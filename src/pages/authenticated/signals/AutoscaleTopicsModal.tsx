@@ -5,16 +5,21 @@ import { toast } from "sonner";
 
 import ActionBadge from "@/components/ActionBadge";
 import AnimatedDots from "@/components/AnimatedDots";
+import DatasourceSize from "@/components/DatasourceSize";
 import InfoTooltip from "@/components/InfoTooltip";
 import Modal, { ModalProps } from "@/components/Modal";
 import SectionHeader from "@/components/SectionHeader";
 import { Skeleton } from "@/components/Skeleton";
+import Slider from "@/components/Slider";
 import { Textarea } from "@/components/Textarea";
-import ToggleButton from "@/components/ToggleButton";
 import { Progress } from "@/components/ui/Progress";
 import Button from "@/components/ui/ShadcnButton";
+import UsersSize from "@/components/UsersSize";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import useAudienceSize from "@/hooks/useAudienceSize";
+import useDatasourceSize from "@/hooks/useDatasourceSize";
 import { API } from "@/lib/services/api";
+import { cn } from "@/lib/utils";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Conversation } from "@/models/Conversation";
 
@@ -22,14 +27,6 @@ interface AutoscaleTopicsModalProps extends Omit<ModalProps, "children"> {
   conversation?: Conversation;
   onApply: (topics: string[]) => void;
 }
-
-const sizeValues = [
-  1000000, 2000000, 5000000, 10000000, 20000000, 30000000, 50000000,
-];
-
-const formatSize = (value: number): string => {
-  return `${value / 1000000}M`;
-};
 
 const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   conversation,
@@ -39,7 +36,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   ...props
 }) => {
   const [description, setDescription] = useState("");
-  const [selectedSize, setSelectedSize] = useState<number | null>(null);
+  const [sizePercentage, setSizePercentage] = useState<number>(0);
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [availableTopics, setAvailableTopics] = useState<
     { label: string; value: string }[]
@@ -49,6 +46,9 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
 
   const confirm = useConfirmDialog();
   const pendingConfirmation = useRef(false);
+
+  const { size: audienceSize } = useAudienceSize();
+  const { size: datasourceSize } = useDatasourceSize();
 
   const conversationHash = useMemo(
     () =>
@@ -77,6 +77,15 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     refetchOnWindowFocus: false,
   });
 
+  const increasedSize = useMemo(() => {
+    if (!audienceSize?.value || !datasourceSize?.value) return 0;
+    return (
+      (audienceSize?.value ?? 0) +
+      (sizePercentage / 100) *
+        ((datasourceSize?.value ?? 0) - (audienceSize?.value ?? 0))
+    );
+  }, [audienceSize, datasourceSize, sizePercentage]);
+
   useEffect(
     function populateGeneratedDescription() {
       if (generatedDescriptionData?.description) {
@@ -99,7 +108,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
 
   const hasChanges =
     description.trim() !== "" ||
-    selectedSize !== null ||
+    sizePercentage !== 0 ||
     selectedTopics.length > 0;
 
   const handleTopicToggle = (topic: string) => {
@@ -109,14 +118,20 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   };
 
   const handleGenerateKeywords = async () => {
-    if (!selectedSize || !conversation) return;
+    if (
+      !sizePercentage ||
+      !conversation ||
+      !datasourceSize?.value ||
+      !audienceSize?.value
+    )
+      return;
 
     setAvailableTopics([]);
 
     try {
       setProgress(0);
       const response = await API.processAutoscaling({
-        size: selectedSize,
+        size: increasedSize,
         conversation,
         description: description.trim(),
       });
@@ -179,7 +194,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
         onConfirm: () => {
           pendingConfirmation.current = false;
           setDescription("");
-          setSelectedSize(null);
+          setSizePercentage(0);
           setSelectedTopics([]);
           onOpenChange?.(false);
         },
@@ -199,9 +214,15 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
 
   return (
     <Modal
-      title="Autoscale Topics"
       wrapperClassName="max-w-2xl overflow-hidden sm:h-screen"
       contentClassName="flex flex-col gap-4 overflow-hidden px-0 flex-1 min-h-0"
+      title="Autoscale Topics"
+      titleAppend={
+        <div className="ml-2 flex flex-row gap-2 items-center bg-gray-300 rounded-full px-2 py-0.5 text-xs font-normal">
+          Datasource Size:
+          <DatasourceSize iconSize={12} />
+        </div>
+      }
       open={open}
       onOpenChange={(open) => {
         if (!open) {
@@ -277,26 +298,30 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           <legend className="text-sm font-medium flex items-center gap-1 pb-2">
             Preferred Size
             <InfoTooltip tooltip="Select the preferred audience size for your campaign targeting" />
+            <div className="ml-2 flex flex-row gap-2 items-center bg-neutral-500 text-royal-100 rounded-full px-2 py-0.5 text-xs font-normal">
+              <UsersSize value={increasedSize} />
+            </div>
           </legend>
-          <div className="flex flex-wrap gap-2">
-            {sizeValues.map((value) => (
-              <ToggleButton
-                key={value}
-                className="w-16"
-                size="default"
+          <div className="flex flex-row gap-4">
+            <div className="w-full flex flex-row items-center gap-2 text-sm font-medium text-neutral-200 my-1">
+              <span className={cn({ "text-neutral-300": processId !== null })}>
+                0%
+              </span>
+              <Slider
                 disabled={processId !== null}
-                checked={selectedSize === value}
-                onCheckedChange={(checked) =>
-                  setSelectedSize(checked ? value : null)
-                }
-              >
-                {formatSize(value)}
-              </ToggleButton>
-            ))}
+                value={[sizePercentage]}
+                onValueChange={(newValue) => setSizePercentage(newValue[0])}
+                min={0}
+                max={100}
+              />
+              <span className={cn({ "text-neutral-300": processId !== null })}>
+                100%
+              </span>
+            </div>
             <Button
               className="ml-auto"
               onClick={handleGenerateKeywords}
-              disabled={!selectedSize || processId !== null}
+              disabled={!sizePercentage || processId !== null}
               loading={processId !== null}
             >
               {processId !== null ? "Generating..." : "Generate"}
@@ -326,7 +351,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             },
           ]}
         />
-        <div className="flex flex-wrap gap-1.5 flex-1 overflow-y-auto min-h-0 px-4 mb-auto">
+        <div className="flex flex-wrap gap-1.5 shrink-1 grow-0 overflow-y-auto min-h-0 px-4 mb-auto">
           {progress !== null ? (
             Array(6)
               .fill(["w-20", "w-32", "w-24", "w-36", "w-24", "w-28", "w-32"])
@@ -338,6 +363,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             availableTopics.map(({ value, label }) => (
               <ActionBadge
                 key={value}
+                className="h-6"
                 variant="suggested"
                 selected={selectedTopics.includes(value) ? "to-add" : undefined}
                 onClick={() => handleTopicToggle(value)}

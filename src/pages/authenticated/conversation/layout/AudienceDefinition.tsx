@@ -1,8 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { Database, Loader2, SlidersHorizontal, Users } from "lucide-react";
+import { Database, SlidersHorizontal } from "lucide-react";
 import { useEffect } from "react";
-import { toast } from "sonner";
 
+import AudienceSize from "@/components/AudienceSize";
 import Card from "@/components/Card";
 import FilterCard from "@/components/FilterCard";
 import Select from "@/components/Select";
@@ -11,8 +10,6 @@ import Toggle from "@/components/Toggle";
 import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
-import { API } from "@/lib/services/api";
-import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Conversation } from "@/models/Conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 
@@ -32,30 +29,7 @@ const AudienceDefinition = ({
     tokenData?.current_organization?._id
   );
 
-  const {
-    data: size,
-    isFetching: isLoadingSize,
-    isError: isSizeError,
-  } = useQuery({
-    queryKey: [
-      "audienceSize",
-      conversation._id,
-      // Update scale whenever conversation updates keywords
-      conversation.history.reduce(
-        (acc, cur) =>
-          cur.keywordsDiff &&
-          (cur.keywordsDiff.added.length > 0 ||
-            cur.keywordsDiff.removed.length > 0)
-            ? acc + 1
-            : acc,
-        0 as number
-      ),
-    ],
-    queryFn: () => API.getScale(conversation._id),
-    enabled: true,
-  });
-
-  const { mutate, isPending } = useConversationMutation(
+  const { mutate } = useConversationMutation(
     conversation?._id,
     onUpdateAudience
   );
@@ -79,14 +53,6 @@ const AudienceDefinition = ({
 
     mutate(newConversation);
   };
-
-  useEffect(() => {
-    if (isSizeError) {
-      toast.error(
-        "There was an issue fetching the audience size. Please reload the page or contact support."
-      );
-    }
-  }, [isSizeError]);
 
   const hasDataSources = !!(
     featureFlags.data_source_config &&
@@ -141,16 +107,9 @@ const AudienceDefinition = ({
             Audience Definition
           </h2>
 
-          {!isSizeError && (
-            <div className="flex gap-2 flex-0 items-center text-p sb">
-              {size?.value !== undefined && !isLoadingSize && !isPending ? (
-                formatHumanReadableNumber(size.value)
-              ) : (
-                <Loader2 size={16} className="animate-spin" />
-              )}
-              <Users size={16} className="inline" />
-            </div>
-          )}
+          <span className="text-p sb">
+            <AudienceSize />
+          </span>
         </div>
       </div>
 
