@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import ActionBadge from "@/components/ActionBadge";
 import AnimatedDots from "@/components/AnimatedDots";
-import AudienceSize from "@/components/AudienceSize";
+import DatasourceSize from "@/components/DatasourceSize";
 import InfoTooltip from "@/components/InfoTooltip";
 import Modal, { ModalProps } from "@/components/Modal";
 import SectionHeader from "@/components/SectionHeader";
@@ -14,7 +14,10 @@ import Slider from "@/components/Slider";
 import { Textarea } from "@/components/Textarea";
 import { Progress } from "@/components/ui/Progress";
 import Button from "@/components/ui/ShadcnButton";
+import UsersSize from "@/components/UsersSize";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import useAudienceSize from "@/hooks/useAudienceSize";
+import useDatasourceSize from "@/hooks/useDatasourceSize";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
@@ -33,7 +36,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   ...props
 }) => {
   const [description, setDescription] = useState("");
-  const [selectedSize, setSelectedSize] = useState<number | null>(null);
+  const [sizePercentage, setSizePercentage] = useState<number>(0);
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [availableTopics, setAvailableTopics] = useState<
     { label: string; value: string }[]
@@ -43,6 +46,9 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
 
   const confirm = useConfirmDialog();
   const pendingConfirmation = useRef(false);
+
+  const { size: audienceSize } = useAudienceSize();
+  const { size: datasourceSize } = useDatasourceSize();
 
   const conversationHash = useMemo(
     () =>
@@ -71,6 +77,15 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     refetchOnWindowFocus: false,
   });
 
+  const increasedSize = useMemo(() => {
+    if (!audienceSize?.value || !datasourceSize?.value) return 0;
+    return (
+      (audienceSize?.value ?? 0) +
+      (sizePercentage / 100) *
+        ((datasourceSize?.value ?? 0) - (audienceSize?.value ?? 0))
+    );
+  }, [audienceSize, datasourceSize, sizePercentage]);
+
   useEffect(
     function populateGeneratedDescription() {
       if (generatedDescriptionData?.description) {
@@ -93,7 +108,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
 
   const hasChanges =
     description.trim() !== "" ||
-    selectedSize !== null ||
+    sizePercentage !== 0 ||
     selectedTopics.length > 0;
 
   const handleTopicToggle = (topic: string) => {
@@ -103,14 +118,20 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   };
 
   const handleGenerateKeywords = async () => {
-    if (!selectedSize || !conversation) return;
+    if (
+      !sizePercentage ||
+      !conversation ||
+      !datasourceSize?.value ||
+      !audienceSize?.value
+    )
+      return;
 
     setAvailableTopics([]);
 
     try {
       setProgress(0);
       const response = await API.processAutoscaling({
-        size: selectedSize,
+        size: increasedSize,
         conversation,
         description: description.trim(),
       });
@@ -173,7 +194,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
         onConfirm: () => {
           pendingConfirmation.current = false;
           setDescription("");
-          setSelectedSize(null);
+          setSizePercentage(0);
           setSelectedTopics([]);
           onOpenChange?.(false);
         },
@@ -199,7 +220,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
       titleAppend={
         <div className="ml-2 flex flex-row gap-2 items-center bg-gray-300 rounded-full px-2 py-0.5 text-xs font-normal">
           Datasource Size:
-          <AudienceSize iconSize={12} />
+          <DatasourceSize iconSize={12} />
         </div>
       }
       open={open}
@@ -277,11 +298,9 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           <legend className="text-sm font-medium flex items-center gap-1 pb-2">
             Preferred Size
             <InfoTooltip tooltip="Select the preferred audience size for your campaign targeting" />
-            {selectedSize && (
-              <div className="ml-2 flex flex-row gap-2 items-center bg-neutral-500 text-royal-100 rounded-full px-2 py-0.5 text-xs font-normal">
-                <AudienceSize iconSize={12} percentage={selectedSize} />
-              </div>
-            )}
+            <div className="ml-2 flex flex-row gap-2 items-center bg-neutral-500 text-royal-100 rounded-full px-2 py-0.5 text-xs font-normal">
+              <UsersSize value={increasedSize} />
+            </div>
           </legend>
           <div className="flex flex-row gap-4">
             <div className="w-full flex flex-row items-center gap-2 text-sm font-medium text-neutral-200 my-1">
@@ -290,9 +309,9 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
               </span>
               <Slider
                 disabled={processId !== null}
-                value={[selectedSize ?? 10]}
-                onValueChange={(newValue) => setSelectedSize(newValue[0])}
-                min={10}
+                value={[sizePercentage]}
+                onValueChange={(newValue) => setSizePercentage(newValue[0])}
+                min={0}
                 max={100}
               />
               <span className={cn({ "text-neutral-300": processId !== null })}>
@@ -302,7 +321,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             <Button
               className="ml-auto"
               onClick={handleGenerateKeywords}
-              disabled={!selectedSize || processId !== null}
+              disabled={!sizePercentage || processId !== null}
               loading={processId !== null}
             >
               {processId !== null ? "Generating..." : "Generate"}

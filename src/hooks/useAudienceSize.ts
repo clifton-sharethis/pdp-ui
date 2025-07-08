@@ -11,7 +11,11 @@ export default function useAudienceSize() {
   const conversationId = params.id as string;
 
   const { data: conversation } = useConversationQuery(conversationId);
-  const { data: size, isError: isSizeError } = useQuery({
+  const {
+    data: size,
+    isError: isSizeError,
+    isFetched: isSizeFetched,
+  } = useQuery({
     queryKey: [
       "audienceSize",
       conversationId,
@@ -38,5 +42,5 @@ export default function useAudienceSize() {
     }
   }, [isSizeError]);
 
-  return { size, isSizeError };
+  return { size, isSizeLoading: !isSizeFetched, isSizeError };
 }
