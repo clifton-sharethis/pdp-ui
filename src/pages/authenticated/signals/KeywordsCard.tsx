@@ -105,7 +105,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         tooltip="Quickly explain what are Keywords"
         data-cy="keywords-container"
         actions={
-          !featureFlags?.["keywords-autoscaling"]
+          featureFlags?.["keyword_autoscale"] === true
             ? [
                 {
                   id: "add",
