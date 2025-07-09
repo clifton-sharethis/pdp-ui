@@ -31,6 +31,8 @@ const errorMessageMapping: { [x: string]: string } = {
   "Not found": "Not found",
   "please provide a country before submitting your audience":
     "Please provide a country before submitting your audience",
+  "Your organization has reached the maximum number of datasets.":
+    "Your organization has reached the maximum number of datasets.",
 };
 
 let tokenRefreshPromise: Promise<void> | null = null;
@@ -67,7 +69,7 @@ export async function getUserToken() {
       headers: { apa_user_token: undefined },
     }
   );
-  cookies.set("apa_user_token", userToken, {secure: true});
+  cookies.set("apa_user_token", userToken, { secure: true });
   authEvents.dispatchEvent(new Event(AUTH_EVENTS.APA_USER_TOKEN_UPDATED));
   return userToken;
 }
