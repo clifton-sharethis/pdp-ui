@@ -73,7 +73,6 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     },
     enabled: !!conversation?._id && !!open,
     staleTime: 5 * 60 * 1000, // 5 minutes
-    refetchOnMount: false,
     refetchOnWindowFocus: false,
   });
 
@@ -87,12 +86,26 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   }, [audienceSize, datasourceSize, sizePercentage]);
 
   useEffect(
+    function resetInitialState() {
+      if (!open) {
+        setDescription("");
+        setSizePercentage(0);
+        setSelectedTopics([]);
+        setAvailableTopics([]);
+        setProcessId(null);
+        setProgress(null);
+      }
+    },
+    [open]
+  );
+
+  useEffect(
     function populateGeneratedDescription() {
-      if (generatedDescriptionData?.description) {
+      if (open && generatedDescriptionData?.description) {
         setDescription(generatedDescriptionData.description);
       }
     },
-    [generatedDescriptionData]
+    [generatedDescriptionData, open]
   );
 
   useEffect(
@@ -266,10 +279,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
               <InfoTooltip tooltip="A description what will help the AI to better choose the autoscale topics" />
             </div>
             {isGeneratingDescription && (
-              <AnimatedDots
-                isActive={isGeneratingDescription}
-                className="text-sm text-royal"
-              >
+              <AnimatedDots isActive className="text-sm text-royal">
                 Autogenerating description
               </AnimatedDots>
             )}
