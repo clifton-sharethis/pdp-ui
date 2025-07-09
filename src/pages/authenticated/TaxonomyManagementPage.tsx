@@ -1,0 +1,118 @@
+import dayjs from "dayjs";
+import { User } from "lucide-react";
+import prettyBytes from "pretty-bytes";
+import { useNavigate } from "react-router";
+
+import SimplePagination from "@/components/SimplePagination";
+import SimpleTable, {
+  type Column,
+  type SortBy,
+} from "@/components/SimpleTable";
+import Button from "@/components/ui/ShadcnButton";
+import { ROLE_ADMIN } from "@/models/Organization";
+import { Taxonomy } from "@/models/Taxonomy";
+import { useTaxonomiesQuery } from "@/queries/taxonomy";
+import { useUserStore } from "@/stores/use-user-store";
+
+import TaxonomyLayout from "./TaxonomyLayout";
+
+export const ROWS_PER_PAGE = 10;
+
+const columns: Column<Taxonomy>[] = [
+  {
+    key: "name",
+    label: "Name",
+    sortable: true,
+    headClassName: "w-full",
+    cellClassName: "w-full",
+  },
+  {
+    key: "estimatedSize",
+    label: "Estimated Size",
+    sortable: true,
+    format: (value: unknown) => {
+      const size = value as number;
+      return prettyBytes(size);
+    },
+  },
+  {
+    key: "created_by.email",
+    label: "Created By",
+    sortable: true,
+    render: (_, email: unknown) => {
+      return (
+        <div className="flex flex-row items-center gap-2">
+          <User size={16} />
+          <div>{`${email}`}</div>
+        </div>
+      );
+    },
+  },
+  {
+    label: "Updated At",
+    key: "updated_at",
+    headClassName: "whitespace-nowrap w-[150px]",
+    cellClassName: "w-[150px]",
+    sortable: true,
+    format: (value) => {
+      return dayjs(`${value}`).format("YYYY-MM-DD");
+    },
+  },
+];
+
+export function TaxonomyManagementPage() {
+  const {
+    query: taxonomiesQuery,
+    sortBy,
+    setSortBy,
+    page,
+    setPage,
+  } = useTaxonomiesQuery();
+
+  const navigate = useNavigate();
+  const { currentOrganization } = useUserStore();
+
+  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
+  const totalPages = taxonomiesQuery.data?.numPages || 1;
+
+  function handleSortByChange(sortBy: SortBy) {
+    setSortBy(sortBy);
+  }
+
+  function handlePageChange(page: number) {
+    setPage(page);
+  }
+
+  return (
+    <TaxonomyLayout
+      header={isAdmin && <Button variant="default">Create Taxonomy</Button>}
+      footer={
+        totalPages > 1 && (
+          <SimplePagination
+            totalPages={totalPages}
+            currentPage={page}
+            onPageChange={handlePageChange}
+          />
+        )
+      }
+    >
+      <SimpleTable<Taxonomy>
+        headerClassName="sticky top-[54px] z-10"
+        loading={taxonomiesQuery.isLoading}
+        loadingSkeletonCount={ROWS_PER_PAGE}
+        error={
+          taxonomiesQuery.isError
+            ? "An error occurred while fetching taxonomies"
+            : undefined
+        }
+        data={taxonomiesQuery.data?.items}
+        sortedBy={sortBy}
+        columns={columns}
+        onSortedByChange={handleSortByChange}
+        onRowClick={(row) => {
+          navigate(`/taxonomy-management/${row._id}`);
+        }}
+      />
+    </TaxonomyLayout>
+  );
+}

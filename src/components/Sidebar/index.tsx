@@ -350,6 +350,12 @@ const Sidebar = ({ logoSrc = "" }) => {
                   Audience Delivery
                 </SidebarGroupItem>
               )}
+              <SidebarGroupItem
+                href="/taxonomy-management"
+                onClick={maybeClose}
+              >
+                Taxonomy Management
+              </SidebarGroupItem>
             </SidebarGroupContent>
           </SidebarGroup>
 
