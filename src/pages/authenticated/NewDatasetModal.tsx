@@ -38,6 +38,11 @@ const NewDatasetModal: React.FC<ModalProps> = ({ ...props }) => {
       onOpenChange?.(false);
       navigate(`/datasets/${data._id}`);
     },
+    onError: (error) => {
+      toast.error(
+        error?.message || "Failed to create dataset. Please try again."
+      );
+    }
   });
 
   const handleOnclose = () => {
