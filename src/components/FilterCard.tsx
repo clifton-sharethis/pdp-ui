@@ -32,22 +32,6 @@ interface FilterCardProps extends Omit<CardProps, "children" | "label"> {
   onChange?: (newValue?: Record<string, string[]>) => void;
 }
 
-const filterLabels = {
-  ages: "Age",
-  countries: "Country",
-  dwelling_types: "Dwelling Type",
-  education: "Education",
-  genders: "Gender",
-  home_owner: "Home Ownership",
-  household_incomes: "Household Income",
-  incomes: "Income",
-  marital_statuses: "Marital Status",
-  net_worths: "Net Worth",
-  occupation_categories: "Occupation",
-  political_parties: "Political Party",
-};
-type FilterLabelKey = keyof typeof filterLabels;
-
 /**
  * A component for editing and managing filters displayed in a card.
  *
