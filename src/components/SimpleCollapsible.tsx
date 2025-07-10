@@ -49,11 +49,11 @@ const SimpleCollapsible = ({
       className={`transition-transform ${open ? "-rotate-180" : ""}`}
     />
   );
+  const trigger = renderTrigger(isOpen, { icon, label, chevron });
+
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
-      <CollapsibleTrigger>
-        {renderTrigger(isOpen, { icon, label, chevron })}
-      </CollapsibleTrigger>
+      {trigger ? <CollapsibleTrigger>{trigger}</CollapsibleTrigger> : null}
       <AnimatePresence initial={false}>
         {isOpen && open && (
           <motion.div

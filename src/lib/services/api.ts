@@ -222,13 +222,17 @@ export const API = {
     });
   },
 
-  async getCrud<T>(endpoint: string, options: QueryOptions, transformPayload = true) {
+  async getCrud<T>(
+    endpoint: string,
+    options: QueryOptions,
+    transformPayload = true
+  ) {
     const cleanOptions = deleteUndefinedProps(options);
     return request<{ items: T[]; count: number }>(
       `${baseUrl}/${endpoint}?${new URLSearchParams(cleanOptions).toString()}`,
       {
         method: "GET",
-        transformPayload
+        transformPayload,
       }
     );
   },
@@ -708,6 +712,82 @@ export const API = {
   async getPredictorAttributes(query: string) {
     return request<PredictorAttribute[]>(
       `${baseUrl}/predictors?query=${query}`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async fetchSimilarKeywords(keywords: string[]) {
+    return request<string[]>(`${baseUrl}/conversations/similar-keywords`, {
+      method: "POST",
+      body: {
+        keywords,
+      },
+    });
+  },
+
+  async processAutoscaling(payload: {
+    size: number;
+    conversation: Conversation;
+    description: string;
+  }) {
+    return request<{ _id: string }>(
+      `${baseUrl}/conversations/autoscaling-processes`,
+      {
+        method: "POST",
+        body: payload,
+      }
+    );
+  },
+
+  async getAutoscallingProcess(processId: string) {
+    return request<{
+      id: string;
+      audience: Record<string, unknown>;
+      description: string;
+      keywords: string[];
+
+      outputSize: number;
+      progressPercentage: number;
+      size: number;
+      status: string;
+      topics: {
+        atoms: {
+          keywords: string[];
+        };
+        kecc_type: string;
+        name: string;
+        sizes: {
+          sharethis: number;
+        };
+      }[];
+
+      createdAt: string;
+      updatedAt: string;
+    }>(`${baseUrl}/conversations/autoscaling-processes/${processId}`, {
+      method: "GET",
+    });
+  },
+
+  async getAutoscallingDescription(conversation: Conversation) {
+    return request<{ description: string; reason: string }>(
+      `${baseUrl}/conversations/autoscaling-description`,
+      {
+        method: "POST",
+        body: {
+          conversation,
+        },
+      }
+    );
+  },
+
+  async getDatasourceSize(orgId: string, datasourceId: string) {
+    return request<{
+      description: string;
+      value: number;
+    }>(
+      `${baseUrl}/organizations/data-source-size/?org_id=${orgId}&data_source_id=${datasourceId}`,
       {
         method: "GET",
       }
