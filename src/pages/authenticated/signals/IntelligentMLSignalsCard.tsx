@@ -1,0 +1,151 @@
+import { useQuery } from "@tanstack/react-query";
+import React, { useMemo, useState } from "react";
+import { useParams } from "react-router";
+
+import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
+import Card, { CardProps } from "@/components/Card";
+import PredictorAttributesModal from "@/components/MLIntelligentFieldContainer/PredictorAttributesModal";
+import { useConversationMutation } from "@/hooks/useConversationMutation";
+import { transformPredictorAttribute } from "@/lib/predictors";
+import { API } from "@/lib/services/api";
+import { useConversationQuery } from "@/queries/conversation";
+
+const IntelligentMLSignalsCard: React.FC<
+  Omit<CardProps, "children" | "closedText">
+> = ({ onOpenChange, ...props }) => {
+  const wrappedOnOpenChange = (open: boolean) => {
+    onOpenChange?.(open);
+  };
+  const params = useParams();
+  const conversationId = params.id as string;
+
+  const { data: conversation } = useConversationQuery(conversationId);
+  const { mutate } = useConversationMutation(conversationId);
+  const { data: predictorOptions } = useQuery({
+    queryKey: ["predictors"],
+    queryFn: () => API.getPredictorAttributes(""),
+    select: (data) =>
+      data?.map((item) => ({
+        label: item.transformed,
+        value: item.original,
+      })),
+  });
+
+  const [isPredictorsModalOpen, setIsPredictorsModalOpen] = useState(false);
+
+  const appliedPredictors = useMemo(
+    () => conversation?.audience.predictors,
+    [conversation?.audience.predictors]
+  );
+
+  const appliedPredictorsLabeled = useMemo(
+    () =>
+      appliedPredictors?.map((item) => ({
+        label: transformPredictorAttribute(item),
+        value: item,
+      })),
+    [appliedPredictors]
+  );
+
+  const { data: suggestedPredictors, isLoading: suggestedLoading } = useQuery({
+    queryKey: [
+      "suggested-predictors",
+      conversationId,
+      appliedPredictors?.length || conversation?.audience?.keywords?.length
+        ? "enhanced-query"
+        : "datasource-insights",
+    ],
+    queryFn: () => {
+      if (
+        appliedPredictors?.length ||
+        conversation?.audience?.keywords?.length
+      ) {
+        return API.getEnhancedQuery(conversationId, {
+          field: "categories",
+          metric: "overindex",
+          type: "bar",
+        });
+      } else {
+        return API.getDataSourceInsightsQuery(conversationId, {
+          field: "categories",
+          metric: "overindex",
+          type: "bar",
+        });
+      }
+    },
+    refetchOnWindowFocus: false,
+    select: (data) => {
+      const filteredSuggested = data?.selectedData?.filter(
+        (item) => !appliedPredictors?.includes(item)
+      );
+      return filteredSuggested?.slice(0, 5) || [];
+    },
+    enabled: !!conversationId,
+  });
+
+  const handleAddPredictor = () => {
+    setIsPredictorsModalOpen(!isPredictorsModalOpen);
+  };
+
+  const closedText = appliedPredictors?.length
+    ? `${appliedPredictors.length} applied`
+    : "No predictors yet";
+
+  if (!conversation) return null;
+
+  const handleEdit = async (
+    key: string,
+    value: string | string[] | boolean | undefined
+  ) => {
+    const newConversation = {
+      ...conversation,
+      audience: { ...conversation.audience, [key]: value },
+    };
+    mutate(newConversation);
+  };
+
+  return (
+    <>
+      <Card
+        label="Intelligent ML Signals"
+        tooltip="Intelligent Behavioral Signals Powered by Machine Learning"
+        data-cy="intelligent-ml-signals-container"
+        actions={[
+          {
+            id: "add",
+            label: "Add Predictors",
+            onClick: handleAddPredictor,
+          },
+        ]}
+        closedText={closedText}
+        onOpenChange={wrappedOnOpenChange}
+        {...props}
+      >
+        <AppliedSuggestedPanel
+          sufix="predictors"
+          appliedControlClassName="min-w-full"
+          applied={appliedPredictorsLabeled}
+          appliedOptions={predictorOptions}
+          suggested={suggestedPredictors?.map((item) => ({
+            label: transformPredictorAttribute(item),
+            value: item,
+          }))}
+          suggestedLoading={suggestedLoading}
+          onAppliedChange={(items) =>
+            handleEdit("predictors", items?.map((item) => item.value) || [])
+          }
+        />
+      </Card>
+      {isPredictorsModalOpen && (
+        <PredictorAttributesModal
+          predictors={appliedPredictors}
+          onConfirm={handleEdit}
+          open={isPredictorsModalOpen}
+          onOpenChange={setIsPredictorsModalOpen}
+        />
+      )}
+    </>
+  );
+};
+
+export default IntelligentMLSignalsCard;
