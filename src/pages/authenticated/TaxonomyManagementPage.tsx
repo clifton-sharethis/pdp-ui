@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { User } from "lucide-react";
+import { Search, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
 import { useNavigate } from "react-router";
 
@@ -96,23 +96,38 @@ export function TaxonomyManagementPage() {
         )
       }
     >
-      <SimpleTable<Taxonomy>
-        headerClassName="sticky top-[54px] z-10"
-        loading={taxonomiesQuery.isLoading}
-        loadingSkeletonCount={ROWS_PER_PAGE}
-        error={
-          taxonomiesQuery.isError
-            ? "An error occurred while fetching taxonomies"
-            : undefined
-        }
-        data={taxonomiesQuery.data?.items}
-        sortedBy={sortBy}
-        columns={columns}
-        onSortedByChange={handleSortByChange}
-        onRowClick={(row) => {
-          navigate(`/taxonomy-management/${row._id}`);
-        }}
-      />
+      {taxonomiesQuery.data?.items?.length ? (
+        <SimpleTable<Taxonomy>
+          headerClassName="sticky top-[54px] z-10"
+          loading={taxonomiesQuery.isLoading}
+          loadingSkeletonCount={ROWS_PER_PAGE}
+          error={
+            taxonomiesQuery.isError
+              ? "An error occurred while fetching taxonomies"
+              : undefined
+          }
+          data={taxonomiesQuery.data?.items}
+          sortedBy={sortBy}
+          columns={columns}
+          onSortedByChange={handleSortByChange}
+          onRowClick={(row) => {
+            navigate(`/taxonomy-management/${row._id}`);
+          }}
+        />
+      ) : (
+        <div className="w-full h-full flex flex-col gap-2 items-center justify-center">
+          <div className="border-2 border-royal-100 border-dashed rounded-full p-2 text-royal-50">
+            <div className="border-2 border-royal-100 border-double rounded-full p-6 bg-neutral-600">
+              <Search size={32} />
+            </div>
+          </div>
+          <h3 className="text-h3">No Taxonomy Yet</h3>
+          <p className="text-p">
+            There's currently no taxonomy available - Please create a new
+            taxonomy entry to begin
+          </p>
+        </div>
+      )}
     </TaxonomyLayout>
   );
 }
