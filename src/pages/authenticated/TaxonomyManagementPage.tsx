@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import { Search, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import SimplePagination from "@/components/SimplePagination";
@@ -14,6 +15,7 @@ import { Taxonomy } from "@/models/Taxonomy";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
+import NewTaxonomyModal from "./NewTaxonomyModal";
 import TaxonomyLayout from "./TaxonomyLayout";
 
 export const ROWS_PER_PAGE = 10;
@@ -71,6 +73,7 @@ export function TaxonomyManagementPage() {
 
   const navigate = useNavigate();
   const { currentOrganization } = useUserStore();
+  const [isNewTaxonomyModalOpen, setIsNewTaxonomyModalOpen] = useState(false);
 
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
   const totalPages = taxonomiesQuery.data?.numPages || 1;
@@ -84,18 +87,23 @@ export function TaxonomyManagementPage() {
   }
 
   return (
-    <TaxonomyLayout
-      header={isAdmin && <Button variant="default">Create Taxonomy</Button>}
-      footer={
-        totalPages > 1 && (
-          <SimplePagination
-            totalPages={totalPages}
-            currentPage={page}
-            onPageChange={handlePageChange}
-          />
-        )
-      }
-    >
+    <>
+      <TaxonomyLayout
+        header={isAdmin && (
+          <Button variant="default" onClick={() => setIsNewTaxonomyModalOpen(true)}>
+            Create Taxonomy
+          </Button>
+        )}
+        footer={
+          totalPages > 1 && (
+            <SimplePagination
+              totalPages={totalPages}
+              currentPage={page}
+              onPageChange={handlePageChange}
+            />
+          )
+        }
+      >
       {taxonomiesQuery.data?.items?.length ? (
         <SimpleTable<Taxonomy>
           headerClassName="sticky top-[54px] z-10"
@@ -128,6 +136,12 @@ export function TaxonomyManagementPage() {
           </p>
         </div>
       )}
-    </TaxonomyLayout>
+      </TaxonomyLayout>
+      
+      <NewTaxonomyModal
+        open={isNewTaxonomyModalOpen}
+        onOpenChange={setIsNewTaxonomyModalOpen}
+      />
+    </>
   );
 }

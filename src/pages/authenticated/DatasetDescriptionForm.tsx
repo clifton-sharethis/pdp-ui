@@ -1,5 +1,6 @@
 import React, { ChangeEvent } from "react";
 
+import FieldLabel from "@/components/FieldLabel";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
@@ -38,7 +39,11 @@ const DatasetDescriptionForm: React.FC<DatasetDescriptionFormProps> = ({
   return (
     <>
       <label className="flex flex-col gap-2">
-        <span className="text-small">Dataset Name</span>
+        <FieldLabel 
+          label="Dataset Name"
+          tooltip="Enter a unique name that identifies your dataset"
+          required
+        />
         <Input
           type="text"
           placeholder="Enter dataset name..."
@@ -49,7 +54,11 @@ const DatasetDescriptionForm: React.FC<DatasetDescriptionFormProps> = ({
         />
       </label>
       <label className="flex flex-col gap-2">
-        <span className="text-small">Category</span>
+        <FieldLabel 
+          label="Category"
+          tooltip="Choose the category that best describes your dataset type"
+          required
+        />
         <Select
           className="border border-neutral-300 !rounded-md text-sm"
           placeholder="Select a category"
@@ -65,7 +74,10 @@ const DatasetDescriptionForm: React.FC<DatasetDescriptionFormProps> = ({
         />
       </label>
       <label className="flex flex-col gap-2">
-        <span className="text-small">Description</span>
+        <FieldLabel 
+          label="Description"
+          tooltip="Provide additional details about your dataset content and purpose"
+        />
         <Textarea
           placeholder="Enter a description..."
           name="description"
