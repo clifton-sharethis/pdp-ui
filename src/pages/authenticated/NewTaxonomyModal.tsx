@@ -5,8 +5,6 @@ import FieldLabel from "@/components/FieldLabel";
 import { Input } from "@/components/Input";
 import Modal, { ModalProps } from "@/components/Modal";
 import Button from "@/components/ui/ShadcnButton";
-import { mockTaxonomies } from "@/mock-data/taxonomy";
-import { Taxonomy } from "@/models/Taxonomy";
 
 const emptyTaxonomyDetails = {
   name: "",
@@ -40,28 +38,10 @@ const NewTaxonomyModal: React.FC<ModalProps> = ({ ...props }) => {
       // Simulate API call delay
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      // Add to mock data (in real app this would be an API call)
-      const newTaxonomy: Taxonomy = {
-        _id: `tax${mockTaxonomies.length + 1}`,
-        name: form.name,
-        estimatedSize: 0,
-        created_by: {
-          _id: "current_user",
-          email: "current.user@example.com",
-        },
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-
-      mockTaxonomies.push(newTaxonomy);
-
       toast.success("Taxonomy created successfully");
       setForm(emptyTaxonomyDetails);
       const { onOpenChange } = props;
       onOpenChange?.(false);
-
-      // In a real app, this would trigger a query invalidation
-      window.location.reload();
     } catch {
       toast.error("Failed to create taxonomy");
     } finally {
@@ -95,20 +75,12 @@ const NewTaxonomyModal: React.FC<ModalProps> = ({ ...props }) => {
 
         <div className="pt-4 flex flex-row justify-end gap-2">
           <Button
-            type="button"
-            variant="outline"
-            onClick={handleOnclose}
-            disabled={isLoading}
-          >
-            Cancel
-          </Button>
-          <Button
             type="submit"
             variant="default"
             disabled={isLoading || !form.name.trim()}
             loading={isLoading}
           >
-            Create
+            Create Taxonomy
           </Button>
         </div>
       </form>

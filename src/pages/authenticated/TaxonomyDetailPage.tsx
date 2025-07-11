@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import { User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
+import { useState } from "react";
 import { useParams } from "react-router";
 
 import SimplePagination from "@/components/SimplePagination";
@@ -17,6 +18,7 @@ import {
 } from "@/queries/taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
+import NewTaxonomyAudienceModal from "./NewTaxonomyAudienceModal";
 import TaxonomyLayout from "./TaxonomyLayout";
 
 export const ROWS_PER_PAGE = 10;
@@ -66,6 +68,7 @@ const columns: Column<TaxonomyDefinition>[] = [
 export function TaxonomyDetailPage() {
   const { id } = useParams<{ id: string }>();
   const taxonomy = useTaxonomyById(id!);
+  const [isNewAudienceModalOpen, setIsNewAudienceModalOpen] = useState(false);
 
   const {
     query: definitionsQuery,
@@ -99,13 +102,21 @@ export function TaxonomyDetailPage() {
   }
 
   return (
-    <TaxonomyLayout
-      header={
-        <div className="flex flex-row items-center justify-between gap-4 w-full">
-          <h2 className="text-h5">&gt; {taxonomy.name}</h2>
-          {isAdmin && <Button variant="default">Create Audience</Button>}
-        </div>
-      }
+    <>
+      <TaxonomyLayout
+        header={
+          <div className="flex flex-row items-center justify-between gap-4 w-full">
+            <h2 className="text-h5">&gt; {taxonomy.name}</h2>
+            {isAdmin && (
+              <Button 
+                variant="default" 
+                onClick={() => setIsNewAudienceModalOpen(true)}
+              >
+                Create Audience
+              </Button>
+            )}
+          </div>
+        }
       footer={
         totalPages > 1 && (
           <SimplePagination
@@ -130,6 +141,13 @@ export function TaxonomyDetailPage() {
         columns={columns}
         onSortedByChange={handleSortByChange}
       />
-    </TaxonomyLayout>
+      </TaxonomyLayout>
+      
+      <NewTaxonomyAudienceModal
+        open={isNewAudienceModalOpen}
+        onOpenChange={setIsNewAudienceModalOpen}
+        currentTaxonomy={taxonomy}
+      />
+    </>
   );
 }
