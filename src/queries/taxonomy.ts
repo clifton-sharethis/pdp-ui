@@ -1,43 +1,21 @@
 import { useMemo } from "react";
 
-import useInMemoryCrudQuery from "@/hooks/useInMemoryCrudQuery";
-import { mockTaxonomies, mockTaxonomyDefinitions } from "@/mock-data/taxonomy";
-import { Taxonomy, TaxonomyDefinition } from "@/models/Taxonomy";
+import useCrudQuery from "@/hooks/useCrudQuery";
+import { Taxonomy } from "@/models/Taxonomy";
 
 export function useTaxonomiesQuery() {
   const defaultValues = {
-    sortBy: { key: "updated_at", direction: "desc" as const },
+    sortBy: { key: "updatedAt", direction: "desc" as const },
     page: 1,
   };
 
-  return useInMemoryCrudQuery<Taxonomy>(mockTaxonomies, defaultValues, {
-    queryKey: ["taxonomies"],
-  });
-}
-
-export function useTaxonomyDefinitionsQuery(taxonomyId: string) {
-  const filteredDefinitions = useMemo(() => {
-    return mockTaxonomyDefinitions.filter(
-      (def) => def.taxonomy_id === taxonomyId
-    );
-  }, [taxonomyId]);
-
-  const defaultValues = {
-    sortBy: { key: "updated_at", direction: "desc" as const },
-    page: 1,
-  };
-
-  return useInMemoryCrudQuery<TaxonomyDefinition>(
-    filteredDefinitions,
-    defaultValues,
-    {
-      queryKey: ["taxonomy-definitions", taxonomyId],
-    }
-  );
+  return useCrudQuery<Taxonomy>("taxonomies", defaultValues);
 }
 
 export function useTaxonomyById(taxonomyId: string) {
+  const { query } = useCrudQuery<Taxonomy>("taxonomies");
+
   return useMemo(() => {
-    return mockTaxonomies.find((taxonomy) => taxonomy._id === taxonomyId);
-  }, [taxonomyId]);
+    return query.data?.items.find((taxonomy) => taxonomy._id === taxonomyId);
+  }, [query.data?.items, taxonomyId]);
 }

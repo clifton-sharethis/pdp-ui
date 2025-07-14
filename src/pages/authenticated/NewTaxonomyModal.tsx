@@ -1,10 +1,12 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import FieldLabel from "@/components/FieldLabel";
 import { Input } from "@/components/Input";
 import Modal, { ModalProps } from "@/components/Modal";
 import Button from "@/components/ui/ShadcnButton";
+import { API } from "@/lib/services/api";
 
 const emptyTaxonomyDetails = {
   name: "",
@@ -17,6 +19,7 @@ interface TaxonomyForm {
 const NewTaxonomyModal: React.FC<ModalProps> = ({ ...props }) => {
   const [form, setForm] = useState<TaxonomyForm>(emptyTaxonomyDetails);
   const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleOnclose = () => {
     const { onOpenChange } = props;
@@ -35,13 +38,13 @@ const NewTaxonomyModal: React.FC<ModalProps> = ({ ...props }) => {
     setIsLoading(true);
 
     try {
-      // Simulate API call delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const newTaxonomy = await API.createTaxonomy({ name: form.name });
 
       toast.success("Taxonomy created successfully");
       setForm(emptyTaxonomyDetails);
       const { onOpenChange } = props;
       onOpenChange?.(false);
+      navigate(`/taxonomy-management/${newTaxonomy._id}`);
     } catch {
       toast.error("Failed to create taxonomy");
     } finally {

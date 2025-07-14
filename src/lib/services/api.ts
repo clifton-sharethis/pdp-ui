@@ -25,6 +25,7 @@ import { PredictorAttribute } from "@/models/PredictorAttribute";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
+import { Taxonomy } from "@/models/Taxonomy";
 import { User } from "@/models/User";
 
 import deleteUndefinedProps from "../deleteUndefinedProps";
@@ -792,5 +793,14 @@ export const API = {
         method: "GET",
       }
     );
+  },
+
+  async createTaxonomy({ name }: { name: string }) {
+    return request<Taxonomy>(`${baseUrl}/taxonomies`, {
+      method: "POST",
+      body: {
+        name,
+      },
+    });
   },
 };

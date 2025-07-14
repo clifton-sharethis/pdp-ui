@@ -1,6 +1,5 @@
 import dayjs from "dayjs";
-import { Search, User } from "lucide-react";
-import prettyBytes from "pretty-bytes";
+import { Search, FolderTree } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -29,30 +28,32 @@ const columns: Column<Taxonomy>[] = [
     cellClassName: "w-full",
   },
   {
-    key: "estimatedSize",
-    label: "Estimated Size",
-    sortable: true,
-    format: (value: unknown) => {
-      const size = value as number;
-      return prettyBytes(size);
-    },
-  },
-  {
-    key: "created_by.email",
-    label: "Created By",
-    sortable: true,
-    render: (_, email: unknown) => {
+    key: "nodes",
+    label: "Nodes",
+    sortable: false,
+    render: (_, nodes: unknown) => {
+      const nodeCount = Object.keys(nodes as Record<string, unknown>).length;
       return (
         <div className="flex flex-row items-center gap-2">
-          <User size={16} />
-          <div>{`${email}`}</div>
+          <FolderTree size={16} />
+          <div>{nodeCount}</div>
         </div>
       );
     },
   },
   {
+    label: "Created At",
+    key: "createdAt",
+    headClassName: "whitespace-nowrap w-[150px]",
+    cellClassName: "w-[150px]",
+    sortable: true,
+    format: (value) => {
+      return dayjs(`${value}`).format("YYYY-MM-DD");
+    },
+  },
+  {
     label: "Updated At",
-    key: "updated_at",
+    key: "updatedAt",
     headClassName: "whitespace-nowrap w-[150px]",
     cellClassName: "w-[150px]",
     sortable: true,

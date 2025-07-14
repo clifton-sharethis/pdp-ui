@@ -1,7 +1,5 @@
-import dayjs from "dayjs";
-import { User } from "lucide-react";
-import prettyBytes from "pretty-bytes";
-import { useState } from "react";
+import { Folder, MessageCircle, Search } from "lucide-react";
+import { useState, useMemo } from "react";
 import { useParams } from "react-router";
 
 import SimplePagination from "@/components/SimplePagination";
@@ -10,12 +8,10 @@ import SimpleTable, {
   type SortBy,
 } from "@/components/SimpleTable";
 import Button from "@/components/ui/ShadcnButton";
+import useInMemoryCrudQuery from "@/hooks/useInMemoryCrudQuery";
 import { ROLE_ADMIN } from "@/models/Organization";
-import { TaxonomyDefinition } from "@/models/Taxonomy";
-import {
-  useTaxonomyDefinitionsQuery,
-  useTaxonomyById,
-} from "@/queries/taxonomy";
+import { TaxonomyNode } from "@/models/Taxonomy";
+import { useTaxonomyById } from "@/queries/taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
 import NewTaxonomyAudienceModal from "./NewTaxonomyAudienceModal";
@@ -23,7 +19,7 @@ import TaxonomyLayout from "./TaxonomyLayout";
 
 export const ROWS_PER_PAGE = 10;
 
-const columns: Column<TaxonomyDefinition>[] = [
+const columns: Column<TaxonomyNode>[] = [
   {
     key: "name",
     label: "Name",
@@ -32,35 +28,36 @@ const columns: Column<TaxonomyDefinition>[] = [
     cellClassName: "w-full",
   },
   {
-    key: "estimatedSize",
-    label: "Estimated Size",
+    key: "type",
+    label: "Type",
     sortable: true,
-    format: (value: unknown) => {
-      const size = value as number;
-      return prettyBytes(size);
-    },
-  },
-  {
-    key: "created_by.email",
-    label: "Created By",
-    sortable: true,
-    render: (_, email: unknown) => {
+    render: (_, __, row: TaxonomyNode) => {
       return (
         <div className="flex flex-row items-center gap-2">
-          <User size={16} />
-          <div>{`${email}`}</div>
+          {row.type === "folder" ? (
+            <Folder size={16} />
+          ) : (
+            <MessageCircle size={16} />
+          )}
+          <div className="capitalize">{row.type}</div>
         </div>
       );
     },
   },
   {
-    label: "Updated At",
-    key: "updated_at",
-    headClassName: "whitespace-nowrap w-[150px]",
-    cellClassName: "w-[150px]",
+    key: "parentId",
+    label: "Parent ID",
     sortable: true,
-    format: (value) => {
-      return dayjs(`${value}`).format("YYYY-MM-DD");
+    render: (_, __, row: TaxonomyNode) => {
+      return row.parentId === 0 ? "Root" : row.parentId.toString();
+    },
+  },
+  {
+    key: "conversationId",
+    label: "Conversation ID",
+    sortable: false,
+    render: (_, __, row: TaxonomyNode) => {
+      return row.conversationId || "-";
     },
   },
 ];
@@ -70,21 +67,36 @@ export function TaxonomyDetailPage() {
   const taxonomy = useTaxonomyById(id!);
   const [isNewAudienceModalOpen, setIsNewAudienceModalOpen] = useState(false);
 
+  const { currentOrganization } = useUserStore();
+
+  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
+
+  const nodesArray = useMemo(() => {
+    if (!taxonomy?.nodes) return [];
+    return Object.values(taxonomy.nodes);
+  }, [taxonomy?.nodes]);
+
   const {
-    query: definitionsQuery,
+    query: nodesQuery,
     sortBy,
     setSortBy,
     page,
     setPage,
-  } = useTaxonomyDefinitionsQuery(id!);
+  } = useInMemoryCrudQuery<TaxonomyNode>(
+    nodesArray,
+    {
+      sortBy: { key: "name", direction: "asc" },
+      page: 1,
+    },
+    {
+      queryKey: ["taxonomy-nodes", id],
+    }
+  );
 
-  const { currentOrganization } = useUserStore();
+  const totalPages = nodesQuery.data?.numPages || 1;
 
-  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
-  const totalPages = definitionsQuery.data?.numPages || 1;
-
-  function handleSortByChange(sortBy: SortBy) {
-    setSortBy(sortBy);
+  function handleSortByChange(newSortBy: SortBy) {
+    setSortBy(newSortBy);
   }
 
   function handlePageChange(page: number) {
@@ -108,8 +120,8 @@ export function TaxonomyDetailPage() {
           <div className="flex flex-row items-center justify-between gap-4 w-full">
             <h2 className="text-h5">&gt; {taxonomy.name}</h2>
             {isAdmin && (
-              <Button 
-                variant="default" 
+              <Button
+                variant="default"
                 onClick={() => setIsNewAudienceModalOpen(true)}
               >
                 Create Audience
@@ -117,32 +129,47 @@ export function TaxonomyDetailPage() {
             )}
           </div>
         }
-      footer={
-        totalPages > 1 && (
-          <SimplePagination
-            totalPages={totalPages}
-            currentPage={page}
-            onPageChange={handlePageChange}
-          />
-        )
-      }
-    >
-      <SimpleTable<TaxonomyDefinition>
-        headerClassName="sticky top-[54px] z-10"
-        loading={definitionsQuery.isLoading}
-        loadingSkeletonCount={ROWS_PER_PAGE}
-        error={
-          definitionsQuery.isError
-            ? "An error occurred while fetching taxonomy definitions"
-            : undefined
+        footer={
+          totalPages > 1 && (
+            <SimplePagination
+              totalPages={totalPages}
+              currentPage={page}
+              onPageChange={handlePageChange}
+            />
+          )
         }
-        data={definitionsQuery.data?.items}
-        sortedBy={sortBy}
-        columns={columns}
-        onSortedByChange={handleSortByChange}
-      />
+      >
+        {nodesQuery.data?.items?.length ? (
+          <SimpleTable<TaxonomyNode>
+            headerClassName="sticky top-[54px] z-10"
+            loading={nodesQuery.isLoading}
+            loadingSkeletonCount={ROWS_PER_PAGE}
+            error={
+              nodesQuery.isError
+                ? "An error occurred while fetching taxonomy nodes"
+                : undefined
+            }
+            data={nodesQuery.data?.items}
+            sortedBy={sortBy}
+            columns={columns}
+            onSortedByChange={handleSortByChange}
+          />
+        ) : (
+          <div className="w-full h-full flex flex-col gap-2 items-center justify-center">
+            <div className="border-2 border-royal-100 border-dashed rounded-full p-2 text-royal-50">
+              <div className="border-2 border-royal-100 border-double rounded-full p-6 bg-neutral-600">
+                <Search size={32} />
+              </div>
+            </div>
+            <h3 className="text-h3">No Nodes Yet</h3>
+            <p className="text-p">
+              This taxonomy doesn't have any nodes yet. Add some folders or
+              conversations to get started.
+            </p>
+          </div>
+        )}
       </TaxonomyLayout>
-      
+
       <NewTaxonomyAudienceModal
         open={isNewAudienceModalOpen}
         onOpenChange={setIsNewAudienceModalOpen}
