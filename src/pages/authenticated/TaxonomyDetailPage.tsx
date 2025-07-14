@@ -8,7 +8,6 @@ import SimpleTable, {
   type SortBy,
 } from "@/components/SimpleTable";
 import Button from "@/components/ui/ShadcnButton";
-import useInMemoryCrudQuery from "@/hooks/useInMemoryCrudQuery";
 import { ROLE_ADMIN } from "@/models/Organization";
 import { TaxonomyNode } from "@/models/Taxonomy";
 import { useTaxonomyById } from "@/queries/taxonomy";
@@ -19,48 +18,101 @@ import TaxonomyLayout from "./TaxonomyLayout";
 
 export const ROWS_PER_PAGE = 10;
 
-const columns: Column<TaxonomyNode>[] = [
-  {
-    key: "name",
-    label: "Name",
-    sortable: true,
-    headClassName: "w-full",
-    cellClassName: "w-full",
-  },
-  {
-    key: "type",
-    label: "Type",
-    sortable: true,
-    render: (_, __, row: TaxonomyNode) => {
-      return (
-        <div className="flex flex-row items-center gap-2">
-          {row.type === "folder" ? (
-            <Folder size={16} />
-          ) : (
-            <MessageCircle size={16} />
-          )}
-          <div className="capitalize">{row.type}</div>
-        </div>
-      );
+function buildHierarchyPath(
+  node: TaxonomyNode,
+  allNodes: Record<string, TaxonomyNode>
+): string {
+  const path: string[] = [];
+  let currentNode = node;
+
+  while (currentNode) {
+    path.unshift(currentNode.name);
+
+    if (currentNode.parentId === 0) {
+      break;
+    }
+
+    const parentNode = Object.values(allNodes).find(
+      (n) => n.id === currentNode.parentId
+    );
+    if (!parentNode) {
+      break;
+    }
+    currentNode = parentNode;
+  }
+
+  return path.join(" > ");
+}
+
+function sortNodesHierarchically(nodes: TaxonomyNode[]): TaxonomyNode[] {
+  const nodeMap = new Map<number, TaxonomyNode>();
+  const children = new Map<number, TaxonomyNode[]>();
+
+  nodes.forEach((node) => {
+    nodeMap.set(node.id, node);
+    if (!children.has(node.parentId)) {
+      children.set(node.parentId, []);
+    }
+    children.get(node.parentId)!.push(node);
+  });
+
+  children.forEach((childArray) => {
+    childArray.sort((a, b) => a.name.localeCompare(b.name));
+  });
+
+  function buildHierarchy(parentId: number): TaxonomyNode[] {
+    const result: TaxonomyNode[] = [];
+    const childNodes = children.get(parentId) || [];
+
+    childNodes.forEach((child) => {
+      result.push(child);
+      result.push(...buildHierarchy(child.id));
+    });
+
+    return result;
+  }
+
+  return buildHierarchy(0);
+}
+
+function createColumns(
+  allNodes: Record<string, TaxonomyNode>
+): Column<TaxonomyNode>[] {
+  return [
+    {
+      key: "name",
+      label: "Name",
+      sortable: false,
+      headClassName: "w-full",
+      cellClassName: "w-full",
+      render: (_, __, row: TaxonomyNode) => {
+        const hierarchyPath = buildHierarchyPath(row, allNodes);
+        return (
+          <div className="flex flex-row items-center gap-2">
+            {row.type === "folder" ? (
+              <Folder size={16} />
+            ) : (
+              <MessageCircle size={16} />
+            )}
+            <div>{hierarchyPath}</div>
+          </div>
+        );
+      },
     },
-  },
-  {
-    key: "parentId",
-    label: "Parent ID",
-    sortable: true,
-    render: (_, __, row: TaxonomyNode) => {
-      return row.parentId === 0 ? "Root" : row.parentId.toString();
+    {
+      key: "type",
+      label: "Type",
+      sortable: true,
+      render: (_, __, row: TaxonomyNode) => {
+        return (
+          <div className="flex flex-row items-center gap-2">
+            <div className="capitalize">{row.type}</div>
+          </div>
+        );
+      },
     },
-  },
-  {
-    key: "conversationId",
-    label: "Conversation ID",
-    sortable: false,
-    render: (_, __, row: TaxonomyNode) => {
-      return row.conversationId || "-";
-    },
-  },
-];
+  ];
+}
 
 export function TaxonomyDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -71,29 +123,54 @@ export function TaxonomyDetailPage() {
 
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
-  const nodesArray = useMemo(() => {
+  const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState<SortBy>({
+    key: "name",
+    direction: "asc",
+  });
+
+  const sortedNodes = useMemo(() => {
     if (!taxonomy?.nodes) return [];
-    return Object.values(taxonomy.nodes);
+    const nodes = Object.values(taxonomy.nodes);
+
+    let sortedNodes = sortNodesHierarchically(nodes);
+    if (sortBy.key === "type") {
+      const folders = sortedNodes.filter((node) => node.type === "folder");
+      const conversations = sortedNodes.filter(
+        (node) => node.type === "conversation"
+      );
+
+      if (sortBy.direction === "asc") {
+        sortedNodes = [...conversations, ...folders];
+      } else {
+        sortedNodes = [...folders, ...conversations];
+      }
+    }
+
+    return sortedNodes;
+  }, [taxonomy?.nodes, sortBy]);
+
+  const columns = useMemo(() => {
+    return createColumns(taxonomy?.nodes || {});
   }, [taxonomy?.nodes]);
 
-  const {
-    query: nodesQuery,
-    sortBy,
-    setSortBy,
-    page,
-    setPage,
-  } = useInMemoryCrudQuery<TaxonomyNode>(
-    nodesArray,
-    {
-      sortBy: { key: "name", direction: "asc" },
-      page: 1,
-    },
-    {
-      queryKey: ["taxonomy-nodes", id],
-    }
-  );
+  const paginatedNodes = useMemo(() => {
+    const startIndex = (page - 1) * ROWS_PER_PAGE;
+    const endIndex = startIndex + ROWS_PER_PAGE;
+    return sortedNodes.slice(startIndex, endIndex);
+  }, [sortedNodes, page]);
 
-  const totalPages = nodesQuery.data?.numPages || 1;
+  const totalPages = Math.ceil(sortedNodes.length / ROWS_PER_PAGE);
+
+  const nodesQuery = {
+    data: {
+      items: paginatedNodes,
+      count: sortedNodes.length,
+      numPages: totalPages,
+    },
+    isLoading: false,
+    isError: false,
+  };
 
   function handleSortByChange(newSortBy: SortBy) {
     setSortBy(newSortBy);
