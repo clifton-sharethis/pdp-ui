@@ -99,18 +99,6 @@ function createColumns(
         );
       },
     },
-    {
-      key: "type",
-      label: "Type",
-      sortable: true,
-      render: (_, __, row: TaxonomyNode) => {
-        return (
-          <div className="flex flex-row items-center gap-2">
-            <div className="capitalize">{row.type}</div>
-          </div>
-        );
-      },
-    },
   ];
 }
 
@@ -132,23 +120,8 @@ export function TaxonomyDetailPage() {
   const sortedNodes = useMemo(() => {
     if (!taxonomy?.nodes) return [];
     const nodes = Object.values(taxonomy.nodes);
-
-    let sortedNodes = sortNodesHierarchically(nodes);
-    if (sortBy.key === "type") {
-      const folders = sortedNodes.filter((node) => node.type === "folder");
-      const conversations = sortedNodes.filter(
-        (node) => node.type === "conversation"
-      );
-
-      if (sortBy.direction === "asc") {
-        sortedNodes = [...conversations, ...folders];
-      } else {
-        sortedNodes = [...folders, ...conversations];
-      }
-    }
-
-    return sortedNodes;
-  }, [taxonomy?.nodes, sortBy]);
+    return sortNodesHierarchically(nodes);
+  }, [taxonomy?.nodes]);
 
   const columns = useMemo(() => {
     return createColumns(taxonomy?.nodes || {});
