@@ -1,6 +1,8 @@
-import { Folder, MessageCircle, Search } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Folder, MessageCircle, FolderTree, FolderPlus, Trash } from "lucide-react";
 import { useState, useMemo } from "react";
 import { useParams } from "react-router";
+import { toast } from "sonner";
 
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
@@ -8,72 +10,22 @@ import SimpleTable, {
   type SortBy,
 } from "@/components/SimpleTable";
 import Button from "@/components/ui/ShadcnButton";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import { API } from "@/lib/services/api";
+import {
+  buildHierarchyPath,
+  sortNodesHierarchically,
+} from "@/lib/taxonomyUtils";
 import { ROLE_ADMIN } from "@/models/Organization";
 import { TaxonomyNode } from "@/models/Taxonomy";
 import { useTaxonomyById } from "@/queries/taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
 import NewTaxonomyAudienceModal from "./NewTaxonomyAudienceModal";
+import NewTaxonomyFolderModal from "./NewTaxonomyFolderModal";
 import TaxonomyLayout from "./TaxonomyLayout";
 
 export const ROWS_PER_PAGE = 10;
-
-function buildHierarchyPath(
-  node: TaxonomyNode,
-  allNodes: Record<string, TaxonomyNode>
-): string {
-  const path: string[] = [];
-  let currentNode = node;
-
-  while (currentNode) {
-    path.unshift(currentNode.name);
-
-    if (currentNode.parentId === 0) {
-      break;
-    }
-
-    const parentNode = Object.values(allNodes).find(
-      (n) => n.id === currentNode.parentId
-    );
-    if (!parentNode) {
-      break;
-    }
-    currentNode = parentNode;
-  }
-
-  return path.join(" > ");
-}
-
-function sortNodesHierarchically(nodes: TaxonomyNode[]): TaxonomyNode[] {
-  const nodeMap = new Map<number, TaxonomyNode>();
-  const children = new Map<number, TaxonomyNode[]>();
-
-  nodes.forEach((node) => {
-    nodeMap.set(node.id, node);
-    if (!children.has(node.parentId)) {
-      children.set(node.parentId, []);
-    }
-    children.get(node.parentId)!.push(node);
-  });
-
-  children.forEach((childArray) => {
-    childArray.sort((a, b) => a.name.localeCompare(b.name));
-  });
-
-  function buildHierarchy(parentId: number): TaxonomyNode[] {
-    const result: TaxonomyNode[] = [];
-    const childNodes = children.get(parentId) || [];
-
-    childNodes.forEach((child) => {
-      result.push(child);
-      result.push(...buildHierarchy(child.id));
-    });
-
-    return result;
-  }
-
-  return buildHierarchy(0);
-}
 
 function createColumns(
   allNodes: Record<string, TaxonomyNode>
@@ -106,10 +58,63 @@ export function TaxonomyDetailPage() {
   const { id } = useParams<{ id: string }>();
   const taxonomy = useTaxonomyById(id!);
   const [isNewAudienceModalOpen, setIsNewAudienceModalOpen] = useState(false);
+  const [isNewFolderModalOpen, setIsNewFolderModalOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const confirm = useConfirmDialog();
 
   const { currentOrganization } = useUserStore();
 
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
+
+  const handleFolderCreated = () => {
+    queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+  };
+
+  const handleAudienceCreated = () => {
+    queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+  };
+
+  const nodeActions = isAdmin
+    ? [
+        {
+          id: "delete",
+          icon: <Trash />,
+          tooltip: "Delete Node",
+        },
+      ]
+    : undefined;
+
+  const deleteNodeMutation = useMutation({
+    mutationFn: ({ taxonomyId, nodeId }: { taxonomyId: string; nodeId: number }) => 
+      API.deleteTaxonomyNode(taxonomyId, nodeId),
+    onError: () => {
+      toast.error("Failed to delete node, please try again.");
+    },
+    onSuccess: () => {
+      toast.success("Node deleted successfully");
+      queryClient.invalidateQueries({
+        queryKey: ["taxonomies"],
+      });
+    },
+  });
+
+  const handleNodeActions = async (actionId: string, node: TaxonomyNode) => {
+    if (actionId === "delete") {
+      const nodeTypeText = node.type === "folder" ? "folder" : "audience";
+      confirm({
+        title: `Delete ${nodeTypeText.charAt(0).toUpperCase() + nodeTypeText.slice(1)}`,
+        description: `You are about to delete the ${nodeTypeText} "${node.name}".
+This action is irreversible and will permanently remove this ${nodeTypeText} from the taxonomy.
+Are you sure you want to proceed?`,
+        onConfirm: async () => {
+          await deleteNodeMutation.mutateAsync({
+            taxonomyId: taxonomy!._id,
+            nodeId: node.id,
+          });
+        },
+      });
+    }
+  };
 
   const [page, setPage] = useState(1);
   const [sortBy, setSortBy] = useState<SortBy>({
@@ -170,12 +175,21 @@ export function TaxonomyDetailPage() {
           <div className="flex flex-row items-center justify-between gap-4 w-full">
             <h2 className="text-h5">&gt; {taxonomy.name}</h2>
             {isAdmin && (
-              <Button
-                variant="default"
-                onClick={() => setIsNewAudienceModalOpen(true)}
-              >
-                Create Audience
-              </Button>
+              <div className="flex flex-row items-center gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setIsNewFolderModalOpen(true)}
+                >
+                  <FolderPlus size={16} className="mr-1" />
+                  Create Folder
+                </Button>
+                <Button
+                  variant="default"
+                  onClick={() => setIsNewAudienceModalOpen(true)}
+                >
+                  Create Audience
+                </Button>
+              </div>
             )}
           </div>
         }
@@ -203,12 +217,14 @@ export function TaxonomyDetailPage() {
             sortedBy={sortBy}
             columns={columns}
             onSortedByChange={handleSortByChange}
+            actions={nodeActions}
+            onActionTrigger={handleNodeActions}
           />
         ) : (
           <div className="w-full h-full flex flex-col gap-2 items-center justify-center">
             <div className="border-2 border-royal-100 border-dashed rounded-full p-2 text-royal-50">
               <div className="border-2 border-royal-100 border-double rounded-full p-6 bg-neutral-600">
-                <Search size={32} />
+                <FolderTree size={32} />
               </div>
             </div>
             <h3 className="text-h3">No Nodes Yet</h3>
@@ -224,6 +240,14 @@ export function TaxonomyDetailPage() {
         open={isNewAudienceModalOpen}
         onOpenChange={setIsNewAudienceModalOpen}
         currentTaxonomy={taxonomy}
+        onAudienceCreated={handleAudienceCreated}
+      />
+
+      <NewTaxonomyFolderModal
+        open={isNewFolderModalOpen}
+        onOpenChange={setIsNewFolderModalOpen}
+        currentTaxonomy={taxonomy}
+        onFolderCreated={handleFolderCreated}
       />
     </>
   );

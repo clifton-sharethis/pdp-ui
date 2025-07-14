@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { toast } from "sonner";
 
 import FieldLabel from "@/components/FieldLabel";
@@ -6,28 +6,51 @@ import { Input } from "@/components/Input";
 import Modal, { ModalProps } from "@/components/Modal";
 import Select from "@/components/Select";
 import Button from "@/components/ui/ShadcnButton";
+import { API } from "@/lib/services/api";
+import {
+  buildHierarchyPath,
+  sortNodesHierarchically,
+} from "@/lib/taxonomyUtils";
 import { Taxonomy } from "@/models/Taxonomy";
 
 const emptyAudienceDetails = {
-  taxonomyNode: "",
+  taxonomyNodeId: 0,
   audienceName: "",
 };
 
 interface AudienceForm {
-  taxonomyNode: string;
+  taxonomyNodeId: number;
   audienceName: string;
 }
 
 interface NewTaxonomyAudienceModalProps extends ModalProps {
   currentTaxonomy?: Taxonomy;
+  onAudienceCreated?: () => void;
 }
 
-const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({ 
+const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({
   currentTaxonomy,
-  ...props 
+  onAudienceCreated,
+  ...props
 }) => {
   const [form, setForm] = useState<AudienceForm>(emptyAudienceDetails);
   const [isLoading, setIsLoading] = useState(false);
+
+  const nodeOptions = useMemo(() => {
+    if (!currentTaxonomy?.nodes) return [];
+
+    const nodes = Object.values(currentTaxonomy.nodes);
+    const folderNodes = nodes.filter((node) => node.type === "folder");
+    const sortedNodes = sortNodesHierarchically(folderNodes);
+
+    return [
+      { value: 0, label: "Root" },
+      ...sortedNodes.map((node) => ({
+        value: node.id,
+        label: buildHierarchyPath(node, currentTaxonomy.nodes),
+      })),
+    ];
+  }, [currentTaxonomy?.nodes]);
 
   const handleOnclose = () => {
     const { onOpenChange } = props;
@@ -38,8 +61,11 @@ const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!form.taxonomyNode.trim()) {
-      toast.error("Taxonomy node is required");
+    if (
+      form.taxonomyNodeId === 0 &&
+      Object.keys(currentTaxonomy?.nodes || {}).length > 0
+    ) {
+      toast.error("Please select a taxonomy node");
       return;
     }
 
@@ -48,36 +74,33 @@ const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({
       return;
     }
 
+    if (!currentTaxonomy?._id) {
+      toast.error("No taxonomy selected");
+      return;
+    }
+
     setIsLoading(true);
 
     try {
-      // Simulate API call delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const nodeData = {
+        taxonomyId: currentTaxonomy._id,
+        name: form.audienceName,
+        parentId: form.taxonomyNodeId,
+        type: "conversation" as const,
+      };
+      console.log("Creating taxonomy node with data:", nodeData);
+      await API.createTaxonomyNode(nodeData);
 
       toast.success("Audience created successfully");
       setForm(emptyAudienceDetails);
       const { onOpenChange } = props;
       onOpenChange?.(false);
-
-      // In a real app, this would trigger a query invalidation
-      window.location.reload();
+      onAudienceCreated?.();
     } catch {
       toast.error("Failed to create audience");
     } finally {
       setIsLoading(false);
     }
-  };
-
-  // Get taxonomy nodes for the current taxonomy
-  const taxonomyNodeOptions = currentTaxonomy?.nodes
-    ? Object.values(currentTaxonomy.nodes).map((node) => ({
-        value: node.id.toString(),
-        label: node.name,
-      }))
-    : [];
-
-  const handleTaxonomyNodeChange = (option: { value: string; label: string }) => {
-    setForm({ ...form, taxonomyNode: option.label });
   };
 
   return (
@@ -105,20 +128,19 @@ const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({
 
         <label className="flex flex-col gap-2">
           <FieldLabel
-            label="Taxonomy Node"
-            tooltip="Select the specific node within this taxonomy"
-            required
+            label="Parent Folder"
+            tooltip="Choose where to place this audience in the hierarchy"
           />
           <Select
             className="border border-neutral-300 !rounded-md text-sm"
-            placeholder="Select a taxonomy node..."
-            options={taxonomyNodeOptions}
-            value={
-              form.taxonomyNode
-                ? { label: form.taxonomyNode, value: form.taxonomyNode }
-                : null
+            value={nodeOptions.find(
+              (option) => option.value === form.taxonomyNodeId
+            )}
+            onChange={(option: { value: number; label: string } | null) =>
+              setForm({ ...form, taxonomyNodeId: option?.value || 0 })
             }
-            onChange={handleTaxonomyNodeChange}
+            options={nodeOptions}
+            placeholder="Select parent folder"
           />
         </label>
 
@@ -149,11 +171,7 @@ const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({
           <Button
             type="submit"
             variant="default"
-            disabled={
-              isLoading ||
-              !form.taxonomyNode.trim() ||
-              !form.audienceName.trim()
-            }
+            disabled={isLoading || !form.audienceName.trim()}
             loading={isLoading}
           >
             Create Audience

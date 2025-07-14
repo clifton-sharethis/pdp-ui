@@ -25,7 +25,7 @@ import { PredictorAttribute } from "@/models/PredictorAttribute";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
-import { Taxonomy } from "@/models/Taxonomy";
+import { Taxonomy, TaxonomyNode } from "@/models/Taxonomy";
 import { User } from "@/models/User";
 
 import deleteUndefinedProps from "../deleteUndefinedProps";
@@ -801,6 +801,39 @@ export const API = {
       body: {
         name,
       },
+    });
+  },
+
+  async createTaxonomyNode({
+    taxonomyId,
+    name,
+    parentId = 0,
+    type,
+  }: {
+    taxonomyId: string;
+    name: string;
+    parentId?: number;
+    type: "folder" | "conversation";
+  }) {
+    return request<TaxonomyNode>(`${baseUrl}/taxonomies/${taxonomyId}/node`, {
+      method: "POST",
+      body: {
+        name,
+        parent_id: parentId,
+        type,
+      },
+    });
+  },
+
+  async deleteTaxonomy(taxonomyId: string) {
+    return request<void>(`${baseUrl}/taxonomies/${taxonomyId}`, {
+      method: "DELETE",
+    });
+  },
+
+  async deleteTaxonomyNode(taxonomyId: string, nodeId: number) {
+    return request<void>(`${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}`, {
+      method: "DELETE",
     });
   },
 };

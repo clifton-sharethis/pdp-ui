@@ -1,7 +1,9 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Search, FolderTree, User } from "lucide-react";
+import { Search, FolderTree, User, Trash } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
@@ -9,6 +11,8 @@ import SimpleTable, {
   type SortBy,
 } from "@/components/SimpleTable";
 import Button from "@/components/ui/ShadcnButton";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import { API } from "@/lib/services/api";
 import { ROLE_ADMIN } from "@/models/Organization";
 import { Taxonomy } from "@/models/Taxonomy";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
@@ -31,12 +35,12 @@ const columns: Column<Taxonomy>[] = [
     key: "nodes",
     label: "Nodes",
     sortable: false,
-    format: (value) => Object.keys(value as Record<string, unknown>).length,
-    render: (_, nodeCount: number) => {
+    format: (value) => String(Object.keys(value as Record<string, unknown>).length),
+    render: (_, formatted: string) => {
       return (
         <div className="flex flex-row items-center gap-2">
           <FolderTree size={16} />
-          <div>{nodeCount}</div>
+          <div>{formatted}</div>
         </div>
       );
     },
@@ -85,8 +89,10 @@ export function TaxonomyManagementPage() {
     setPage,
   } = useTaxonomiesQuery();
 
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { currentOrganization } = useUserStore();
+  const confirm = useConfirmDialog();
   const [isNewTaxonomyModalOpen, setIsNewTaxonomyModalOpen] = useState(false);
 
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
@@ -99,6 +105,43 @@ export function TaxonomyManagementPage() {
   function handlePageChange(page: number) {
     setPage(page);
   }
+
+  const taxonomyActions = isAdmin
+    ? [
+        {
+          id: "delete",
+          icon: <Trash />,
+          tooltip: "Delete Taxonomy",
+        },
+      ]
+    : undefined;
+
+  const deleteTaxonomyMutation = useMutation({
+    mutationFn: (taxonomyId: string) => API.deleteTaxonomy(taxonomyId),
+    onError: () => {
+      toast.error("Failed to delete taxonomy, please try again.");
+    },
+    onSuccess: () => {
+      toast.success("Taxonomy deleted successfully");
+      queryClient.invalidateQueries({
+        queryKey: ["taxonomies"],
+      });
+    },
+  });
+
+  const handleTaxonomyActions = async (actionId: string, taxonomy: Taxonomy) => {
+    if (actionId === "delete") {
+      confirm({
+        title: "Delete Taxonomy",
+        description: `You are about to delete the taxonomy "${taxonomy.name}".
+This action is irreversible and will permanently remove the taxonomy and all its nodes from your account.
+Are you sure you want to proceed?`,
+        onConfirm: async () => {
+          await deleteTaxonomyMutation.mutateAsync(taxonomy._id);
+        },
+      });
+    }
+  };
 
   console.log({ items: taxonomiesQuery.data?.items });
 
@@ -142,6 +185,8 @@ export function TaxonomyManagementPage() {
             onRowClick={(row) => {
               navigate(`/taxonomy-management/${row._id}`);
             }}
+            actions={taxonomyActions}
+            onActionTrigger={handleTaxonomyActions}
           />
         ) : (
           <div className="w-full h-full flex flex-col gap-2 items-center justify-center">
