@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { Search, FolderTree } from "lucide-react";
+import { Search, FolderTree, User } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -37,6 +37,19 @@ const columns: Column<Taxonomy>[] = [
         <div className="flex flex-row items-center gap-2">
           <FolderTree size={16} />
           <div>{nodeCount}</div>
+        </div>
+      );
+    },
+  },
+  {
+    key: "createdBy.email",
+    label: "Created By",
+    sortable: true,
+    render: (_, email: unknown) => {
+      return (
+        <div className="flex flex-row items-center gap-2">
+          <User size={16} />
+          <div>{`${email}`}</div>
         </div>
       );
     },
