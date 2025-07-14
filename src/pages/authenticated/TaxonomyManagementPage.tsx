@@ -31,8 +31,8 @@ const columns: Column<Taxonomy>[] = [
     key: "nodes",
     label: "Nodes",
     sortable: false,
-    render: (_, nodes: unknown) => {
-      const nodeCount = Object.keys(nodes as Record<string, unknown>).length;
+    format: (value) => Object.keys(value as Record<string, unknown>).length,
+    render: (_, nodeCount: number) => {
       return (
         <div className="flex flex-row items-center gap-2">
           <FolderTree size={16} />
@@ -86,6 +86,8 @@ export function TaxonomyManagementPage() {
   function handlePageChange(page: number) {
     setPage(page);
   }
+
+  console.log({ items: taxonomiesQuery.data?.items });
 
   return (
     <>
