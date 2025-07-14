@@ -99,7 +99,8 @@ const Sidebar = ({ logoSrc = "" }) => {
     location.pathname.startsWith("/datasets")
       ? "datasets"
       : location.pathname.startsWith("/conversations") ||
-          location.pathname.startsWith("/conversations") ||
+          location.pathname.startsWith("/deliveries") ||
+          location.pathname.startsWith("/taxonomy-management") ||
           location.pathname === "/"
         ? "conversations"
         : null
@@ -352,6 +353,7 @@ const Sidebar = ({ logoSrc = "" }) => {
               )}
               <SidebarGroupItem
                 href="/taxonomy-management"
+                exact={false}
                 onClick={maybeClose}
               >
                 Taxonomy Management
@@ -461,6 +463,7 @@ const SidebarGroupItem = ({
   children,
   className,
   href,
+  exact,
   ...props
 }: SidebarItemProps) => {
   return (
@@ -472,6 +475,7 @@ const SidebarGroupItem = ({
         className
       )}
       href={href}
+      exact={exact}
       {...props}
     >
       {children}
