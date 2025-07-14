@@ -6,16 +6,15 @@ import { Input } from "@/components/Input";
 import Modal, { ModalProps } from "@/components/Modal";
 import Select from "@/components/Select";
 import Button from "@/components/ui/ShadcnButton";
-import { mockTaxonomyDefinitions } from "@/mock-data/taxonomy";
 import { Taxonomy } from "@/models/Taxonomy";
 
 const emptyAudienceDetails = {
-  taxonomyDefinition: "",
+  taxonomyNode: "",
   audienceName: "",
 };
 
 interface AudienceForm {
-  taxonomyDefinition: string;
+  taxonomyNode: string;
   audienceName: string;
 }
 
@@ -39,8 +38,8 @@ const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!form.taxonomyDefinition.trim()) {
-      toast.error("Taxonomy definition is required");
+    if (!form.taxonomyNode.trim()) {
+      toast.error("Taxonomy node is required");
       return;
     }
 
@@ -69,16 +68,16 @@ const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({
     }
   };
 
-  // Get taxonomy definitions for the current taxonomy
-  const taxonomyDefinitionOptions = mockTaxonomyDefinitions
-    .filter((def) => def.taxonomy_id === currentTaxonomy?._id)
-    .map((def) => ({
-      value: def._id,
-      label: def.name,
-    }));
+  // Get taxonomy nodes for the current taxonomy
+  const taxonomyNodeOptions = currentTaxonomy?.nodes
+    ? Object.values(currentTaxonomy.nodes).map((node) => ({
+        value: node.id.toString(),
+        label: node.name,
+      }))
+    : [];
 
-  const handleTaxonomyDefinitionChange = (option: { value: string; label: string }) => {
-    setForm({ ...form, taxonomyDefinition: option.label });
+  const handleTaxonomyNodeChange = (option: { value: string; label: string }) => {
+    setForm({ ...form, taxonomyNode: option.label });
   };
 
   return (
@@ -106,20 +105,20 @@ const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({
 
         <label className="flex flex-col gap-2">
           <FieldLabel
-            label="Taxonomy Definition"
-            tooltip="Select the specific definition within this taxonomy"
+            label="Taxonomy Node"
+            tooltip="Select the specific node within this taxonomy"
             required
           />
           <Select
             className="border border-neutral-300 !rounded-md text-sm"
-            placeholder="Select a taxonomy definition..."
-            options={taxonomyDefinitionOptions}
+            placeholder="Select a taxonomy node..."
+            options={taxonomyNodeOptions}
             value={
-              form.taxonomyDefinition
-                ? { label: form.taxonomyDefinition, value: form.taxonomyDefinition }
+              form.taxonomyNode
+                ? { label: form.taxonomyNode, value: form.taxonomyNode }
                 : null
             }
-            onChange={handleTaxonomyDefinitionChange}
+            onChange={handleTaxonomyNodeChange}
           />
         </label>
 
@@ -152,7 +151,7 @@ const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({
             variant="default"
             disabled={
               isLoading ||
-              !form.taxonomyDefinition.trim() ||
+              !form.taxonomyNode.trim() ||
               !form.audienceName.trim()
             }
             loading={isLoading}
