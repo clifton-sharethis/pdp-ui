@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 
 import AppleLoginButton from "@/components/AppleLoginButton";
-import Button, { getButtonClasses } from "@/components/Button";
 import GoogleLoginButton from "@/components/GoogleLoginButton";
 import { Input } from "@/components/Input";
+import Button from "@/components/ui/ShadcnButton";
 import { getNextAuthStep, useAuth } from "@/contexts/Auth";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -100,7 +100,7 @@ export const Login = () => {
         {error && (
           <p className="text-red-700 text-small text-center">{error}</p>
         )}
-        <Button type="submit" loading={isLoading}>
+        <Button className="font-semibold" type="submit" loading={isLoading}>
           Log In
         </Button>
         <p className="text-small">
@@ -110,27 +110,6 @@ export const Login = () => {
           </Link>
         </p>
       </form>
-      <hr className="my-6 border-royal" />
-      <div className="flex gap-2">
-        <Link
-          to="/request-free-trial"
-          className={getButtonClasses({
-            className:
-              "bg-white border border-royal text-royal w-full flex-1 hover:bg-royal-300",
-          })}
-        >
-          Request Free Trial
-        </Link>
-        <Link
-          to="/request-enterprise"
-          className={getButtonClasses({
-            preset: "yellow",
-            className: "w-full flex-1",
-          })}
-        >
-          Explore Enterprise Plan
-        </Link>
-      </div>
     </div>
   );
 };
