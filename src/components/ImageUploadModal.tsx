@@ -167,7 +167,7 @@ const ImageUploadModal: React.FC<ImageUploadModalProps> = ({
   return (
     <Modal
       className="text-neutral-200"
-      contentClassName="max-w-[500px] md:min-w-[500px]"
+      contentClassName="md:min-w-[500px]"
       title="Upload image"
       onOpenChange={(newOpenValue) => {
         setFile(null);

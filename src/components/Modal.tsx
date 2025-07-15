@@ -5,6 +5,7 @@ import { twMerge } from "tailwind-merge";
 
 import IconButton from "@/components/IconButton";
 import Trigger from "@/components/Trigger";
+import { cn } from "@/lib/utils";
 
 export interface ModalProps {
   className?: string;
@@ -14,6 +15,8 @@ export interface ModalProps {
   trigger?: React.ReactNode;
   title?: string;
   description?: string;
+  titleAppend?: React.ReactNode;
+  footer?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
@@ -36,6 +39,8 @@ const Modal: React.FC<ModalProps> = ({
   trigger,
   title,
   description,
+  titleAppend,
+  footer,
   open: externalOpen,
   wrapperClassName,
   contentClassName,
@@ -62,7 +67,7 @@ const Modal: React.FC<ModalProps> = ({
       <Transition appear show={internalOpen}>
         <Dialog
           open={internalOpen}
-          onClose={() => handleChange(false)}
+          onClose={() => onOpenChange(false)}
           className="fixed inset-0 z-50 overflow-y-auto w-full"
         >
           <div className="flex items-center justify-center min-h-screen w-full">
@@ -78,10 +83,7 @@ const Modal: React.FC<ModalProps> = ({
             </Transition.Child>
 
             <Transition.Child
-              className={twMerge(
-                "w-full max-w-md sm:h-auto h-screen",
-                wrapperClassName
-              )}
+              className="w-screen h-full"
               enter="ease-out duration-300"
               enterFrom="opacity-0 scale-95"
               enterTo="opacity-100 scale-100"
@@ -89,12 +91,18 @@ const Modal: React.FC<ModalProps> = ({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full bg-white rounded-md shadow-lg transform transition-all sm:max-h-[80vh] h-full flex flex-col relative">
+              <Dialog.Panel
+                className={cn(
+                  "w-full max-w-4xl h-screen sm:h-auto bg-white rounded-md shadow-lg transform transition-all sm:mx-auto sm:my-32 sm:max-h-[calc(100vh-16rem)] flex flex-col relative",
+                  wrapperClassName
+                )}
+              >
                 {(title || description) && (
                   <div className="p-4 border-b space-y-2">
                     {title && (
-                      <Dialog.Title className="text-lg font-semibold">
+                      <Dialog.Title className="text-lg font-semibold flex flex-row items-center">
                         {title}
+                        {titleAppend}
                       </Dialog.Title>
                     )}
                     {description && (
@@ -102,11 +110,11 @@ const Modal: React.FC<ModalProps> = ({
                         {description}
                       </Dialog.Description>
                     )}
+                    <IconButton className="absolute top-2 right-3">
+                      <X size={20} onClick={() => onOpenChange(false)} />
+                    </IconButton>
                   </div>
                 )}
-                <IconButton className="absolute top-4 right-4">
-                  <X size={20} onClick={() => handleChange(false)} />
-                </IconButton>
 
                 <Dialog.Panel
                   className={twMerge(
@@ -116,6 +124,12 @@ const Modal: React.FC<ModalProps> = ({
                 >
                   {children}
                 </Dialog.Panel>
+
+                {footer && (
+                  <div className="p-4 border-t bg-gray-50 flex justify-end gap-2">
+                    {footer}
+                  </div>
+                )}
               </Dialog.Panel>
             </Transition.Child>
           </div>

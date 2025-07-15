@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Filter, ListFilterPlus } from "lucide-react";
 import React from "react";
 
-import EditorCard, { EditorCardProps } from "@/components/EditorCard";
+import Card, { CardProps } from "@/components/Card";
 import FiltersEditorPopover from "@/components/FiltersEditorPopover";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
@@ -10,12 +10,6 @@ import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 import filtersFeatureFlagMap from "@/lib/services/filters-feature-flag-map";
 import { countryIsoA2ToName } from "@/lib/valueFormatters";
-
-interface FilterEditorCardProps
-  extends Omit<EditorCardProps, "actions" | "children" | "label"> {
-  value?: Record<string, string[]>;
-  onChange?: (newValue?: Record<string, string[]>) => void;
-}
 
 const filterLabels = {
   ages: "Age",
@@ -33,6 +27,11 @@ const filterLabels = {
 };
 type FilterLabelKey = keyof typeof filterLabels;
 
+interface FilterCardProps extends Omit<CardProps, "children" | "label"> {
+  value?: Record<string, string[]>;
+  onChange?: (newValue?: Record<string, string[]>) => void;
+}
+
 /**
  * A component for editing and managing filters displayed in a card.
  *
@@ -44,7 +43,7 @@ type FilterLabelKey = keyof typeof filterLabels;
  *
  * @returns {React.ReactElement}
  */
-const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
+const FilterCard: React.FC<FilterCardProps> = ({
   value,
   onChange,
   ...editorCardProps
@@ -105,7 +104,7 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
   if (!audienceFiltersSchema) return null;
 
   return (
-    <EditorCard
+    <Card
       {...editorCardProps}
       label="Filters"
       icon={<Filter size={16} />}
@@ -156,8 +155,8 @@ const FilterEditorCard: React.FC<FilterEditorCardProps> = ({
       ) : (
         <p className="text-sm text-gray-500">No Filters</p>
       )}
-    </EditorCard>
+    </Card>
   );
 };
 
-export default FilterEditorCard;
+export default FilterCard;
