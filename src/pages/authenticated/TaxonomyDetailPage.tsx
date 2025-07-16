@@ -1,5 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Folder, MessageCircle, FolderTree, FolderPlus, Trash } from "lucide-react";
+import {
+  Folder,
+  MessageCircle,
+  FolderTree,
+  FolderPlus,
+  Trash,
+  AlertCircle,
+} from "lucide-react";
 import { useState, useMemo } from "react";
 import { useParams } from "react-router";
 import { toast } from "sonner";
@@ -9,16 +16,17 @@ import SimpleTable, {
   type Column,
   type SortBy,
 } from "@/components/SimpleTable";
+import { StatusMessage } from "@/components/StatusMessage";
 import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import useCrudQuery from "@/hooks/useCrudQuery";
 import { API } from "@/lib/services/api";
 import {
   buildHierarchyPath,
   sortNodesHierarchically,
 } from "@/lib/taxonomyUtils";
 import { ROLE_ADMIN } from "@/models/Organization";
-import { TaxonomyNode } from "@/models/Taxonomy";
-import { useTaxonomyById } from "@/queries/taxonomy";
+import { TaxonomyNode, Taxonomy } from "@/models/Taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
 import NewTaxonomyAudienceModal from "./NewTaxonomyAudienceModal";
@@ -27,10 +35,36 @@ import TaxonomyLayout from "./TaxonomyLayout";
 
 export const ROWS_PER_PAGE = 10;
 
-function createColumns(
-  allNodes: Record<string, TaxonomyNode>
-): Column<TaxonomyNode>[] {
-  return [
+export function TaxonomyDetailPage() {
+  const queryClient = useQueryClient();
+  const confirm = useConfirmDialog();
+
+  const { id } = useParams<{ id: string }>();
+
+  const [isNewAudienceModalOpen, setIsNewAudienceModalOpen] = useState(false);
+  const [isNewFolderModalOpen, setIsNewFolderModalOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState<SortBy>({
+    key: "name",
+    direction: "asc",
+  });
+
+  const { currentOrganization } = useUserStore();
+
+  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
+
+  const taxonomyQuery = useCrudQuery<Taxonomy>("taxonomies");
+  const taxonomy = useMemo(() => {
+    return taxonomyQuery.query.data?.items.find((t) => t._id === id);
+  }, [taxonomyQuery.query.data?.items, id]);
+
+  const sortedNodes = useMemo(() => {
+    if (!taxonomy?.nodes) return [];
+    const nodes = Object.values(taxonomy.nodes);
+    return sortNodesHierarchically(nodes);
+  }, [taxonomy?.nodes]);
+
+  const columns: Column<TaxonomyNode>[] = [
     {
       key: "name",
       label: "Name",
@@ -38,7 +72,7 @@ function createColumns(
       headClassName: "w-full",
       cellClassName: "w-full",
       render: (_, __, row: TaxonomyNode) => {
-        const hierarchyPath = buildHierarchyPath(row, allNodes);
+        const hierarchyPath = buildHierarchyPath(row, taxonomy?.nodes || {});
         return (
           <div className="flex flex-row items-center gap-2">
             {row.type === "folder" ? (
@@ -52,19 +86,54 @@ function createColumns(
       },
     },
   ];
-}
 
-export function TaxonomyDetailPage() {
-  const { id } = useParams<{ id: string }>();
-  const taxonomy = useTaxonomyById(id!);
-  const [isNewAudienceModalOpen, setIsNewAudienceModalOpen] = useState(false);
-  const [isNewFolderModalOpen, setIsNewFolderModalOpen] = useState(false);
-  const queryClient = useQueryClient();
-  const confirm = useConfirmDialog();
+  const paginatedNodes = useMemo(() => {
+    const startIndex = (page - 1) * ROWS_PER_PAGE;
+    const endIndex = startIndex + ROWS_PER_PAGE;
+    return sortedNodes.slice(startIndex, endIndex);
+  }, [sortedNodes, page]);
 
-  const { currentOrganization } = useUserStore();
+  const totalPages = Math.ceil(sortedNodes.length / ROWS_PER_PAGE);
 
-  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
+  const deleteNodeMutation = useMutation({
+    mutationFn: ({
+      taxonomyId,
+      nodeId,
+    }: {
+      taxonomyId: string;
+      nodeId: number;
+    }) => API.deleteTaxonomyNode(taxonomyId, nodeId),
+    onError: (
+      error: { response: { data: { message: string } } } | { message: string }
+    ) => {
+      const errorMessage =
+        "response" in error
+          ? error.response.data.message
+          : "message" in error
+            ? error.message
+            : "An unexpected error occurred";
+      toast.error(`Failed to delete node: ${errorMessage}`);
+    },
+    onSuccess: () => {
+      toast.success("Node deleted successfully");
+      queryClient.invalidateQueries({
+        queryKey: ["taxonomies"],
+      });
+    },
+  });
+
+  if (!id) {
+    return (
+      <TaxonomyLayout>
+        <StatusMessage
+          variant="error"
+          icon={AlertCircle}
+          title="Invalid Taxonomy ID"
+          description="The taxonomy ID is missing or invalid."
+        />
+      </TaxonomyLayout>
+    );
+  }
 
   const handleFolderCreated = () => {
     queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
@@ -84,20 +153,6 @@ export function TaxonomyDetailPage() {
       ]
     : undefined;
 
-  const deleteNodeMutation = useMutation({
-    mutationFn: ({ taxonomyId, nodeId }: { taxonomyId: string; nodeId: number }) => 
-      API.deleteTaxonomyNode(taxonomyId, nodeId),
-    onError: () => {
-      toast.error("Failed to delete node, please try again.");
-    },
-    onSuccess: () => {
-      toast.success("Node deleted successfully");
-      queryClient.invalidateQueries({
-        queryKey: ["taxonomies"],
-      });
-    },
-  });
-
   const handleNodeActions = async (actionId: string, node: TaxonomyNode) => {
     if (actionId === "delete") {
       const nodeTypeText = node.type === "folder" ? "folder" : "audience";
@@ -107,38 +162,18 @@ export function TaxonomyDetailPage() {
 This action is irreversible and will permanently remove this ${nodeTypeText} from the taxonomy.
 Are you sure you want to proceed?`,
         onConfirm: async () => {
-          await deleteNodeMutation.mutateAsync({
-            taxonomyId: taxonomy!._id,
-            nodeId: node.id,
-          });
+          try {
+            await deleteNodeMutation.mutateAsync({
+              taxonomyId: taxonomy!._id,
+              nodeId: node.id,
+            });
+          } catch (error) {
+            console.error("Failed to delete node:", error);
+          }
         },
       });
     }
   };
-
-  const [page, setPage] = useState(1);
-  const [sortBy, setSortBy] = useState<SortBy>({
-    key: "name",
-    direction: "asc",
-  });
-
-  const sortedNodes = useMemo(() => {
-    if (!taxonomy?.nodes) return [];
-    const nodes = Object.values(taxonomy.nodes);
-    return sortNodesHierarchically(nodes);
-  }, [taxonomy?.nodes]);
-
-  const columns = useMemo(() => {
-    return createColumns(taxonomy?.nodes || {});
-  }, [taxonomy?.nodes]);
-
-  const paginatedNodes = useMemo(() => {
-    const startIndex = (page - 1) * ROWS_PER_PAGE;
-    const endIndex = startIndex + ROWS_PER_PAGE;
-    return sortedNodes.slice(startIndex, endIndex);
-  }, [sortedNodes, page]);
-
-  const totalPages = Math.ceil(sortedNodes.length / ROWS_PER_PAGE);
 
   const nodesQuery = {
     data: {
@@ -158,12 +193,31 @@ Are you sure you want to proceed?`,
     setPage(page);
   }
 
+  if (taxonomyQuery.query.isError) {
+    return (
+      <TaxonomyLayout>
+        <StatusMessage
+          variant="error"
+          icon={AlertCircle}
+          title="Error Loading Taxonomy"
+          description={
+            taxonomyQuery.query.error?.message ||
+            "An error occurred while fetching the taxonomy. Please refresh the page or contact support if the issue persists."
+          }
+        />
+      </TaxonomyLayout>
+    );
+  }
+
   if (!taxonomy) {
     return (
       <TaxonomyLayout>
-        <div className="text-center py-8">
-          <p>The requested taxonomy could not be found.</p>
-        </div>
+        <StatusMessage
+          variant="warning"
+          icon={FolderTree}
+          title="Taxonomy Not Found"
+          description="The requested taxonomy could not be found."
+        />
       </TaxonomyLayout>
     );
   }
@@ -221,18 +275,12 @@ Are you sure you want to proceed?`,
             onActionTrigger={handleNodeActions}
           />
         ) : (
-          <div className="w-full h-full flex flex-col gap-2 items-center justify-center">
-            <div className="border-2 border-royal-100 border-dashed rounded-full p-2 text-royal-50">
-              <div className="border-2 border-royal-100 border-double rounded-full p-6 bg-neutral-600">
-                <FolderTree size={32} />
-              </div>
-            </div>
-            <h3 className="text-h3">No Nodes Yet</h3>
-            <p className="text-p">
-              This taxonomy doesn't have any nodes yet. Add some folders or
-              conversations to get started.
-            </p>
-          </div>
+          <StatusMessage
+            variant="info"
+            icon={FolderTree}
+            title="No Nodes Yet"
+            description="This taxonomy doesn't have any nodes yet. Add some folders or conversations to get started."
+          />
         )}
       </TaxonomyLayout>
 

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Search, FolderTree, User, Trash } from "lucide-react";
+import { Search, FolderTree, User, Trash, AlertCircle } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import SimpleTable, {
   type Column,
   type SortBy,
 } from "@/components/SimpleTable";
+import { StatusMessage } from "@/components/StatusMessage";
 import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { API } from "@/lib/services/api";
@@ -98,6 +99,7 @@ export function TaxonomyManagementPage() {
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
   const totalPages = taxonomiesQuery.data?.numPages || 1;
 
+
   function handleSortByChange(sortBy: SortBy) {
     setSortBy(sortBy);
   }
@@ -118,8 +120,9 @@ export function TaxonomyManagementPage() {
 
   const deleteTaxonomyMutation = useMutation({
     mutationFn: (taxonomyId: string) => API.deleteTaxonomy(taxonomyId),
-    onError: () => {
-      toast.error("Failed to delete taxonomy, please try again.");
+    onError: (error: any) => {
+      const errorMessage = error?.response?.data?.message || error?.message || "An unexpected error occurred";
+      toast.error(`Failed to delete taxonomy: ${errorMessage}`);
     },
     onSuccess: () => {
       toast.success("Taxonomy deleted successfully");
@@ -137,7 +140,11 @@ export function TaxonomyManagementPage() {
 This action is irreversible and will permanently remove the taxonomy and all its nodes from your account.
 Are you sure you want to proceed?`,
         onConfirm: async () => {
-          await deleteTaxonomyMutation.mutateAsync(taxonomy._id);
+          try {
+            await deleteTaxonomyMutation.mutateAsync(taxonomy._id);
+          } catch (error) {
+            console.error("Failed to delete taxonomy:", error);
+          }
         },
       });
     }
@@ -168,16 +175,21 @@ Are you sure you want to proceed?`,
           )
         }
       >
-        {taxonomiesQuery.isLoading || taxonomiesQuery.data?.items?.length ? (
+        {taxonomiesQuery.isError ? (
+          <StatusMessage
+            variant="error"
+            icon={AlertCircle}
+            title="Error Loading Taxonomies"
+            description={
+              taxonomiesQuery.error?.message ||
+              "An error occurred while fetching taxonomies. Please refresh the page or contact support if the issue persists."
+            }
+          />
+        ) : taxonomiesQuery.isLoading || taxonomiesQuery.data?.items?.length ? (
           <SimpleTable<Taxonomy>
             headerClassName="sticky top-[54px] z-10"
             loading={taxonomiesQuery.isLoading}
             loadingSkeletonCount={ROWS_PER_PAGE}
-            error={
-              taxonomiesQuery.isError
-                ? "An error occurred while fetching taxonomies"
-                : undefined
-            }
             data={taxonomiesQuery.data?.items}
             sortedBy={sortBy}
             columns={columns}
@@ -189,18 +201,12 @@ Are you sure you want to proceed?`,
             onActionTrigger={handleTaxonomyActions}
           />
         ) : (
-          <div className="w-full h-full flex flex-col gap-2 items-center justify-center">
-            <div className="border-2 border-royal-100 border-dashed rounded-full p-2 text-royal-50">
-              <div className="border-2 border-royal-100 border-double rounded-full p-6 bg-neutral-600">
-                <Search size={32} />
-              </div>
-            </div>
-            <h3 className="text-h3">No Taxonomy Yet</h3>
-            <p className="text-p">
-              There's currently no taxonomy available - Please create a new
-              taxonomy entry to begin
-            </p>
-          </div>
+          <StatusMessage
+            variant="info"
+            icon={Search}
+            title="No Taxonomy Yet"
+            description="There's currently no taxonomy available - Please create a new taxonomy entry to begin"
+          />
         )}
       </TaxonomyLayout>
 
