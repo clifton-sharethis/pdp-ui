@@ -30,7 +30,7 @@ export function AuthPagesLayout() {
 
           <div className="absolute bottom-16 sm:bottom-28 px-[16%] text-3xl md:text-[40px] leading-[1.5] font-semibold text-white">
             <WhiteLogo></WhiteLogo>
-            <p>Harnessing the power of data and AI for unparalleled insights</p>
+            <p>From Onboarding to Activation, Turn your First-Party Data into your Competitive Advantage</p>
           </div>
         </div>
       </div>
