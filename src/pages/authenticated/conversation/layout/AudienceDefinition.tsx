@@ -1,4 +1,4 @@
-import { Database, SlidersHorizontal } from "lucide-react";
+import { Database, Network, SlidersHorizontal } from "lucide-react";
 import { useEffect } from "react";
 
 import AudienceSize from "@/components/AudienceSize";
@@ -6,6 +6,7 @@ import Card from "@/components/Card";
 import FilterCard from "@/components/FilterCard";
 import Select from "@/components/Select";
 import SparklesIcon from "@/components/SparklesIcon";
+import TaxonomyAudienceSelect from "@/components/TaxonomyAudienceSelect";
 import Toggle from "@/components/Toggle";
 import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
@@ -14,6 +15,7 @@ import { Conversation } from "@/models/Conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 
 import SignalsCard from "../../signals/SignalsCard";
+
 interface AudienceDefinitionProps {
   conversation: Conversation;
   onUpdateAudience: () => void;
@@ -115,6 +117,66 @@ const AudienceDefinition = ({
 
       <div className="flex-1 min-h-0">
         <div className="relative space-y-2 -translate-y-24 h-[calc(100%+6rem)] overflow-y-scroll custom-scrollbar px-4 pr-2 pb-4 scrollbar-none sm:custom-scrollbar">
+          <div className="flex flex-row items-center gap-2">
+            <Card
+              className="p-2"
+              contentClassName="px-2 flex flex-row items-center gap-1"
+            >
+              <Database size={24} className="text-royal" />
+              <Select
+                name="dataSource"
+                value={
+                  conversation.dataSource?._id
+                    ? conversation.dataSource
+                    : undefined
+                }
+                onChange={handleEditDataSource}
+                options={orgDataSources}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                getOptionLabel={(data: any) => {
+                  return data.name;
+                }}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                getOptionValue={(data: any) => {
+                  return data._id;
+                }}
+                isSearchable
+              />
+            </Card>
+            <Card
+              className="p-2"
+              contentClassName="px-2 flex flex-row items-center gap-1"
+            >
+              <Network size={24} className="text-royal" />
+              <TaxonomyAudienceSelect />
+            </Card>
+            <Card
+              className="p-2"
+              contentClassName="px-2 flex flex-row items-center gap-1"
+            >
+              <Database size={24} className="text-royal" />
+              <Select
+                name="dataSource"
+                value={
+                  conversation.dataSource?._id
+                    ? conversation.dataSource
+                    : undefined
+                }
+                onChange={handleEditDataSource}
+                options={orgDataSources}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                getOptionLabel={(data: any) => {
+                  return data.name;
+                }}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                getOptionValue={(data: any) => {
+                  return data._id;
+                }}
+                isSearchable
+              />
+            </Card>
+          </div>
+
           <Card contentClassName="flex-row">
             <div className="flex-1">
               <div className="flex items-center gap-2 flex-1 mb-2">
