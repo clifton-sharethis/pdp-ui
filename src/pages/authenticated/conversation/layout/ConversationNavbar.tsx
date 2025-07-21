@@ -9,7 +9,9 @@ import Button, { ButtonPreset } from "@/components/Button";
 import IconButton from "@/components/IconButton";
 import Navbar from "@/components/Navbar";
 import OnClickOutside from "@/components/OnClickOutside";
+import SmartDefinitionToggle from "@/components/SmartDefinitionToggle";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useRecentConversations from "@/hooks/useRecentConversations";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
@@ -18,13 +20,22 @@ import ConversationNameEditor from "./ConversationNameEditor";
 
 interface ConversationNavbarProps {
   conversation: Conversation;
+  onUpdateAudience: () => void;
 }
 
-const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
+const ConversationNavbar = ({
+  conversation,
+  onUpdateAudience,
+}: ConversationNavbarProps) => {
   const navigate = useNavigate();
   const confirm = useConfirmDialog();
   const { data: recentConversations, removeConversation } =
     useRecentConversations();
+
+  const { mutate: updateConversation } = useConversationMutation(
+    conversation?._id,
+    onUpdateAudience
+  );
 
   const { mutateAsync } = useMutation({
     mutationFn: (id: string) => API.removeConversation(id),
@@ -35,6 +46,17 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
   });
 
   const [isActionsOpen, setIsActionsOpen] = useState(false);
+
+  const handleEditAudience = async (
+    key: string,
+    value: string | string[] | boolean
+  ) => {
+    const newConversation = {
+      ...conversation,
+      audience: { ...conversation.audience, [key]: value },
+    };
+    updateConversation(newConversation);
+  };
 
   const handleDelete = async () => {
     confirm({
@@ -130,6 +152,15 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
         </div>
       </div>
       <div className="max-md:hidden flex items-center gap-2 flex-0">
+        <SmartDefinitionToggle
+          checked={conversation.audience.smart_definition !== false}
+          onCheckedChange={() => {
+            handleEditAudience(
+              "smart_definition",
+              conversation.audience.smart_definition === false ? true : false
+            );
+          }}
+        />
         {actionItems.map(
           ({
             dataCy,
