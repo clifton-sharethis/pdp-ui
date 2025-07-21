@@ -1,11 +1,11 @@
 import { Database, Network, SlidersHorizontal } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import AudienceSize from "@/components/AudienceSize";
 import Card from "@/components/Card";
 import FilterCard from "@/components/FilterCard";
 import Select from "@/components/Select";
-import TaxonomyAudienceSelect from "@/components/TaxonomyAudienceSelect";
+import TaxonomyNodeSelector from "@/components/TaxonomyNodeSelector";
 import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
@@ -105,8 +105,8 @@ const AudienceDefinition = ({
           <div className="flex flex-row items-center gap-2">
             {hasDataSources && (
               <Card
-                className="p-2 w-full"
-                contentClassName="px-2 flex flex-row items-center gap-1"
+                className="p-2 flex-1 min-w-0"
+                contentClassName="pl-2 pr-0 flex flex-row items-center gap-1"
               >
                 <Database size={24} className="text-royal" />
                 <Select
@@ -132,11 +132,11 @@ const AudienceDefinition = ({
               </Card>
             )}
             <Card
-              className="p-2 w-full"
-              contentClassName="px-2 flex flex-row items-center gap-1"
+              className="p-4 flex-1 min-w-0"
+              contentClassName="pl-1 pr-0 flex flex-row items-center gap-4"
             >
-              <Network size={24} className="text-royal" />
-              <TaxonomyAudienceSelect />
+              <Network size={20} className="text-royal" />
+              <TaxonomyNodeSelector />
             </Card>
           </div>
 
