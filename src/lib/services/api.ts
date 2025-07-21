@@ -836,4 +836,10 @@ export const API = {
       method: "DELETE",
     });
   },
+
+  async getPublicTaxonomies() {
+    return request<Taxonomy[]>(`${baseUrl}/taxonomies/public`, {
+      method: "GET",
+    });
+  },
 };
