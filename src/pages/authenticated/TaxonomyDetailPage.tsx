@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  Folder,
-  MessageCircle,
   FolderTree,
   FolderPlus,
   Trash,
   AlertCircle,
+  FolderKanban,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { useParams } from "react-router";
@@ -76,9 +76,9 @@ export function TaxonomyDetailPage() {
         return (
           <div className="flex flex-row items-center gap-2">
             {row.type === "folder" ? (
-              <Folder size={16} />
+              <FolderKanban size={16} className="text-neutral-200" />
             ) : (
-              <MessageCircle size={16} />
+              <SlidersHorizontal size={16} className="text-neutral-200" />
             )}
             <div>{hierarchyPath}</div>
           </div>

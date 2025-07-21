@@ -1,6 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Search, FolderTree, User, Trash, AlertCircle } from "lucide-react";
+import {
+  Search,
+  FolderTree,
+  User,
+  Trash,
+  AlertCircle,
+  Network,
+} from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -31,12 +38,21 @@ const columns: Column<Taxonomy>[] = [
     sortable: true,
     headClassName: "w-full",
     cellClassName: "w-full",
+    render: (_, formatted: string) => {
+      return (
+        <div className="flex flex-row items-center gap-2">
+          <Network size={16} className="text-neutral-200" />
+          <div>{formatted}</div>
+        </div>
+      );
+    },
   },
   {
     key: "nodes",
     label: "Nodes",
     sortable: false,
-    format: (value) => String(Object.keys(value as Record<string, unknown>).length),
+    format: (value) =>
+      String(Object.keys(value as Record<string, unknown>).length),
     render: (_, formatted: string) => {
       return (
         <div className="flex flex-row items-center gap-2">
@@ -99,7 +115,6 @@ export function TaxonomyManagementPage() {
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
   const totalPages = taxonomiesQuery.data?.numPages || 1;
 
-
   function handleSortByChange(sortBy: SortBy) {
     setSortBy(sortBy);
   }
@@ -121,7 +136,10 @@ export function TaxonomyManagementPage() {
   const deleteTaxonomyMutation = useMutation({
     mutationFn: (taxonomyId: string) => API.deleteTaxonomy(taxonomyId),
     onError: (error: any) => {
-      const errorMessage = error?.response?.data?.message || error?.message || "An unexpected error occurred";
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.message ||
+        "An unexpected error occurred";
       toast.error(`Failed to delete taxonomy: ${errorMessage}`);
     },
     onSuccess: () => {
@@ -132,7 +150,10 @@ export function TaxonomyManagementPage() {
     },
   });
 
-  const handleTaxonomyActions = async (actionId: string, taxonomy: Taxonomy) => {
+  const handleTaxonomyActions = async (
+    actionId: string,
+    taxonomy: Taxonomy
+  ) => {
     if (actionId === "delete") {
       confirm({
         title: "Delete Taxonomy",
