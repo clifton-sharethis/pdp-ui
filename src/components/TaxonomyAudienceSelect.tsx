@@ -1,9 +1,6 @@
 import React, { useMemo } from "react";
 
-import {
-  buildHierarchyPath,
-  sortNodesHierarchically,
-} from "@/lib/taxonomyUtils";
+import { buildHierarchyPath } from "@/lib/taxonomyUtils";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
 
 import Select from "./Select";
@@ -16,29 +13,29 @@ const TaxonomyAudienceSelect: React.FC = () => {
     [taxonomiesQuery?.data?.items]
   );
 
-  const folderOptions = useMemo(() => {
+  const leafOptions = useMemo(() => {
     if (!currentTaxonomy?.nodes) return [];
 
     const nodes = Object.values(currentTaxonomy.nodes);
-    const folderNodes = nodes.filter((node) => node.type === "folder");
-    const sortedNodes = sortNodesHierarchically(folderNodes);
 
-    return [
-      { value: 0, label: "Root" },
-      ...sortedNodes.map((node) => ({
-        value: node.id,
-        label: buildHierarchyPath(node, currentTaxonomy.nodes),
-      })),
-    ];
+    const leafNodes = nodes.filter((node) => node.type === "conversation");
+    const leafOptions = leafNodes.map((node) => ({
+      value: node.id,
+      label: buildHierarchyPath(node, currentTaxonomy.nodes),
+    }));
+    leafOptions.sort((a, b) => a.label.localeCompare(b.label));
+
+    return leafOptions;
   }, [currentTaxonomy?.nodes]);
 
   return (
     <Select
-      value={folderOptions.find((option) => option.value === 0)}
+      menu={{ width: "500px" }}
+      value={leafOptions.find((option) => option.value === 0)}
       onChange={(option: { value: number; label: string } | null) =>
         console.log(option)
       }
-      options={folderOptions}
+      options={leafOptions}
       placeholder="Taxonomy..."
       isClearable={false}
     />
