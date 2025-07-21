@@ -88,7 +88,7 @@ const AudienceDefinition = ({
       className="flex flex-col h-full md:border-r border-neutral-400 bg-gray-50"
     >
       <div className="relative top-0 mb-12 bg-neutral-500">
-        <div className="flex justify-between items-center gap-2 w-[calc(100%-2rem)] mx-4 mt-2 md:mt-4 pb-16 bg-neutral-500">
+        <div className="flex justify-between items-center gap-2 w-[calc(100%-2rem)] mx-4 mt-2 md:mt-4 pb-12 bg-neutral-500">
           <h2 className="text-h5 sb flex items-center gap-2">
             <SlidersHorizontal />
             Audience Definition
