@@ -69,8 +69,6 @@ const AudienceDefinition = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation.dataSource, tokenData, hasDataSources]);
 
-  const selectFieldContainerAdjust = "-ml-2 !w-[calc(100%_+_1rem)] -mb-2";
-
   function handleFilterChange(newFilter?: Record<string, string[]>) {
     const newConversation = {
       ...conversation,
