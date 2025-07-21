@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
 
 export interface SelectedTaxonomyNode {
-  taxonomyId: number;
-  nodeId: number;
+  taxonomyId: string | null;
+  nodeId: number | null;
 }
 
 interface TaxonomyNodeSelectorProps
@@ -44,9 +44,7 @@ const TaxonomyNodeSelector: React.FC<TaxonomyNodeSelectorProps> = ({
   const selectedNodeData = useMemo(() => {
     if (!value) return null;
 
-    const taxonomy = taxonomies.find(
-      (t) => parseInt(t._id) === value.taxonomyId
-    );
+    const taxonomy = taxonomies.find((t) => t._id === value.taxonomyId);
     if (!taxonomy) return null;
 
     const node = Object.values(taxonomy.nodes || {}).find(
@@ -116,7 +114,9 @@ const TaxonomyNodeSelector: React.FC<TaxonomyNodeSelectorProps> = ({
                           taxonomy.nodes
                         );
 
-                        const isSelected = pendingSelection?.nodeId === node.id;
+                        const isSelected =
+                          pendingSelection?.nodeId === node.id ||
+                          value?.nodeId === node.id;
 
                         return (
                           <button
@@ -128,11 +128,10 @@ const TaxonomyNodeSelector: React.FC<TaxonomyNodeSelectorProps> = ({
                             )}
                             key={node.id}
                             onClick={() => {
-                              const newValue: SelectedTaxonomyNode = {
-                                taxonomyId: parseInt(taxonomy._id) || 0,
-                                nodeId: node.id,
-                              };
-                              setPendingSelection(newValue);
+                              setPendingSelection({
+                                taxonomyId: taxonomy._id || null,
+                                nodeId: node.id || null,
+                              });
                             }}
                           >
                             <div>{nodePath}</div>
@@ -147,14 +146,12 @@ const TaxonomyNodeSelector: React.FC<TaxonomyNodeSelectorProps> = ({
           },
         };
       });
-  }, [taxonomies, taxonomySearch, nodeSearch, pendingSelection]);
+  }, [taxonomies, taxonomySearch, nodeSearch, pendingSelection, value]);
 
   useEffect(
     function refreshSelectedTaxonomy() {
       if (value) {
-        const taxonomy = taxonomies.find(
-          (t) => parseInt(t._id) === value.taxonomyId
-        );
+        const taxonomy = taxonomies.find((t) => t._id === value.taxonomyId);
         if (taxonomy) {
           setSelectedTaxonomyId(taxonomy._id);
         }
@@ -168,7 +165,7 @@ const TaxonomyNodeSelector: React.FC<TaxonomyNodeSelectorProps> = ({
   const handleClear = (taxonomyId: string) => {
     if (value) {
       const taxonomy = taxonomies.find((t) => t._id === taxonomyId);
-      if (taxonomy && parseInt(taxonomy._id) === value.taxonomyId) {
+      if (taxonomy && taxonomy._id === value.taxonomyId) {
         onChange?.(null);
       }
     }
@@ -196,7 +193,21 @@ const TaxonomyNodeSelector: React.FC<TaxonomyNodeSelectorProps> = ({
       renderAreaClassName="p-0 sm:w-96"
       {...popoverProps}
       open={isOpen}
-      onOpenChange={setIsOpen}
+      onOpenChange={(open) => {
+        setIsOpen(open);
+        if (open) {
+          if (value) {
+            setPendingSelection(value);
+            const taxonomy = taxonomies.find((t) => t._id === value.taxonomyId);
+            if (taxonomy) {
+              setSelectedTaxonomyId(taxonomy._id);
+            }
+          }
+        } else {
+          setPendingSelection(null);
+          setSelectedTaxonomyId(undefined);
+        }
+      }}
       trigger={
         <div className="flex items-center cursor-pointer flex-1 min-w-0 overflow-hidden">
           <span

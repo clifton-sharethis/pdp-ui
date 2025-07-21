@@ -1,11 +1,13 @@
 import { Database, Network, SlidersHorizontal } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import AudienceSize from "@/components/AudienceSize";
 import Card from "@/components/Card";
 import FilterCard from "@/components/FilterCard";
 import Select from "@/components/Select";
-import TaxonomyNodeSelector from "@/components/TaxonomyNodeSelector";
+import TaxonomyNodeSelector, {
+  SelectedTaxonomyNode,
+} from "@/components/TaxonomyNodeSelector";
 import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
@@ -68,6 +70,22 @@ const AudienceDefinition = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation.dataSource, tokenData, hasDataSources]);
+
+  function handleTaxonomyNodeChange(value: SelectedTaxonomyNode | null) {
+    const newConversation = value
+      ? {
+          ...conversation,
+          taxonomy: {
+            _id: value.taxonomyId || null,
+            nodeId: value.nodeId || null,
+          },
+        }
+      : {
+          ...conversation,
+          taxonomy: { _id: null, nodeId: null },
+        };
+    mutate(newConversation);
+  }
 
   function handleFilterChange(newFilter?: Record<string, string[]>) {
     const newConversation = {
@@ -136,7 +154,13 @@ const AudienceDefinition = ({
               contentClassName="pl-1 pr-0 flex flex-row items-center gap-4"
             >
               <Network size={20} className="text-royal" />
-              <TaxonomyNodeSelector />
+              <TaxonomyNodeSelector
+                value={{
+                  taxonomyId: conversation?.taxonomy?._id,
+                  nodeId: conversation?.taxonomy?.nodeId,
+                }}
+                onChange={handleTaxonomyNodeChange}
+              />
             </Card>
           </div>
 
