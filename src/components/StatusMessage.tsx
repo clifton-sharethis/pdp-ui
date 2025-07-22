@@ -13,12 +13,12 @@ interface StatusMessageProps {
 
 const variantStyles = {
   error: {
-    containerColors: "border-red-200 text-red-400",
-    backgroundColors: "bg-red-50",
+    containerColors: "border-red-100 text-red-400",
+    backgroundColors: "bg-red-200",
   },
   warning: {
-    containerColors: "border-yellow-200 text-yellow-400", 
-    backgroundColors: "bg-yellow-50",
+    containerColors: "border-yellow-100 text-yellow-400",
+    backgroundColors: "bg-yellow-200",
   },
   info: {
     containerColors: "border-royal-100 text-royal-50",
@@ -37,8 +37,12 @@ export function StatusMessage({
 
   return (
     <div className="w-full h-full flex flex-col gap-4 items-center justify-center">
-      <div className={`border-2 ${styles.containerColors} border-dashed rounded-full p-2`}>
-        <div className={`border-2 ${styles.containerColors} border-double rounded-full p-6 ${styles.backgroundColors}`}>
+      <div
+        className={`border-2 ${styles.containerColors} border-dashed rounded-full p-2`}
+      >
+        <div
+          className={`border-2 ${styles.containerColors} border-double rounded-full p-6 ${styles.backgroundColors}`}
+        >
           <Icon size={32} />
         </div>
       </div>
