@@ -32,7 +32,7 @@ const EnterpriseInfo = () => {
           />
           <div className="absolute bottom-4 sm:bottom-8 lg:bottom-16 px-4 sm:px-12 text-xl lg:text-3xl max-w-lg leading-[1.5] font-semibold text-white flex max-sm:flex-col gap-4">
             <WhiteLogo className="shrink-0 relative top-4"></WhiteLogo>
-            <p>Harnessing the power of data and AI for unparalleled insights</p>
+            <p>From Onboarding to Activation, Turn your First-Party Data into your Competitive Advantage</p>
           </div>
         </div>
 

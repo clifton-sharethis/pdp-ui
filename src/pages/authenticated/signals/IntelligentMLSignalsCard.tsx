@@ -51,10 +51,15 @@ const IntelligentMLSignalsCard: React.FC<
     queryKey: [
       "suggested-predictors",
       conversationId,
-      appliedPredictors?.length ? "enhanced-query" : "datasource-insights",
+      appliedPredictors?.length || conversation?.audience?.keywords?.length
+        ? "enhanced-query"
+        : "datasource-insights",
     ],
     queryFn: () => {
-      if (appliedPredictors?.length) {
+      if (
+        appliedPredictors?.length ||
+        conversation?.audience?.keywords?.length
+      ) {
         return API.getEnhancedQuery(conversationId, {
           field: "categories",
           metric: "overindex",
