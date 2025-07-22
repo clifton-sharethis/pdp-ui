@@ -1,16 +1,12 @@
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import { toast } from "sonner";
 
 import FieldLabel from "@/components/FieldLabel";
 import { Input } from "@/components/Input";
 import Modal, { ModalProps } from "@/components/Modal";
-import Select from "@/components/Select";
+import TaxonomyNodeSelect from "@/components/TaxonomyNodeSelect";
 import Button from "@/components/ui/ShadcnButton";
 import { API } from "@/lib/services/api";
-import {
-  buildHierarchyPath,
-  sortNodesHierarchically,
-} from "@/lib/taxonomyUtils";
 import { Taxonomy } from "@/models/Taxonomy";
 
 const emptyFolderDetails = {
@@ -35,22 +31,6 @@ const NewTaxonomyFolderModal: React.FC<NewTaxonomyFolderModalProps> = ({
 }) => {
   const [form, setForm] = useState<FolderForm>(emptyFolderDetails);
   const [isLoading, setIsLoading] = useState(false);
-
-  const folderOptions = useMemo(() => {
-    if (!currentTaxonomy?.nodes) return [];
-
-    const nodes = Object.values(currentTaxonomy.nodes);
-    const folderNodes = nodes.filter((node) => node.type === "folder");
-    const sortedNodes = sortNodesHierarchically(folderNodes);
-
-    return [
-      { value: 0, label: "Root" },
-      ...sortedNodes.map((node) => ({
-        value: node.id,
-        label: buildHierarchyPath(node, currentTaxonomy.nodes),
-      })),
-    ];
-  }, [currentTaxonomy?.nodes]);
 
   const handleOnclose = () => {
     const { onOpenChange } = props;
@@ -123,15 +103,12 @@ const NewTaxonomyFolderModal: React.FC<NewTaxonomyFolderModalProps> = ({
             label="Parent Folder"
             tooltip="Choose where to place this folder in the hierarchy"
           />
-          <Select
-            className="border border-neutral-300 !rounded-md text-sm"
-            value={folderOptions.find(
-              (option) => option.value === form.parentId
-            )}
-            onChange={(option: { value: number; label: string } | null) => setForm({ ...form, parentId: option?.value || 0 })}
-            options={folderOptions}
+          <TaxonomyNodeSelect
+            nodeType="folder"
+            taxonomy={currentTaxonomy}
+            value={form.parentId}
+            onChange={(parentId) => setForm({ ...form, parentId })}
             placeholder="Select parent folder"
-            isClearable={false}
           />
         </label>
 

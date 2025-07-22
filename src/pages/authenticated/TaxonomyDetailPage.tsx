@@ -294,8 +294,8 @@ Are you sure you want to proceed?`,
       <NewTaxonomyAudienceModal
         open={isNewAudienceModalOpen}
         onOpenChange={setIsNewAudienceModalOpen}
-        currentTaxonomy={taxonomy}
-        onAudienceCreated={handleAudienceCreated}
+        taxonomy={taxonomy}
+        onAudienceCreate={handleAudienceCreated}
       />
 
       <NewTaxonomyFolderModal
