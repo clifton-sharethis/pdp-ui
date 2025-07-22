@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 
 import FieldLabel from "@/components/FieldLabel";
@@ -7,46 +7,56 @@ import Modal, { ModalProps } from "@/components/Modal";
 import TaxonomyNodeSelect from "@/components/TaxonomyNodeSelect";
 import Button from "@/components/ui/ShadcnButton";
 import { API } from "@/lib/services/api";
-import { Taxonomy } from "@/models/Taxonomy";
+import { Taxonomy, TaxonomyNode } from "@/models/Taxonomy";
 
-const emptyFolderDetails = {
+const folderDefaults = {
   name: "",
   parentId: 0,
 };
 
-interface FolderForm {
+interface FolderData {
   name: string;
   parentId: number;
 }
 
-interface NewTaxonomyFolderModalProps extends ModalProps {
-  currentTaxonomy?: Taxonomy;
-  onFolderCreated?: () => void;
+interface TaxonomyFolderModalProps extends ModalProps {
+  taxonomy?: Taxonomy;
+  onFolderCreate?: () => void;
+  editNode?: TaxonomyNode | null;
 }
 
-const NewTaxonomyFolderModal: React.FC<NewTaxonomyFolderModalProps> = ({
-  currentTaxonomy,
-  onFolderCreated,
+const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
+  taxonomy,
+  onFolderCreate,
+  editNode,
   ...props
 }) => {
-  const [form, setForm] = useState<FolderForm>(emptyFolderDetails);
+  const [data, setData] = useState<FolderData>(folderDefaults);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (editNode && editNode.type === "folder") {
+      setData({ name: editNode.name, parentId: editNode.parentId });
+    } else {
+      setData(folderDefaults);
+    }
+  }, [editNode]);
 
   const handleOnclose = () => {
     const { onOpenChange } = props;
-    setForm(emptyFolderDetails);
+    setData(folderDefaults);
     onOpenChange?.(false);
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!form.name.trim()) {
+    if (!data.name.trim()) {
       toast.error("Folder name is required");
       return;
     }
 
-    if (!currentTaxonomy?._id) {
+    if (!taxonomy?._id) {
       toast.error("No taxonomy selected");
       return;
     }
@@ -54,32 +64,51 @@ const NewTaxonomyFolderModal: React.FC<NewTaxonomyFolderModalProps> = ({
     setIsLoading(true);
 
     try {
-      const nodeData = {
-        taxonomyId: currentTaxonomy._id,
-        name: form.name,
-        parentId: form.parentId,
-        type: "folder" as const,
-      };
-      console.log("Creating folder node with data:", nodeData);
-      await API.createTaxonomyNode(nodeData);
+      if (editNode && editNode.type === "folder") {
+        const nodeData = {
+          taxonomyId: taxonomy._id,
+          nodeId: editNode.id,
+          name: data.name,
+          parentId: data.parentId,
+        };
+        console.log("Updating folder node with data:", nodeData);
+        await API.updateTaxonomyNode(nodeData);
+        toast.success("Folder updated successfully");
+      } else {
+        const nodeData = {
+          taxonomyId: taxonomy._id,
+          name: data.name,
+          parentId: data.parentId,
+          type: "folder" as const,
+        };
+        console.log("Creating folder node with data:", nodeData);
+        await API.createTaxonomyNode(nodeData);
+        toast.success("Folder created successfully");
+      }
 
-      toast.success("Folder created successfully");
-      setForm(emptyFolderDetails);
+      setData(folderDefaults);
       const { onOpenChange } = props;
       onOpenChange?.(false);
-      onFolderCreated?.();
+      onFolderCreate?.();
     } catch {
-      toast.error("Failed to create folder");
+      const action = editNode ? "update" : "create";
+      toast.error(`Failed to ${action} folder`);
     } finally {
       setIsLoading(false);
     }
   };
 
+  const isEditMode = editNode && editNode.type === "folder";
+
   return (
     <Modal
       className="text-neutral-200"
-      title="Create a new Folder"
-      description="Create a folder to organize your taxonomy nodes"
+      title={isEditMode ? "Edit Folder" : "Create a new Folder"}
+      description={
+        isEditMode
+          ? "Edit the folder details"
+          : "Create a folder to organize your taxonomy nodes"
+      }
       {...props}
       onOpenChange={handleOnclose}
     >
@@ -91,7 +120,7 @@ const NewTaxonomyFolderModal: React.FC<NewTaxonomyFolderModalProps> = ({
           />
           <Input
             type="text"
-            value={currentTaxonomy?.name || ""}
+            value={taxonomy?.name || ""}
             readOnly
             className="bg-gray-100 text-gray-600 cursor-not-allowed"
             placeholder="No taxonomy selected"
@@ -105,9 +134,9 @@ const NewTaxonomyFolderModal: React.FC<NewTaxonomyFolderModalProps> = ({
           />
           <TaxonomyNodeSelect
             nodeType="folder"
-            taxonomy={currentTaxonomy}
-            value={form.parentId}
-            onChange={(parentId) => setForm({ ...form, parentId })}
+            taxonomy={taxonomy}
+            value={data.parentId}
+            onChange={(parentId) => setData({ ...data, parentId })}
             placeholder="Select parent folder"
           />
         </label>
@@ -120,8 +149,8 @@ const NewTaxonomyFolderModal: React.FC<NewTaxonomyFolderModalProps> = ({
           />
           <Input
             type="text"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            value={data.name}
+            onChange={(e) => setData({ ...data, name: e.target.value })}
             placeholder="E.g., Sports Categories"
             required
           />
@@ -139,10 +168,10 @@ const NewTaxonomyFolderModal: React.FC<NewTaxonomyFolderModalProps> = ({
           <Button
             type="submit"
             variant="default"
-            disabled={isLoading || !form.name.trim()}
+            disabled={isLoading || !data.name.trim()}
             loading={isLoading}
           >
-            Create Folder
+            {isEditMode ? "Update Folder" : "Create Folder"}
           </Button>
         </div>
       </form>
@@ -150,4 +179,4 @@ const NewTaxonomyFolderModal: React.FC<NewTaxonomyFolderModalProps> = ({
   );
 };
 
-export default NewTaxonomyFolderModal;
+export default TaxonomyFolderModal;

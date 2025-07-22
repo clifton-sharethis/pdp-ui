@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 
 import FieldLabel from "@/components/FieldLabel";
@@ -7,7 +7,7 @@ import Modal, { ModalProps } from "@/components/Modal";
 import TaxonomyNodeSelect from "@/components/TaxonomyNodeSelect";
 import Button from "@/components/ui/ShadcnButton";
 import { API } from "@/lib/services/api";
-import { Taxonomy } from "@/models/Taxonomy";
+import { Taxonomy, TaxonomyNode } from "@/models/Taxonomy";
 
 export interface AudienceCreationParams {
   taxonomy: Taxonomy;
@@ -20,18 +20,28 @@ const emptyAudienceDetails: Omit<AudienceCreationParams, "taxonomy"> = {
   audienceName: "",
 };
 
-export interface NewTaxonomyAudienceModalProps extends ModalProps {
+export interface TaxonomyAudienceModalProps extends ModalProps {
   taxonomy?: Taxonomy;
+  editNode?: TaxonomyNode | null;
   onAudienceCreate?: () => void;
 }
 
-const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({
+const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
   taxonomy,
+  editNode,
   onAudienceCreate,
   ...props
 }) => {
   const [data, setData] = useState(emptyAudienceDetails);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (editNode && editNode.type === "conversation") {
+      setData({ nodeId: editNode.parentId, audienceName: editNode.name });
+    } else {
+      setData(emptyAudienceDetails);
+    }
+  }, [editNode]);
 
   const handleOnclose = () => {
     const { onOpenChange } = props;
@@ -60,32 +70,51 @@ const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({
     setIsLoading(true);
 
     try {
-      const nodeData = {
-        taxonomyId: taxonomy._id,
-        name: data.audienceName,
-        parentId: data.nodeId,
-        type: "conversation" as const,
-      };
-      console.log("Creating taxonomy node with data:", nodeData);
-      await API.createTaxonomyNode(nodeData);
+      if (editNode && editNode.type === "conversation") {
+        const nodeData = {
+          taxonomyId: taxonomy._id,
+          nodeId: editNode.id,
+          name: data.audienceName,
+          parentId: data.nodeId,
+        };
+        console.log("Updating audience node with data:", nodeData);
+        await API.updateTaxonomyNode(nodeData);
+        toast.success("Audience updated successfully");
+      } else {
+        const nodeData = {
+          taxonomyId: taxonomy._id,
+          name: data.audienceName,
+          parentId: data.nodeId,
+          type: "conversation" as const,
+        };
+        console.log("Creating taxonomy node with data:", nodeData);
+        await API.createTaxonomyNode(nodeData);
+        toast.success("Audience created successfully");
+      }
 
-      toast.success("Audience created successfully");
       setData(emptyAudienceDetails);
       const { onOpenChange } = props;
       onOpenChange?.(false);
       onAudienceCreate?.();
     } catch {
-      toast.error("Failed to create audience");
+      const action = editNode ? "update" : "create";
+      toast.error(`Failed to ${action} audience`);
     } finally {
       setIsLoading(false);
     }
   };
 
+  const isEditMode = editNode && editNode.type === "conversation";
+
   return (
     <Modal
       className="text-neutral-200"
-      title="Create a new Audience"
-      description="Build a new audience based on filters, behaviors, or imported data"
+      title={isEditMode ? "Edit Audience" : "Create a new Audience"}
+      description={
+        isEditMode
+          ? "Edit the audience details"
+          : "Build a new audience based on filters, behaviors, or imported data"
+      }
       {...props}
       onOpenChange={handleOnclose}
     >
@@ -148,7 +177,7 @@ const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({
             disabled={isLoading || !data.audienceName.trim()}
             loading={isLoading}
           >
-            Create Audience
+            {isEditMode ? "Update Audience" : "Create Audience"}
           </Button>
         </div>
       </form>
@@ -156,4 +185,4 @@ const NewTaxonomyAudienceModal: React.FC<NewTaxonomyAudienceModalProps> = ({
   );
 };
 
-export default NewTaxonomyAudienceModal;
+export default TaxonomyAudienceModal;

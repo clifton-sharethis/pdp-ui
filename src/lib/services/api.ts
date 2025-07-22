@@ -825,6 +825,26 @@ export const API = {
     });
   },
 
+  async updateTaxonomyNode({
+    taxonomyId,
+    nodeId,
+    name,
+    parentId,
+  }: {
+    taxonomyId: string;
+    nodeId: number;
+    name?: string;
+    parentId?: number;
+  }) {
+    return request<TaxonomyNode>(`${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}`, {
+      method: "PUT",
+      body: {
+        ...(name !== undefined && { name }),
+        ...(parentId !== undefined && { parent_id: parentId }),
+      },
+    });
+  },
+
   async deleteTaxonomy(taxonomyId: string) {
     return request<void>(`${baseUrl}/taxonomies/${taxonomyId}`, {
       method: "DELETE",

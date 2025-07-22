@@ -6,6 +6,7 @@ import {
   AlertCircle,
   FolderKanban,
   SlidersHorizontal,
+  Edit2,
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { useParams } from "react-router";
@@ -29,8 +30,8 @@ import { ROLE_ADMIN } from "@/models/Organization";
 import { TaxonomyNode, Taxonomy } from "@/models/Taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
-import NewTaxonomyAudienceModal from "./NewTaxonomyAudienceModal";
-import NewTaxonomyFolderModal from "./NewTaxonomyFolderModal";
+import TaxonomyAudienceModal from "./TaxonomyAudienceModal";
+import TaxonomyFolderModal from "./TaxonomyFolderModal";
 import TaxonomyLayout from "./TaxonomyLayout";
 
 export const ROWS_PER_PAGE = 10;
@@ -43,6 +44,7 @@ export function TaxonomyDetailPage() {
 
   const [isNewAudienceModalOpen, setIsNewAudienceModalOpen] = useState(false);
   const [isNewFolderModalOpen, setIsNewFolderModalOpen] = useState(false);
+  const [editNode, setEditNode] = useState<TaxonomyNode | null>(null);
   const [page, setPage] = useState(1);
   const [sortBy, setSortBy] = useState<SortBy>({
     key: "name",
@@ -152,26 +154,54 @@ export function TaxonomyDetailPage() {
     );
   }
 
-  const handleFolderCreated = () => {
+  const handleFolderCreate = () => {
     queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+    setEditNode(null);
   };
 
   const handleAudienceCreated = () => {
     queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+    setEditNode(null);
+  };
+
+  const handleFolderModalClose = (open: boolean) => {
+    setIsNewFolderModalOpen(open);
+    if (!open) {
+      setEditNode(null);
+    }
+  };
+
+  const handleAudienceModalClose = (open: boolean) => {
+    setIsNewAudienceModalOpen(open);
+    if (!open) {
+      setEditNode(null);
+    }
   };
 
   const nodeActions = isAdmin
     ? [
         {
+          id: "edit",
+          icon: <Edit2 />,
+          tooltip: "Edit",
+        },
+        {
           id: "delete",
           icon: <Trash />,
-          tooltip: "Delete Node",
+          tooltip: "Delete",
         },
       ]
     : undefined;
 
   const handleNodeActions = async (actionId: string, node: TaxonomyNode) => {
-    if (actionId === "delete") {
+    if (actionId === "edit") {
+      setEditNode(node);
+      if (node.type === "folder") {
+        setIsNewFolderModalOpen(true);
+      } else {
+        setIsNewAudienceModalOpen(true);
+      }
+    } else if (actionId === "delete") {
       const nodeTypeText = node.type === "folder" ? "folder" : "audience";
       confirm({
         title: `Delete ${nodeTypeText.charAt(0).toUpperCase() + nodeTypeText.slice(1)}`,
@@ -291,18 +321,20 @@ Are you sure you want to proceed?`,
         )}
       </TaxonomyLayout>
 
-      <NewTaxonomyAudienceModal
+      <TaxonomyAudienceModal
         open={isNewAudienceModalOpen}
-        onOpenChange={setIsNewAudienceModalOpen}
+        onOpenChange={handleAudienceModalClose}
         taxonomy={taxonomy}
         onAudienceCreate={handleAudienceCreated}
+        editNode={editNode}
       />
 
-      <NewTaxonomyFolderModal
+      <TaxonomyFolderModal
         open={isNewFolderModalOpen}
-        onOpenChange={setIsNewFolderModalOpen}
-        currentTaxonomy={taxonomy}
-        onFolderCreated={handleFolderCreated}
+        onOpenChange={handleFolderModalClose}
+        taxonomy={taxonomy}
+        onFolderCreate={handleFolderCreate}
+        editNode={editNode}
       />
     </>
   );
