@@ -58,12 +58,6 @@ export function TaxonomyDetailPage() {
     return taxonomyQuery.query.data?.items.find((t) => t._id === id);
   }, [taxonomyQuery.query.data?.items, id]);
 
-  const sortedNodes = useMemo(() => {
-    if (!taxonomy?.nodes) return [];
-    const nodes = Object.values(taxonomy.nodes);
-    return sortNodesHierarchically(nodes);
-  }, [taxonomy?.nodes]);
-
   const columns: Column<TaxonomyNode>[] = [
     {
       key: "name",
@@ -87,13 +81,36 @@ export function TaxonomyDetailPage() {
     },
   ];
 
-  const paginatedNodes = useMemo(() => {
-    const startIndex = (page - 1) * ROWS_PER_PAGE;
-    const endIndex = startIndex + ROWS_PER_PAGE;
-    return sortedNodes.slice(startIndex, endIndex);
-  }, [sortedNodes, page]);
+  const nodesQuery = useCrudQuery<Taxonomy, TaxonomyNode>(
+    "taxonomies",
+    {},
+    {
+      select: (data) => {
+        const taxonomy = data.items.find((t: Taxonomy) => t._id === id);
+        if (!taxonomy?.nodes) {
+          return {
+            items: [],
+            count: 0,
+            numPages: 0,
+          };
+        }
 
-  const totalPages = Math.ceil(sortedNodes.length / ROWS_PER_PAGE);
+        const nodes = Object.values(taxonomy.nodes);
+        const sortedNodes = sortNodesHierarchically(nodes);
+        const startIndex = (page - 1) * ROWS_PER_PAGE;
+        const endIndex = startIndex + ROWS_PER_PAGE;
+        const paginatedNodes = sortedNodes.slice(startIndex, endIndex);
+
+        return {
+          items: paginatedNodes,
+          count: sortedNodes.length,
+          numPages: Math.ceil(sortedNodes.length / ROWS_PER_PAGE),
+        };
+      },
+    }
+  );
+
+  const totalPages = nodesQuery.query.data?.numPages || 0;
 
   const deleteNodeMutation = useMutation({
     mutationFn: ({
@@ -175,16 +192,6 @@ Are you sure you want to proceed?`,
     }
   };
 
-  const nodesQuery = {
-    data: {
-      items: paginatedNodes,
-      count: sortedNodes.length,
-      numPages: totalPages,
-    },
-    isLoading: false,
-    isError: false,
-  };
-
   function handleSortByChange(newSortBy: SortBy) {
     setSortBy(newSortBy);
   }
@@ -209,7 +216,7 @@ Are you sure you want to proceed?`,
     );
   }
 
-  if (!taxonomy) {
+  if (taxonomyQuery.query.isFetched && !taxonomy) {
     return (
       <TaxonomyLayout>
         <StatusMessage
@@ -227,7 +234,7 @@ Are you sure you want to proceed?`,
       <TaxonomyLayout
         header={
           <div className="flex flex-row items-center justify-between gap-4 w-full">
-            <h2 className="text-h5">&gt; {taxonomy.name}</h2>
+            <h2 className="text-h5">&gt; {taxonomy?.name}</h2>
             {isAdmin && (
               <div className="flex flex-row items-center gap-2">
                 <Button
@@ -257,17 +264,17 @@ Are you sure you want to proceed?`,
           )
         }
       >
-        {nodesQuery.data?.items?.length ? (
+        {nodesQuery.query.isLoading || nodesQuery.query.data?.items?.length ? (
           <SimpleTable<TaxonomyNode>
             headerClassName="sticky top-[54px] z-10"
-            loading={nodesQuery.isLoading}
+            loading={nodesQuery.query.isLoading}
             loadingSkeletonCount={ROWS_PER_PAGE}
             error={
-              nodesQuery.isError
+              nodesQuery.query.isError
                 ? "An error occurred while fetching taxonomy nodes"
                 : undefined
             }
-            data={nodesQuery.data?.items}
+            data={nodesQuery.query.data?.items}
             sortedBy={sortBy}
             columns={columns}
             onSortedByChange={handleSortByChange}
