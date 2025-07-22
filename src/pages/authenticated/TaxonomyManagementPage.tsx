@@ -7,6 +7,7 @@ import {
   Trash,
   AlertCircle,
   Network,
+  Edit2,
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -26,8 +27,8 @@ import { Taxonomy } from "@/models/Taxonomy";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
-import NewTaxonomyModal from "./NewTaxonomyModal";
 import TaxonomyLayout from "./TaxonomyLayout";
+import TaxonomyModal from "./TaxonomyModal";
 
 export const ROWS_PER_PAGE = 10;
 
@@ -111,6 +112,19 @@ export function TaxonomyManagementPage() {
   const { currentOrganization } = useUserStore();
   const confirm = useConfirmDialog();
   const [isNewTaxonomyModalOpen, setIsNewTaxonomyModalOpen] = useState(false);
+  const [editTaxonomy, setEditTaxonomy] = useState<Taxonomy | null>(null);
+
+  const handleTaxonomyCreated = () => {
+    queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+    setEditTaxonomy(null);
+  };
+
+  const handleTaxonomyModalClose = (open: boolean) => {
+    setIsNewTaxonomyModalOpen(open);
+    if (!open) {
+      setEditTaxonomy(null);
+    }
+  };
 
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
   const totalPages = taxonomiesQuery.data?.numPages || 1;
@@ -125,6 +139,11 @@ export function TaxonomyManagementPage() {
 
   const taxonomyActions = isAdmin
     ? [
+        {
+          id: "edit",
+          icon: <Edit2 />,
+          tooltip: "Edit Taxonomy",
+        },
         {
           id: "delete",
           icon: <Trash />,
@@ -154,7 +173,10 @@ export function TaxonomyManagementPage() {
     actionId: string,
     taxonomy: Taxonomy
   ) => {
-    if (actionId === "delete") {
+    if (actionId === "edit") {
+      setEditTaxonomy(taxonomy);
+      setIsNewTaxonomyModalOpen(true);
+    } else if (actionId === "delete") {
       confirm({
         title: "Delete Taxonomy",
         description: `You are about to delete the taxonomy "${taxonomy.name}".
@@ -231,9 +253,11 @@ Are you sure you want to proceed?`,
         )}
       </TaxonomyLayout>
 
-      <NewTaxonomyModal
+      <TaxonomyModal
+        editTaxonomy={editTaxonomy}
         open={isNewTaxonomyModalOpen}
-        onOpenChange={setIsNewTaxonomyModalOpen}
+        onOpenChange={handleTaxonomyModalClose}
+        onTaxonomyCreate={handleTaxonomyCreated}
       />
     </>
   );

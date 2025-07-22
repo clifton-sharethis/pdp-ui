@@ -804,6 +804,15 @@ export const API = {
     });
   },
 
+  async updateTaxonomy({ taxonomyId, name }: { taxonomyId: string; name: string }) {
+    return request<Taxonomy>(`${baseUrl}/taxonomies/${taxonomyId}`, {
+      method: "PUT",
+      body: {
+        name,
+      },
+    });
+  },
+
   async createTaxonomyNode({
     taxonomyId,
     name,
