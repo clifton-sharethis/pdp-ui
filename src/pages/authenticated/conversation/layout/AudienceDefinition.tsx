@@ -5,9 +5,9 @@ import AudienceSize from "@/components/AudienceSize";
 import Card from "@/components/Card";
 import FilterCard from "@/components/FilterCard";
 import Select from "@/components/Select";
-import TaxonomyNodeSelector, {
+import TaxonomyNodePicker, {
   SelectedTaxonomyNode,
-} from "@/components/TaxonomyNodeSelector";
+} from "@/components/TaxonomyNodePicker";
 import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
@@ -154,7 +154,7 @@ const AudienceDefinition = ({
               contentClassName="pl-1 pr-0 flex flex-row items-center gap-4"
             >
               <Network size={20} className="text-royal" />
-              <TaxonomyNodeSelector
+              <TaxonomyNodePicker
                 value={{
                   taxonomyId: conversation?.taxonomy?._id,
                   nodeId: conversation?.taxonomy?.nodeId,

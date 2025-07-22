@@ -14,7 +14,7 @@ export interface SelectedTaxonomyNode {
   nodeId: number | null;
 }
 
-interface TaxonomyNodeSelectorProps
+interface TaxonomyNodePickerProps
   extends Omit<
     PopoverMenuPanelProps,
     "trigger" | "options" | "value" | "onChange" | "search" | "onSearchChange"
@@ -23,7 +23,7 @@ interface TaxonomyNodeSelectorProps
   onChange?: (value: SelectedTaxonomyNode | null) => void;
 }
 
-const TaxonomyNodeSelector: React.FC<TaxonomyNodeSelectorProps> = ({
+const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
   value,
   onChange,
   ...popoverProps
@@ -238,4 +238,4 @@ const TaxonomyNodeSelector: React.FC<TaxonomyNodeSelectorProps> = ({
   );
 };
 
-export default TaxonomyNodeSelector;
+export default TaxonomyNodePicker;
