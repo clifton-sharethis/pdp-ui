@@ -93,6 +93,7 @@ const TaxonomyModal: React.FC<NewTaxonomyModalProps> = ({
       }
       {...props}
       onOpenChange={handleOnclose}
+      autoFocus
     >
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <label className="flex flex-col gap-2">

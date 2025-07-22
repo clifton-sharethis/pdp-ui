@@ -111,6 +111,8 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
       }
       {...props}
       onOpenChange={handleOnclose}
+      autoFocus
+      autoFocusIndex={2}
     >
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <label className="flex flex-col gap-2">
