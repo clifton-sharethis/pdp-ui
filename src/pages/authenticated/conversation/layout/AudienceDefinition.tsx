@@ -154,7 +154,7 @@ const AudienceDefinition = ({
               contentClassName="pl-1 pr-0 flex flex-row items-center gap-4"
             >
               <Network size={20} className="text-royal" />
-              <TaxonomyNodePicker onChange={handleTaxonomyNodeChange} />
+              <TaxonomyNodePicker onPick={handleTaxonomyNodeChange} />
             </Card>
           </div>
 

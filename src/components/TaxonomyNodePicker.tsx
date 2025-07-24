@@ -19,13 +19,11 @@ interface TaxonomyNodePickerProps
     PopoverMenuPanelProps,
     "trigger" | "options" | "value" | "onChange" | "search" | "onSearchChange"
   > {
-  value?: SelectedTaxonomyNode | null;
-  onChange?: (value: SelectedTaxonomyNode | null) => void;
+  onPick?: (value: SelectedTaxonomyNode | null) => void;
 }
 
 const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
-  value,
-  onChange,
+  onPick,
   ...popoverProps
 }) => {
   const { query: taxonomiesQuery } = useTaxonomiesQuery();
@@ -33,41 +31,15 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
   const [selectedTaxonomyId, setSelectedTaxonomyId] = useState<string>();
   const [taxonomySearch, setTaxonomySearch] = useState<string>("");
   const [nodeSearch, setNodeSearch] = useState<string>("");
-  const [pendingSelection, setPendingSelection] =
-    useState<SelectedTaxonomyNode | null>(null);
+  const [selectedNode, setSelectedNode] = useState<SelectedTaxonomyNode | null>(
+    null
+  );
   const [isOpen, setIsOpen] = useState(false);
 
   const taxonomies = useMemo(() => {
     return taxonomiesQuery?.data?.items || [];
   }, [taxonomiesQuery?.data?.items]);
 
-  const selectedNodeData = useMemo(() => {
-    if (!value) return null;
-
-    const taxonomy = taxonomies.find((t) => t._id === value.taxonomyId);
-    if (!taxonomy) return null;
-
-    const node = Object.values(taxonomy.nodes || {}).find(
-      (n) => n.id === value.nodeId
-    );
-    if (!node) return null;
-
-    return {
-      taxonomyId: value.taxonomyId,
-      taxonomyName: taxonomy.name,
-      taxonomyData: taxonomy,
-      nodeId: value.nodeId,
-      nodePath: buildHierarchyPath(node, taxonomy.nodes),
-      nodeData: {
-        name: node.name,
-        type: node.type,
-        id: node.id,
-        parentId: node.parentId,
-        conversationId: node.conversationId,
-      },
-      fullNode: node,
-    };
-  }, [value, taxonomies]);
 
   const taxonomyOptions = useMemo(() => {
     return taxonomies
@@ -82,9 +54,11 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
           label: taxonomy.name,
           value: taxonomy._id,
           disabled: leafNodes.length === 0,
-          count: leafNodes.find((node) => node.id === pendingSelection?.nodeId)
-            ? 1
-            : 0,
+          count:
+            selectedNode?.taxonomyId === taxonomy._id &&
+            leafNodes.find((node) => node.id === selectedNode?.nodeId)
+              ? 1
+              : 0,
           render: () => {
             return (
               <SearchableContainer
@@ -115,8 +89,8 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
                         );
 
                         const isSelected =
-                          pendingSelection?.nodeId === node.id ||
-                          value?.nodeId === node.id;
+                          selectedNode?.taxonomyId === taxonomy._id &&
+                          selectedNode?.nodeId === node.id;
 
                         return (
                           <button
@@ -128,7 +102,7 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
                             )}
                             key={node.id}
                             onClick={() => {
-                              setPendingSelection({
+                              setSelectedNode({
                                 taxonomyId: taxonomy._id || null,
                                 nodeId: node.id || null,
                               });
@@ -146,43 +120,24 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
           },
         };
       });
-  }, [taxonomies, taxonomySearch, nodeSearch, pendingSelection, value]);
+  }, [taxonomies, taxonomySearch, nodeSearch, selectedNode]);
 
-  useEffect(
-    function refreshSelectedTaxonomy() {
-      if (value) {
-        const taxonomy = taxonomies.find((t) => t._id === value.taxonomyId);
-        if (taxonomy) {
-          setSelectedTaxonomyId(taxonomy._id);
-        }
-      } else {
-        setSelectedTaxonomyId(undefined);
-      }
-    },
-    [value, taxonomies]
-  );
 
   const handleClear = (taxonomyId: string) => {
-    if (value) {
-      const taxonomy = taxonomies.find((t) => t._id === taxonomyId);
-      if (taxonomy && taxonomy._id === value.taxonomyId) {
-        onChange?.(null);
-      }
-    }
     setSelectedTaxonomyId(undefined);
   };
 
   const handleSubmit = () => {
-    if (pendingSelection) {
-      onChange?.(pendingSelection);
-      setPendingSelection(null);
+    if (selectedNode) {
+      onPick?.(selectedNode);
+      setSelectedNode(null);
       setSelectedTaxonomyId(undefined);
       setIsOpen(false);
     }
   };
 
   const handleCancel = () => {
-    setPendingSelection(null);
+    setSelectedNode(null);
     setSelectedTaxonomyId(undefined);
     setIsOpen(false);
   };
@@ -195,28 +150,17 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
       open={isOpen}
       onOpenChange={(open) => {
         setIsOpen(open);
-        if (open) {
-          if (value) {
-            setPendingSelection(value);
-            const taxonomy = taxonomies.find((t) => t._id === value.taxonomyId);
-            if (taxonomy) {
-              setSelectedTaxonomyId(taxonomy._id);
-            }
-          }
-        } else {
-          setPendingSelection(null);
+        if (!open) {
+          setSelectedNode(null);
           setSelectedTaxonomyId(undefined);
         }
       }}
       trigger={
         <div className="flex items-center cursor-pointer flex-1 min-w-0 overflow-hidden">
           <span
-            className={cn(
-              "block truncate border-r border-solid border-neutral-400 mr-2 pr-2 py-1 flex-1 min-w-0",
-              selectedNodeData ? "hover:text-neutral-100" : "text-neutral-300"
-            )}
+            className="block truncate border-r border-solid border-neutral-400 mr-2 pr-2 py-1 flex-1 min-w-0 text-neutral-300"
           >
-            {selectedNodeData ? selectedNodeData.nodePath : "Taxonomy..."}
+            Taxonomy...
           </span>
           <ChevronDownIcon
             size={20}
@@ -232,7 +176,7 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
       onClear={handleClear}
       onSubmit={handleSubmit}
       onCancel={handleCancel}
-      submitDisabled={!pendingSelection}
+      submitDisabled={!selectedNode}
       options={taxonomyOptions}
     />
   );
