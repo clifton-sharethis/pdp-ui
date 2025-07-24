@@ -7,11 +7,13 @@ import {
   FolderKanban,
   SlidersHorizontal,
   Edit2,
+  Search,
 } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useParams } from "react-router";
 import { toast } from "sonner";
 
+import { SearchInput } from "@/components/SearchInput";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
   type Column,
@@ -46,6 +48,7 @@ export function TaxonomyDetailPage() {
   const [isNewFolderModalOpen, setIsNewFolderModalOpen] = useState(false);
   const [editNode, setEditNode] = useState<TaxonomyNode | null>(null);
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortBy>({
     key: "name",
     direction: "asc",
@@ -54,6 +57,13 @@ export function TaxonomyDetailPage() {
   const { currentOrganization } = useUserStore();
 
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
+
+  useEffect(
+    function resetPage() {
+      setPage(1);
+    },
+    [search]
+  );
 
   const taxonomyQuery = useCrudQuery<Taxonomy>("taxonomies");
   const taxonomy = useMemo(() => {
@@ -87,6 +97,7 @@ export function TaxonomyDetailPage() {
     "taxonomies",
     {},
     {
+      keyPrefix: ["taxonomy-detail", id || "", search, page.toString()],
       select: (data) => {
         const taxonomy = data.items.find((t: Taxonomy) => t._id === id);
         if (!taxonomy?.nodes) {
@@ -97,7 +108,13 @@ export function TaxonomyDetailPage() {
           };
         }
 
-        const nodes = Object.values(taxonomy.nodes);
+        let nodes = Object.values(taxonomy.nodes);
+        if (search) {
+          nodes = nodes.filter((node) =>
+            node.name.toLowerCase().includes(search.toLowerCase())
+          );
+        }
+
         const sortedNodes = sortNodesHierarchically(nodes);
         const startIndex = (page - 1) * ROWS_PER_PAGE;
         const endIndex = startIndex + ROWS_PER_PAGE;
@@ -265,23 +282,32 @@ Are you sure you want to proceed?`,
         header={
           <div className="flex flex-row items-center justify-between gap-4 w-full">
             <h2 className="text-h5">&gt; {taxonomy?.name}</h2>
-            {isAdmin && (
-              <div className="flex flex-row items-center gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => setIsNewFolderModalOpen(true)}
-                >
-                  <FolderPlus size={16} className="mr-1" />
-                  Create Folder
-                </Button>
-                <Button
-                  variant="default"
-                  onClick={() => setIsNewAudienceModalOpen(true)}
-                >
-                  Create Audience
-                </Button>
-              </div>
-            )}
+            <div className="flex flex-row items-center gap-4">
+              <SearchInput
+                className="w-64"
+                placeholder="Search nodes..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onClear={() => setSearch("")}
+              />
+              {isAdmin && (
+                <div className="flex flex-row items-center gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsNewFolderModalOpen(true)}
+                  >
+                    <FolderPlus size={16} className="mr-1" />
+                    Create Folder
+                  </Button>
+                  <Button
+                    variant="default"
+                    onClick={() => setIsNewAudienceModalOpen(true)}
+                  >
+                    Create Audience
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
         }
         footer={
@@ -310,6 +336,13 @@ Are you sure you want to proceed?`,
             onSortedByChange={handleSortByChange}
             actions={nodeActions}
             onActionTrigger={handleNodeActions}
+          />
+        ) : search ? (
+          <StatusMessage
+            variant="info"
+            icon={Search}
+            title="No Nodes Found"
+            description={`No nodes match your search "${search}". Try adjusting your search terms.`}
           />
         ) : (
           <StatusMessage
