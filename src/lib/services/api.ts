@@ -834,6 +834,24 @@ export const API = {
     });
   },
 
+  async createTaxonomyAudience({
+    taxonomyId,
+    name,
+    parentId = 0,
+  }: {
+    taxonomyId: string;
+    name: string;
+    parentId?: number;
+  }) {
+    return request<TaxonomyNode>(`${baseUrl}/taxonomies/${taxonomyId}/node/conversation`, {
+      method: "POST",
+      body: {
+        name,
+        parent_id: parentId,
+      },
+    });
+  },
+
   async updateTaxonomyNode({
     taxonomyId,
     nodeId,

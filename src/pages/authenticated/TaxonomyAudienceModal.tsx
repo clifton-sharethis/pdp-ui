@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 
@@ -32,6 +33,7 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
   onAudienceCreate,
   ...props
 }) => {
+  const queryClient = useQueryClient();
   const [data, setData] = useState(emptyAudienceDetails);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -85,10 +87,8 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
           taxonomyId: taxonomy._id,
           name: data.audienceName,
           parentId: data.nodeId,
-          type: "conversation" as const,
         };
-        console.log("Creating taxonomy node with data:", nodeData);
-        await API.createTaxonomyNode(nodeData);
+        await API.createTaxonomyAudience(nodeData);
         toast.success("Audience created successfully");
       }
 
@@ -96,6 +96,9 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
       const { onOpenChange } = props;
       onOpenChange?.(false);
       onAudienceCreate?.();
+
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      queryClient.invalidateQueries({ queryKey: ["recentConversations"] });
     } catch {
       const action = editNode ? "update" : "create";
       toast.error(`Failed to ${action} audience`);
