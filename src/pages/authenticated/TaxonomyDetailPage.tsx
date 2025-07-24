@@ -10,7 +10,7 @@ import {
   Search,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
-import { useParams } from "react-router";
+import { useParams, Link } from "react-router";
 import { toast } from "sonner";
 
 import { SearchInput } from "@/components/SearchInput";
@@ -79,7 +79,7 @@ export function TaxonomyDetailPage() {
       cellClassName: "w-full",
       render: (_, __, row: TaxonomyNode) => {
         const hierarchyPath = buildHierarchyPath(row, taxonomy?.nodes || {});
-        return (
+        const content = (
           <div className="flex flex-row items-center gap-2">
             {row.type === "folder" ? (
               <FolderKanban size={16} className="text-neutral-200" />
@@ -89,6 +89,19 @@ export function TaxonomyDetailPage() {
             <div>{hierarchyPath}</div>
           </div>
         );
+
+        if (row.type === "conversation" && row.conversationId) {
+          return (
+            <Link
+              to={`/conversations/${row.conversationId}/assistant`}
+              className="hover:text-blue-600 hover:underline"
+            >
+              {content}
+            </Link>
+          );
+        }
+
+        return content;
       },
     },
   ];
