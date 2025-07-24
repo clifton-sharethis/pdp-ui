@@ -316,7 +316,7 @@ Are you sure you want to proceed?`,
             variant="info"
             icon={FolderTree}
             title="No Nodes Yet"
-            description="This taxonomy doesn't have any nodes yet. Add some folders or conversations to get started."
+            description="This taxonomy is empty. Add some folders or audiences to get started."
           />
         )}
       </TaxonomyLayout>
