@@ -78,6 +78,7 @@ export default function useCrudQuery<T, TResult = T>(
     queryKey: getCrudQueryKey({
       endpoint,
       params: {
+        search,
         filters,
         sortBy,
         page,
