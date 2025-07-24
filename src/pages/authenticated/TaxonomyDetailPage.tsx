@@ -97,7 +97,6 @@ export function TaxonomyDetailPage() {
     "taxonomies",
     {},
     {
-      keyPrefix: ["taxonomy-detail", id || "", search, page.toString()],
       select: (data) => {
         const taxonomy = data.items.find((t: Taxonomy) => t._id === id);
         if (!taxonomy?.nodes) {
@@ -155,6 +154,9 @@ export function TaxonomyDetailPage() {
       queryClient.invalidateQueries({
         queryKey: ["taxonomies"],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["taxonomy-detail"],
+      });
     },
   });
 
@@ -173,11 +175,13 @@ export function TaxonomyDetailPage() {
 
   const handleFolderCreate = () => {
     queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy-detail"] });
     setEditNode(null);
   };
 
   const handleAudienceCreated = () => {
     queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy-detail"] });
     setEditNode(null);
   };
 
