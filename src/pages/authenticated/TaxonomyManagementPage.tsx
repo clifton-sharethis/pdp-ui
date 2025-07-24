@@ -13,6 +13,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import { SearchInput } from "@/components/SearchInput";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
   type Column,
@@ -105,6 +106,8 @@ export function TaxonomyManagementPage() {
     setSortBy,
     page,
     setPage,
+    search,
+    setSearch,
   } = useTaxonomiesQuery();
 
   const queryClient = useQueryClient();
@@ -199,14 +202,23 @@ Are you sure you want to proceed?`,
     <>
       <TaxonomyLayout
         header={
-          isAdmin && (
-            <Button
-              variant="default"
-              onClick={() => setIsNewTaxonomyModalOpen(true)}
-            >
-              Create Taxonomy
-            </Button>
-          )
+          <div className="flex items-center gap-4">
+            <SearchInput
+              value={search || ""}
+              onChange={(e) => setSearch(e.target.value)}
+              onClear={() => setSearch("")}
+              placeholder="Search taxonomies..."
+              className="w-64"
+            />
+            {isAdmin && (
+              <Button
+                variant="default"
+                onClick={() => setIsNewTaxonomyModalOpen(true)}
+              >
+                Create Taxonomy
+              </Button>
+            )}
+          </div>
         }
         footer={
           totalPages > 1 && (
@@ -242,6 +254,13 @@ Are you sure you want to proceed?`,
             }}
             actions={taxonomyActions}
             onActionTrigger={handleTaxonomyActions}
+          />
+        ) : search ? (
+          <StatusMessage
+            variant="info"
+            icon={Search}
+            title="No Taxonomies Found"
+            description={`No taxonomies match your search "${search}". Try adjusting your search terms.`}
           />
         ) : (
           <StatusMessage
