@@ -154,13 +154,7 @@ const AudienceDefinition = ({
               contentClassName="pl-1 pr-0 flex flex-row items-center gap-4"
             >
               <Network size={20} className="text-royal" />
-              <TaxonomyNodePicker
-                value={{
-                  taxonomyId: conversation?.taxonomy?._id,
-                  nodeId: conversation?.taxonomy?.nodeId,
-                }}
-                onChange={handleTaxonomyNodeChange}
-              />
+              <TaxonomyNodePicker onChange={handleTaxonomyNodeChange} />
             </Card>
           </div>
 
