@@ -39,7 +39,9 @@ const TaxonomyNodeSelect: React.FC<TaxonomyNodeSelectProps> = ({
       label: buildHierarchyPath(node, taxonomy.nodes),
     }));
 
-    return includeRoot ? [{ value: 0, label: "Root" }, ...options] : options;
+    return includeRoot
+      ? [{ value: 0, label: "No parent - top level" }, ...options]
+      : options;
   }, [taxonomy?.nodes, nodeType, includeRoot]);
 
   const selectedOption = options.find((option) => option.value === value);
