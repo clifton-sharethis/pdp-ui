@@ -1,0 +1,175 @@
+import React, { useMemo } from "react";
+
+import { createFilterOptions, getFilterLabel } from "@/lib/filterUtils";
+import { Audience } from "@/models/Audience";
+
+import ActionBadge from "./ActionBadge";
+import Modal, { ModalProps } from "./Modal";
+import SectionHeader from "./SectionHeader";
+import SingleFilterEditor from "./SingleFilterEditor";
+import Button from "./ui/ShadcnButton";
+
+interface TaxonomyAudienceMergeDialogProps
+  extends Omit<ModalProps, "children"> {
+  currentAudience: Audience;
+  taxonomyAudience: Audience;
+  onSubmit: () => void;
+  isLoading?: boolean;
+}
+
+interface MergePreview {
+  newKeywords: string[];
+  newFilters: Record<string, string[]>;
+}
+
+const TaxonomyAudienceMergeDialog: React.FC<
+  TaxonomyAudienceMergeDialogProps
+> = ({
+  currentAudience,
+  taxonomyAudience,
+  onSubmit,
+  onOpenChange,
+  isLoading,
+  ...props
+}) => {
+  const mergePreview = useMemo((): MergePreview => {
+    const currentKeywords = new Set(currentAudience.keywords || []);
+    const taxonomyKeywords = taxonomyAudience.keywords || [];
+    const newKeywords = taxonomyKeywords.filter(
+      (keyword) => !currentKeywords.has(keyword)
+    );
+
+    const currentFilters = currentAudience.filters || {};
+    const taxonomyFilters = taxonomyAudience.filters || {};
+
+    const newFilters: Record<string, string[]> = {};
+
+    Object.entries(taxonomyFilters).forEach(([filterKey, filterValues]) => {
+      const currentValues = new Set(currentFilters[filterKey] || []);
+      const newValues = filterValues.filter(
+        (value) => !currentValues.has(value)
+      );
+
+      if (newValues.length > 0) {
+        newFilters[filterKey] = newValues;
+      }
+    });
+
+    return {
+      newKeywords,
+      newFilters,
+    };
+  }, [currentAudience, taxonomyAudience]);
+
+  const hasChanges =
+    mergePreview.newKeywords.length > 0 ||
+    Object.keys(mergePreview.newFilters).length > 0;
+
+  const handleApply = () => {
+    onSubmit();
+    onOpenChange?.(false);
+  };
+
+  const handleCancel = () => {
+    onOpenChange?.(false);
+  };
+
+  return (
+    <Modal
+      wrapperClassName="max-w-2xl overflow-hidden"
+      contentClassName="flex flex-col gap-4 overflow-hidden px-0 flex-1 min-h-0"
+      title="Merge Taxonomy Audience"
+      description="The following data will be added to your conversation audience"
+      onOpenChange={onOpenChange}
+      footer={
+        <>
+          <Button
+            variant="outline"
+            className="border-none"
+            onClick={handleCancel}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleApply}
+            disabled={!hasChanges}
+            loading={isLoading}
+          >
+            Merge Audience
+          </Button>
+        </>
+      }
+      {...props}
+    >
+      <div className="flex flex-col gap-4 mx-4">
+        {!hasChanges ? (
+          <div className="flex items-center justify-center py-8">
+            <p className="text-sm text-neutral-300 text-center">
+              No new data to add. The taxonomy audience is already included in
+              your conversation.
+            </p>
+          </div>
+        ) : (
+          <>
+            {mergePreview.newKeywords.length > 0 && (
+              <div className="space-y-2">
+                <SectionHeader
+                  variant="secondary"
+                  className="pb-2"
+                  labelClassName="text-sm font-medium text-gray-900"
+                  label="New Keywords"
+                  tooltip="Keywords that will be added from the taxonomy audience"
+                  statusText={`${mergePreview.newKeywords.length} to add`}
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {mergePreview.newKeywords.map((keyword) => (
+                    <ActionBadge
+                      key={keyword}
+                      variant="suggested"
+                      selected="to-add"
+                      className="h-6"
+                    >
+                      {keyword}
+                    </ActionBadge>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {Object.keys(mergePreview.newFilters).length > 0 && (
+              <div className="space-y-3">
+                <SectionHeader
+                  variant="secondary"
+                  className="pb-2"
+                  labelClassName="text-sm font-medium text-gray-900"
+                  label="New Filters"
+                  tooltip="Filter values that will be added from the taxonomy audience"
+                  statusText={`${Object.keys(mergePreview.newFilters).length} filter${
+                    Object.keys(mergePreview.newFilters).length > 1 ? "s" : ""
+                  }`}
+                />
+                <div className="flex flex-wrap gap-2">
+                  {Object.entries(mergePreview.newFilters).map(
+                    ([filterKey, values]) => (
+                      <SingleFilterEditor
+                        key={filterKey}
+                        schema={{
+                          key: filterKey,
+                          label: getFilterLabel(filterKey),
+                          options: createFilterOptions(filterKey, values),
+                        }}
+                        value={values}
+                      />
+                    )
+                  )}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </Modal>
+  );
+};
+
+export default TaxonomyAudienceMergeDialog;

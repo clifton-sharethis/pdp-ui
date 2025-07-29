@@ -40,7 +40,6 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
     return taxonomiesQuery?.data?.items || [];
   }, [taxonomiesQuery?.data?.items]);
 
-
   const taxonomyOptions = useMemo(() => {
     return taxonomies
       .filter((taxonomy) =>
@@ -122,7 +121,6 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
       });
   }, [taxonomies, taxonomySearch, nodeSearch, selectedNode]);
 
-
   const handleClear = () => {
     setSelectedTaxonomyId(undefined);
   };
@@ -157,9 +155,7 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
       }}
       trigger={
         <div className="flex items-center cursor-pointer flex-1 min-w-0 overflow-hidden">
-          <span
-            className="block truncate border-r border-solid border-neutral-400 mr-2 pr-2 py-1 flex-1 min-w-0 text-neutral-300"
-          >
+          <span className="block truncate border-r border-solid border-neutral-400 mr-2 pr-2 py-1 flex-1 min-w-0 text-neutral-300">
             Taxonomy...
           </span>
           <ChevronDownIcon

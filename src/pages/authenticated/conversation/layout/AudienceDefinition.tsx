@@ -1,16 +1,19 @@
 import { Database, Network, SlidersHorizontal } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import AudienceSize from "@/components/AudienceSize";
 import Card from "@/components/Card";
 import FilterCard from "@/components/FilterCard";
 import Select from "@/components/Select";
+import TaxonomyAudienceMergeDialog from "@/components/TaxonomyAudienceMergeDialog";
 import TaxonomyNodePicker, {
   SelectedTaxonomyNode,
 } from "@/components/TaxonomyNodePicker";
 import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import { API } from "@/lib/services/api";
+import { Audience } from "@/models/Audience";
 import { Conversation } from "@/models/Conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 
@@ -35,6 +38,14 @@ const AudienceDefinition = ({
     conversation?._id,
     onUpdateAudience
   );
+
+  const [mergeModalState, setMergeModalState] = useState<{
+    isOpen: boolean;
+    taxonomyAudience: Audience | null;
+  }>({
+    isOpen: false,
+    taxonomyAudience: null,
+  });
 
   const handleEditDataSource = (value: typeof conversation.dataSource) => {
     const newConversation = {
@@ -71,21 +82,82 @@ const AudienceDefinition = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation.dataSource, tokenData, hasDataSources]);
 
-  function handleTaxonomyNodeChange(value: SelectedTaxonomyNode | null) {
-    const newConversation = value
-      ? {
-          ...conversation,
-          taxonomy: {
-            _id: value.taxonomyId || null,
-            nodeId: value.nodeId || null,
-          },
-        }
-      : {
-          ...conversation,
-          taxonomy: { _id: null, nodeId: null },
-        };
-    mutate(newConversation);
+  function handleTaxonomySelection(value: SelectedTaxonomyNode | null) {
+    if (!value || !value.taxonomyId || !value.nodeId) return;
+
+    const { taxonomyId, nodeId } = value;
+    API.getConversationFromTaxonomyNode(taxonomyId, nodeId)
+      .then((taxonomyConversation) => {
+        setMergeModalState({
+          isOpen: true,
+          taxonomyAudience: taxonomyConversation.audience,
+        });
+      })
+      .catch((error) => {
+        console.error("Failed to fetch taxonomy conversation:", error);
+      });
   }
+
+  const mergeAudiences = (
+    currentAudience: Audience,
+    taxonomyAudience: Audience
+  ): Audience => {
+    const currentKeywords = new Set(currentAudience.keywords || []);
+    const taxonomyKeywords = taxonomyAudience.keywords || [];
+    const mergedKeywords = [
+      ...(currentAudience.keywords || []),
+      ...taxonomyKeywords.filter((keyword) => !currentKeywords.has(keyword)),
+    ];
+
+    const currentFilters = currentAudience.filters || {};
+    const taxonomyFilters = taxonomyAudience.filters || {};
+    const mergedFilters = { ...currentFilters };
+
+    Object.entries(taxonomyFilters).forEach(([filterKey, filterValues]) => {
+      const currentValues = new Set(mergedFilters[filterKey] || []);
+      const newValues = filterValues.filter(
+        (value) => !currentValues.has(value)
+      );
+
+      if (newValues.length > 0) {
+        mergedFilters[filterKey] = [
+          ...(mergedFilters[filterKey] || []),
+          ...newValues,
+        ];
+      }
+    });
+
+    const mergedCountries = currentAudience.countries || [];
+    if (taxonomyAudience.countries && taxonomyAudience.countries.length > 0) {
+      const currentCountriesSet = new Set(mergedCountries);
+      const newCountries = taxonomyAudience.countries.filter(
+        (country) => !currentCountriesSet.has(country)
+      );
+      mergedCountries.push(...newCountries);
+    }
+
+    return {
+      ...currentAudience,
+      keywords: mergedKeywords,
+      filters: mergedFilters,
+      countries: mergedCountries,
+    };
+  };
+
+  const handleMergeConfirm = () => {
+    if (!mergeModalState.taxonomyAudience) return;
+
+    const mergedAudience = mergeAudiences(
+      conversation.audience,
+      mergeModalState.taxonomyAudience
+    );
+    const newConversation = {
+      ...conversation,
+      audience: mergedAudience,
+    };
+
+    mutate(newConversation);
+  };
 
   function handleFilterChange(newFilter?: Record<string, string[]>) {
     const newConversation = {
@@ -101,72 +173,86 @@ const AudienceDefinition = ({
   }
 
   return (
-    <div
-      data-cy="audience-definition"
-      className="flex flex-col h-full md:border-r border-neutral-400 bg-gray-50"
-    >
-      <div className="relative top-0 mb-12 bg-neutral-500">
-        <div className="flex justify-between items-center gap-2 w-[calc(100%-2rem)] mx-4 mt-2 md:mt-4 pb-12 bg-neutral-500">
-          <h2 className="text-h5 sb flex items-center gap-2">
-            <SlidersHorizontal />
-            Audience Definition
-          </h2>
+    <>
+      <TaxonomyAudienceMergeDialog
+        open={mergeModalState.isOpen}
+        currentAudience={conversation.audience}
+        taxonomyAudience={mergeModalState.taxonomyAudience || { name: "" }}
+        onSubmit={handleMergeConfirm}
+        onOpenChange={(open) => {
+          if (!open) {
+            setMergeModalState({ isOpen: false, taxonomyAudience: null });
+          }
+        }}
+      />
 
-          <span className="text-p sb">
-            <AudienceSize />
-          </span>
-        </div>
-      </div>
+      <div
+        data-cy="audience-definition"
+        className="flex flex-col h-full md:border-r border-neutral-400 bg-gray-50"
+      >
+        <div className="relative top-0 mb-12 bg-neutral-500">
+          <div className="flex justify-between items-center gap-2 w-[calc(100%-2rem)] mx-4 mt-2 md:mt-4 pb-12 bg-neutral-500">
+            <h2 className="text-h5 sb flex items-center gap-2">
+              <SlidersHorizontal />
+              Audience Definition
+            </h2>
 
-      <div className="flex-1 min-h-0">
-        <div className="relative space-y-2 -translate-y-20 h-[calc(100%+6rem)] overflow-y-scroll custom-scrollbar px-4 pr-2 pb-4 scrollbar-none sm:custom-scrollbar">
-          <div className="flex flex-row items-center gap-2">
-            {hasDataSources && (
-              <Card
-                className="p-2 flex-1 min-w-0"
-                contentClassName="pl-2 pr-0 flex flex-row items-center gap-1"
-              >
-                <Database size={24} className="text-royal" />
-                <Select
-                  name="dataSource"
-                  menu={{ width: "495px" }}
-                  value={
-                    conversation.dataSource?._id
-                      ? conversation.dataSource
-                      : undefined
-                  }
-                  onChange={handleEditDataSource}
-                  options={orgDataSources}
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  getOptionLabel={(data: any) => {
-                    return data.name;
-                  }}
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  getOptionValue={(data: any) => {
-                    return data._id;
-                  }}
-                  isSearchable
-                />
-              </Card>
-            )}
-            <Card
-              className="p-4 flex-1 min-w-0"
-              contentClassName="pl-1 pr-0 flex flex-row items-center gap-4"
-            >
-              <Network size={20} className="text-royal" />
-              <TaxonomyNodePicker onPick={handleTaxonomyNodeChange} />
-            </Card>
+            <span className="text-p sb">
+              <AudienceSize />
+            </span>
           </div>
+        </div>
 
-          <SignalsCard />
+        <div className="flex-1 min-h-0">
+          <div className="relative space-y-2 -translate-y-20 h-[calc(100%+6rem)] overflow-y-scroll custom-scrollbar px-4 pr-2 pb-4 scrollbar-none sm:custom-scrollbar">
+            <div className="flex flex-row items-center gap-2">
+              {hasDataSources && (
+                <Card
+                  className="p-2 flex-1 min-w-0"
+                  contentClassName="pl-2 pr-0 flex flex-row items-center gap-1"
+                >
+                  <Database size={24} className="text-royal" />
+                  <Select
+                    name="dataSource"
+                    menu={{ width: "495px" }}
+                    value={
+                      conversation.dataSource?._id
+                        ? conversation.dataSource
+                        : undefined
+                    }
+                    onChange={handleEditDataSource}
+                    options={orgDataSources}
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    getOptionLabel={(data: any) => {
+                      return data.name;
+                    }}
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    getOptionValue={(data: any) => {
+                      return data._id;
+                    }}
+                    isSearchable
+                  />
+                </Card>
+              )}
+              <Card
+                className="p-4 flex-1 min-w-0"
+                contentClassName="pl-1 pr-0 flex flex-row items-center gap-4"
+              >
+                <Network size={20} className="text-royal" />
+                <TaxonomyNodePicker onPick={handleTaxonomySelection} />
+              </Card>
+            </div>
 
-          <FilterCard
-            value={conversation.audience.filters}
-            onChange={handleFilterChange}
-          />
+            <SignalsCard />
+
+            <FilterCard
+              value={conversation.audience.filters}
+              onChange={handleFilterChange}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
