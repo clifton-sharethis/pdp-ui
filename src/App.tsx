@@ -32,6 +32,8 @@ import GuidePage from "./pages/authenticated/help/index";
 import HelpLayout from "./pages/authenticated/help/Layout";
 import { AuthenticatedLayout } from "./pages/authenticated/Layout";
 import { OrganizationsPage } from "./pages/authenticated/organization";
+import { TaxonomyDetailPage } from "./pages/authenticated/TaxonomyDetailPage";
+import { TaxonomyManagementPage } from "./pages/authenticated/TaxonomyManagementPage";
 import { UpgradePlanLoggedIn } from "./pages/authenticated/UpgradePlan";
 import { User } from "./pages/authenticated/user";
 import Changelog from "./pages/changelog/index.mdx";
@@ -389,6 +391,32 @@ function App() {
                               <title>Predactiv Data Platform - Data</title>
                             </Helmet>
                             <DatasetDetailPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/taxonomy-management"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Taxonomy Management
+                              </title>
+                            </Helmet>
+                            <TaxonomyManagementPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/taxonomy-management/:id"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Taxonomy Management
+                              </title>
+                            </Helmet>
+                            <TaxonomyDetailPage />
                           </>
                         }
                       />

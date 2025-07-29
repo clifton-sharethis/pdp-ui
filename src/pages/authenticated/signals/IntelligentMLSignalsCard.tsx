@@ -132,7 +132,7 @@ const IntelligentMLSignalsCard: React.FC<
           }))}
           suggestedLoading={suggestedLoading}
           onAppliedChange={(items) =>
-            handleEdit("predictors", items?.map((item) => item.value) || [])
+            handleEdit("predictors", items?.map((item) => String(item.value)) || [])
           }
         />
       </Card>

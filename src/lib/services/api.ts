@@ -25,6 +25,7 @@ import { PredictorAttribute } from "@/models/PredictorAttribute";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
+import { Taxonomy, TaxonomyNode } from "@/models/Taxonomy";
 import { User } from "@/models/User";
 
 import deleteUndefinedProps from "../deleteUndefinedProps";
@@ -792,5 +793,100 @@ export const API = {
         method: "GET",
       }
     );
+  },
+
+  async createTaxonomy({ name }: { name: string }) {
+    return request<Taxonomy>(`${baseUrl}/taxonomies`, {
+      method: "POST",
+      body: {
+        name,
+      },
+    });
+  },
+
+  async updateTaxonomy({ taxonomyId, name }: { taxonomyId: string; name: string }) {
+    return request<Taxonomy>(`${baseUrl}/taxonomies/${taxonomyId}`, {
+      method: "PUT",
+      body: {
+        name,
+      },
+    });
+  },
+
+  async createTaxonomyNode({
+    taxonomyId,
+    name,
+    parentId = 0,
+    type,
+  }: {
+    taxonomyId: string;
+    name: string;
+    parentId?: number;
+    type: "folder" | "conversation";
+  }) {
+    return request<TaxonomyNode>(`${baseUrl}/taxonomies/${taxonomyId}/node`, {
+      method: "POST",
+      body: {
+        name,
+        parent_id: parentId,
+        type,
+      },
+    });
+  },
+
+  async createTaxonomyAudience({
+    taxonomyId,
+    name,
+    parentId = 0,
+  }: {
+    taxonomyId: string;
+    name: string;
+    parentId?: number;
+  }) {
+    return request<TaxonomyNode>(`${baseUrl}/taxonomies/${taxonomyId}/node/conversation`, {
+      method: "POST",
+      body: {
+        name,
+        parent_id: parentId,
+      },
+    });
+  },
+
+  async updateTaxonomyNode({
+    taxonomyId,
+    nodeId,
+    name,
+    parentId,
+  }: {
+    taxonomyId: string;
+    nodeId: number;
+    name?: string;
+    parentId?: number;
+  }) {
+    return request<TaxonomyNode>(`${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}`, {
+      method: "PUT",
+      body: {
+        ...(name !== undefined && { name }),
+        ...(parentId !== undefined && { parent_id: parentId }),
+      },
+    });
+  },
+
+  async deleteTaxonomy(taxonomyId: string) {
+    return request<void>(`${baseUrl}/taxonomies/${taxonomyId}`, {
+      method: "DELETE",
+    });
+  },
+
+  async deleteTaxonomyNode(taxonomyId: string, nodeId: number) {
+    return request<void>(`${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}`, {
+      method: "DELETE",
+    });
+  },
+
+  async getPublicTaxonomies() {
+    return request<Taxonomy[]>(`${baseUrl}/taxonomies/public`, {
+      method: "GET",
+    });
   },
 };

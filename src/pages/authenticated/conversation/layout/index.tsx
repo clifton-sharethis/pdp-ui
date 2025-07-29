@@ -144,9 +144,12 @@ export function ConversationLayout() {
   return (
     <ConversationUIStoreProvider>
       <div className="flex flex-col h-full overflow-hidden">
-        <ConversationNavbar conversation={conversation} />
+        <ConversationNavbar
+          conversation={conversation}
+          onUpdateAudience={handleOnUpdateAudience}
+        />
         <div className="flex flex-1 min-h-0 max-md:pb-[55px] overflow-hidden">
-          <div className="flex-0 w-80 lg:w-[30rem] h-full max-md:hidden">
+          <div className="flex-0 w-80 lg:w-[36rem] h-full max-md:hidden">
             <AudienceDefinition
               conversation={conversation}
               onUpdateAudience={handleOnUpdateAudience}

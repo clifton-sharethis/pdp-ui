@@ -1,0 +1,24 @@
+import { z } from "zod";
+
+export const TaxonomyNodeSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  parentId: z.number(),
+  type: z.enum(["folder", "conversation"]),
+  conversationId: z.string().optional(),
+});
+
+export const TaxonomySchema = z.object({
+  _id: z.string(),
+  name: z.string(),
+  nextNodeId: z.number(),
+  nodes: z.record(z.string(), TaxonomyNodeSchema),
+  organizationId: z.string(),
+  tree: z.array(z.any()),
+  treeNeedsRebuild: z.boolean(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export type TaxonomyNode = z.infer<typeof TaxonomyNodeSchema>;
+export type Taxonomy = z.infer<typeof TaxonomySchema>;

@@ -14,6 +14,7 @@ interface SidebarItemProps {
   label?: string;
   href?: string;
   disabled?: boolean;
+  exact?: boolean;
   onClick?: React.MouseEventHandler<HTMLButtonElement | HTMLAnchorElement>;
 }
 
@@ -30,6 +31,7 @@ const SidebarItem = forwardRef<
       label,
       href,
       disabled,
+      exact = true,
       onClick,
     },
     ref
@@ -111,7 +113,7 @@ const SidebarItem = forwardRef<
 
     return (
       <NavLink
-        end
+        end={exact}
         to={href}
         onClick={onClick}
         className={({ isActive }) => getClasses(isActive)}

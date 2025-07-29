@@ -1,0 +1,184 @@
+import React, { useState, useEffect } from "react";
+import { toast } from "sonner";
+
+import FieldLabel from "@/components/FieldLabel";
+import { Input } from "@/components/Input";
+import Modal, { ModalProps } from "@/components/Modal";
+import TaxonomyNodeSelect from "@/components/TaxonomyNodeSelect";
+import Button from "@/components/ui/ShadcnButton";
+import { API } from "@/lib/services/api";
+import { Taxonomy, TaxonomyNode } from "@/models/Taxonomy";
+
+const folderDefaults = {
+  name: "",
+  parentId: 0,
+};
+
+interface FolderData {
+  name: string;
+  parentId: number;
+}
+
+interface TaxonomyFolderModalProps extends ModalProps {
+  taxonomy?: Taxonomy;
+  onFolderCreate?: () => void;
+  editNode?: TaxonomyNode | null;
+}
+
+const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
+  taxonomy,
+  onFolderCreate,
+  editNode,
+  ...props
+}) => {
+  const [data, setData] = useState<FolderData>(folderDefaults);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (editNode && editNode.type === "folder") {
+      setData({ name: editNode.name, parentId: editNode.parentId });
+    } else {
+      setData(folderDefaults);
+    }
+  }, [editNode]);
+
+  const handleOnclose = () => {
+    const { onOpenChange } = props;
+    setData(folderDefaults);
+    onOpenChange?.(false);
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!data.name.trim()) {
+      toast.error("Folder name is required");
+      return;
+    }
+
+    if (!taxonomy?._id) {
+      toast.error("No taxonomy selected");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      if (editNode && editNode.type === "folder") {
+        const nodeData = {
+          taxonomyId: taxonomy._id,
+          nodeId: editNode.id,
+          name: data.name,
+          parentId: data.parentId,
+        };
+        console.log("Updating folder node with data:", nodeData);
+        await API.updateTaxonomyNode(nodeData);
+        toast.success("Folder updated successfully");
+      } else {
+        const nodeData = {
+          taxonomyId: taxonomy._id,
+          name: data.name,
+          parentId: data.parentId,
+          type: "folder" as const,
+        };
+        console.log("Creating folder node with data:", nodeData);
+        await API.createTaxonomyNode(nodeData);
+        toast.success("Folder created successfully");
+      }
+
+      setData(folderDefaults);
+      const { onOpenChange } = props;
+      onOpenChange?.(false);
+      onFolderCreate?.();
+    } catch {
+      const action = editNode ? "update" : "create";
+      toast.error(`Failed to ${action} folder`);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const isEditMode = editNode && editNode.type === "folder";
+
+  return (
+    <Modal
+      className="text-neutral-200"
+      title={isEditMode ? "Edit Folder" : "Create a new Folder"}
+      description={
+        isEditMode
+          ? "Edit the folder details"
+          : "Create a folder to organize your taxonomy nodes"
+      }
+      {...props}
+      onOpenChange={handleOnclose}
+      autoFocus
+      autoFocusIndex={2}
+    >
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        <label className="flex flex-col gap-2">
+          <FieldLabel
+            label="Taxonomy"
+            tooltip="The taxonomy where this folder will be created"
+          />
+          <Input
+            type="text"
+            value={taxonomy?.name || ""}
+            readOnly
+            className="bg-gray-100 text-gray-600 cursor-not-allowed"
+            placeholder="No taxonomy selected"
+          />
+        </label>
+
+        <label className="flex flex-col gap-2">
+          <FieldLabel
+            label="Parent Folder"
+            tooltip="Choose where to place this folder in the hierarchy"
+          />
+          <TaxonomyNodeSelect
+            nodeType="folder"
+            taxonomy={taxonomy}
+            value={data.parentId}
+            onChange={(parentId) => setData({ ...data, parentId })}
+            placeholder="Select parent folder"
+          />
+        </label>
+
+        <label className="flex flex-col gap-2">
+          <FieldLabel
+            label="Folder Name"
+            tooltip="Enter a descriptive name for your folder"
+            required
+          />
+          <Input
+            type="text"
+            value={data.name}
+            onChange={(e) => setData({ ...data, name: e.target.value })}
+            placeholder="E.g., Sports Categories"
+            required
+          />
+        </label>
+
+        <div className="pt-4 flex flex-row justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleOnclose}
+            disabled={isLoading}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="default"
+            disabled={isLoading || !data.name.trim()}
+            loading={isLoading}
+          >
+            {isEditMode ? "Update Folder" : "Create Folder"}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+};
+
+export default TaxonomyFolderModal;

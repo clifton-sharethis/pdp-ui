@@ -8,7 +8,7 @@ export interface InputProps
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type = "text", requestFocusOnRender, ...props }, ref) => {
+  ({ className, type = "text", requestFocusOnRender, leftIcon, ...props }, ref) => {
     const localRef = useRef<HTMLInputElement>(null);
     const currentRef = ref || localRef;
 
@@ -21,6 +21,22 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         currentRef.current.focus();
       }
     }, [requestFocusOnRender, currentRef]);
+
+    if (leftIcon) {
+      return (
+        <div className="relative">
+          <input
+            type={type}
+            className={twMerge("input pl-10", className)}
+            ref={currentRef}
+            {...props}
+          />
+          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+            {leftIcon}
+          </div>
+        </div>
+      );
+    }
 
     return (
       <input

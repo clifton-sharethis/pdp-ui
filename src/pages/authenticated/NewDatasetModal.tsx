@@ -63,6 +63,7 @@ const NewDatasetModal: React.FC<ModalProps> = ({ ...props }) => {
       description="Create a new dataset"
       {...props}
       onOpenChange={handleOnclose}
+      autoFocus
     >
       <form className="flex flex-col gap-2" onSubmit={handleSubmit}>
         <DatasetDescriptionForm data={form} onDataChange={setForm} />

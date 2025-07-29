@@ -124,7 +124,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
           suggested={suggestedKeywords}
           suggestedLoading={similarKeywordsLoading}
           onAppliedChange={(items) => {
-            handleEdit("keywords", items?.map((item) => item.value) || []);
+            handleEdit("keywords", items?.map((item) => String(item.value)) || []);
           }}
         />
         <AutoscaleTopicsModal

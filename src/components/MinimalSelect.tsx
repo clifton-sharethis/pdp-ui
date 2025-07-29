@@ -1,19 +1,21 @@
 import React from "react";
 import ReactSelect from "react-select";
 
-interface Option {
+export interface Option {
   label?: string;
-  value: string;
+  value: string | number;
 }
 
-interface MinimalSelectProps {
+export interface MinimalSelectProps {
   className?: string;
+  value?: Option | null;
   placeholder?: string;
   options?: Option[];
-  onSelect: (option: Option) => void;
+  onSelect?: (option: Option) => void;
 }
 
 const MinimalSelect: React.FC<MinimalSelectProps> = ({
+  value = null,
   options,
   onSelect,
   placeholder = "Add new...",
@@ -22,10 +24,10 @@ const MinimalSelect: React.FC<MinimalSelectProps> = ({
   return (
     <ReactSelect
       options={options}
-      value={null}
+      value={value}
       onChange={(selectedOption) => {
         if (selectedOption) {
-          onSelect(selectedOption as Option);
+          onSelect?.(selectedOption as Option);
         }
       }}
       placeholder={placeholder}
