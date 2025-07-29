@@ -1,5 +1,5 @@
 import { ChevronDownIcon } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 
 import PopoverMenuPanel, {
   PopoverMenuPanelProps,
@@ -123,7 +123,7 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
   }, [taxonomies, taxonomySearch, nodeSearch, selectedNode]);
 
 
-  const handleClear = (taxonomyId: string) => {
+  const handleClear = () => {
     setSelectedTaxonomyId(undefined);
   };
 

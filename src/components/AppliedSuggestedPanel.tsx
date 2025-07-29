@@ -33,7 +33,7 @@ export interface AppliedSuggestedPanelProps {
 
 interface Item {
   label?: string;
-  value: string;
+  value: string | number;
 }
 
 const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
@@ -176,17 +176,17 @@ const AppliedSection = ({
     }
   };
 
-  const handleSelectAdd = (selectedOption: {
-    label?: string;
-    value: string;
-  }) => {
+  const handleSelectAdd = (selectedOption: Item) => {
     const newValues = [...(values || [])];
     const alreadyExists = newValues.find(
       (item) => item.value === selectedOption.value
     );
 
     if (!alreadyExists) {
-      newValues.push(selectedOption);
+      newValues.push({
+        ...selectedOption,
+        value: selectedOption.value,
+      });
       setValues?.(newValues);
       onChange?.(newValues);
     }
