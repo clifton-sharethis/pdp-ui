@@ -43,9 +43,9 @@ export function ConversationLayout() {
     conversation?.createdBy?.email === email && "assistant",
     featureFlags.show_custom_insights && "custom-insights",
     featureFlags.audience_delivery_destination &&
-      "audience-delivery" &&
-      conversation?.taxonomy?._id &&
-      conversation?.taxonomy?.nodeId,
+      !conversation?.taxonomy?._id &&
+      !conversation?.taxonomy?.nodeId &&
+      "audience-delivery",
   ].filter(Boolean) as TTab[];
 
   const handleOnUpdateAudience = () => {
