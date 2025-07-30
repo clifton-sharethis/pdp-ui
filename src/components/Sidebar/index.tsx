@@ -377,6 +377,7 @@ const Sidebar = ({ logoSrc = "" }) => {
                         key={conversation._id}
                         href={`/conversations/${conversation._id}/assistant`}
                         onClick={maybeClose}
+                        showTooltip
                       >
                         {conversation.name || "Untitled"}
                       </SidebarGroupItem>
