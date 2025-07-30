@@ -38,7 +38,15 @@ const ConversationNavbar = ({
   );
 
   const { mutateAsync } = useMutation({
-    mutationFn: (id: string) => API.removeConversation(id),
+    mutationFn: async (conversation: Conversation) => {
+      if (conversation.taxonomy?._id && conversation?.taxonomy?.nodeId) {
+        await API.deleteTaxonomyNode(
+          conversation.taxonomy?._id,
+          conversation.taxonomy.nodeId
+        );
+      }
+      return API.removeConversation(conversation._id);
+    },
     mutationKey: ["conversation", conversation._id],
     onSuccess: () => {
       removeConversation(conversation._id);
@@ -64,7 +72,7 @@ const ConversationNavbar = ({
       description: `Are you sure you want to delete this conversation?`,
       onConfirm: async () => {
         try {
-          await mutateAsync(conversation._id);
+          await mutateAsync(conversation);
           const otherConversations = (recentConversations || []).filter(
             ({ _id }) => _id !== conversation._id
           );

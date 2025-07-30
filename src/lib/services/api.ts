@@ -804,7 +804,13 @@ export const API = {
     });
   },
 
-  async updateTaxonomy({ taxonomyId, name }: { taxonomyId: string; name: string }) {
+  async updateTaxonomy({
+    taxonomyId,
+    name,
+  }: {
+    taxonomyId: string;
+    name: string;
+  }) {
     return request<Taxonomy>(`${baseUrl}/taxonomies/${taxonomyId}`, {
       method: "PUT",
       body: {
@@ -843,13 +849,16 @@ export const API = {
     name: string;
     parentId?: number;
   }) {
-    return request<TaxonomyNode>(`${baseUrl}/taxonomies/${taxonomyId}/node/conversation`, {
-      method: "POST",
-      body: {
-        name,
-        parent_id: parentId,
-      },
-    });
+    return request<TaxonomyNode>(
+      `${baseUrl}/taxonomies/${taxonomyId}/node/conversation`,
+      {
+        method: "POST",
+        body: {
+          name,
+          parent_id: parentId,
+        },
+      }
+    );
   },
 
   async updateTaxonomyNode({
@@ -863,13 +872,16 @@ export const API = {
     name?: string;
     parentId?: number;
   }) {
-    return request<TaxonomyNode>(`${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}`, {
-      method: "PUT",
-      body: {
-        ...(name !== undefined && { name }),
-        ...(parentId !== undefined && { parent_id: parentId }),
-      },
-    });
+    return request<TaxonomyNode>(
+      `${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}`,
+      {
+        method: "PUT",
+        body: {
+          ...(name !== undefined && { name }),
+          ...(parentId !== undefined && { parent_id: parentId }),
+        },
+      }
+    );
   },
 
   async deleteTaxonomy(taxonomyId: string) {
@@ -888,5 +900,17 @@ export const API = {
     return request<Taxonomy[]>(`${baseUrl}/taxonomies/public`, {
       method: "GET",
     });
+  },
+
+  async getConversationFromTaxonomyNode(
+    taxonomyId: string,
+    nodeId: string | number
+  ) {
+    return request<Conversation>(
+      `${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/conversation`,
+      {
+        method: "GET",
+      }
+    );
   },
 };
