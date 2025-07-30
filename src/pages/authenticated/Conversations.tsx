@@ -141,8 +141,15 @@ export function Conversations() {
   const queryClient = useQueryClient();
 
   const { mutateAsync: removeConversation } = useMutation({
-    mutationFn: (conversation: Conversation) =>
-      API.removeConversation(conversation._id),
+    mutationFn: async (conversation: Conversation) => {
+      if (conversation.taxonomy?._id && conversation?.taxonomy?.nodeId) {
+        await API.deleteTaxonomyNode(
+          conversation.taxonomy?._id,
+          conversation.taxonomy.nodeId
+        );
+      }
+      return API.removeConversation(conversation._id);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
       queryClient.invalidateQueries({ queryKey: ["recentConversations"] });
@@ -167,6 +174,8 @@ export function Conversations() {
       "audience.keywords",
       "audience.countries",
       "audience.type",
+      "taxonomy._id",
+      "taxonomy.node_id",
     ],
   });
 
