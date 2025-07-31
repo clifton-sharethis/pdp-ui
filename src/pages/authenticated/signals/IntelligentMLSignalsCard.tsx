@@ -1,14 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { useMemo, useState } from "react";
-import { useParams } from "react-router";
 
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
 import PredictorAttributesModal from "@/components/MLIntelligentFieldContainer/PredictorAttributesModal";
-import { useConversationMutation } from "@/hooks/useConversationMutation";
+import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { transformPredictorAttribute } from "@/lib/predictors";
 import { API } from "@/lib/services/api";
-import { useConversationQuery } from "@/queries/conversation";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 
 const IntelligentMLSignalsCard: React.FC<
   Omit<CardProps, "children" | "closedText">
@@ -16,11 +15,10 @@ const IntelligentMLSignalsCard: React.FC<
   const wrappedOnOpenChange = (open: boolean) => {
     onOpenChange?.(open);
   };
-  const params = useParams();
-  const conversationId = params.id as string;
-
-  const { data: conversation } = useConversationQuery(conversationId);
-  const { mutate } = useConversationMutation(conversationId);
+  const { data: conversation } = useCurrentConversation();
+  const conversationId = conversation?._id;
+  
+  const { mutate } = useCurrentConversationMutation();
   const { data: predictorOptions } = useQuery({
     queryKey: ["predictors"],
     queryFn: () => API.getPredictorAttributes(""),

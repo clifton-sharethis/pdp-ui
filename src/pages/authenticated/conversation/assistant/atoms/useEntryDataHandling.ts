@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import debouncePromise from "debounce-promise";
 import { useMemo } from "react";
-import { useParams } from "react-router";
 import { toast } from "sonner";
 
 import downloadCSV from "@/lib/downloadCSV";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
 import {
@@ -12,10 +12,7 @@ import {
   ShowGraph,
   isShowGraph,
 } from "@/models/HistoryItem/Graph";
-import {
-  getConversationQueryKey,
-  useConversationQuery,
-} from "@/queries/conversation";
+import { getConversationQueryKey } from "@/queries/conversation";
 
 function updateConversationEntryGraph<TEntryGraph extends ShowGraph["graph"]>(
   conversation: Conversation,
@@ -65,9 +62,8 @@ function useEntryDataHandling<
 }) {
   const queryClient = useQueryClient();
 
-  const params = useParams();
-  const conversationId = params.id as string;
-  const { data: conversation } = useConversationQuery(conversationId);
+  const { data: conversation } = useCurrentConversation();
+  const conversationId = conversation?._id;
 
   const onMutateConversation = (newConversation: Conversation) => {
     const previousConversation = queryClient.getQueryData<Conversation>(

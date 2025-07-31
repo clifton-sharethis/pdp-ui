@@ -1,26 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { useMemo, useState } from "react";
-import { useParams } from "react-router";
 
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
-import { useConversationMutation } from "@/hooks/useConversationMutation";
+import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
-import { useConversationQuery } from "@/queries/conversation";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 
 import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
 
 const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   props
 ) => {
-  const params = useParams();
-  const conversationId = params.id as string;
-
   const featureFlags = useOrganizationFeatureFlags();
 
-  const { data: conversation } = useConversationQuery(conversationId);
-  const { mutate } = useConversationMutation(conversationId);
+  const { data: conversation } = useCurrentConversation();
+  const conversationId = conversation?._id;
+  
+  const { mutate } = useCurrentConversationMutation();
 
   const { data: similarKeywords, isLoading: similarKeywordsLoading } = useQuery(
     {

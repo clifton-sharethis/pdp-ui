@@ -3,17 +3,14 @@ import classNames from "classnames";
 import isEqual from "lodash.isequal";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { useState } from "react";
-import { useParams } from "react-router";
 import { toast } from "sonner";
 
 import IconButton from "@/components/IconButton";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
 import { HistoryItem } from "@/models/HistoryItem";
-import {
-  getConversationQueryKey,
-  useConversationQuery,
-} from "@/queries/conversation";
+import { getConversationQueryKey } from "@/queries/conversation";
 
 import ResponseFeedbackModal, {
   ResponseFeedbackSubmission,
@@ -31,9 +28,8 @@ const MessageActions: React.FC<MessageActionsProps> = ({
   historyIndex,
 }) => {
   const queryClient = useQueryClient();
-  const params = useParams();
-  const conversationId = params.id as string;
-  const { data: conversation } = useConversationQuery(conversationId);
+  const { data: conversation } = useCurrentConversation();
+  const conversationId = conversation?._id;
   const { data: trainingData } = useQuery({
     queryKey: ["conversationTrainingData", conversationId, historyIndex],
     queryFn: () =>

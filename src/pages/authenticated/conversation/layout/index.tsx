@@ -1,13 +1,13 @@
 import { Loader2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { Outlet, useLocation, useNavigate, useParams } from "react-router";
+import { Outlet, useLocation, useNavigate } from "react-router";
 
 import Navbar from "@/components/Navbar";
 import { ConversationUIStoreProvider } from "@/contexts/Conversation";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import useWindowSize from "@/hooks/useWindowSize";
 import { cn } from "@/lib/utils";
-import { useConversationQuery } from "@/queries/conversation";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -27,25 +27,22 @@ export function ConversationLayout() {
 
   const [notificationTab, setNotificationTab] = useState<TTab | null>(null);
 
-  const params = useParams();
-  const conversationId = params.id as string;
-
   const {
     data: conversation,
     isLoading,
     isError,
     error,
-  } = useConversationQuery(conversationId);
+  } = useCurrentConversation();
   const { email } = useUserStore();
   const featureFlags = useOrganizationFeatureFlags();
+
+  const isTaxonomyConversation =
+    !!conversation?.taxonomy?._id && !!conversation?.taxonomy?.nodeId;
 
   const tabs = [
     conversation?.createdBy?.email === email && "assistant",
     featureFlags.show_custom_insights && "custom-insights",
-    featureFlags.audience_delivery_destination &&
-      !conversation?.taxonomy?._id &&
-      !conversation?.taxonomy?.nodeId &&
-      "audience-delivery",
+    featureFlags.audience_delivery_destination && "audience-delivery",
   ].filter(Boolean) as TTab[];
 
   const handleOnUpdateAudience = () => {
@@ -86,7 +83,7 @@ export function ConversationLayout() {
     ) {
       navigate(`custom-insights`);
     }
-  }, [email, conversation, currentTab, conversationId, navigate]);
+  }, [email, conversation, currentTab, navigate]);
 
   if (
     isLoading ||

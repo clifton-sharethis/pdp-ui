@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, Pencil } from "lucide-react";
 import { useState, useRef, useLayoutEffect } from "react";
-import { useParams } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 import { Input } from "@/components/Input";
@@ -12,20 +11,16 @@ import {
   Conversation,
   Conversation as IConversation,
 } from "@/models/Conversation";
-import {
-  getConversationQueryKey,
-  useConversationQuery,
-} from "@/queries/conversation";
+import { getConversationQueryKey } from "@/queries/conversation";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 
 const DEFAULT_NAME = "New Conversation";
 
 const ConversationNameEditor = () => {
   const queryClient = useQueryClient();
 
-  const params = useParams<{ id: string }>();
-  const conversationId = params.id as string;
-
-  const { data: conversation } = useConversationQuery(conversationId);
+  const { data: conversation } = useCurrentConversation();
+  const conversationId = conversation?._id;
 
   const { updateConversationName } = useRecentConversations();
 

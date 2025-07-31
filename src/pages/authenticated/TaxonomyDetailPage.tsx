@@ -93,7 +93,7 @@ export function TaxonomyDetailPage() {
         if (row.type === "conversation" && row.conversationId) {
           return (
             <Link
-              to={`/conversations/${row.conversationId}/assistant`}
+              to={`/taxonomy-management/${id}/audience/${row.id}/custom-insights`}
               className="hover:text-blue-600 hover:underline"
             >
               {content}
