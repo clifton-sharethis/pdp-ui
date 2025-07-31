@@ -226,10 +226,11 @@ export function Deliveries() {
   }
 
   const handleRowAction = (actionId: string, audience: Audience) => {
-    if (actionId === "go-audience-delivery" && audience.apa?.conversationId) {
-      navigate(
-        `/conversations/${audience.apa.conversationId}/audience-delivery`
-      );
+    const conversationId =
+      // @ts-expect-error: conversationId/covnersation_id may exist depending on backend response
+      audience.apa?.conversationId || audience.apa?.conversation_id;
+    if (actionId === "go-audience-delivery" && conversationId) {
+      navigate(`/conversations/${conversationId}/audience-delivery`);
       return;
     }
   };
