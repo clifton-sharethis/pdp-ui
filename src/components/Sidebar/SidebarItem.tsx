@@ -3,6 +3,7 @@ import { forwardRef, useMemo } from "react";
 import { NavLink } from "react-router";
 import { twMerge } from "tailwind-merge";
 
+import SimpleTooltip from "@/components/SimpleTooltip";
 import { cn } from "@/lib/utils";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 
@@ -15,6 +16,7 @@ interface SidebarItemProps {
   href?: string;
   disabled?: boolean;
   exact?: boolean;
+  showTooltip?: boolean;
   onClick?: React.MouseEventHandler<HTMLButtonElement | HTMLAnchorElement>;
 }
 
@@ -32,6 +34,7 @@ const SidebarItem = forwardRef<
       href,
       disabled,
       exact = true,
+      showTooltip = true,
       onClick,
     },
     ref
@@ -43,7 +46,7 @@ const SidebarItem = forwardRef<
       [href, onClick]
     );
 
-    const content = (
+    const contentDiv = (
       <div
         className={cn(
           "flex items-center w-full gap-2",
@@ -81,6 +84,19 @@ const SidebarItem = forwardRef<
           )}
         </AnimatePresence>
       </div>
+    );
+
+    const content = showTooltip ? (
+      <SimpleTooltip
+        value={String(children || label || "")}
+        side="right"
+        delayDuration={500}
+        asChild
+      >
+        {contentDiv}
+      </SimpleTooltip>
+    ) : (
+      contentDiv
     );
 
     const getClasses = (selected: boolean) =>
