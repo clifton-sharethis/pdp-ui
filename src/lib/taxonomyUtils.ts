@@ -54,5 +54,22 @@ export function sortNodesHierarchically(nodes: TaxonomyNode[]): TaxonomyNode[] {
     return result;
   }
 
-  return buildHierarchy(0);
+  const availableParentIds = Array.from(children.keys());
+
+  if (availableParentIds.includes(0)) {
+    return buildHierarchy(0);
+  }
+
+  const result: TaxonomyNode[] = [];
+  const processedNodes = new Set<number>();
+
+  availableParentIds.forEach((parentId) => {
+    if (!processedNodes.has(parentId)) {
+      const hierarchyFromThisParent = buildHierarchy(parentId);
+      hierarchyFromThisParent.forEach((node) => processedNodes.add(node.id));
+      result.push(...hierarchyFromThisParent);
+    }
+  });
+
+  return result;
 }

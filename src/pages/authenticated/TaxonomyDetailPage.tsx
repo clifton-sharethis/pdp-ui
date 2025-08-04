@@ -122,9 +122,10 @@ export function TaxonomyDetailPage() {
 
         let nodes = Object.values(taxonomy.nodes);
         if (search) {
-          nodes = nodes.filter((node) =>
-            node.name.toLowerCase().includes(search.toLowerCase())
-          );
+          nodes = nodes.filter((node) => {
+            const hierarchyPath = buildHierarchyPath(node, taxonomy.nodes);
+            return hierarchyPath.toLowerCase().includes(search.toLowerCase());
+          });
         }
 
         const sortedNodes = sortNodesHierarchically(nodes);
