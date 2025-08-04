@@ -61,7 +61,11 @@ const Modal: React.FC<ModalProps> = ({
     if (internalOpen && autoFocus) {
       setTimeout(() => {
         if (contentRef.current) {
-          const focusableElements = contentRef.current.querySelectorAll('input, select, textarea') as NodeListOf<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>;
+          const focusableElements = contentRef.current.querySelectorAll(
+            "input, select, textarea"
+          ) as NodeListOf<
+            HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+          >;
           const targetElement = focusableElements[autoFocusIndex];
           if (targetElement) {
             targetElement.focus();
@@ -114,7 +118,7 @@ const Modal: React.FC<ModalProps> = ({
               <Dialog.Panel
                 ref={contentRef}
                 className={cn(
-                  "w-full max-w-4xl h-screen sm:h-auto bg-white rounded-md shadow-lg transform transition-all sm:mx-auto sm:my-32 sm:max-h-[calc(100vh-16rem)] flex flex-col relative",
+                  "w-full max-w-4xl h-screen sm:h-auto bg-white rounded-xl shadow-lg transform transition-all sm:mx-auto sm:my-32 sm:max-h-[calc(100vh-12rem)] flex flex-col relative",
                   wrapperClassName
                 )}
               >

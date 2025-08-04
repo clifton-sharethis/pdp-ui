@@ -256,6 +256,9 @@ Are you sure you want to proceed?`,
     }
   };
 
+  const noDataYet =
+    nodesQuery.query.isLoading || !nodesQuery.query.data?.items?.length;
+
   function handleSortByChange(newSortBy: SortBy) {
     setSortBy(newSortBy);
   }
@@ -318,6 +321,7 @@ Are you sure you want to proceed?`,
                   </Button>
                   <Button
                     variant="default"
+                    disabled={noDataYet}
                     onClick={() => setIsNewAudienceModalOpen(true)}
                   >
                     Create Audience
@@ -337,7 +341,7 @@ Are you sure you want to proceed?`,
           )
         }
       >
-        {nodesQuery.query.isLoading || nodesQuery.query.data?.items?.length ? (
+        {!noDataYet ? (
           <SimpleTable<TaxonomyNode>
             headerClassName="sticky top-[54px] z-10"
             loading={nodesQuery.query.isLoading}
@@ -365,8 +369,8 @@ Are you sure you want to proceed?`,
           <StatusMessage
             variant="info"
             icon={FolderTree}
-            title="No Nodes Yet"
-            description="This taxonomy is empty. Add some folders or audiences to get started."
+            title="No Audience Yet"
+            description="There is currently no audience available — please create a new node to begin populating this page."
           />
         )}
       </TaxonomyLayout>
