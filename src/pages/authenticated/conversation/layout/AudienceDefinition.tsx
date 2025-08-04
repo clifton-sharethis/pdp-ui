@@ -234,13 +234,15 @@ const AudienceDefinition = ({
                   />
                 </Card>
               )}
-              <Card
-                className="p-4 flex-1 min-w-0"
-                contentClassName="pl-1 pr-0 flex flex-row items-center gap-4"
-              >
-                <Network size={20} className="text-royal" />
-                <TaxonomyNodePicker onPick={handleTaxonomySelection} />
-              </Card>
+              {!conversation?.taxonomy?._id && (
+                <Card
+                  className="p-4 flex-1 min-w-0"
+                  contentClassName="pl-1 pr-0 flex flex-row items-center gap-4"
+                >
+                  <Network size={20} className="text-royal" />
+                  <TaxonomyNodePicker onPick={handleTaxonomySelection} />
+                </Card>
+              )}
             </div>
 
             <SignalsCard />
