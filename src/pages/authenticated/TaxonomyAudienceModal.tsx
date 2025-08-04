@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import FieldLabel from "@/components/FieldLabel";
@@ -34,6 +35,7 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
   ...props
 }) => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [data, setData] = useState(emptyAudienceDetails);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -88,7 +90,10 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
           name: data.audienceName,
           parentId: data.nodeId,
         };
-        await API.createTaxonomyAudience(nodeData);
+        const createdAudience = await API.createTaxonomyAudience(nodeData);
+        navigate(
+          `/taxonomy-management/${taxonomy._id}/audience/${createdAudience.id}/custom-insights`
+        );
         toast.success("Audience created successfully");
       }
 
