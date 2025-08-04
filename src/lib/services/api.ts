@@ -913,4 +913,10 @@ export const API = {
       }
     );
   },
+
+  async getTaxonomy(taxonomyId: string) {
+    return request<Taxonomy>(`${baseUrl}/taxonomies/${taxonomyId}`, {
+      method: "GET",
+    });
+  },
 };

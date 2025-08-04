@@ -1,9 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, Loader2, Pencil } from "lucide-react";
+import { ArrowLeft, Check, Loader2, Pencil } from "lucide-react";
 import { useState, useRef, useLayoutEffect } from "react";
+import { useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 import { Input } from "@/components/Input";
+import ShadcnButton from "@/components/ui/ShadcnButton";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useOnClickOutside from "@/hooks/useOnClickOutside";
 import useRecentConversations from "@/hooks/useRecentConversations";
 import { API } from "@/lib/services/api";
@@ -12,12 +15,12 @@ import {
   Conversation as IConversation,
 } from "@/models/Conversation";
 import { getConversationQueryKey } from "@/queries/conversation";
-import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 
 const DEFAULT_NAME = "New Conversation";
 
 const ConversationNameEditor = () => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const { data: conversation } = useCurrentConversation();
   const conversationId = conversation?._id;
@@ -25,11 +28,13 @@ const ConversationNameEditor = () => {
   const { updateConversationName } = useRecentConversations();
 
   const { mutateAsync, isPending } = useMutation({
-    mutationFn: (newConversation: Conversation) =>
-      API.updateConversation(conversationId, newConversation),
+    mutationFn: (newConversation: Conversation) => {
+      if (!conversationId) throw new Error("No conversation ID");
+      return API.updateConversation(conversationId, newConversation);
+    },
     mutationKey: ["conversation", conversationId],
     onSuccess: (newConversation) => {
-      if (!newConversation) return;
+      if (!newConversation || !conversationId) return;
 
       queryClient.setQueryData(getConversationQueryKey(conversationId), () => {
         return newConversation;
@@ -96,6 +101,12 @@ const ConversationNameEditor = () => {
     handleStopEditing();
   };
 
+  const handleNavigateToTaxonomy = () => {
+    if (conversation?.taxonomy?._id) {
+      navigate(`/taxonomy-management/${conversation.taxonomy._id}`);
+    }
+  };
+
   const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     event.stopPropagation();
     if (event.key === "Enter") {
@@ -126,7 +137,18 @@ const ConversationNameEditor = () => {
       >
         {name}
       </span>
-      <div className="flex cursor-text items-center gap-1" ref={containerRef}>
+      <div className="flex cursor-text items-center gap-3" ref={containerRef}>
+        {conversation?.taxonomy?._id && (
+          <ShadcnButton
+            variant="icon"
+            size="icon"
+            onClick={handleNavigateToTaxonomy}
+            className="text-elephant"
+            title="Go to taxonomy"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </ShadcnButton>
+        )}
         <Input
           name="conversation-name"
           ref={inputRef}
@@ -142,7 +164,6 @@ const ConversationNameEditor = () => {
           onChange={handleInputChange}
           onClick={handleStartEditing}
         />
-
         <div
           className="absolute top-[3px] left-0 z-0 grid overflow-hidden transition-[grid-template-columns]"
           style={{
@@ -153,9 +174,10 @@ const ConversationNameEditor = () => {
             {conversation?.name}
           </span>
         </div>
-
-        <button
-          className="rounded-lg p-2 text-elephant hover:bg-gray-100"
+        <ShadcnButton
+          variant="icon"
+          size="icon"
+          className="text-elephant"
           onClick={isEditing ? handleSaveName : handleStartEditing}
           disabled={isPending}
         >
@@ -166,7 +188,7 @@ const ConversationNameEditor = () => {
           ) : (
             <Pencil className="h-4 w-4" />
           )}
-        </button>
+        </ShadcnButton>
       </div>
     </div>
   );
