@@ -100,11 +100,9 @@ type AuthStep =
   // When user has pending invitations
   | "/pending-invitations"
   // When user has no invitations and organizations or declines pending invitation and has no organization
-  | "/free-trial"
+  | "/not-authorized"
   // When user has organization and no pending invitations
-  | "/conversations"
-  // When user trial has expired and he has no organization
-  | "/trial-expired";
+  | "/conversations";
 
 export async function getNextAuthStep(user: User): Promise<AuthStep> {
   if (!user.name || user.name === "") {
@@ -118,11 +116,7 @@ export async function getNextAuthStep(user: User): Promise<AuthStep> {
   }
 
   if (!user.currentOrganization?._id) {
-    if (user.freeTrialExpired) {
-      return "/trial-expired";
-    }
-
-    return "/free-trial";
+    return "/not-authorized";
   }
 
   return "/conversations";
@@ -187,7 +181,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const setAuth = (newToken: string) => {
     queryClient.setQueryData(["apa_token"], newToken);
-    cookies.set("apa_token", newToken, {secure: true});
+    cookies.set("apa_token", newToken, { secure: true });
   };
 
   const handleSuccessfulAuth = async (email: string): Promise<User> => {
