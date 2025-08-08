@@ -128,11 +128,11 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
               <defs>
                 <linearGradient id="horizontalBarGradient" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#270041" />
-                  <stop offset="100%" stopColor="#551881" />
+                  <stop offset="100%" stopColor="#5F009F" />
                 </linearGradient>
                 <linearGradient id="verticalBarGradient" x1="0%" y1="100%" x2="0%" y2="0%">
                   <stop offset="0%" stopColor="#270041" />
-                  <stop offset="100%" stopColor="#551881" />
+                  <stop offset="100%" stopColor="#5F009F" />
                 </linearGradient>
               </defs>
               {horizontal ? (
