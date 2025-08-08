@@ -68,9 +68,9 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
 
   return (
     <ParentSize>
-      {({ width }) => {
+      {({ width, height }) => {
         const margin = horizontal ? horizontalMargin : verticalMargin;
-        const height = 300;
+        const chartHeight = Math.max(height || 300, 300);
         
         let xScale: ScaleLinear<number, number> | ScaleBand<string>;
         let yScale: ScaleLinear<number, number> | ScaleBand<string>;
@@ -84,7 +84,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
           });
           
           yScale = scaleBand({
-            range: [height - margin.bottom, margin.top],
+            range: [chartHeight - margin.bottom, margin.top],
             round: true,
             domain: normalizedData.map((d) => d.label),
             padding: 0.4,
@@ -93,7 +93,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
           yAxisLabelWidth = margin.left;
         } else {
           const valueScale = scaleLinear({
-            range: [height - margin.bottom, margin.top],
+            range: [chartHeight - margin.bottom, margin.top],
             round: true,
             domain: [0, Math.max(...normalizedData.map((d) => d.value)) * 1.1],
           });
@@ -123,12 +123,22 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
         };
 
         return (
-          <div>
-            <svg width={width} height={height}>
+          <div className="w-full h-full">
+            <svg width={width} height={chartHeight} className="w-full h-full">
+              <defs>
+                <linearGradient id="horizontalBarGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#270041" />
+                  <stop offset="100%" stopColor="#551881" />
+                </linearGradient>
+                <linearGradient id="verticalBarGradient" x1="0%" y1="100%" x2="0%" y2="0%">
+                  <stop offset="0%" stopColor="#270041" />
+                  <stop offset="100%" stopColor="#551881" />
+                </linearGradient>
+              </defs>
               {horizontal ? (
                 <GridColumns
                   scale={xScale}
-                  height={height - margin.top - margin.bottom}
+                  height={chartHeight - margin.top - margin.bottom}
                   top={margin.top}
                   stroke="#e1e1e1"
                 />
@@ -167,7 +177,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
                         y={barY}
                         width={barWidth}
                         height={barHeight}
-                        fill="#6305E0"
+                        fill="url(#horizontalBarGradient)"
                         className="cursor-pointer"
                         rx={4}
                         onMouseOver={() => {
@@ -196,7 +206,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
                         y={(yScale as ScaleLinear<number, number>)(d.value)}
                         height={(yScale as ScaleLinear<number, number>)(0) - (yScale as ScaleLinear<number, number>)(d.value) + 8}
                         width={(xScale as ScaleBand<string>).bandwidth()}
-                        fill="#6305E0"
+                        fill="url(#verticalBarGradient)"
                         className="rounded-t-full cursor-pointer"
                         clipPath="inset(0px 0px 8px 0px)"
                         rx={8}
@@ -225,7 +235,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
               {horizontal ? (
                 <>
                   <AxisBottom
-                    top={height - margin.bottom}
+                    top={chartHeight - margin.bottom}
                     scale={xScale}
                     stroke="#A1A1A1"
                     tickStroke="#A1A1A1"
@@ -257,7 +267,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
                   />
                   {xAxisLabel && (
                     <text
-                      transform={`translate(${11}, ${height / 2}) rotate(-90)`}
+                      transform={`translate(${11}, ${chartHeight / 2}) rotate(-90)`}
                       fill="#666"
                       fontSize={11}
                       fontWeight="bold"
@@ -268,7 +278,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
                   )}
                   <text
                     x={width / 2}
-                    y={height - 5}
+                    y={chartHeight - 5}
                     fill="#666"
                     fontSize={11}
                     fontWeight="bold"
@@ -280,7 +290,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
               ) : (
                 <>
                   <AxisBottom
-                    top={height - margin.bottom}
+                    top={chartHeight - margin.bottom}
                     scale={xScale}
                     stroke="#A1A1A1"
                     tickStroke="#A1A1A1"
@@ -327,7 +337,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
                     })}
                   />
                   <text
-                    transform={`translate(${11}, ${height / 2}) rotate(-90)`}
+                    transform={`translate(${11}, ${chartHeight / 2}) rotate(-90)`}
                     fill="#666"
                     fontSize={11}
                     fontWeight="bold"
@@ -338,7 +348,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
                   {xAxisLabel && (
                     <text
                       x={width / 2}
-                      y={height - 5}
+                      y={chartHeight - 5}
                       fill="#666"
                       fontSize={11}
                       fontWeight="bold"

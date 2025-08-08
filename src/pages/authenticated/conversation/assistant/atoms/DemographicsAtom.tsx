@@ -1,10 +1,7 @@
-import { CircleOff } from "lucide-react";
+import { CircleOff, Mars, Venus } from "lucide-react";
 import { useState } from "react";
 
 import BarChartComponent from "@/components/charts/BarChart";
-import MetricHighlightCard from "@/components/charts/MetricHighlightCard";
-import FemaleIcon from "@/components/FemaleIcon";
-import MaleIcon from "@/components/MaleIcon";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { DemographicsGraph } from "@/models/HistoryItem/Graph";
 
@@ -87,78 +84,92 @@ const DemographicsAtom = ({
       </Graph.Actions>
       <Graph.Content>
         {() => (
-          <div className="grid grid-cols-12 gap-4 py-6 px-4">
-            <div className="col-span-12">
+          <div className="flex flex-col py-6 px-4 min-h-[600px] gap-4">
+            <div>
               <h2 className="text-p sb mb-2">Gender</h2>
-              <div className="bg-neutral-600 rounded-2xl flex">
-                <div className="flex-1">
-                  <MetricHighlightCard
-                    icon={<FemaleIcon />}
-                    value={
-                      viewMode === "percentage"
-                        ? `${Math.round((data.genders.female?.percentage || 0) * 100)}%`
-                        : formatHumanReadableNumber(data.genders.female?.value || 0)
-                    }
-                    label="Female"
-                    className="text-royal bg-transparent rounded-none"
-                  />
-                </div>
-                <div className="flex-1">
-                  <MetricHighlightCard
-                    icon={<MaleIcon />}
-                    value={
-                      viewMode === "percentage"
-                        ? `${Math.round((data.genders.male?.percentage || 0) * 100)}%`
-                        : formatHumanReadableNumber(data.genders.male?.value || 0)
-                    }
-                    label="Male"
-                    className="text-mint bg-transparent rounded-none"
-                  />
+              <div className="bg-neutral-600 rounded-2xl flex justify-center">
+                <div className="flex gap-0 sm:gap-16">
+                  <div className="flex items-center justify-center px-4 py-3" style={{ color: '#270041' }}>
+                    <div className="mr-4">
+                      <h3 className="text-h2 sb">
+                        {viewMode === "percentage"
+                          ? `${Math.round((data.genders.male?.percentage || 0) * 100)}%`
+                          : formatHumanReadableNumber(data.genders.male?.value || 0)}
+                      </h3>
+                    </div>
+                    <div className="w-14 h-14 grid place-items-center rounded-full">
+                      <Mars size={32} />
+                    </div>
+                    <div className="hidden sm:block">
+                      <p className="text-h5">Male</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-center px-4 py-3" style={{ color: '#551881' }}>
+                    <div className="mr-4">
+                      <h3 className="text-h2 sb">
+                        {viewMode === "percentage"
+                          ? `${Math.round((data.genders.female?.percentage || 0) * 100)}%`
+                          : formatHumanReadableNumber(data.genders.female?.value || 0)}
+                      </h3>
+                    </div>
+                    <div className="w-14 h-14 grid place-items-center rounded-full">
+                      <Venus size={32} />
+                    </div>
+                    <div className="hidden sm:block">
+                      <p className="text-h5">Female</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-            <div className="col-span-12 xl:col-span-6">
-              <h2 className="text-p sb mb-2">Age distribution</h2>
-              <div className="bg-neutral-600 rounded-2xl py-4 px-4">
-                {isEmpty(data.ages) ? (
-                  <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
-                    <CircleOff size={60} className="text-gray-300" />
-                    <p className="text-p text-center">
-                      No data available for ages in this audience, try changing
-                      your keywords.
-                    </p>
-                  </div>
-                ) : (
-                  <BarChartComponent
-                    data={data.ages}
-                    labelMapping={AGES_LABELS}
-                    metric={viewMode}
-                    xAxisLabel="Age Range"
-                  />
-                )}
+            <div className="flex-1 grid grid-cols-1 xl:grid-cols-2 gap-4">
+              <div className="flex flex-col">
+                <h2 className="text-p sb mb-2">Age distribution</h2>
+                <div className="bg-neutral-600 rounded-2xl py-4 px-4 flex-1 min-h-[350px]">
+                  {isEmpty(data.ages) ? (
+                    <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
+                      <CircleOff size={60} className="text-gray-300" />
+                      <p className="text-p text-center">
+                        No data available for ages in this audience, try changing
+                        your keywords.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="h-full">
+                      <BarChartComponent
+                        data={data.ages}
+                        labelMapping={AGES_LABELS}
+                        metric={viewMode}
+                        xAxisLabel="Age Range"
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-            <div className="col-span-12 xl:col-span-6">
-              <h2 className="text-p sb mb-2">User&apos;s Income</h2>
-              <div className="bg-neutral-600 rounded-2xl py-4 px-4">
-                {isEmpty(data.incomes) ? (
-                  <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
-                    <CircleOff size={60} className="text-gray-300" />
-                    <p className="text-p text-center">
-                      No data available for incomes in this audience, try changing
-                      your keywords.
-                    </p>
-                  </div>
-                ) : (
-                  <BarChartComponent
-                    data={data.incomes}
-                    labelMapping={INCOMES_LABELS}
-                    order={INCOMES_ORDER}
-                    metric={viewMode}
-                    xAxisLabel="Income"
-                    horizontal={true}
-                  />
-                )}
+              <div className="flex flex-col">
+                <h2 className="text-p sb mb-2">User&apos;s Income</h2>
+                <div className="bg-neutral-600 rounded-2xl py-4 px-4 flex-1 min-h-[350px]">
+                  {isEmpty(data.incomes) ? (
+                    <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
+                      <CircleOff size={60} className="text-gray-300" />
+                      <p className="text-p text-center">
+                        No data available for incomes in this audience, try changing
+                        your keywords.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="h-full">
+                      <BarChartComponent
+                        data={data.incomes}
+                        labelMapping={INCOMES_LABELS}
+                        order={INCOMES_ORDER}
+                        metric={viewMode}
+                        xAxisLabel="Income"
+                        horizontal={true}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
