@@ -89,7 +89,7 @@ const DemographicsAtom = ({
               <h2 className="text-p sb mb-2">Gender</h2>
               <div className="bg-neutral-600 rounded-2xl flex justify-center">
                 <div className="flex gap-0 sm:gap-16">
-                  <div className="flex items-center justify-center px-4 py-3" style={{ color: '#270041' }}>
+                  <div className="flex items-center justify-center px-4 py-3" style={{ color: '#24013B' }}>
                     <div className="mr-4">
                       <h3 className="text-h2 sb">
                         {viewMode === "percentage"
@@ -104,7 +104,7 @@ const DemographicsAtom = ({
                       <p className="text-h5">Male</p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-center px-4 py-3" style={{ color: '#551881' }}>
+                  <div className="flex items-center justify-center px-4 py-3" style={{ color: '#5F009F' }}>
                     <div className="mr-4">
                       <h3 className="text-h2 sb">
                         {viewMode === "percentage"
