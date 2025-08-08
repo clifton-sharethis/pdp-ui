@@ -3,7 +3,6 @@ import { useState } from "react";
 
 import BarChartComponent from "@/components/charts/BarChart";
 import MetricHighlightCard from "@/components/charts/MetricHighlightCard";
-import StackedRatioBarChart from "@/components/charts/StackedRatioBarChart";
 import FemaleIcon from "@/components/FemaleIcon";
 import MaleIcon from "@/components/MaleIcon";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
@@ -88,69 +87,79 @@ const DemographicsAtom = ({
       </Graph.Actions>
       <Graph.Content>
         {() => (
-          <div className="grid grid-cols-12 gap-4 p-2">
-            <div className="col-span-12 bg-neutral-600 rounded-2xl flex">
-              <div className="flex-1">
-                <MetricHighlightCard
-                  icon={<FemaleIcon />}
-                  value={
-                    viewMode === "percentage"
-                      ? `${Math.round((data.genders.female?.percentage || 0) * 100)}%`
-                      : formatHumanReadableNumber(data.genders.female?.value || 0)
-                  }
-                  label="Female"
-                  className="text-royal bg-transparent rounded-none"
-                />
-              </div>
-              <div className="flex-1">
-                <MetricHighlightCard
-                  icon={<MaleIcon />}
-                  value={
-                    viewMode === "percentage"
-                      ? `${Math.round((data.genders.male?.percentage || 0) * 100)}%`
-                      : formatHumanReadableNumber(data.genders.male?.value || 0)
-                  }
-                  label="Male"
-                  className="text-mint bg-transparent rounded-none"
-                />
+          <div className="grid grid-cols-12 gap-4 py-6 px-4">
+            <div className="col-span-12">
+              <h2 className="text-p sb mb-2">Gender</h2>
+              <div className="bg-neutral-600 rounded-2xl flex">
+                <div className="flex-1">
+                  <MetricHighlightCard
+                    icon={<FemaleIcon />}
+                    value={
+                      viewMode === "percentage"
+                        ? `${Math.round((data.genders.female?.percentage || 0) * 100)}%`
+                        : formatHumanReadableNumber(data.genders.female?.value || 0)
+                    }
+                    label="Female"
+                    className="text-royal bg-transparent rounded-none"
+                  />
+                </div>
+                <div className="flex-1">
+                  <MetricHighlightCard
+                    icon={<MaleIcon />}
+                    value={
+                      viewMode === "percentage"
+                        ? `${Math.round((data.genders.male?.percentage || 0) * 100)}%`
+                        : formatHumanReadableNumber(data.genders.male?.value || 0)
+                    }
+                    label="Male"
+                    className="text-mint bg-transparent rounded-none"
+                  />
+                </div>
               </div>
             </div>
-            <div className="col-span-12 xl:col-span-8 bg-neutral-600 rounded-2xl py-4 px-4">
-              <h2 className="text-p sb text-center mb-4">User&apos;s Income</h2>
-              {isEmpty(data.incomes) ? (
-                <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
-                  <CircleOff size={60} className="text-gray-300" />
-                  <p className="text-p text-center">
-                    No data available for incomes in this audience, try changing
-                    your keywords.
-                  </p>
-                </div>
-              ) : (
-                <BarChartComponent
-                  data={data.incomes}
-                  labelMapping={INCOMES_LABELS}
-                  order={INCOMES_ORDER}
-                  metric={viewMode}
-                />
-              )}
+            <div className="col-span-12 xl:col-span-6">
+              <h2 className="text-p sb mb-2">Age distribution</h2>
+              <div className="bg-neutral-600 rounded-2xl py-4 px-4">
+                {isEmpty(data.ages) ? (
+                  <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
+                    <CircleOff size={60} className="text-gray-300" />
+                    <p className="text-p text-center">
+                      No data available for ages in this audience, try changing
+                      your keywords.
+                    </p>
+                  </div>
+                ) : (
+                  <BarChartComponent
+                    data={data.ages}
+                    labelMapping={AGES_LABELS}
+                    metric={viewMode}
+                    xAxisLabel="Age Range"
+                  />
+                )}
+              </div>
             </div>
-            <div className="col-span-12  xl:col-span-4 bg-neutral-600 rounded-2xl py-4 px-4">
-              <h2 className="text-p sb text-center mb-4">Age distribution</h2>
-              {isEmpty(data.ages) ? (
-                <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
-                  <CircleOff size={60} className="text-gray-300" />
-                  <p className="text-p text-center">
-                    No data available for ages in this audience, try changing
-                    your keywords.
-                  </p>
-                </div>
-              ) : (
-                <StackedRatioBarChart
-                  data={data.ages}
-                  labelMapping={AGES_LABELS}
-                  metric={viewMode}
-                />
-              )}
+            <div className="col-span-12 xl:col-span-6">
+              <h2 className="text-p sb mb-2">User&apos;s Income</h2>
+              <div className="bg-neutral-600 rounded-2xl py-4 px-4">
+                {isEmpty(data.incomes) ? (
+                  <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
+                    <CircleOff size={60} className="text-gray-300" />
+                    <p className="text-p text-center">
+                      No data available for incomes in this audience, try changing
+                      your keywords.
+                    </p>
+                  </div>
+                ) : (
+                  <BarChartComponent
+                    data={data.incomes}
+                    labelMapping={INCOMES_LABELS}
+                    order={INCOMES_ORDER}
+                    metric={viewMode}
+                    xAxisLabel="Income"
+                    horizontal={true}
+                  />
+                )}
+              </div>
             </div>
           </div>
         )}
