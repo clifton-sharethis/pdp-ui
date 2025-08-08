@@ -1,14 +1,18 @@
 import { CircleOff } from "lucide-react";
+import { useState } from "react";
 
 import BarChartComponent from "@/components/charts/BarChart";
 import MetricHighlightCard from "@/components/charts/MetricHighlightCard";
 import StackedRatioBarChart from "@/components/charts/StackedRatioBarChart";
 import FemaleIcon from "@/components/FemaleIcon";
 import MaleIcon from "@/components/MaleIcon";
+import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { DemographicsGraph } from "@/models/HistoryItem/Graph";
 
 import Graph from "./Graph";
 import useEntryDataHandling from "./useEntryDataHandling";
+
+type DemographicsMetric = "percentage" | "total";
 
 type DemographicsAtomProps = {
   historyIndex?: string;
@@ -52,6 +56,8 @@ const DemographicsAtom = ({
   description,
   historyIndex,
 }: DemographicsAtomProps) => {
+  const [viewMode, setViewMode] = useState<DemographicsMetric>("percentage");
+  
   const { onChangeTitle, onChangeDescription, isPending } =
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     useEntryDataHandling<DemographicsGraph, any>({
@@ -59,6 +65,10 @@ const DemographicsAtom = ({
       historyIndex: historyIndex as string,
       getIterableData: () => [],
     });
+
+  const handleViewChange = (metric: DemographicsMetric) => {
+    setViewMode(metric as DemographicsMetric);
+  };
 
   return (
     <Graph isLoading={isPending}>
@@ -70,6 +80,11 @@ const DemographicsAtom = ({
       />
       <Graph.Actions className="justify-end">
         <Graph.CapturePNG />
+        <Graph.SelectMetric
+          metric={viewMode}
+          metrics={["percentage", "total"]}
+          onChange={(metric) => handleViewChange(metric as DemographicsMetric)}
+        />
       </Graph.Actions>
       <Graph.Content>
         {() => (
@@ -77,7 +92,11 @@ const DemographicsAtom = ({
             <div className="col-span-6">
               <MetricHighlightCard
                 icon={<FemaleIcon />}
-                value={`${Math.round((data.genders.female?.percentage || 0) * 100)}%`}
+                value={
+                  viewMode === "percentage"
+                    ? `${Math.round((data.genders.female?.percentage || 0) * 100)}%`
+                    : formatHumanReadableNumber(data.genders.female?.value || 0)
+                }
                 label="Female"
                 className="text-royal"
               />
@@ -85,7 +104,11 @@ const DemographicsAtom = ({
             <div className="col-span-6">
               <MetricHighlightCard
                 icon={<MaleIcon />}
-                value={`${Math.round((data.genders.male?.percentage || 0) * 100)}%`}
+                value={
+                  viewMode === "percentage"
+                    ? `${Math.round((data.genders.male?.percentage || 0) * 100)}%`
+                    : formatHumanReadableNumber(data.genders.male?.value || 0)
+                }
                 label="Male"
                 className="text-mint"
               />
@@ -105,6 +128,7 @@ const DemographicsAtom = ({
                   data={data.incomes}
                   labelMapping={INCOMES_LABELS}
                   order={INCOMES_ORDER}
+                  metric={viewMode}
                 />
               )}
             </div>
@@ -122,6 +146,7 @@ const DemographicsAtom = ({
                 <StackedRatioBarChart
                   data={data.ages}
                   labelMapping={AGES_LABELS}
+                  metric={viewMode}
                 />
               )}
             </div>

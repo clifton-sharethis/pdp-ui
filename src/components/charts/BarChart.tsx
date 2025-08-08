@@ -4,7 +4,8 @@ import { Group } from "@visx/group";
 import { ParentSize } from "@visx/responsive";
 import { scaleBand, scaleLinear } from "@visx/scale";
 import { Bar } from "@visx/shape";
-import React, { useMemo } from "react";
+import { withTooltip, TooltipWithBounds, defaultStyles } from "@visx/tooltip";
+import  { useMemo } from "react";
 
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 
@@ -21,18 +22,32 @@ interface BarChartComponentProps {
     [x: string]: string;
   };
   order?: string[];
+  metric?: "percentage" | "total";
 }
 
-const BarChartComponent: React.FC<BarChartComponentProps> = ({
+interface TooltipData {
+  label: string;
+  percentage: number;
+  value: number;
+}
+
+const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
   data,
   labelMapping,
   order,
+  metric = "percentage",
+  showTooltip,
+  hideTooltip,
+  tooltipOpen,
+  tooltipLeft,
+  tooltipTop,
+  tooltipData,
 }) => {
   const normalizedData = useMemo(() => {
     return Object.entries(data)
       .map(([key, value]) => ({
         label: labelMapping?.[key] || key,
-        value: value.value,
+        value: metric === "percentage" ? (value.percentage || 0) * 100 : value.value,
         originalLabel: key,
       }))
       .sort((a, b) => {
@@ -43,7 +58,7 @@ const BarChartComponent: React.FC<BarChartComponentProps> = ({
         }
         return 0;
       });
-  }, [data, labelMapping, order]);
+  }, [data, labelMapping, order, metric]);
 
   return (
     <ParentSize>
@@ -57,11 +72,13 @@ const BarChartComponent: React.FC<BarChartComponentProps> = ({
         const maxLengthFormattedY = Math.max(
           ...yScale
             .domain()
-            .map((d) => formatHumanReadableNumber(d))
+            .map((d) => 
+              metric === "percentage" ? `${Math.round(d)}%` : formatHumanReadableNumber(d)
+            )
             .map((d) => d.length)
         );
 
-        const yAxisLabelWidth = maxLengthFormattedY * 12 + 11;
+        const yAxisLabelWidth = Math.max(80, maxLengthFormattedY * 12 + 11);
 
         const xScale = scaleBand({
           range: [yAxisLabelWidth, width - margin.right],
@@ -75,96 +92,147 @@ const BarChartComponent: React.FC<BarChartComponentProps> = ({
         };
 
         return (
-          <svg width={width} height={300}>
-            <GridRows
-              scale={yScale}
-              width={width - yAxisLabelWidth - margin.right}
-              left={yAxisLabelWidth}
-              stroke="#e1e1e1"
-            />
-            <Group>
-              {(!data || Object.keys(data).length === 0) && (
-                <text
-                  x="50%"
-                  y="50%"
-                  textAnchor="middle"
-                  fontSize={12}
-                  fill="#666"
-                >
-                  No data
-                </text>
-              )}
-              {normalizedData.map((d) => (
-                <Bar
-                  key={d.label}
-                  x={xScale(d.label)}
-                  y={yScale(d.value)}
-                  height={yScale(0) - yScale(d.value) + 8}
-                  width={xScale.bandwidth()}
-                  fill="#6305E0"
-                  className="rounded-t-full"
-                  clipPath="inset(0px 0px 8px 0px)"
-                  rx={8}
-                />
-              ))}
-            </Group>
-            <AxisBottom
-              top={300 - margin.bottom}
-              scale={xScale}
-              stroke="#A1A1A1"
-              tickStroke="#A1A1A1"
-              tickComponent={({ x, y, formattedValue }) => (
-                <text
-                  x={x}
-                  y={y}
-                  dy={"0.25em"}
-                  textAnchor="middle"
-                  width={xScale.bandwidth()}
-                >
-                  {splitLabel(formattedValue || "").map(
-                    (line: string, index: number) => (
-                      <tspan
-                        x={x}
-                        dy={index === 0 ? "0.25em" : "1em"}
-                        className="text-small"
-                        fill="#666"
-                        key={index}
-                      >
-                        {line}
-                      </tspan>
-                    )
-                  )}
-                </text>
-              )}
-            />
-            <AxisLeft
-              left={yAxisLabelWidth}
-              scale={yScale}
-              stroke="#A1A1A1"
-              tickStroke="#A1A1A1"
-              tickFormat={(value) => formatHumanReadableNumber(value as number)}
-              tickLabelProps={() => ({
-                fill: "#666",
-                fontSize: 11,
-                textAnchor: "end",
-                dx: "-0.25em",
-                dy: "0.25em",
-              })}
-            />
-            <text
-              transform={`translate(${11}, 150) rotate(-90)`}
-              fill="#666"
-              fontSize={11}
-              fontWeight="bold"
-              textAnchor="middle"
-            >
-              Count
-            </text>
-          </svg>
+          <div>
+            <svg width={width} height={300}>
+              <GridRows
+                scale={yScale}
+                width={width - yAxisLabelWidth - margin.right}
+                left={yAxisLabelWidth}
+                stroke="#e1e1e1"
+              />
+              <Group>
+                {(!data || Object.keys(data).length === 0) && (
+                  <text
+                    x="50%"
+                    y="50%"
+                    textAnchor="middle"
+                    fontSize={12}
+                    fill="#666"
+                  >
+                    No data
+                  </text>
+                )}
+                {normalizedData.map((d) => {
+                  const originalData = data[d.originalLabel];
+                  return (
+                    <Bar
+                      key={d.label}
+                      x={xScale(d.label)}
+                      y={yScale(d.value)}
+                      height={yScale(0) - yScale(d.value) + 8}
+                      width={xScale.bandwidth()}
+                      fill="#6305E0"
+                      className="rounded-t-full cursor-pointer"
+                      clipPath="inset(0px 0px 8px 0px)"
+                      rx={8}
+                      onMouseOver={() => {
+                        const tooltipLeft = (xScale(d.label) || 0) + xScale.bandwidth() / 2;
+                        const tooltipTop = yScale(d.value);
+                        showTooltip({
+                          tooltipData: {
+                            label: d.label,
+                            percentage: originalData?.percentage || 0,
+                            value: originalData?.value || 0,
+                          },
+                          tooltipTop,
+                          tooltipLeft,
+                        });
+                      }}
+                      onMouseLeave={() => {
+                        hideTooltip();
+                      }}
+                    />
+                  );
+                })}
+              </Group>
+              <AxisBottom
+                top={300 - margin.bottom}
+                scale={xScale}
+                stroke="#A1A1A1"
+                tickStroke="#A1A1A1"
+                tickComponent={({ x, y, formattedValue }) => (
+                  <text
+                    x={x}
+                    y={y}
+                    dy={"0.25em"}
+                    textAnchor="middle"
+                    width={xScale.bandwidth()}
+                  >
+                    {splitLabel(formattedValue || "").map(
+                      (line: string, index: number) => (
+                        <tspan
+                          x={x}
+                          dy={index === 0 ? "0.25em" : "1em"}
+                          className="text-small"
+                          fill="#666"
+                          key={index}
+                        >
+                          {line}
+                        </tspan>
+                      )
+                    )}
+                  </text>
+                )}
+              />
+              <AxisLeft
+                left={yAxisLabelWidth}
+                scale={yScale}
+                stroke="#A1A1A1"
+                tickStroke="#A1A1A1"
+                tickFormat={(value) => 
+                  metric === "percentage" 
+                    ? `${Math.round(value as number)}%` 
+                    : formatHumanReadableNumber(value as number)
+                }
+                tickLabelProps={() => ({
+                  fill: "#666",
+                  fontSize: 11,
+                  textAnchor: "end",
+                  dx: "-0.25em",
+                  dy: "0.25em",
+                })}
+              />
+              <text
+                transform={`translate(${11}, 150) rotate(-90)`}
+                fill="#666"
+                fontSize={11}
+                fontWeight="bold"
+                textAnchor="middle"
+              >
+                {metric === "percentage" ? "Percentage" : "Count"}
+              </text>
+            </svg>
+            
+            {tooltipOpen && tooltipData && (
+              <TooltipWithBounds
+                key={Math.random()}
+                top={tooltipTop}
+                left={tooltipLeft}
+                style={{
+                  ...defaultStyles,
+                  backgroundColor: "rgba(0, 0, 0, 0.9)",
+                  color: "white",
+                  padding: "8px 12px",
+                  borderRadius: "4px",
+                  fontSize: "12px",
+                }}
+              >
+                <div>
+                  <strong>{tooltipData.label}</strong>
+                </div>
+                <div>
+                  Total: {formatHumanReadableNumber(tooltipData.value)}
+                </div>
+                <div>
+                  Percentage: {Math.round(tooltipData.percentage * 100)}%
+                </div>
+              </TooltipWithBounds>
+            )}
+          </div>
         );
       }}
     </ParentSize>
   );
-};
+});
 
 export default BarChartComponent;
