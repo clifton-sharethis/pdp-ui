@@ -115,7 +115,7 @@ const DemographicsAtom = ({
                 />
               </div>
             </div>
-            <div className="col-span-12 xl:col-span-8">
+            <div className="col-span-12 xl:col-span-8 bg-neutral-600 rounded-2xl py-4 px-4">
               <h2 className="text-p sb text-center mb-4">User&apos;s Income</h2>
               {isEmpty(data.incomes) ? (
                 <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
