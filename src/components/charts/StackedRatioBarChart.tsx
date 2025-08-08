@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 
+import { formatHumanReadableNumber } from "@/lib/valueFormatters";
+
 interface StackedRatioBarChartProps {
   data: {
     [x: string]: {
@@ -10,11 +12,13 @@ interface StackedRatioBarChartProps {
   labelMapping?: {
     [x: string]: string;
   };
+  metric?: "percentage" | "total";
 }
 
 const StackedRatioBarChart = ({
   data,
   labelMapping,
+  metric = "percentage",
 }: StackedRatioBarChartProps) => {
   const normalizedData = useMemo(
     () =>
@@ -32,7 +36,10 @@ const StackedRatioBarChart = ({
           <div className="flex justify-between gap-1">
             <h2 className="text-small text-neutral-200">{item.label}</h2>
             <p className="text-small text-neutral-100">
-              {Math.round(item.value * 100)}%
+              {metric === "percentage" 
+                ? `${Math.round(item.value * 100)}%`
+                : formatHumanReadableNumber(data[Object.keys(data).find(key => (labelMapping?.[key] || key) === item.label) as string]?.value || 0)
+              }
             </p>
           </div>
           <div className="mt-1 h-2 rounded-lg bg-royal-light-300 relative">

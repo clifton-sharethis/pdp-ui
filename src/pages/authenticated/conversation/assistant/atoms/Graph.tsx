@@ -220,7 +220,7 @@ Graph.SelectMetric = function GraphSelectMetric({
   };
 
   return (
-    <div className="flex-0 w-[200px]">
+    <div className="flex-0 w-[240px]">
       {/* TODO: Create a good select component */}
       <Select
         withContainer
