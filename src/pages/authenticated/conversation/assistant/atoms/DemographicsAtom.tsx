@@ -89,29 +89,31 @@ const DemographicsAtom = ({
       <Graph.Content>
         {() => (
           <div className="grid grid-cols-12 gap-4 p-2">
-            <div className="col-span-6">
-              <MetricHighlightCard
-                icon={<FemaleIcon />}
-                value={
-                  viewMode === "percentage"
-                    ? `${Math.round((data.genders.female?.percentage || 0) * 100)}%`
-                    : formatHumanReadableNumber(data.genders.female?.value || 0)
-                }
-                label="Female"
-                className="text-royal"
-              />
-            </div>
-            <div className="col-span-6">
-              <MetricHighlightCard
-                icon={<MaleIcon />}
-                value={
-                  viewMode === "percentage"
-                    ? `${Math.round((data.genders.male?.percentage || 0) * 100)}%`
-                    : formatHumanReadableNumber(data.genders.male?.value || 0)
-                }
-                label="Male"
-                className="text-mint"
-              />
+            <div className="col-span-12 bg-neutral-600 rounded-2xl flex">
+              <div className="flex-1">
+                <MetricHighlightCard
+                  icon={<FemaleIcon />}
+                  value={
+                    viewMode === "percentage"
+                      ? `${Math.round((data.genders.female?.percentage || 0) * 100)}%`
+                      : formatHumanReadableNumber(data.genders.female?.value || 0)
+                  }
+                  label="Female"
+                  className="text-royal bg-transparent rounded-none"
+                />
+              </div>
+              <div className="flex-1">
+                <MetricHighlightCard
+                  icon={<MaleIcon />}
+                  value={
+                    viewMode === "percentage"
+                      ? `${Math.round((data.genders.male?.percentage || 0) * 100)}%`
+                      : formatHumanReadableNumber(data.genders.male?.value || 0)
+                  }
+                  label="Male"
+                  className="text-mint bg-transparent rounded-none"
+                />
+              </div>
             </div>
             <div className="col-span-12 xl:col-span-8">
               <h2 className="text-p sb text-center mb-4">User&apos;s Income</h2>
