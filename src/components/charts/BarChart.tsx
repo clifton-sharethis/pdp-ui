@@ -345,7 +345,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                               <tspan
                                 x={x}
                                 dy={index === 0 ? "0.25em" : "1em"}
-                                className="text-small text-xs"
+                                className="text-xs"
                                 fill="#666"
                                 key={index}
                               >
