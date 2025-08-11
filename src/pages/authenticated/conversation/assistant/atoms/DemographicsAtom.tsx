@@ -15,12 +15,12 @@ type DemographicsAtomProps = {
 } & DemographicsGraph;
 
 const INCOMES_LABELS = {
-  lt_30k: "Less than $30k",
-  "30k_50k": "$30k - $50k",
-  "50k_74k": "$50k - $74k",
-  "75k_99k": "$75k - $99k",
-  "100k_150k": "$100k - $150k",
-  gt_150k: "More than $150k",
+  lt_30k: "< $30k",
+  "30k_50k": "$30k-$50k",
+  "50k_74k": "$50k-$74k",
+  "75k_99k": "$75k-$99k",
+  "100k_150k": "$100k-$150k",
+  gt_150k: "> $150k",
 };
 
 const INCOMES_ORDER = [
@@ -38,8 +38,10 @@ const AGES_LABELS = {
   "35_44": "35-44",
   "45_54": "45-54",
   "55_64": "55-64",
-  gt65: "65+",
+  gt_65: "65+",
 };
+
+const AGES_ORDER = ["18_24", "25_34", "35_44", "45_54", "55_64", "gt_65"];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isEmpty(obj: any) {
@@ -149,6 +151,7 @@ const DemographicsAtom = ({
                       <BarChartComponent
                         data={data.ages}
                         labelMapping={AGES_LABELS}
+                        order={AGES_ORDER}
                         metric={viewMode}
                         xAxisLabel="Age Range"
                       />
@@ -176,6 +179,7 @@ const DemographicsAtom = ({
                         metric={viewMode}
                         xAxisLabel="Income"
                         horizontal={true}
+                        margin={{ left: 100 }}
                       />
                     </div>
                   )}

@@ -6,12 +6,13 @@ import { scaleBand, scaleLinear } from "@visx/scale";
 import { Bar } from "@visx/shape";
 import { withTooltip, TooltipWithBounds, defaultStyles } from "@visx/tooltip";
 import { ScaleBand, ScaleLinear } from "d3-scale";
+import defaultsDeep from "lodash.defaultsdeep";
 import { useMemo } from "react";
 
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 
-const verticalMargin = { top: 20, bottom: 50, left: 70, right: 20 };
-const horizontalMargin = { top: 20, bottom: 50, left: 120, right: 20 };
+const verticalMarginDefault = { top: 20, bottom: 50, left: 70, right: 20 };
+const horizontalMarginDefault = { top: 20, bottom: 50, left: 100, right: 20 };
 
 interface BarChartComponentProps {
   data: {
@@ -27,6 +28,12 @@ interface BarChartComponentProps {
   metric?: "percentage" | "total";
   xAxisLabel?: string;
   horizontal?: boolean;
+  margin?: {
+    top?: number;
+    bottom?: number;
+    left?: number;
+    right?: number;
+  };
 }
 
 interface TooltipData {
@@ -49,6 +56,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
     tooltipLeft,
     tooltipTop,
     tooltipData,
+    margin: marginOverride, //TODO: not working for verical
   }) => {
     const normalizedData = useMemo(() => {
       return Object.entries(data)
@@ -73,7 +81,9 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
     return (
       <ParentSize>
         {({ width, height }) => {
-          const margin = horizontal ? horizontalMargin : verticalMargin;
+          const margin = horizontal
+            ? defaultsDeep(marginOverride, horizontalMarginDefault)
+            : defaultsDeep(marginOverride, verticalMarginDefault);
           const chartHeight = Math.max(height || 300, 300);
 
           let xScale: ScaleLinear<number, number> | ScaleBand<string>;
