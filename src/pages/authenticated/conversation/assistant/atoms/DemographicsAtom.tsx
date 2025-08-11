@@ -15,12 +15,12 @@ type DemographicsAtomProps = {
 } & DemographicsGraph;
 
 const INCOMES_LABELS = {
-  lt_30k: "Less than $30k",
-  "30k_50k": "$30k - $50k",
-  "50k_74k": "$50k - $74k",
-  "75k_99k": "$75k - $99k",
-  "100k_150k": "$100k - $150k",
-  gt_150k: "More than $150k",
+  lt_30k: "< $30k",
+  "30k_50k": "$30k-$50k",
+  "50k_74k": "$50k-$74k",
+  "75k_99k": "$75k-$99k",
+  "100k_150k": "$100k-$150k",
+  gt_150k: "> $150k",
 };
 
 const INCOMES_ORDER = [
@@ -179,6 +179,7 @@ const DemographicsAtom = ({
                         metric={viewMode}
                         xAxisLabel="Income"
                         horizontal={true}
+                        margin={{ left: 100 }}
                       />
                     </div>
                   )}
