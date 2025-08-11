@@ -33,11 +33,11 @@ const INCOMES_ORDER = [
 ];
 
 const AGES_LABELS = {
-  "18_24": "18 to 24",
-  "25_34": "25 to 34",
-  "35_44": "35 to 44",
-  "45_54": "45 to 54",
-  "55_64": "55 to 64",
+  "18_24": "18-24",
+  "25_34": "25-34",
+  "35_44": "35-44",
+  "45_54": "45-54",
+  "55_64": "55-64",
   gt65: "65+",
 };
 
@@ -53,7 +53,7 @@ const DemographicsAtom = ({
   historyIndex,
 }: DemographicsAtomProps) => {
   const [viewMode, setViewMode] = useState<DemographicsMetric>("percentage");
-  
+
   const { onChangeTitle, onChangeDescription, isPending } =
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     useEntryDataHandling<DemographicsGraph, any>({
@@ -89,12 +89,17 @@ const DemographicsAtom = ({
               <h2 className="text-p sb mb-2">Gender</h2>
               <div className="bg-neutral-600 rounded-2xl flex justify-center">
                 <div className="flex gap-0 sm:gap-16">
-                  <div className="flex items-center justify-center px-4 py-3" style={{ color: '#24013B' }}>
+                  <div
+                    className="flex items-center justify-center px-4 py-3"
+                    style={{ color: "#24013B" }}
+                  >
                     <div className="mr-4">
                       <h3 className="text-h2 sb">
                         {viewMode === "percentage"
                           ? `${Math.round((data.genders.male?.percentage || 0) * 100)}%`
-                          : formatHumanReadableNumber(data.genders.male?.value || 0)}
+                          : formatHumanReadableNumber(
+                              data.genders.male?.value || 0
+                            )}
                       </h3>
                     </div>
                     <div className="w-14 h-14 grid place-items-center rounded-full">
@@ -104,12 +109,17 @@ const DemographicsAtom = ({
                       <p className="text-h5">Male</p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-center px-4 py-3" style={{ color: '#5F009F' }}>
+                  <div
+                    className="flex items-center justify-center px-4 py-3"
+                    style={{ color: "#5F009F" }}
+                  >
                     <div className="mr-4">
                       <h3 className="text-h2 sb">
                         {viewMode === "percentage"
                           ? `${Math.round((data.genders.female?.percentage || 0) * 100)}%`
-                          : formatHumanReadableNumber(data.genders.female?.value || 0)}
+                          : formatHumanReadableNumber(
+                              data.genders.female?.value || 0
+                            )}
                       </h3>
                     </div>
                     <div className="w-14 h-14 grid place-items-center rounded-full">
@@ -130,8 +140,8 @@ const DemographicsAtom = ({
                     <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
                       <CircleOff size={60} className="text-gray-300" />
                       <p className="text-p text-center">
-                        No data available for ages in this audience, try changing
-                        your keywords.
+                        No data available for ages in this audience, try
+                        changing your keywords.
                       </p>
                     </div>
                   ) : (
@@ -153,8 +163,8 @@ const DemographicsAtom = ({
                     <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
                       <CircleOff size={60} className="text-gray-300" />
                       <p className="text-p text-center">
-                        No data available for incomes in this audience, try changing
-                        your keywords.
+                        No data available for incomes in this audience, try
+                        changing your keywords.
                       </p>
                     </div>
                   ) : (
