@@ -136,7 +136,7 @@ const DemographicsAtom = ({
             </div>
             <div className="flex-1 grid grid-cols-1 xl:grid-cols-2 gap-4">
               <div className="flex flex-col">
-                <h2 className="text-p sb mb-2">Age distribution</h2>
+                <h2 className="text-p sb mb-2">Age Distribution</h2>
                 <div className="bg-neutral-600 rounded-2xl py-4 px-4 h-[350px]">
                   {isEmpty(data.ages) ? (
                     <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
@@ -160,7 +160,7 @@ const DemographicsAtom = ({
                 </div>
               </div>
               <div className="flex flex-col">
-                <h2 className="text-p sb mb-2">User&apos;s Income</h2>
+                <h2 className="text-p sb mb-2">Income Distribution</h2>
                 <div className="bg-neutral-600 rounded-2xl py-4 px-4 h-[350px]">
                   {isEmpty(data.incomes) ? (
                     <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
