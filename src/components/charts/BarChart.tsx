@@ -6,7 +6,7 @@ import { scaleBand, scaleLinear } from "@visx/scale";
 import { Bar } from "@visx/shape";
 import { withTooltip, TooltipWithBounds, defaultStyles } from "@visx/tooltip";
 import { ScaleBand, ScaleLinear } from "d3-scale";
-import  { useMemo } from "react";
+import { useMemo } from "react";
 
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 
@@ -35,317 +35,285 @@ interface TooltipData {
   value: number;
 }
 
-const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
-  data,
-  labelMapping,
-  order,
-  metric = "percentage",
-  xAxisLabel,
-  horizontal = false,
-  showTooltip,
-  hideTooltip,
-  tooltipOpen,
-  tooltipLeft,
-  tooltipTop,
-  tooltipData,
-}) => {
-  const normalizedData = useMemo(() => {
-    return Object.entries(data)
-      .map(([key, value]) => ({
-        label: labelMapping?.[key] || key,
-        value: metric === "percentage" ? (value.percentage || 0) * 100 : value.value,
-        originalLabel: key,
-      }))
-      .sort((a, b) => {
-        if (order) {
+const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
+  ({
+    data,
+    labelMapping,
+    order,
+    metric = "percentage",
+    xAxisLabel,
+    horizontal = false,
+    showTooltip,
+    hideTooltip,
+    tooltipOpen,
+    tooltipLeft,
+    tooltipTop,
+    tooltipData,
+  }) => {
+    const normalizedData = useMemo(() => {
+      return Object.entries(data)
+        .map(([key, value]) => ({
+          label: labelMapping?.[key] || key,
+          value:
+            metric === "percentage"
+              ? (value.percentage || 0) * 100
+              : value.value,
+          originalLabel: key,
+        }))
+        .sort((a, b) => {
+          if (order) {
+            return (
+              order.indexOf(a.originalLabel) - order.indexOf(b.originalLabel)
+            );
+          }
+          return 0;
+        });
+    }, [data, labelMapping, order, metric]);
+
+    return (
+      <ParentSize>
+        {({ width, height }) => {
+          const margin = horizontal ? horizontalMargin : verticalMargin;
+          const chartHeight = Math.max(height || 300, 300);
+
+          let xScale: ScaleLinear<number, number> | ScaleBand<string>;
+          let yScale: ScaleLinear<number, number> | ScaleBand<string>;
+          let yAxisLabelWidth: number;
+
+          if (horizontal) {
+            xScale = scaleLinear({
+              range: [margin.left, width - margin.right],
+              round: true,
+              domain: [
+                0,
+                Math.max(...normalizedData.map((d) => d.value)) * 1.1,
+              ],
+            });
+
+            yScale = scaleBand({
+              range: [chartHeight - margin.bottom, margin.top],
+              round: true,
+              domain: normalizedData.map((d) => d.label),
+              padding: 0.4,
+            });
+
+            yAxisLabelWidth = margin.left;
+          } else {
+            const valueScale = scaleLinear({
+              range: [chartHeight - margin.bottom, margin.top],
+              round: true,
+              domain: [
+                0,
+                Math.max(...normalizedData.map((d) => d.value)) * 1.1,
+              ],
+            });
+
+            const maxLengthFormattedY = Math.max(
+              ...valueScale
+                .domain()
+                .map((d) =>
+                  metric === "percentage"
+                    ? `${Math.round(d)}%`
+                    : formatHumanReadableNumber(d)
+                )
+                .map((d) => d.length)
+            );
+
+            yAxisLabelWidth = Math.max(80, maxLengthFormattedY * 12 + 11);
+
+            yScale = valueScale;
+            xScale = scaleBand({
+              range: [yAxisLabelWidth, width - margin.right],
+              round: true,
+              domain: normalizedData.map((d) => d.label),
+              padding: 0.4,
+            });
+          }
+
+          const splitLabel = (label: string) => {
+            return width < 550 ? label.split(" ") : [label];
+          };
+
           return (
-            order.indexOf(a.originalLabel) - order.indexOf(b.originalLabel)
-          );
-        }
-        return 0;
-      });
-  }, [data, labelMapping, order, metric]);
-
-  return (
-    <ParentSize>
-      {({ width, height }) => {
-        const margin = horizontal ? horizontalMargin : verticalMargin;
-        const chartHeight = Math.max(height || 300, 300);
-        
-        let xScale: ScaleLinear<number, number> | ScaleBand<string>;
-        let yScale: ScaleLinear<number, number> | ScaleBand<string>;
-        let yAxisLabelWidth: number;
-        
-        if (horizontal) {
-          xScale = scaleLinear({
-            range: [margin.left, width - margin.right],
-            round: true,
-            domain: [0, Math.max(...normalizedData.map((d) => d.value)) * 1.1],
-          });
-          
-          yScale = scaleBand({
-            range: [chartHeight - margin.bottom, margin.top],
-            round: true,
-            domain: normalizedData.map((d) => d.label),
-            padding: 0.4,
-          });
-          
-          yAxisLabelWidth = margin.left;
-        } else {
-          const valueScale = scaleLinear({
-            range: [chartHeight - margin.bottom, margin.top],
-            round: true,
-            domain: [0, Math.max(...normalizedData.map((d) => d.value)) * 1.1],
-          });
-
-          const maxLengthFormattedY = Math.max(
-            ...valueScale
-              .domain()
-              .map((d) => 
-                metric === "percentage" ? `${Math.round(d)}%` : formatHumanReadableNumber(d)
-              )
-              .map((d) => d.length)
-          );
-
-          yAxisLabelWidth = Math.max(80, maxLengthFormattedY * 12 + 11);
-          
-          yScale = valueScale;
-          xScale = scaleBand({
-            range: [yAxisLabelWidth, width - margin.right],
-            round: true,
-            domain: normalizedData.map((d) => d.label),
-            padding: 0.4,
-          });
-        }
-
-        const splitLabel = (label: string) => {
-          return width < 550 ? label.split(" ") : [label];
-        };
-
-        return (
-          <div className="w-full h-full">
-            <svg width={width} height={chartHeight} className="w-full h-full">
-              <defs>
-                <linearGradient id="horizontalBarGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#270041" />
-                  <stop offset="100%" stopColor="#5F009F" />
-                </linearGradient>
-                <linearGradient id="verticalBarGradient" x1="0%" y1="100%" x2="0%" y2="0%">
-                  <stop offset="0%" stopColor="#270041" />
-                  <stop offset="100%" stopColor="#5F009F" />
-                </linearGradient>
-              </defs>
-              {horizontal ? (
-                <GridColumns
-                  scale={xScale}
-                  height={chartHeight - margin.top - margin.bottom}
-                  top={margin.top}
-                  stroke="#e1e1e1"
-                />
-              ) : (
-                <GridRows
-                  scale={yScale}
-                  width={width - yAxisLabelWidth - margin.right}
-                  left={yAxisLabelWidth}
-                  stroke="#e1e1e1"
-                />
-              )}
-              <Group>
-                {(!data || Object.keys(data).length === 0) && (
-                  <text
-                    x="50%"
-                    y="50%"
-                    textAnchor="middle"
-                    fontSize={12}
-                    fill="#666"
+            <div className="w-full h-full">
+              <svg width={width} height={chartHeight} className="w-full h-full">
+                <defs>
+                  <linearGradient
+                    id="horizontalBarGradient"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
                   >
-                    No data
-                  </text>
-                )}
-                {normalizedData.map((d) => {
-                  const originalData = data[d.originalLabel];
-                  
-                  if (horizontal) {
-                    const barY = (yScale as ScaleBand<string>)(d.label) || 0;
-                    const barHeight = (yScale as ScaleBand<string>).bandwidth();
-                    const barWidth = Math.max(((xScale as ScaleLinear<number, number>)(d.value) || 0) - margin.left, 1);
-                    
-                    return (
-                      <Bar
-                        key={d.label}
-                        x={margin.left}
-                        y={barY}
-                        width={barWidth}
-                        height={barHeight}
-                        fill="url(#horizontalBarGradient)"
-                        className="cursor-pointer"
-                        rx={4}
-                        onMouseOver={() => {
-                          const tooltipLeft = margin.left + barWidth;
-                          const tooltipTop = barY + barHeight / 2;
-                          showTooltip({
-                            tooltipData: {
-                              label: d.label,
-                              percentage: originalData?.percentage || 0,
-                              value: originalData?.value || 0,
-                            },
-                            tooltipTop,
-                            tooltipLeft,
-                          });
-                        }}
-                        onMouseLeave={() => {
-                          hideTooltip();
-                        }}
-                      />
-                    );
-                  } else {
-                    return (
-                      <Bar
-                        key={d.label}
-                        x={(xScale as ScaleBand<string>)(d.label)}
-                        y={(yScale as ScaleLinear<number, number>)(d.value)}
-                        height={(yScale as ScaleLinear<number, number>)(0) - (yScale as ScaleLinear<number, number>)(d.value) + 8}
-                        width={(xScale as ScaleBand<string>).bandwidth()}
-                        fill="url(#verticalBarGradient)"
-                        className="rounded-t-full cursor-pointer"
-                        clipPath="inset(0px 0px 8px 0px)"
-                        rx={8}
-                        onMouseOver={() => {
-                          const tooltipLeft = ((xScale as ScaleBand<string>)(d.label) || 0) + (xScale as ScaleBand<string>).bandwidth() / 2;
-                          const tooltipTop = (yScale as ScaleLinear<number, number>)(d.value);
-                          showTooltip({
-                            tooltipData: {
-                              label: d.label,
-                              percentage: originalData?.percentage || 0,
-                              value: originalData?.value || 0,
-                            },
-                            tooltipTop,
-                            tooltipLeft,
-                          });
-                        }}
-                        onMouseLeave={() => {
-                          hideTooltip();
-                        }}
-                      />
-                    );
-                  }
-                })}
-              </Group>
-              
-              {horizontal ? (
-                <>
-                  <AxisBottom
-                    top={chartHeight - margin.bottom}
+                    <stop offset="0%" stopColor="#270041" />
+                    <stop offset="100%" stopColor="#5F009F" />
+                  </linearGradient>
+                  <linearGradient
+                    id="verticalBarGradient"
+                    x1="0%"
+                    y1="100%"
+                    x2="0%"
+                    y2="0%"
+                  >
+                    <stop offset="0%" stopColor="#270041" />
+                    <stop offset="100%" stopColor="#5F009F" />
+                  </linearGradient>
+                </defs>
+                {horizontal ? (
+                  <GridColumns
                     scale={xScale}
-                    stroke="#A1A1A1"
-                    tickStroke="#A1A1A1"
-                    tickFormat={(value) => 
-                      metric === "percentage" 
-                        ? `${Math.round(value as number)}%` 
-                        : formatHumanReadableNumber(value as number)
-                    }
-                    tickLabelProps={() => ({
-                      fill: "#666",
-                      fontSize: 11,
-                      textAnchor: "middle",
-                      dy: "0.25em",
-                    })}
+                    height={chartHeight - margin.top - margin.bottom}
+                    top={margin.top}
+                    stroke="#e1e1e1"
                   />
-                  <AxisLeft
-                    left={margin.left}
+                ) : (
+                  <GridRows
                     scale={yScale}
-                    stroke="#A1A1A1"
-                    tickStroke="#A1A1A1"
-                    tickFormat={(value) => value as string}
-                    tickLabelProps={() => ({
-                      fill: "#666",
-                      fontSize: 11,
-                      textAnchor: "end",
-                      dx: "-0.25em",
-                      dy: "0.25em",
-                    })}
+                    width={width - yAxisLabelWidth - margin.right}
+                    left={yAxisLabelWidth}
+                    stroke="#e1e1e1"
                   />
-                  {xAxisLabel && (
+                )}
+                <Group>
+                  {(!data || Object.keys(data).length === 0) && (
                     <text
-                      transform={`translate(${11}, ${chartHeight / 2}) rotate(-90)`}
-                      fill="#666"
-                      fontSize={11}
-                      fontWeight="bold"
+                      x="50%"
+                      y="50%"
                       textAnchor="middle"
+                      fontSize={12}
+                      fill="#666"
                     >
-                      {xAxisLabel}
+                      No data
                     </text>
                   )}
-                  <text
-                    x={width / 2}
-                    y={chartHeight - 5}
-                    fill="#666"
-                    fontSize={11}
-                    fontWeight="bold"
-                    textAnchor="middle"
-                  >
-                    {metric === "percentage" ? "Percentage %" : "Total"}
-                  </text>
-                </>
-              ) : (
-                <>
-                  <AxisBottom
-                    top={chartHeight - margin.bottom}
-                    scale={xScale}
-                    stroke="#A1A1A1"
-                    tickStroke="#A1A1A1"
-                    tickComponent={({ x, y, formattedValue }) => (
+                  {normalizedData.map((d) => {
+                    const originalData = data[d.originalLabel];
+
+                    if (horizontal) {
+                      const barY = (yScale as ScaleBand<string>)(d.label) || 0;
+                      const barHeight = (
+                        yScale as ScaleBand<string>
+                      ).bandwidth();
+                      const barWidth = Math.max(
+                        ((xScale as ScaleLinear<number, number>)(d.value) ||
+                          0) - margin.left,
+                        1
+                      );
+
+                      return (
+                        <Bar
+                          key={d.label}
+                          x={margin.left}
+                          y={barY}
+                          width={barWidth}
+                          height={barHeight}
+                          fill="url(#horizontalBarGradient)"
+                          className="cursor-pointer"
+                          rx={4}
+                          onMouseOver={() => {
+                            const tooltipLeft = margin.left + barWidth;
+                            const tooltipTop = barY + barHeight / 2;
+                            showTooltip({
+                              tooltipData: {
+                                label: d.label,
+                                percentage: originalData?.percentage || 0,
+                                value: originalData?.value || 0,
+                              },
+                              tooltipTop,
+                              tooltipLeft,
+                            });
+                          }}
+                          onMouseLeave={() => {
+                            hideTooltip();
+                          }}
+                        />
+                      );
+                    } else {
+                      return (
+                        <Bar
+                          key={d.label}
+                          x={(xScale as ScaleBand<string>)(d.label)}
+                          y={(yScale as ScaleLinear<number, number>)(d.value)}
+                          height={
+                            (yScale as ScaleLinear<number, number>)(0) -
+                            (yScale as ScaleLinear<number, number>)(d.value) +
+                            8
+                          }
+                          width={(xScale as ScaleBand<string>).bandwidth()}
+                          fill="url(#verticalBarGradient)"
+                          className="rounded-t-full cursor-pointer"
+                          clipPath="inset(0px 0px 8px 0px)"
+                          rx={8}
+                          onMouseOver={() => {
+                            const tooltipLeft =
+                              ((xScale as ScaleBand<string>)(d.label) || 0) +
+                              (xScale as ScaleBand<string>).bandwidth() / 2;
+                            const tooltipTop = (
+                              yScale as ScaleLinear<number, number>
+                            )(d.value);
+                            showTooltip({
+                              tooltipData: {
+                                label: d.label,
+                                percentage: originalData?.percentage || 0,
+                                value: originalData?.value || 0,
+                              },
+                              tooltipTop,
+                              tooltipLeft,
+                            });
+                          }}
+                          onMouseLeave={() => {
+                            hideTooltip();
+                          }}
+                        />
+                      );
+                    }
+                  })}
+                </Group>
+
+                {horizontal ? (
+                  <>
+                    <AxisBottom
+                      top={chartHeight - margin.bottom}
+                      scale={xScale}
+                      stroke="#A1A1A1"
+                      tickStroke="#A1A1A1"
+                      tickFormat={(value) =>
+                        metric === "percentage"
+                          ? `${Math.round(value as number)}%`
+                          : formatHumanReadableNumber(value as number)
+                      }
+                      tickLabelProps={() => ({
+                        fill: "#666",
+                        fontSize: 11,
+                        textAnchor: "middle",
+                        dy: "0.25em",
+                      })}
+                    />
+                    <AxisLeft
+                      left={margin.left}
+                      scale={yScale}
+                      stroke="#A1A1A1"
+                      tickStroke="#A1A1A1"
+                      tickFormat={(value) => value as string}
+                      tickLabelProps={() => ({
+                        fill: "#666",
+                        fontSize: 11,
+                        textAnchor: "end",
+                        dx: "-0.25em",
+                        dy: "0.25em",
+                      })}
+                    />
+                    {xAxisLabel && (
                       <text
-                        x={x}
-                        y={y}
-                        dy={"0.25em"}
+                        transform={`translate(${11}, ${chartHeight / 2}) rotate(-90)`}
+                        fill="#666"
+                        fontSize={11}
+                        fontWeight="bold"
                         textAnchor="middle"
-                        width={(xScale as ScaleBand<string>).bandwidth()}
                       >
-                        {splitLabel(formattedValue || "").map(
-                          (line: string, index: number) => (
-                            <tspan
-                              x={x}
-                              dy={index === 0 ? "0.25em" : "1em"}
-                              className="text-small"
-                              fill="#666"
-                              key={index}
-                            >
-                              {line}
-                            </tspan>
-                          )
-                        )}
+                        {xAxisLabel}
                       </text>
                     )}
-                  />
-                  <AxisLeft
-                    left={yAxisLabelWidth}
-                    scale={yScale}
-                    stroke="#A1A1A1"
-                    tickStroke="#A1A1A1"
-                    tickFormat={(value) => 
-                      metric === "percentage" 
-                        ? `${Math.round(value as number)}%` 
-                        : formatHumanReadableNumber(value as number)
-                    }
-                    tickLabelProps={() => ({
-                      fill: "#666",
-                      fontSize: 11,
-                      textAnchor: "end",
-                      dx: "-0.25em",
-                      dy: "0.25em",
-                    })}
-                  />
-                  <text
-                    transform={`translate(${11}, ${chartHeight / 2}) rotate(-90)`}
-                    fill="#666"
-                    fontSize={11}
-                    fontWeight="bold"
-                    textAnchor="middle"
-                  >
-                    {metric === "percentage" ? "Percentage %" : "Total"}
-                  </text>
-                  {xAxisLabel && (
                     <text
                       x={width / 2}
                       y={chartHeight - 5}
@@ -354,43 +322,114 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(({
                       fontWeight="bold"
                       textAnchor="middle"
                     >
-                      {xAxisLabel}
+                      {metric === "percentage" ? "Percentage %" : "Total"}
                     </text>
-                  )}
-                </>
+                  </>
+                ) : (
+                  <>
+                    <AxisBottom
+                      top={chartHeight - margin.bottom}
+                      scale={xScale}
+                      stroke="#A1A1A1"
+                      tickStroke="#A1A1A1"
+                      tickComponent={({ x, y, formattedValue }) => (
+                        <text
+                          x={x}
+                          y={y}
+                          dy={"0.25em"}
+                          textAnchor="middle"
+                          width={(xScale as ScaleBand<string>).bandwidth()}
+                        >
+                          {splitLabel(formattedValue || "").map(
+                            (line: string, index: number) => (
+                              <tspan
+                                x={x}
+                                dy={index === 0 ? "0.25em" : "1em"}
+                                className="text-small text-xs"
+                                fill="#666"
+                                key={index}
+                              >
+                                {line}
+                              </tspan>
+                            )
+                          )}
+                        </text>
+                      )}
+                    />
+                    <AxisLeft
+                      left={yAxisLabelWidth}
+                      scale={yScale}
+                      stroke="#A1A1A1"
+                      tickStroke="#A1A1A1"
+                      tickFormat={(value) =>
+                        metric === "percentage"
+                          ? `${Math.round(value as number)}%`
+                          : formatHumanReadableNumber(value as number)
+                      }
+                      tickLabelProps={() => ({
+                        fill: "#666",
+                        fontSize: 11,
+                        textAnchor: "end",
+                        dx: "-0.25em",
+                        dy: "0.25em",
+                      })}
+                    />
+                    <text
+                      transform={`translate(${11}, ${chartHeight / 2}) rotate(-90)`}
+                      fill="#666"
+                      fontSize={11}
+                      fontWeight="bold"
+                      textAnchor="middle"
+                    >
+                      {metric === "percentage" ? "Percentage %" : "Total"}
+                    </text>
+                    {xAxisLabel && (
+                      <text
+                        x={width / 2}
+                        y={chartHeight - 5}
+                        fill="#666"
+                        fontSize={11}
+                        fontWeight="bold"
+                        textAnchor="middle"
+                      >
+                        {xAxisLabel}
+                      </text>
+                    )}
+                  </>
+                )}
+              </svg>
+
+              {tooltipOpen && tooltipData && (
+                <TooltipWithBounds
+                  key={Math.random()}
+                  top={tooltipTop}
+                  left={tooltipLeft}
+                  style={{
+                    ...defaultStyles,
+                    backgroundColor: "rgba(0, 0, 0, 0.9)",
+                    color: "white",
+                    padding: "8px 12px",
+                    borderRadius: "4px",
+                    fontSize: "12px",
+                  }}
+                >
+                  <div>
+                    <strong>{tooltipData.label}</strong>
+                  </div>
+                  <div>
+                    Total: {formatHumanReadableNumber(tooltipData.value)}
+                  </div>
+                  <div>
+                    Percentage: {Math.round(tooltipData.percentage * 100)}%
+                  </div>
+                </TooltipWithBounds>
               )}
-            </svg>
-            
-            {tooltipOpen && tooltipData && (
-              <TooltipWithBounds
-                key={Math.random()}
-                top={tooltipTop}
-                left={tooltipLeft}
-                style={{
-                  ...defaultStyles,
-                  backgroundColor: "rgba(0, 0, 0, 0.9)",
-                  color: "white",
-                  padding: "8px 12px",
-                  borderRadius: "4px",
-                  fontSize: "12px",
-                }}
-              >
-                <div>
-                  <strong>{tooltipData.label}</strong>
-                </div>
-                <div>
-                  Total: {formatHumanReadableNumber(tooltipData.value)}
-                </div>
-                <div>
-                  Percentage: {Math.round(tooltipData.percentage * 100)}%
-                </div>
-              </TooltipWithBounds>
-            )}
-          </div>
-        );
-      }}
-    </ParentSize>
-  );
-});
+            </div>
+          );
+        }}
+      </ParentSize>
+    );
+  }
+);
 
 export default BarChartComponent;
