@@ -92,7 +92,7 @@ const DemographicsResults = ({ data, compact }: DemographicsResults) => {
         )}
       </div>
       <div className="md:col-span-12 ui-compact:!col-span-12 xl:col-span-4 bg-neutral-600 rounded-2xl py-4 px-4">
-        <h2 className="text-p sb text-center mb-4">Age distribution</h2>
+        <h2 className="text-p sb text-center mb-4">Age Distribution</h2>
         {isEmpty(data.ages) ? (
           <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
             <CircleOff size={60} className="text-gray-300" />

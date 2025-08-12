@@ -20,13 +20,13 @@ const MetricHighlightCard = ({
         className
       )}
     >
-      <div className="w-14 h-14 grid place-items-center rounded-full border-2 border-dashed border-currentColor">
-        {icon}
-      </div>
-
       <div className="">
         <h3 className="text-h3 sb">{value}</h3>
         <p className="text-h5">{label}</p>
+      </div>
+
+      <div className="w-14 h-14 grid place-items-center rounded-full">
+        {icon}
       </div>
     </div>
   );
