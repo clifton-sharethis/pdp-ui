@@ -32,19 +32,26 @@ const MessageActions: React.FC<MessageActionsProps> = ({
   const conversationId = conversation?._id;
   const { data: trainingData } = useQuery({
     queryKey: ["conversationTrainingData", conversationId, historyIndex],
-    queryFn: () =>
-      API.getTrainingData({
+    queryFn: () => {
+      if (!conversationId) throw new Error("No conversation ID");
+      return API.getTrainingData({
         conversationId,
         historyIndex,
-      }),
+      });
+    },
     enabled: !!conversationId,
   });
 
   const conversationMutation = useMutation({
-    mutationFn: (newConversation: Conversation) =>
-      API.updateConversation(conversationId, newConversation),
+    mutationFn: (newConversation: Conversation) => {
+      if (!conversationId) throw new Error("No conversation ID");
+      return API.updateConversation(conversationId, newConversation);
+    },
     mutationKey: ["conversation", conversationId],
     onMutate: (newConversation: Conversation) => {
+      if (!conversationId)
+        return { previousConversation: undefined, newConversation };
+
       const previousConversation = queryClient.getQueryData<Conversation>(
         getConversationQueryKey(conversationId)
       );
@@ -58,6 +65,8 @@ const MessageActions: React.FC<MessageActionsProps> = ({
       toast.error(
         "Failed to give feedback, please try again or contact support."
       );
+
+      if (!conversationId) return;
 
       if (context) {
         queryClient.setQueryData(

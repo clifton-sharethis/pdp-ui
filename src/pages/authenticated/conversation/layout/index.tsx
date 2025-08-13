@@ -36,8 +36,6 @@ export function ConversationLayout() {
   const { email } = useUserStore();
   const featureFlags = useOrganizationFeatureFlags();
 
-  const isTaxonomyConversation =
-    !!conversation?.taxonomy?._id && !!conversation?.taxonomy?.nodeId;
 
   const tabs = [
     conversation?.createdBy?.email === email && "assistant",

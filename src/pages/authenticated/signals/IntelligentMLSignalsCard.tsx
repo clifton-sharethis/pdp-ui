@@ -54,6 +54,8 @@ const IntelligentMLSignalsCard: React.FC<
         : "datasource-insights",
     ],
     queryFn: () => {
+      if (!conversationId) throw new Error("No conversation ID");
+      
       if (
         appliedPredictors?.length ||
         conversation?.audience?.keywords?.length

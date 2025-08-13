@@ -126,7 +126,6 @@ export function useCategoryGraphActions() {
 
   const { mutate } = useCurrentConversationMutation();
   const { data: conversation } = useCurrentConversation();
-  const conversationId = conversation?._id;
 
   const addCategoryAsPredictor = (category: string) => {
     if (featureFlags?.predictors && conversation) {

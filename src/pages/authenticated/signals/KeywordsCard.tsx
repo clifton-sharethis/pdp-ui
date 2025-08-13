@@ -3,10 +3,10 @@ import React, { useMemo, useState } from "react";
 
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
-import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 
 import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
 
@@ -16,8 +16,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   const featureFlags = useOrganizationFeatureFlags();
 
   const { data: conversation } = useCurrentConversation();
-  const conversationId = conversation?._id;
-  
+
   const { mutate } = useCurrentConversationMutation();
 
   const { data: similarKeywords, isLoading: similarKeywordsLoading } = useQuery(
@@ -122,7 +121,10 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
           suggested={suggestedKeywords}
           suggestedLoading={similarKeywordsLoading}
           onAppliedChange={(items) => {
-            handleEdit("keywords", items?.map((item) => String(item.value)) || []);
+            handleEdit(
+              "keywords",
+              items?.map((item) => String(item.value)) || []
+            );
           }}
         />
         <AutoscaleTopicsModal
