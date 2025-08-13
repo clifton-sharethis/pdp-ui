@@ -174,19 +174,6 @@ export function TaxonomyDetailPage() {
     },
   });
 
-  if (!id) {
-    return (
-      <TaxonomyLayout>
-        <StatusMessage
-          variant="error"
-          icon={AlertCircle}
-          title="Invalid Taxonomy ID"
-          description="The taxonomy ID is missing or invalid."
-        />
-      </TaxonomyLayout>
-    );
-  }
-
   const handleFolderCreate = () => {
     queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
     queryClient.invalidateQueries({ queryKey: ["taxonomy-detail"] });
@@ -257,15 +244,25 @@ Are you sure you want to proceed?`,
     }
   };
 
-  const noDataYet =
-    nodesQuery.query.isLoading || !nodesQuery.query.data?.items?.length;
-
   function handleSortByChange(newSortBy: SortBy) {
     setSortBy(newSortBy);
   }
 
   function handlePageChange(page: number) {
     setPage(page);
+  }
+
+  if (taxonomyQuery.query.isFetched === true && !id) {
+    return (
+      <TaxonomyLayout>
+        <StatusMessage
+          variant="error"
+          icon={AlertCircle}
+          title="Invalid Taxonomy ID"
+          description="The taxonomy ID is missing or invalid."
+        />
+      </TaxonomyLayout>
+    );
   }
 
   if (taxonomyQuery.query.isError) {
@@ -322,7 +319,10 @@ Are you sure you want to proceed?`,
                   </Button>
                   <Button
                     variant="default"
-                    disabled={noDataYet}
+                    disabled={
+                      nodesQuery.query.isFetched === false ||
+                      !nodesQuery.query.data?.count
+                    }
                     onClick={() => setIsNewAudienceModalOpen(true)}
                   >
                     Create Audience
@@ -342,23 +342,32 @@ Are you sure you want to proceed?`,
           )
         }
       >
-        {!noDataYet ? (
-          <SimpleTable<TaxonomyNode>
-            headerClassName="sticky top-[54px] z-10"
-            loading={nodesQuery.query.isLoading}
-            loadingSkeletonCount={ROWS_PER_PAGE}
-            error={
-              nodesQuery.query.isError
-                ? "An error occurred while fetching taxonomy nodes"
-                : undefined
-            }
-            data={nodesQuery.query.data?.items}
-            sortedBy={sortBy}
-            columns={columns}
-            onSortedByChange={handleSortByChange}
-            actions={nodeActions}
-            onActionTrigger={handleNodeActions}
-          />
+        {nodesQuery.query.isFetched === true ? (
+          nodesQuery.query.data?.count ? (
+            <SimpleTable<TaxonomyNode>
+              headerClassName="sticky top-[54px] z-10"
+              loading={nodesQuery.query.isLoading}
+              loadingSkeletonCount={ROWS_PER_PAGE}
+              error={
+                nodesQuery.query.isError
+                  ? "An error occurred while fetching taxonomy nodes"
+                  : undefined
+              }
+              data={nodesQuery.query.data?.items}
+              sortedBy={sortBy}
+              columns={columns}
+              onSortedByChange={handleSortByChange}
+              actions={nodeActions}
+              onActionTrigger={handleNodeActions}
+            />
+          ) : (
+            <StatusMessage
+              variant="info"
+              icon={FolderTree}
+              title="No Audience Yet"
+              description="There is currently no audience available — please create a new node to begin populating this page."
+            />
+          )
         ) : search ? (
           <StatusMessage
             variant="info"
@@ -366,14 +375,7 @@ Are you sure you want to proceed?`,
             title="No Nodes Found"
             description={`No nodes match your search "${search}". Try adjusting your search terms.`}
           />
-        ) : (
-          <StatusMessage
-            variant="info"
-            icon={FolderTree}
-            title="No Audience Yet"
-            description="There is currently no audience available — please create a new node to begin populating this page."
-          />
-        )}
+        ) : null}
       </TaxonomyLayout>
 
       <TaxonomyAudienceModal
