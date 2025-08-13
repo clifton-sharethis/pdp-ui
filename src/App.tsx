@@ -6,12 +6,10 @@ import { Toaster } from "sonner";
 
 import { AuthProvider } from "./contexts/Auth";
 import { ConfirmDialogProvider } from "./contexts/ConfirmDialog";
-import { FreeTrial } from "./pages/auth/FreeTrial";
-import { FreeTrialDenied } from "./pages/auth/FreeTrialDenied";
-import { FreeTrialSuccess } from "./pages/auth/FreeTrialSuccess";
 import { Invitations } from "./pages/auth/Invitations";
 import { AuthPagesLayout } from "./pages/auth/Layout";
 import { Login } from "./pages/auth/Login";
+import { NotAuthorized } from "./pages/auth/NotAuthorized";
 import { OAuth } from "./pages/auth/OAuth";
 import { RecoverPassword } from "./pages/auth/RecoverPassword";
 import { Register } from "./pages/auth/Register";
@@ -40,7 +38,6 @@ import Changelog from "./pages/changelog/index.mdx";
 import { ChangelogLayout } from "./pages/changelog/Layout";
 import { RequestEnterprise } from "./pages/RequestEnterprise";
 import { RequestEnterpriseSuccess } from "./pages/RequestEnterpriseSuccess";
-import { RequestFreeTrial } from "./pages/RequestFreeTrial";
 import { TrialExpired } from "./pages/TrialExpired";
 import { MDXContentProvider } from "./providers/MDXProvider";
 
@@ -119,31 +116,6 @@ function App() {
                             />
                           </Helmet>
                           <OAuth />
-                        </>
-                      }
-                    />
-                    <Route
-                      path="/request-free-trial"
-                      element={
-                        <>
-                          <Helmet>
-                            <title>
-                              Predactiv Data Platform - Request Free Trial
-                            </title>
-                            <meta
-                              name="description"
-                              content="Start your free trial with Predactiv Data Platform and explore our powerful features."
-                            />
-                            <meta
-                              property="og:title"
-                              content="Predactiv Data Platform - Request Free Trial"
-                            />
-                            <meta
-                              property="og:description"
-                              content="Start your free trial with Predactiv Data Platform and explore our powerful features."
-                            />
-                          </Helmet>
-                          <RequestFreeTrial />
                         </>
                       }
                     />
@@ -627,77 +599,27 @@ function App() {
                         }
                       />
                       <Route
-                        path="/free-trial"
+                        path="/not-authorized"
                         element={
                           <>
                             <Helmet>
                               <title>
-                                Predactiv Data Platform - Free Trial
+                                Predactiv Data Platform - Not Authorized
                               </title>
                               <meta
                                 name="description"
-                                content="Start your free trial with Predactiv Data Platform and explore our features."
+                                content="You are not authorized to access Predactiv Data Platform."
                               />
                               <meta
                                 property="og:title"
-                                content="Predactiv Data Platform - Free Trial"
+                                content="Predactiv Data Platform - Not Authorized"
                               />
                               <meta
                                 property="og:description"
-                                content="Start your free trial with Predactiv Data Platform and explore our features."
+                                content="You are not authorized to access Predactiv Data Platform."
                               />
                             </Helmet>
-                            <FreeTrial />
-                          </>
-                        }
-                      />
-                      <Route
-                        path="/free-trial/success"
-                        element={
-                          <>
-                            <Helmet>
-                              <title>
-                                Predactiv Data Platform - Trial Activated
-                              </title>
-                              <meta
-                                name="description"
-                                content="Your Predactiv Data Platform free trial has been successfully activated."
-                              />
-                              <meta
-                                property="og:title"
-                                content="Predactiv Data Platform - Trial Activated"
-                              />
-                              <meta
-                                property="og:description"
-                                content="Your Predactiv Data Platform free trial has been successfully activated."
-                              />
-                            </Helmet>
-                            <FreeTrialSuccess />
-                          </>
-                        }
-                      />
-                      <Route
-                        path="/free-trial/denied"
-                        element={
-                          <>
-                            <Helmet>
-                              <title>
-                                Predactiv Data Platform - Trial Request Denied
-                              </title>
-                              <meta
-                                name="description"
-                                content="Unfortunately, your trial request could not be processed at this time."
-                              />
-                              <meta
-                                property="og:title"
-                                content="Predactiv Data Platform - Trial Request Denied"
-                              />
-                              <meta
-                                property="og:description"
-                                content="Unfortunately, your trial request could not be processed at this time."
-                              />
-                            </Helmet>
-                            <FreeTrialDenied />
+                            <NotAuthorized />
                           </>
                         }
                       />
