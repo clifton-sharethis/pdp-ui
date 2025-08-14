@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import AutoSaveIndicator from "@/components/AutoSaveIndicator";
 import Button, { ButtonPreset } from "@/components/Button";
 import IconButton from "@/components/IconButton";
 import Navbar from "@/components/Navbar";
@@ -117,7 +118,7 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
           >
             <OnClickOutside
               onClickOutside={() => setIsActionsOpen(false)}
-              className="bg-white p-2 absolute top-full right-0 border border-gray-100 rounded-md shadow-md"
+              className="bg-white p-2 absolute top-full right-0 border border-gray-100 rounded-md shadow-md flex flex-row gap-4"
             >
               {actionItems.map(
                 ({ disabled, disabledTooltip, Icon, label, onClick }) => (
@@ -139,6 +140,7 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
         </div>
       </div>
       <div className="max-md:hidden flex items-center gap-2 flex-0">
+        <AutoSaveIndicator trigger={conversation.audience} />
         {actionItems.map(
           ({
             dataCy,
