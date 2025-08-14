@@ -48,7 +48,9 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
         taxonomy.name.toLowerCase().includes(taxonomySearch.toLowerCase())
       )
       .map((taxonomy) => {
-        const nodes = Object.values(taxonomy.nodes || {});
+        const nodes = Object.values(taxonomy.nodes || {}).filter(
+          (node) => node.conversationId
+        );
 
         return {
           label: taxonomy.name,
