@@ -5,6 +5,7 @@ import AudienceSize from "@/components/AudienceSize";
 import Card from "@/components/Card";
 import FilterCard from "@/components/FilterCard";
 import Select from "@/components/Select";
+import SmartDefinitionToggle from "@/components/SmartDefinitionToggle";
 import TaxonomyAudienceMergeDialog from "@/components/TaxonomyAudienceMergeDialog";
 import TaxonomyNodePicker, {
   SelectedTaxonomyNode,
@@ -46,6 +47,17 @@ const AudienceDefinition = ({
     isOpen: false,
     taxonomyAudience: null,
   });
+
+  const handleEditAudience = async (
+    key: string,
+    value: string | string[] | boolean
+  ) => {
+    const newConversation = {
+      ...conversation,
+      audience: { ...conversation.audience, [key]: value },
+    };
+    mutate(newConversation);
+  };
 
   const handleEditDataSource = (value: typeof conversation.dataSource) => {
     const newConversation = {
@@ -191,15 +203,27 @@ const AudienceDefinition = ({
         className="flex flex-col h-full md:border-r border-neutral-400 bg-gray-50"
       >
         <div className="relative top-0 mb-12 bg-neutral-500">
-          <div className="flex justify-between items-center gap-2 w-[calc(100%-2rem)] mx-4 mt-2 md:mt-4 pb-12 bg-neutral-500">
+          <div className="flex justify-between items-center gap-2 w-[calc(100%-1rem)] ml-4 mt-2 md:mt-4 pb-12 bg-neutral-500">
             <h2 className="text-h5 sb flex items-center gap-2">
               <SlidersHorizontal />
               Audience Definition
             </h2>
 
-            <span className="text-p sb">
+            <div className="text-p sb bg-white rounded-l-2xl flex flex-row items-center gap-4 pl-4 pr-3 py-0">
               <AudienceSize />
-            </span>
+              <div className="h-6 border-l border-gray-400" />
+              <SmartDefinitionToggle
+                checked={conversation.audience.smart_definition !== false}
+                onCheckedChange={() => {
+                  handleEditAudience(
+                    "smart_definition",
+                    conversation.audience.smart_definition === false
+                      ? true
+                      : false
+                  );
+                }}
+              />
+            </div>
           </div>
         </div>
 
