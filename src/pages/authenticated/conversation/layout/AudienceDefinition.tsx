@@ -229,7 +229,7 @@ const AudienceDefinition = ({
 
         <div className="flex-1 min-h-0">
           <div className="relative space-y-2 -translate-y-20 h-[calc(100%+6rem)] overflow-y-scroll custom-scrollbar px-4 pr-2 pb-4 scrollbar-none sm:custom-scrollbar">
-            <div className="flex flex-row items-center gap-2">
+            <div className="flex flex-row items-center gap-2 h-14">
               {hasDataSources && (
                 <Card
                   className="p-2 flex-1 min-w-0"
@@ -259,13 +259,7 @@ const AudienceDefinition = ({
                 </Card>
               )}
               {!conversation?.taxonomy?._id && (
-                <Card
-                  className="p-4 flex-1 min-w-0"
-                  contentClassName="pl-1 pr-0 flex flex-row items-center gap-4"
-                >
-                  <Network size={20} className="text-royal" />
-                  <TaxonomyNodePicker onPick={handleTaxonomySelection} />
-                </Card>
+                <TaxonomyNodePicker onPick={handleTaxonomySelection} />
               )}
             </div>
 

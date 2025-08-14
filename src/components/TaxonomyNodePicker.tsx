@@ -1,4 +1,4 @@
-import { ChevronDownIcon } from "lucide-react";
+import { ArrowUpRight, Network } from "lucide-react";
 import React, { useMemo, useState } from "react";
 
 import PopoverMenuPanel, {
@@ -8,6 +8,8 @@ import SearchableContainer from "@/components/SearchableContainer";
 import { buildHierarchyPath } from "@/lib/taxonomyUtils";
 import { cn } from "@/lib/utils";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
+
+import Card from "./Card";
 
 export interface SelectedTaxonomyNode {
   taxonomyId: string | null;
@@ -153,14 +155,17 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
         }
       }}
       trigger={
-        <div className="flex items-center cursor-pointer flex-1 min-w-0 overflow-hidden">
-          <span className="block truncate border-r border-solid border-neutral-400 mr-2 pr-2 py-1 flex-1 min-w-0 text-neutral-300">
-            Taxonomy...
-          </span>
-          <ChevronDownIcon
-            size={20}
-            className="text-neutral-400 flex-shrink-0"
-          />
+        <div className="flex-1 h-full cursor-pointer select-none">
+          <Card
+            className="p-0 w-full h-full justify-center"
+            contentClassName="flex flex-row items-center gap-2"
+          >
+            <Network size={20} className="text-royal" />
+            <span className="block text-neutral-300">Apply Taxonomy</span>
+            <div className="text-neutral-50 bg-neutral-500 rounded-full h-6 w-6 flex items-center justify-center absolute top-1 right-3">
+              <ArrowUpRight size={16} />
+            </div>
+          </Card>
         </div>
       }
       searchPlaceholder="Search taxonomies..."
