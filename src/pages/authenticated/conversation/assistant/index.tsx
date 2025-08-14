@@ -1,8 +1,6 @@
-import { useParams } from "react-router";
-
 import useSchema from "@/hooks/useSchema";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { cn } from "@/lib/utils";
-import { useConversationQuery } from "@/queries/conversation";
 
 import ConversationEntries from "./ConversationEntries";
 import ConversationInitialState from "./ConversationInitialState";
@@ -10,9 +8,7 @@ import ConversationPrompt from "./ConversationPrompt";
 
 export const Assistant: React.FC = () => {
   useSchema();
-  const params = useParams();
-  const conversationId = params.id as string;
-  const { data: conversation } = useConversationQuery(conversationId);
+  const { data: conversation } = useCurrentConversation();
 
   if (!conversation) {
     return null;

@@ -392,6 +392,37 @@ function App() {
                           </>
                         }
                       />
+                      <Route
+                        path="/taxonomy-management/:id/audience/:audienceId"
+                        element={<ConversationLayout />}
+                      >
+                        <Route
+                          path="/taxonomy-management/:id/audience/:audienceId/assistant"
+                          element={
+                            <>
+                              <Helmet>
+                                <title>
+                                  Predactiv Data Platform - Assistant
+                                </title>
+                              </Helmet>
+                              <Assistant />
+                            </>
+                          }
+                        />
+                        <Route
+                          path="/taxonomy-management/:id/audience/:audienceId/custom-insights"
+                          element={
+                            <>
+                              <Helmet>
+                                <title>
+                                  Predactiv Data Platform - Custom Insights
+                                </title>
+                              </Helmet>
+                              <CustomInsights />
+                            </>
+                          }
+                        />
+                      </Route>
                     </Route>
 
                     <Route path="/changelog" element={<ChangelogLayout />}>

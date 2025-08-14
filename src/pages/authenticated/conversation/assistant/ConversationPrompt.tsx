@@ -8,6 +8,7 @@ import {
   useState,
   useEffect,
 } from "react";
+import { useLocation, useParams } from "react-router";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
@@ -20,7 +21,7 @@ import useRecentConversations from "@/hooks/useRecentConversations";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
 import { CommonHistoryItem } from "@/models/HistoryItem/Common";
-import { getConversationQueryKey } from "@/queries/conversation";
+import { getConversationQueryKey, getTaxonomyConversationQueryKey } from "@/queries/conversation";
 
 interface ConversationPrompt {
   className?: string;
@@ -39,6 +40,12 @@ export function useReplyMessage(conversation: Conversation) {
     useConversationUIStore();
   const { updateConversationName } = useRecentConversations();
   const queryClient = useQueryClient();
+  const params = useParams();
+  const pathname = useLocation().pathname;
+  
+  const taxonomyId = params.id as string;
+  const audienceId = params.audienceId as string;
+  const isTaxonomyRoute = pathname.includes('/taxonomy-management/');
 
   const handleReply = async (content: string) => {
     if (!conversation) return;
@@ -75,15 +82,17 @@ export function useReplyMessage(conversation: Conversation) {
           onData: updateStreamedMessage,
           onEnd: async () => {
             try {
-              const newConversation = await API.loadConversation(
-                conversation._id
-              );
-              queryClient.setQueryData(
-                getConversationQueryKey(conversation._id),
-                () => {
-                  return newConversation;
-                }
-              );
+              const newConversation = isTaxonomyRoute
+                ? await API.getConversationFromTaxonomyNode(taxonomyId, audienceId)
+                : await API.loadConversation(conversation._id);
+              
+              const queryKey = isTaxonomyRoute 
+                ? getTaxonomyConversationQueryKey(taxonomyId, audienceId)
+                : getConversationQueryKey(conversation._id);
+                
+              queryClient.setQueryData(queryKey, () => {
+                return newConversation;
+              });
               updateConversationName(conversation._id, newConversation.name);
             } finally {
               resetStreamedMessage();

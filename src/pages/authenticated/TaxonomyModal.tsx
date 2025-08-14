@@ -85,11 +85,12 @@ const TaxonomyModal: React.FC<NewTaxonomyModalProps> = ({
   return (
     <Modal
       className="text-neutral-200"
+      wrapperClassName="max-w-2xl"
       title={isEditMode ? "Edit Taxonomy" : "Create a new Taxonomy"}
       description={
         isEditMode
           ? "Update the taxonomy name"
-          : "Group multiple audiences under shared delivery settings such as destination, data source, and country."
+          : "Create a hierarchical structure to organize and manage audiences based on categories relevant to your business."
       }
       {...props}
       onOpenChange={handleOnclose}

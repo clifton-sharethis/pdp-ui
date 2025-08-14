@@ -15,8 +15,8 @@ const SmartDefinitionToggle: React.FC<SmartDefinitionToggleProps> = ({
 }) => {
   return (
     <Card
-      className="py-2 border-neutral-400"
-      contentClassName="px-3 flex flex-row gap-3"
+      className="py-2 border-transparent"
+      contentClassName="px-0 flex flex-row gap-3"
     >
       <SparklesIcon className="text-royal" />
       <Toggle

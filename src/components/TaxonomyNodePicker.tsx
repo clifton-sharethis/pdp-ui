@@ -47,15 +47,14 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
       )
       .map((taxonomy) => {
         const nodes = Object.values(taxonomy.nodes || {});
-        const leafNodes = nodes.filter((node) => node.type === "conversation");
 
         return {
           label: taxonomy.name,
           value: taxonomy._id,
-          disabled: leafNodes.length === 0,
+          disabled: nodes.length === 0,
           count:
             selectedNode?.taxonomyId === taxonomy._id &&
-            leafNodes.find((node) => node.id === selectedNode?.nodeId)
+            nodes.find((node) => node.id === selectedNode?.nodeId)
               ? 1
               : 0,
           render: () => {
@@ -68,7 +67,7 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
                 searchPlaceholder="Search nodes..."
                 noContentMessage="No nodes found"
                 renderContent={(search) => {
-                  const filteredNodes = leafNodes.filter((node) => {
+                  const filteredNodes = nodes.filter((node) => {
                     const nodePath = buildHierarchyPath(node, taxonomy.nodes);
                     return nodePath
                       .toLowerCase()

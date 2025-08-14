@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import FieldLabel from "@/components/FieldLabel";
@@ -34,6 +35,7 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
   ...props
 }) => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [data, setData] = useState(emptyAudienceDetails);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -88,7 +90,10 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
           name: data.audienceName,
           parentId: data.nodeId,
         };
-        await API.createTaxonomyAudience(nodeData);
+        const createdAudience = await API.createTaxonomyAudience(nodeData);
+        navigate(
+          `/taxonomy-management/${taxonomy._id}/audience/${createdAudience.id}/assistant`
+        );
         toast.success("Audience created successfully");
       }
 
@@ -112,6 +117,7 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
   return (
     <Modal
       className="text-neutral-200"
+      wrapperClassName="max-w-2xl"
       title={isEditMode ? "Edit Audience" : "Create a new Audience"}
       description={
         isEditMode
@@ -155,7 +161,7 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
         <label className="flex flex-col gap-2">
           <FieldLabel
             label="Audience Name"
-            tooltip="Enter a descriptive name for your audience that clearly identifies its purpose"
+            tooltip="This name will appear in the Audience Builder and Delivery pages."
             required
           />
           <Input

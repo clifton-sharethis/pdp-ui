@@ -2,7 +2,6 @@ import { Transition } from "@headlessui/react";
 import { useIsFetching } from "@tanstack/react-query";
 import { Download, Loader2 } from "lucide-react";
 import { useRef } from "react";
-import { useParams } from "react-router";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
@@ -10,7 +9,7 @@ import CollapsibleGraph from "@/components/CollapsibleGraph";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import exportCustomInsights from "@/lib/pptx-export/exportCustomInsights";
 import { GraphMetric, GraphType } from "@/models/HistoryItem/Graph";
-import { useConversationQuery } from "@/queries/conversation";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useUserStore } from "@/stores/use-user-store";
 
 import DashboardTile from "./DashboardTile";
@@ -129,9 +128,7 @@ const MOCKED_GRAPHS_NO_TRENDS: {
 export const CustomInsights: React.FC = () => {
   const user = useUserStore();
   const containerRef = useRef<HTMLDivElement>(null);
-  const params = useParams();
-  const conversationId = params.id as string;
-  const { data: conversation } = useConversationQuery(conversationId);
+  const { data: conversation } = useCurrentConversation();
   const featureFlags = useOrganizationFeatureFlags();
 
   const isFetching = useIsFetching({

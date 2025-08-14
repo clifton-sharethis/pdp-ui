@@ -1,40 +1,48 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, Loader2, Pencil } from "lucide-react";
+import { ArrowLeft, Check, Loader2, Pencil } from "lucide-react";
 import { useState, useRef, useLayoutEffect } from "react";
-import { useParams } from "react-router";
+import { useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 import { Input } from "@/components/Input";
+import ShadcnButton from "@/components/ui/ShadcnButton";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useOnClickOutside from "@/hooks/useOnClickOutside";
 import useRecentConversations from "@/hooks/useRecentConversations";
 import { API } from "@/lib/services/api";
+import { buildHierarchyPath } from "@/lib/taxonomyUtils";
 import {
   Conversation,
   Conversation as IConversation,
 } from "@/models/Conversation";
-import {
-  getConversationQueryKey,
-  useConversationQuery,
-} from "@/queries/conversation";
+import { getConversationQueryKey } from "@/queries/conversation";
+import { useTaxonomyById } from "@/queries/taxonomy";
 
 const DEFAULT_NAME = "New Conversation";
 
 const ConversationNameEditor = () => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
-  const params = useParams<{ id: string }>();
-  const conversationId = params.id as string;
-
-  const { data: conversation } = useConversationQuery(conversationId);
+  const { data: conversation } = useCurrentConversation();
+  const conversationId = conversation?._id;
+  const taxonomy = useTaxonomyById(conversation?.taxonomy?._id || "");
+  const taxonomyNode =
+    taxonomy?.nodes[conversation?.taxonomy?.nodeId?.toString() || ""];
 
   const { updateConversationName } = useRecentConversations();
 
-  const { mutateAsync, isPending } = useMutation({
-    mutationFn: (newConversation: Conversation) =>
-      API.updateConversation(conversationId, newConversation),
+  const {
+    mutateAsync: updateConversationMutation,
+    isPending: isConversationPending,
+  } = useMutation({
+    mutationFn: (newConversation: Conversation) => {
+      if (!conversationId) throw new Error("No conversation ID");
+      return API.updateConversation(conversationId, newConversation);
+    },
     mutationKey: ["conversation", conversationId],
     onSuccess: (newConversation) => {
-      if (!newConversation) return;
+      if (!newConversation || !conversationId) return;
 
       queryClient.setQueryData(getConversationQueryKey(conversationId), () => {
         return newConversation;
@@ -44,6 +52,42 @@ const ConversationNameEditor = () => {
     },
   });
 
+  const {
+    mutateAsync: updateTaxonomyNodeMutation,
+    isPending: isTaxonomyNodePending,
+  } = useMutation({
+    mutationFn: (nodeData: {
+      taxonomyId: string;
+      nodeId: number;
+      name: string;
+      parentId: number;
+    }) => {
+      return API.updateTaxonomyNode(nodeData);
+    },
+    mutationKey: ["taxonomyNode", taxonomyNode?.id],
+    onSuccess: () => {
+      // Invalidate taxonomy queries to refresh the data
+      queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      queryClient.invalidateQueries({ queryKey: ["recentConversations"] });
+    },
+  });
+
+  const isPending = isConversationPending || isTaxonomyNodePending;
+
+  const getParentPath = () => {
+    if (!taxonomy || !taxonomyNode) return "";
+
+    if (taxonomyNode.parentId === 0) return "";
+
+    const parentNode = taxonomy.nodes[taxonomyNode.parentId.toString()];
+    if (!parentNode) return "";
+
+    return buildHierarchyPath(parentNode, taxonomy.nodes);
+  };
+
+  const parentPath = getParentPath();
+
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState("");
   const [inputWidth, setInputWidth] = useState(0);
@@ -52,17 +96,22 @@ const ConversationNameEditor = () => {
   const sizeRef = useRef<HTMLSpanElement | null>(null);
 
   useLayoutEffect(() => {
-    if (conversation?.name) {
+    if (taxonomyNode?.name) {
+      // If conversation has taxonomy, use node name
+      setName(taxonomyNode.name);
+    } else if (conversation?.name) {
+      // Otherwise use conversation name
       setName(conversation.name);
     }
-  }, [conversation]);
+  }, [conversation, taxonomyNode]);
 
   const handleStartEditing = () => {
     setIsEditing(true);
 
     if (inputRef.current) {
       inputRef.current.focus();
-      if (conversation?.name === name) {
+      const currentName = taxonomyNode?.name || conversation?.name;
+      if (currentName === name) {
         inputRef.current.select();
       }
     }
@@ -81,24 +130,48 @@ const ConversationNameEditor = () => {
   };
 
   const handleSaveName = async () => {
-    if (name === conversation?.name) {
+    const currentName = taxonomyNode?.name || conversation?.name;
+    if (name === currentName) {
       handleStopEditing();
       return;
     }
 
-    const newConversation = {
-      ...conversation,
-      autogenerateName: false,
-      name,
-    } as IConversation;
+    if (
+      taxonomyNode &&
+      conversation?.taxonomy?._id &&
+      conversation?.taxonomy?.nodeId
+    ) {
+      // Update taxonomy node if conversation has taxonomy
+      await updateTaxonomyNodeMutation({
+        taxonomyId: conversation.taxonomy._id,
+        nodeId: conversation.taxonomy.nodeId,
+        name,
+        parentId: taxonomyNode.parentId,
+      });
+    } else {
+      // Update conversation name if no taxonomy
+      const newConversation = {
+        ...conversation,
+        autogenerateName: false,
+        name,
+      } as IConversation;
 
-    await mutateAsync(newConversation);
+      await updateConversationMutation(newConversation);
+    }
     handleStopEditing();
   };
 
   const handleCancel = () => {
-    setName(conversation?.name || DEFAULT_NAME);
+    const currentName =
+      taxonomyNode?.name || conversation?.name || DEFAULT_NAME;
+    setName(currentName);
     handleStopEditing();
+  };
+
+  const handleNavigateToTaxonomy = () => {
+    if (conversation?.taxonomy?._id) {
+      navigate(`/taxonomy-management/${conversation.taxonomy._id}`);
+    }
   };
 
   const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -131,7 +204,24 @@ const ConversationNameEditor = () => {
       >
         {name}
       </span>
-      <div className="flex cursor-text items-center gap-1" ref={containerRef}>
+      <div className="flex cursor-text items-center gap-3" ref={containerRef}>
+        {conversation?.taxonomy?._id && (
+          <ShadcnButton
+            variant="icon"
+            size="icon"
+            onClick={handleNavigateToTaxonomy}
+            className="text-elephant"
+            title="Go to taxonomy"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </ShadcnButton>
+        )}
+        {taxonomy && (
+          <span className="text-lg font-semibold">
+            {taxonomy.name}
+            {parentPath && ` > ${parentPath}`} &gt;
+          </span>
+        )}
         <Input
           name="conversation-name"
           ref={inputRef}
@@ -147,7 +237,6 @@ const ConversationNameEditor = () => {
           onChange={handleInputChange}
           onClick={handleStartEditing}
         />
-
         <div
           className="absolute top-[3px] left-0 z-0 grid overflow-hidden transition-[grid-template-columns]"
           style={{
@@ -158,9 +247,10 @@ const ConversationNameEditor = () => {
             {conversation?.name}
           </span>
         </div>
-
-        <button
-          className="rounded-lg p-2 text-elephant hover:bg-gray-100"
+        <ShadcnButton
+          variant="icon"
+          size="icon"
+          className="text-elephant"
           onClick={isEditing ? handleSaveName : handleStartEditing}
           disabled={isPending}
         >
@@ -171,7 +261,7 @@ const ConversationNameEditor = () => {
           ) : (
             <Pencil className="h-4 w-4" />
           )}
-        </button>
+        </ShadcnButton>
       </div>
     </div>
   );

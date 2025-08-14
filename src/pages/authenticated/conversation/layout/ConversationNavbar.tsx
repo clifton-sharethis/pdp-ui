@@ -5,13 +5,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import AutoSaveIndicator from "@/components/AutoSaveIndicator";
 import Button, { ButtonPreset } from "@/components/Button";
 import IconButton from "@/components/IconButton";
 import Navbar from "@/components/Navbar";
 import OnClickOutside from "@/components/OnClickOutside";
-import SmartDefinitionToggle from "@/components/SmartDefinitionToggle";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
-import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useRecentConversations from "@/hooks/useRecentConversations";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
@@ -23,19 +22,11 @@ interface ConversationNavbarProps {
   onUpdateAudience: () => void;
 }
 
-const ConversationNavbar = ({
-  conversation,
-  onUpdateAudience,
-}: ConversationNavbarProps) => {
+const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
   const navigate = useNavigate();
   const confirm = useConfirmDialog();
   const { data: recentConversations, removeConversation } =
     useRecentConversations();
-
-  const { mutate: updateConversation } = useConversationMutation(
-    conversation?._id,
-    onUpdateAudience
-  );
 
   const { mutateAsync } = useMutation({
     mutationFn: async (conversation: Conversation) => {
@@ -54,17 +45,6 @@ const ConversationNavbar = ({
   });
 
   const [isActionsOpen, setIsActionsOpen] = useState(false);
-
-  const handleEditAudience = async (
-    key: string,
-    value: string | string[] | boolean
-  ) => {
-    const newConversation = {
-      ...conversation,
-      audience: { ...conversation.audience, [key]: value },
-    };
-    updateConversation(newConversation);
-  };
 
   const handleDelete = async () => {
     confirm({
@@ -138,7 +118,7 @@ const ConversationNavbar = ({
           >
             <OnClickOutside
               onClickOutside={() => setIsActionsOpen(false)}
-              className="bg-white p-2 absolute top-full right-0 border border-gray-100 rounded-md shadow-md"
+              className="bg-white p-2 absolute top-full right-0 border border-gray-100 rounded-md shadow-md flex flex-row gap-4"
             >
               {actionItems.map(
                 ({ disabled, disabledTooltip, Icon, label, onClick }) => (
@@ -160,15 +140,7 @@ const ConversationNavbar = ({
         </div>
       </div>
       <div className="max-md:hidden flex items-center gap-2 flex-0">
-        <SmartDefinitionToggle
-          checked={conversation.audience.smart_definition !== false}
-          onCheckedChange={() => {
-            handleEditAudience(
-              "smart_definition",
-              conversation.audience.smart_definition === false ? true : false
-            );
-          }}
-        />
+        <AutoSaveIndicator trigger={conversation.audience} />
         {actionItems.map(
           ({
             dataCy,

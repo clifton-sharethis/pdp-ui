@@ -18,9 +18,12 @@ const useRecentConversations = () => {
           "updated_at",
           "data_source",
           "audience.countries",
+          "taxonomy",
         ],
       }),
-    select: (data) => data.items,
+    select: (data) => data.items.filter((item: any) => 
+      !item.taxonomy || (!item.taxonomy._id && !item.taxonomy.nodeId)
+    ),
   });
 
   const removeConversation = (id: string) => {

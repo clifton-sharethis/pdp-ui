@@ -93,7 +93,7 @@ export function TaxonomyDetailPage() {
         if (row.type === "conversation" && row.conversationId) {
           return (
             <Link
-              to={`/conversations/${row.conversationId}/assistant`}
+              to={`/taxonomy-management/${id}/audience/${row.id}/custom-insights`}
               className="hover:text-blue-600 hover:underline"
             >
               {content}
@@ -122,9 +122,10 @@ export function TaxonomyDetailPage() {
 
         let nodes = Object.values(taxonomy.nodes);
         if (search) {
-          nodes = nodes.filter((node) =>
-            node.name.toLowerCase().includes(search.toLowerCase())
-          );
+          nodes = nodes.filter((node) => {
+            const hierarchyPath = buildHierarchyPath(node, taxonomy.nodes);
+            return hierarchyPath.toLowerCase().includes(search.toLowerCase());
+          });
         }
 
         const sortedNodes = sortNodesHierarchically(nodes);
@@ -172,19 +173,6 @@ export function TaxonomyDetailPage() {
       });
     },
   });
-
-  if (!id) {
-    return (
-      <TaxonomyLayout>
-        <StatusMessage
-          variant="error"
-          icon={AlertCircle}
-          title="Invalid Taxonomy ID"
-          description="The taxonomy ID is missing or invalid."
-        />
-      </TaxonomyLayout>
-    );
-  }
 
   const handleFolderCreate = () => {
     queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
@@ -264,6 +252,19 @@ Are you sure you want to proceed?`,
     setPage(page);
   }
 
+  if (taxonomyQuery.query.isFetched === true && !id) {
+    return (
+      <TaxonomyLayout>
+        <StatusMessage
+          variant="error"
+          icon={AlertCircle}
+          title="Invalid Taxonomy ID"
+          description="The taxonomy ID is missing or invalid."
+        />
+      </TaxonomyLayout>
+    );
+  }
+
   if (taxonomyQuery.query.isError) {
     return (
       <TaxonomyLayout>
@@ -318,6 +319,10 @@ Are you sure you want to proceed?`,
                   </Button>
                   <Button
                     variant="default"
+                    disabled={
+                      nodesQuery.query.isFetched === false ||
+                      !nodesQuery.query.data?.count
+                    }
                     onClick={() => setIsNewAudienceModalOpen(true)}
                   >
                     Create Audience
@@ -337,23 +342,32 @@ Are you sure you want to proceed?`,
           )
         }
       >
-        {nodesQuery.query.isLoading || nodesQuery.query.data?.items?.length ? (
-          <SimpleTable<TaxonomyNode>
-            headerClassName="sticky top-[54px] z-10"
-            loading={nodesQuery.query.isLoading}
-            loadingSkeletonCount={ROWS_PER_PAGE}
-            error={
-              nodesQuery.query.isError
-                ? "An error occurred while fetching taxonomy nodes"
-                : undefined
-            }
-            data={nodesQuery.query.data?.items}
-            sortedBy={sortBy}
-            columns={columns}
-            onSortedByChange={handleSortByChange}
-            actions={nodeActions}
-            onActionTrigger={handleNodeActions}
-          />
+        {nodesQuery.query.isFetched === true ? (
+          nodesQuery.query.data?.count ? (
+            <SimpleTable<TaxonomyNode>
+              headerClassName="sticky top-[54px] z-10"
+              loading={nodesQuery.query.isLoading}
+              loadingSkeletonCount={ROWS_PER_PAGE}
+              error={
+                nodesQuery.query.isError
+                  ? "An error occurred while fetching taxonomy nodes"
+                  : undefined
+              }
+              data={nodesQuery.query.data?.items}
+              sortedBy={sortBy}
+              columns={columns}
+              onSortedByChange={handleSortByChange}
+              actions={nodeActions}
+              onActionTrigger={handleNodeActions}
+            />
+          ) : (
+            <StatusMessage
+              variant="info"
+              icon={FolderTree}
+              title="No Audience Yet"
+              description="There is currently no audience available — please create a new node to begin populating this page."
+            />
+          )
         ) : search ? (
           <StatusMessage
             variant="info"
@@ -361,14 +375,7 @@ Are you sure you want to proceed?`,
             title="No Nodes Found"
             description={`No nodes match your search "${search}". Try adjusting your search terms.`}
           />
-        ) : (
-          <StatusMessage
-            variant="info"
-            icon={FolderTree}
-            title="No Nodes Yet"
-            description="This taxonomy is empty. Add some folders or audiences to get started."
-          />
-        )}
+        ) : null}
       </TaxonomyLayout>
 
       <TaxonomyAudienceModal

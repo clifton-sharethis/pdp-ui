@@ -49,6 +49,9 @@ export const useConversationMutation = (
       queryClient.invalidateQueries({
         queryKey: ["suggested-predictors", conversationId],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["taxonomy-conversation"],
+      });
 
       if (onUpdateAudience) {
         onUpdateAudience();
