@@ -78,7 +78,7 @@ const TaxonomyAudienceMergeDialog: React.FC<
     <Modal
       wrapperClassName="max-w-2xl overflow-hidden"
       contentClassName="flex flex-col gap-4 overflow-hidden px-0 flex-1 min-h-0"
-      title="Merge Audience"
+      title="Apply Taxonomy"
       description="The following data will be added to your conversation"
       onOpenChange={onOpenChange}
       footer={
@@ -95,7 +95,7 @@ const TaxonomyAudienceMergeDialog: React.FC<
             disabled={!hasChanges}
             loading={isLoading}
           >
-            Merge Audience
+            Confirm
           </Button>
         </>
       }

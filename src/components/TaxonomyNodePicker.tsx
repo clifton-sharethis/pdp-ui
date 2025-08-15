@@ -69,6 +69,7 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
                 search={nodeSearch}
                 onSearchChange={setNodeSearch}
                 searchPlaceholder="Search nodes..."
+                noValueSelectedMessage="Select a taxonomy to see nodes"
                 noContentMessage="No nodes found"
                 renderContent={(search) => {
                   const filteredNodes = nodes.filter((node) => {
@@ -147,6 +148,7 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
     <PopoverMenuPanel
       className="h-full sm:h-96"
       renderAreaClassName="p-0 sm:w-96"
+      emptyMessage="Select a taxonomy to see nodes"
       {...popoverProps}
       open={isOpen}
       onOpenChange={(open) => {
