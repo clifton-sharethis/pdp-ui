@@ -32,6 +32,7 @@ import TaxonomyLayout from "./TaxonomyLayout";
 import TaxonomyModal from "./TaxonomyModal";
 
 export const ROWS_PER_PAGE = 10;
+const LOADING_SKELETON_COUNT = 3;
 
 const columns: Column<Taxonomy>[] = [
   {
@@ -133,6 +134,8 @@ export function TaxonomyManagementPage() {
     filteredPublicTaxonomies && filteredPublicTaxonomies.length > 0;
   const hasOrganizationResults =
     taxonomiesQuery.data?.items && taxonomiesQuery.data.items.length > 0;
+  const isLoading =
+    publicTaxonomiesQuery.isLoading || taxonomiesQuery.isLoading;
   const hasBothEmpty = !hasPublicResults && !hasOrganizationResults;
 
   const handleTaxonomyCreated = () => {
@@ -244,7 +247,9 @@ Are you sure you want to proceed?`,
           )
         }
       >
-        {filteredPublicTaxonomies && filteredPublicTaxonomies.length > 0 && (
+        {(publicTaxonomiesQuery.isLoading ||
+          (filteredPublicTaxonomies &&
+            filteredPublicTaxonomies.length > 0)) && (
           <div className="mb-6">
             <h3 className="text-sm font-semibold ml-5 my-3 text-neutral-200">
               Public Taxonomies
@@ -252,7 +257,7 @@ Are you sure you want to proceed?`,
             <SimpleTable<Taxonomy>
               headerClassName="sticky top-[54px] z-10"
               loading={publicTaxonomiesQuery.isLoading}
-              loadingSkeletonCount={5}
+              loadingSkeletonCount={LOADING_SKELETON_COUNT}
               data={filteredPublicTaxonomies}
               sortedBy={undefined}
               columns={columns}
@@ -260,18 +265,20 @@ Are you sure you want to proceed?`,
               onRowClick={(row) => {
                 navigate(`/taxonomy-management/${row._id}`);
               }}
+              actions={[{}, {}]}
             />
           </div>
         )}
 
-        {hasOrganizationResults && (
+        {(taxonomiesQuery.isLoading || hasOrganizationResults) && (
           <div>
-            {filteredPublicTaxonomies &&
-              filteredPublicTaxonomies.length > 0 && (
-                <h3 className="text-sm font-semibold ml-5 my-3 text-neutral-200">
-                  Organization Taxonomies
-                </h3>
-              )}
+            {(publicTaxonomiesQuery.isLoading ||
+              (filteredPublicTaxonomies &&
+                filteredPublicTaxonomies.length > 0)) && (
+              <h3 className="text-sm font-semibold ml-5 my-3 text-neutral-200">
+                Organization Taxonomies
+              </h3>
+            )}
             {taxonomiesQuery.isError ? (
               <StatusMessage
                 variant="error"
@@ -286,7 +293,7 @@ Are you sure you want to proceed?`,
               <SimpleTable<Taxonomy>
                 headerClassName="sticky top-[54px] z-10"
                 loading={taxonomiesQuery.isLoading}
-                loadingSkeletonCount={ROWS_PER_PAGE}
+                loadingSkeletonCount={LOADING_SKELETON_COUNT}
                 data={taxonomiesQuery.data?.items}
                 sortedBy={sortBy}
                 columns={columns}
@@ -301,27 +308,25 @@ Are you sure you want to proceed?`,
           </div>
         )}
 
-        {hasBothEmpty &&
-          !taxonomiesQuery.isLoading &&
-          !publicTaxonomiesQuery.isLoading && (
-            <div className="flex items-center justify-center h-[calc(100vh-200px)]">
-              {search ? (
-                <StatusMessage
-                  variant="info"
-                  icon={Search}
-                  title="No Taxonomies Found"
-                  description={`No taxonomies match your search "${search}". Try adjusting your search terms.`}
-                />
-              ) : (
-                <StatusMessage
-                  variant="info"
-                  icon={Search}
-                  title="No Taxonomy Yet"
-                  description="There's currently no taxonomy available - Please create a new taxonomy entry to begin"
-                />
-              )}
-            </div>
-          )}
+        {hasBothEmpty && !isLoading && (
+          <div className="flex items-center justify-center h-[calc(100vh-200px)]">
+            {search ? (
+              <StatusMessage
+                variant="info"
+                icon={Search}
+                title="No Taxonomies Found"
+                description={`No taxonomies match your search "${search}". Try adjusting your search terms.`}
+              />
+            ) : (
+              <StatusMessage
+                variant="info"
+                icon={Search}
+                title="No Taxonomy Yet"
+                description="There's currently no taxonomy available - Please create a new taxonomy entry to begin"
+              />
+            )}
+          </div>
+        )}
       </TaxonomyLayout>
 
       <TaxonomyModal
