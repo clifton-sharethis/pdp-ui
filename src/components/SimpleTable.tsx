@@ -35,7 +35,7 @@ export interface Column<T, K extends keyof T = keyof T> {
 }
 
 export interface RowAction<T> {
-  id: string;
+  id?: string;
   icon?: React.ReactNode;
   tooltip?: string;
   hidden?: (row: T) => boolean;
@@ -303,6 +303,9 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                           return <Skeleton key={index} className="w-8 h-8" />;
 
                         if (action.hidden?.(row)) return null;
+
+                        if (!action.id)
+                          return <div key={index} className="w-8 h-8" />;
 
                         const button = (
                           <SimpleTableButton

@@ -25,7 +25,7 @@ import { PredictorAttribute } from "@/models/PredictorAttribute";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
-import { Taxonomy, TaxonomyNode } from "@/models/Taxonomy";
+import { Taxonomy, TaxonomyNode, TreeNode } from "@/models/Taxonomy";
 import { User } from "@/models/User";
 
 import deleteUndefinedProps from "../deleteUndefinedProps";
@@ -916,6 +916,12 @@ export const API = {
 
   async getTaxonomy(taxonomyId: string) {
     return request<Taxonomy>(`${baseUrl}/taxonomies/${taxonomyId}`, {
+      method: "GET",
+    });
+  },
+
+  async getTaxonomyTree(taxonomyId: string) {
+    return request<TreeNode[]>(`${baseUrl}/taxonomies/${taxonomyId}/tree`, {
       method: "GET",
     });
   },

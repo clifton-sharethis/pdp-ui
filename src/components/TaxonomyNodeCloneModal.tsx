@@ -2,8 +2,8 @@ import { SlidersHorizontal } from "lucide-react";
 import React, { useState, useEffect, useMemo } from "react";
 
 import { API } from "@/lib/services/api";
-import { buildHierarchyPath } from "@/lib/taxonomyUtils";
-import { Taxonomy, TaxonomyNode } from "@/models/Taxonomy";
+import { buildHierarchyPath, flattenTreeToNodes } from "@/lib/taxonomyUtils";
+import { TaxonomyNode, TreeNode } from "@/models/Taxonomy";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
 
 import Modal, { ModalProps } from "./Modal";
@@ -14,33 +14,46 @@ import Button from "./ui/ShadcnButton";
 interface TaxonomyNodeCloneModalProps extends Omit<ModalProps, "children"> {
   sourceNodeId: string;
   sourceTaxonomyId: string;
-  sourceTaxonomy: Taxonomy;
   onSuccess?: (clonedNode: TaxonomyNode) => void;
 }
 
 const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
   sourceNodeId,
   sourceTaxonomyId,
-  sourceTaxonomy,
   onSuccess,
   onOpenChange,
   ...props
 }) => {
-  const { query: taxonomiesQuery } = useTaxonomiesQuery();
   const [selectedTaxonomyId, setSelectedTaxonomyId] = useState<string>("");
-  const [selectedTaxonomy, setSelectedTaxonomy] = useState<
-    Taxonomy | undefined
-  >();
   const [selectedParentId, setSelectedParentId] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(false);
   const [audienceNames, setAudienceNames] = useState<Record<string, string>>(
     {}
   );
+  const [sourceTreeNodes, setSourceTreeNodes] = useState<TreeNode[]>([]);
+
+  useEffect(() => {
+    const fetchSourceTree = async () => {
+      try {
+        const tree = await API.getTaxonomyTree(sourceTaxonomyId);
+        setSourceTreeNodes(tree);
+      } catch (error) {
+        console.error("Failed to fetch source taxonomy tree:", error);
+        setSourceTreeNodes([]);
+      }
+    };
+
+    if (sourceTaxonomyId) {
+      fetchSourceTree();
+    }
+  }, [sourceTaxonomyId]);
 
   const sourceAudiences = useMemo(() => {
-    if (!sourceTaxonomy?.nodes) return [];
+    if (!sourceTreeNodes.length) return [];
 
-    const sourceNode = Object.values(sourceTaxonomy.nodes).find(
+    const { orderedNodes } = flattenTreeToNodes(sourceTreeNodes);
+
+    const sourceNode = orderedNodes.find(
       (node) => node.id.toString() === sourceNodeId
     );
 
@@ -50,7 +63,7 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
       return [sourceNode];
     } else if (sourceNode.type === "folder") {
       const getAllConversationChildren = (parentId: number): TaxonomyNode[] => {
-        const children = Object.values(sourceTaxonomy.nodes).filter(
+        const children = orderedNodes.filter(
           (node) => node.parentId === parentId
         );
 
@@ -71,12 +84,11 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
     }
 
     return [];
-  }, [sourceTaxonomy, sourceNodeId]);
+  }, [sourceTreeNodes, sourceNodeId]);
 
   useEffect(() => {
     if (props.open) {
       setSelectedTaxonomyId("");
-      setSelectedTaxonomy(undefined);
       setSelectedParentId(0);
       const initialNames: Record<string, string> = {};
       sourceAudiences.forEach((audience) => {
@@ -87,12 +99,8 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
   }, [props.open, sourceAudiences]);
 
   useEffect(() => {
-    const taxonomy = taxonomiesQuery?.data?.items?.find(
-      (t) => t._id === selectedTaxonomyId
-    );
-    setSelectedTaxonomy(taxonomy);
     setSelectedParentId(0);
-  }, [selectedTaxonomyId, taxonomiesQuery?.data?.items]);
+  }, [selectedTaxonomyId]);
 
   const handleClone = async () => {
     if (!selectedTaxonomyId) {
@@ -164,14 +172,14 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
           />
         </div>
 
-        {selectedTaxonomy && (
+        {selectedTaxonomyId && (
           <div className="space-y-2">
             <label className="text-sm font-medium text-gray-900">
               Clone to Folder
             </label>
             <TaxonomyNodeSelect
               key={`${selectedTaxonomyId}-${selectedParentId}`} // Force re-render when taxonomy or parent changes
-              taxonomy={selectedTaxonomy}
+              taxonomyId={selectedTaxonomyId}
               nodeType="folder"
               value={selectedParentId}
               onChange={setSelectedParentId}
@@ -188,10 +196,9 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
             </label>
             <div className="space-y-2 max-h-40 overflow-y-auto border border-gray-200 rounded-md p-3 bg-gray-50">
               {sourceAudiences.map((audience) => {
-                const folderPath = buildHierarchyPath(
-                  audience,
-                  sourceTaxonomy.nodes
-                )
+                const { nodes: flatNodes } =
+                  flattenTreeToNodes(sourceTreeNodes);
+                const folderPath = buildHierarchyPath(audience, flatNodes)
                   .split(" > ")
                   .slice(0, -1) // Remove the audience name itself
                   .join(" > ");

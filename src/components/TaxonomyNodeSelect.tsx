@@ -1,16 +1,14 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useEffect, useState } from "react";
 
 import Select from "@/components/Select";
-import {
-  buildHierarchyPath,
-  sortNodesHierarchically,
-} from "@/lib/taxonomyUtils";
+import { API } from "@/lib/services/api";
+import { buildHierarchyPath, flattenTreeToNodes } from "@/lib/taxonomyUtils";
 import { cn } from "@/lib/utils";
-import { Taxonomy } from "@/models/Taxonomy";
+import { TreeNode } from "@/models/Taxonomy";
 
 interface TaxonomyNodeSelectProps {
   className?: string;
-  taxonomy?: Taxonomy;
+  taxonomyId?: string;
   nodeType: "folder" | "conversation";
   value?: number;
   onChange?: (nodeId: number) => void;
@@ -20,29 +18,53 @@ interface TaxonomyNodeSelectProps {
 
 const TaxonomyNodeSelect: React.FC<TaxonomyNodeSelectProps> = ({
   className,
-  taxonomy,
+  taxonomyId,
   nodeType,
   value = 0,
   onChange,
   placeholder = "Select a node...",
   includeRoot = true,
 }) => {
+  const [treeNodes, setTreeNodes] = useState<TreeNode[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!taxonomyId) {
+      setTreeNodes([]);
+      return;
+    }
+
+    const fetchTree = async () => {
+      setLoading(true);
+      try {
+        const tree = await API.getTaxonomyTree(taxonomyId);
+        setTreeNodes(tree);
+      } catch (error) {
+        console.error("Failed to fetch taxonomy tree:", error);
+        setTreeNodes([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTree();
+  }, [taxonomyId]);
+
   const options = useMemo(() => {
-    if (!taxonomy?.nodes) return [];
+    if (!treeNodes.length) return [];
 
-    const nodes = Object.values(taxonomy.nodes);
-    const folderNodes = nodes.filter((node) => node.type === nodeType);
-    const sortedNodes = sortNodesHierarchically(folderNodes);
+    const { nodes: flatNodes, orderedNodes } = flattenTreeToNodes(treeNodes);
+    const folderNodes = orderedNodes.filter((node) => node.type === nodeType);
 
-    const options = sortedNodes.map((node) => ({
+    const options = folderNodes.map((node) => ({
       value: node.id,
-      label: buildHierarchyPath(node, taxonomy.nodes),
+      label: buildHierarchyPath(node, flatNodes),
     }));
 
     return includeRoot
       ? [{ value: 0, label: "No parent - top level" }, ...options]
       : options;
-  }, [taxonomy?.nodes, nodeType, includeRoot]);
+  }, [treeNodes, nodeType, includeRoot]);
 
   const selectedOption = options.find((option) => option.value === value);
 
@@ -56,8 +78,9 @@ const TaxonomyNodeSelect: React.FC<TaxonomyNodeSelectProps> = ({
       value={selectedOption}
       onChange={handleChange}
       options={options}
-      placeholder={placeholder}
+      placeholder={loading ? "Loading..." : placeholder}
       isClearable
+      isDisabled={loading}
     />
   );
 };

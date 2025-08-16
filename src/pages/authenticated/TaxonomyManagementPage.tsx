@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import {
   Search,
@@ -117,6 +117,24 @@ export function TaxonomyManagementPage() {
   const [isNewTaxonomyModalOpen, setIsNewTaxonomyModalOpen] = useState(false);
   const [editTaxonomy, setEditTaxonomy] = useState<Taxonomy | null>(null);
 
+  const publicTaxonomiesQuery = useQuery({
+    queryKey: ["publicTaxonomies"],
+    queryFn: () => API.getPublicTaxonomies(),
+  });
+
+  const filteredPublicTaxonomies = publicTaxonomiesQuery.data?.filter(
+    (taxonomy) => {
+      if (!search) return true;
+      return taxonomy.name.toLowerCase().includes(search.toLowerCase());
+    }
+  );
+
+  const hasPublicResults =
+    filteredPublicTaxonomies && filteredPublicTaxonomies.length > 0;
+  const hasOrganizationResults =
+    taxonomiesQuery.data?.items && taxonomiesQuery.data.items.length > 0;
+  const hasBothEmpty = !hasPublicResults && !hasOrganizationResults;
+
   const handleTaxonomyCreated = () => {
     queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
     setEditTaxonomy(null);
@@ -157,12 +175,8 @@ export function TaxonomyManagementPage() {
 
   const deleteTaxonomyMutation = useMutation({
     mutationFn: (taxonomyId: string) => API.deleteTaxonomy(taxonomyId),
-    onError: (error: any) => {
-      const errorMessage =
-        error?.response?.data?.message ||
-        error?.message ||
-        "An unexpected error occurred";
-      toast.error(`Failed to delete taxonomy: ${errorMessage}`);
+    onError: () => {
+      toast.error("Failed to delete taxonomy");
     },
     onSuccess: () => {
       toast.success("Taxonomy deleted successfully");
@@ -230,46 +244,84 @@ Are you sure you want to proceed?`,
           )
         }
       >
-        {taxonomiesQuery.isError ? (
-          <StatusMessage
-            variant="error"
-            icon={AlertCircle}
-            title="Error Loading Taxonomies"
-            description={
-              taxonomiesQuery.error?.message ||
-              "An error occurred while fetching taxonomies. Please refresh the page or contact support if the issue persists."
-            }
-          />
-        ) : taxonomiesQuery.isLoading || taxonomiesQuery.data?.items?.length ? (
-          <SimpleTable<Taxonomy>
-            headerClassName="sticky top-[54px] z-10"
-            loading={taxonomiesQuery.isLoading}
-            loadingSkeletonCount={ROWS_PER_PAGE}
-            data={taxonomiesQuery.data?.items}
-            sortedBy={sortBy}
-            columns={columns}
-            onSortedByChange={handleSortByChange}
-            onRowClick={(row) => {
-              navigate(`/taxonomy-management/${row._id}`);
-            }}
-            actions={taxonomyActions}
-            onActionTrigger={handleTaxonomyActions}
-          />
-        ) : search ? (
-          <StatusMessage
-            variant="info"
-            icon={Search}
-            title="No Taxonomies Found"
-            description={`No taxonomies match your search "${search}". Try adjusting your search terms.`}
-          />
-        ) : (
-          <StatusMessage
-            variant="info"
-            icon={Search}
-            title="No Taxonomy Yet"
-            description="There's currently no taxonomy available - Please create a new taxonomy entry to begin"
-          />
+        {filteredPublicTaxonomies && filteredPublicTaxonomies.length > 0 && (
+          <div className="mb-6">
+            <h3 className="text-sm font-semibold ml-5 my-3 text-neutral-200">
+              Public Taxonomies
+            </h3>
+            <SimpleTable<Taxonomy>
+              headerClassName="sticky top-[54px] z-10"
+              loading={publicTaxonomiesQuery.isLoading}
+              loadingSkeletonCount={5}
+              data={filteredPublicTaxonomies}
+              sortedBy={undefined}
+              columns={columns}
+              onSortedByChange={() => {}}
+              onRowClick={(row) => {
+                navigate(`/taxonomy-management/${row._id}`);
+              }}
+            />
+          </div>
         )}
+
+        {hasOrganizationResults && (
+          <div>
+            {filteredPublicTaxonomies &&
+              filteredPublicTaxonomies.length > 0 && (
+                <h3 className="text-sm font-semibold ml-5 my-3 text-neutral-200">
+                  Organization Taxonomies
+                </h3>
+              )}
+            {taxonomiesQuery.isError ? (
+              <StatusMessage
+                variant="error"
+                icon={AlertCircle}
+                title="Error Loading Taxonomies"
+                description={
+                  taxonomiesQuery.error?.message ||
+                  "An error occurred while fetching taxonomies. Please refresh the page or contact support if the issue persists."
+                }
+              />
+            ) : (
+              <SimpleTable<Taxonomy>
+                headerClassName="sticky top-[54px] z-10"
+                loading={taxonomiesQuery.isLoading}
+                loadingSkeletonCount={ROWS_PER_PAGE}
+                data={taxonomiesQuery.data?.items}
+                sortedBy={sortBy}
+                columns={columns}
+                onSortedByChange={handleSortByChange}
+                onRowClick={(row) => {
+                  navigate(`/taxonomy-management/${row._id}`);
+                }}
+                actions={taxonomyActions}
+                onActionTrigger={handleTaxonomyActions}
+              />
+            )}
+          </div>
+        )}
+
+        {hasBothEmpty &&
+          !taxonomiesQuery.isLoading &&
+          !publicTaxonomiesQuery.isLoading && (
+            <div className="flex items-center justify-center h-[calc(100vh-200px)]">
+              {search ? (
+                <StatusMessage
+                  variant="info"
+                  icon={Search}
+                  title="No Taxonomies Found"
+                  description={`No taxonomies match your search "${search}". Try adjusting your search terms.`}
+                />
+              ) : (
+                <StatusMessage
+                  variant="info"
+                  icon={Search}
+                  title="No Taxonomy Yet"
+                  description="There's currently no taxonomy available - Please create a new taxonomy entry to begin"
+                />
+              )}
+            </div>
+          )}
       </TaxonomyLayout>
 
       <TaxonomyModal
