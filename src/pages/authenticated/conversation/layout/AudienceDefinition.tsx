@@ -1,4 +1,4 @@
-import { Database, Network, SlidersHorizontal } from "lucide-react";
+import { Database, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import AudienceSize from "@/components/AudienceSize";

@@ -919,4 +919,29 @@ export const API = {
       method: "GET",
     });
   },
+
+  async cloneTaxonomyNode({
+    inputNodeId,
+    inputTaxonomyId,
+    outputParentId,
+    outputTaxonomyId,
+    audienceNames,
+  }: {
+    inputNodeId: string;
+    inputTaxonomyId: string;
+    outputParentId: string;
+    outputTaxonomyId: string;
+    audienceNames?: Record<string, string>;
+  }) {
+    return request<TaxonomyNode>(`${baseUrl}/taxonomies/node/clone`, {
+      method: "POST",
+      body: {
+        input_node_id: inputNodeId,
+        input_taxonomy_id: inputTaxonomyId,
+        output_parent_id: outputParentId,
+        output_taxonomy_id: outputTaxonomyId,
+        ...(audienceNames && { audience_names: audienceNames }),
+      },
+    });
+  },
 };

@@ -8,6 +8,7 @@ import {
   SlidersHorizontal,
   Edit2,
   Search,
+  CopyPlus,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useParams, Link } from "react-router";
@@ -20,6 +21,7 @@ import SimpleTable, {
   type SortBy,
 } from "@/components/SimpleTable";
 import { StatusMessage } from "@/components/StatusMessage";
+import TaxonomyNodeCloneModal from "@/components/TaxonomyNodeCloneModal";
 import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useCrudQuery from "@/hooks/useCrudQuery";
@@ -46,7 +48,9 @@ export function TaxonomyDetailPage() {
 
   const [isNewAudienceModalOpen, setIsNewAudienceModalOpen] = useState(false);
   const [isNewFolderModalOpen, setIsNewFolderModalOpen] = useState(false);
+  const [isCloneModalOpen, setIsCloneModalOpen] = useState(false);
   const [editNode, setEditNode] = useState<TaxonomyNode | null>(null);
+  const [nodeToClone, setNodeToClone] = useState<TaxonomyNode | null>(null);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortBy>({
@@ -186,6 +190,13 @@ export function TaxonomyDetailPage() {
     setEditNode(null);
   };
 
+  const handleCloneSuccess = () => {
+    queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy-detail"] });
+    setNodeToClone(null);
+    toast.success("Node cloned successfully");
+  };
+
   const handleFolderModalClose = (open: boolean) => {
     setIsNewFolderModalOpen(open);
     if (!open) {
@@ -212,6 +223,7 @@ export function TaxonomyDetailPage() {
           icon: <Trash />,
           tooltip: "Delete",
         },
+        { id: "clone", icon: <CopyPlus />, tooltip: "Clone" },
       ]
     : undefined;
 
@@ -241,6 +253,9 @@ Are you sure you want to proceed?`,
           }
         },
       });
+    } else if (actionId === "clone") {
+      setNodeToClone(node);
+      setIsCloneModalOpen(true);
     }
   };
 
@@ -393,6 +408,17 @@ Are you sure you want to proceed?`,
         onFolderCreate={handleFolderCreate}
         editNode={editNode}
       />
+
+      {nodeToClone && taxonomy && (
+        <TaxonomyNodeCloneModal
+          open={isCloneModalOpen}
+          onOpenChange={setIsCloneModalOpen}
+          sourceNodeId={nodeToClone.id.toString()}
+          sourceTaxonomyId={taxonomy._id}
+          sourceTaxonomy={taxonomy}
+          onSuccess={handleCloneSuccess}
+        />
+      )}
     </>
   );
 }
