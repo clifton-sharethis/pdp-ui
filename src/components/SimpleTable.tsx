@@ -313,7 +313,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                             data-testid={`action-button-${action.id}`}
                             onClick={(e) => {
                               e.stopPropagation();
-                              onActionTrigger?.(action.id, row);
+                              onActionTrigger?.(action.id!, row);
                             }}
                           >
                             {action.icon}
