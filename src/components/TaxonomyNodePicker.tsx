@@ -69,7 +69,6 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
                 search={nodeSearch}
                 onSearchChange={setNodeSearch}
                 searchPlaceholder="Search nodes..."
-                noValueSelectedMessage="Select a taxonomy to see nodes"
                 noContentMessage="No nodes found"
                 renderContent={(search) => {
                   const filteredNodes = nodes.filter((node) => {

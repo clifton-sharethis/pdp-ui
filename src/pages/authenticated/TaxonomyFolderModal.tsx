@@ -137,7 +137,7 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
           />
           <TaxonomyNodeSelect
             nodeType="folder"
-            taxonomy={taxonomy}
+            taxonomyId={taxonomy?._id}
             value={data.parentId}
             onChange={(parentId) => setData({ ...data, parentId })}
             placeholder="Select parent folder"

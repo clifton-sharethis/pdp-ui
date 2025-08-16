@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo } from "react";
 import { API } from "@/lib/services/api";
 import { buildHierarchyPath, flattenTreeToNodes } from "@/lib/taxonomyUtils";
 import { TaxonomyNode, TreeNode } from "@/models/Taxonomy";
-import { useTaxonomiesQuery } from "@/queries/taxonomy";
 
 import Modal, { ModalProps } from "./Modal";
 import TaxonomyNodeSelect from "./TaxonomyNodeSelect";
