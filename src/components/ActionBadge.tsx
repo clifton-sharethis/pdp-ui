@@ -8,6 +8,8 @@ interface ActionBadgeProps {
   variant?: "applied" | "suggested";
   /** Selection state for batch operations - 'to-add' shows green border, 'to-remove' shows red border */
   selected?: "to-remove" | "to-add";
+  /** Disabled state - makes badge non-interactive with muted styling */
+  disabled?: boolean;
   className?: string;
   children: React.ReactNode;
   onClick?: () => void;
@@ -17,36 +19,36 @@ interface ActionBadgeProps {
  * An interactive badge component that performs actions when clicked.
  * Supports 'applied' variant (shows X icon, removes when clicked) and
  * 'suggested' variant (shows + icon, applies when clicked).
- * 
+ *
  * The `selected` prop provides visual feedback for batch operations:
  * - `"to-add"`: Green border indicates item is queued to be applied
  * - `"to-remove"`: Red border indicates item is queued to be removed
  * - `undefined`: Normal state with no special border
- * 
+ *
  * @example
  * ```tsx
  * // Applied badge (removable)
  * <ActionBadge variant="applied" onClick={() => removeItem(item)}>
  *   JavaScript
  * </ActionBadge>
- * 
+ *
  * // Suggested badge (addable)
  * <ActionBadge variant="suggested" onClick={() => addItem(item)}>
  *   React
  * </ActionBadge>
- * 
+ *
  * // Batch selection workflow
- * <ActionBadge 
- *   variant="suggested" 
+ * <ActionBadge
+ *   variant="suggested"
  *   selected="to-add"
  *   onClick={() => toggleSelection(item)}
  * >
  *   TypeScript
  * </ActionBadge>
- * 
+ *
  * // Item marked for removal
- * <ActionBadge 
- *   variant="applied" 
+ * <ActionBadge
+ *   variant="applied"
  *   selected="to-remove"
  *   onClick={() => toggleRemoval(item)}
  * >
@@ -59,6 +61,7 @@ const ActionBadge: React.FC<ActionBadgeProps> = ({
   className,
   children,
   selected,
+  disabled,
   ...props
 }) => {
   return (
@@ -68,20 +71,23 @@ const ActionBadge: React.FC<ActionBadgeProps> = ({
         className,
         {
           "bg-yellow-200 hover:bg-yellow-100/50 text-neutral-800":
-            variant === "suggested",
+            variant === "suggested" && !disabled,
           "bg-gray-200 hover:bg-gray-300 text-neutral-100":
-            variant === "applied",
-          "border-green-500 text-gray-950": selected === "to-add",
-          "border-red-500 text-gray-500": selected === "to-remove",
+            variant === "applied" && !disabled,
+          "bg-gray-200 text-gray-600 cursor-not-allowed": disabled,
+          "border-green-500 text-gray-950": selected === "to-add" && !disabled,
+          "border-red-500 text-gray-500": selected === "to-remove" && !disabled,
         }
       )}
-      {...props}
+      disabled={disabled}
+      onClick={disabled ? undefined : props.onClick}
+      {...(disabled ? {} : props)}
     >
       <span className="font-medium text-xs text-left leading-5 flex-1">
         {children}
       </span>
-      {variant === "applied" && <X size={12} />}
-      {variant === "suggested" && <Plus size={14} />}
+      {variant === "applied" && !disabled && <X size={12} />}
+      {variant === "suggested" && !disabled && <Plus size={14} />}
     </button>
   );
 };
