@@ -219,29 +219,29 @@ export function TaxonomyDetailPage() {
     onSuccess: () => {
       toast.success("Node deleted successfully");
       queryClient.invalidateQueries({
-        queryKey: ["taxonomies"],
+        queryKey: ["taxonomy"],
       });
       queryClient.invalidateQueries({
-        queryKey: ["taxonomy-detail"],
+        queryKey: ["taxonomy-tree"],
       });
     },
   });
 
   const handleFolderCreate = () => {
-    queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
-    queryClient.invalidateQueries({ queryKey: ["taxonomy-detail"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
     setEditNode(null);
   };
 
   const handleAudienceCreated = () => {
-    queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
-    queryClient.invalidateQueries({ queryKey: ["taxonomy-detail"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
     setEditNode(null);
   };
 
   const handleCloneSuccess = () => {
-    queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
-    queryClient.invalidateQueries({ queryKey: ["taxonomy-detail"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
     setNodeToClone(null);
     toast.success("Node cloned successfully");
   };

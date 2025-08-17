@@ -141,6 +141,7 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
             value={data.parentId}
             onChange={(parentId) => setData({ ...data, parentId })}
             placeholder="Select parent folder"
+            includeRoot={true}
           />
         </label>
 

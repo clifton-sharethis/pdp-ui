@@ -67,7 +67,8 @@ const ConversationNameEditor = () => {
     mutationKey: ["taxonomyNode", taxonomyNode?.id],
     onSuccess: () => {
       // Invalidate taxonomy queries to refresh the data
-      queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+      queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
+      queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
       queryClient.invalidateQueries({ queryKey: ["recentConversations"] });
     },

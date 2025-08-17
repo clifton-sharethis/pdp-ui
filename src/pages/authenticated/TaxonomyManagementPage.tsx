@@ -32,7 +32,6 @@ import TaxonomyLayout from "./TaxonomyLayout";
 import TaxonomyModal from "./TaxonomyModal";
 
 export const ROWS_PER_PAGE = 10;
-const LOADING_SKELETON_COUNT = 3;
 
 const columns: Column<Taxonomy>[] = [
   {
@@ -247,9 +246,7 @@ Are you sure you want to proceed?`,
           )
         }
       >
-        {(publicTaxonomiesQuery.isLoading ||
-          (filteredPublicTaxonomies &&
-            filteredPublicTaxonomies.length > 0)) && (
+        {(publicTaxonomiesQuery.isLoading || hasPublicResults) && (
           <div className="mb-6">
             <h3 className="text-sm font-semibold ml-5 my-3 text-neutral-200">
               Public Taxonomies
@@ -257,7 +254,7 @@ Are you sure you want to proceed?`,
             <SimpleTable<Taxonomy>
               headerClassName="sticky top-[54px] z-10"
               loading={publicTaxonomiesQuery.isLoading}
-              loadingSkeletonCount={LOADING_SKELETON_COUNT}
+              loadingSkeletonCount={2}
               data={filteredPublicTaxonomies}
               sortedBy={undefined}
               columns={columns}
@@ -272,9 +269,7 @@ Are you sure you want to proceed?`,
 
         {(taxonomiesQuery.isLoading || hasOrganizationResults) && (
           <div>
-            {(publicTaxonomiesQuery.isLoading ||
-              (filteredPublicTaxonomies &&
-                filteredPublicTaxonomies.length > 0)) && (
+            {(publicTaxonomiesQuery.isLoading || hasPublicResults) && (
               <h3 className="text-sm font-semibold ml-5 my-3 text-neutral-200">
                 Organization Taxonomies
               </h3>
@@ -293,7 +288,7 @@ Are you sure you want to proceed?`,
               <SimpleTable<Taxonomy>
                 headerClassName="sticky top-[54px] z-10"
                 loading={taxonomiesQuery.isLoading}
-                loadingSkeletonCount={LOADING_SKELETON_COUNT}
+                loadingSkeletonCount={5}
                 data={taxonomiesQuery.data?.items}
                 sortedBy={sortBy}
                 columns={columns}
