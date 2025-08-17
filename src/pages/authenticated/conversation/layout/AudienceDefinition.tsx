@@ -112,51 +112,6 @@ const AudienceDefinition = ({
       });
   }
 
-  const mergeAudiences = (
-    currentAudience: Audience,
-    taxonomyAudience: Audience
-  ): Audience => {
-    const currentKeywords = new Set(currentAudience.keywords || []);
-    const taxonomyKeywords = taxonomyAudience.keywords || [];
-    const mergedKeywords = [
-      ...(currentAudience.keywords || []),
-      ...taxonomyKeywords.filter((keyword) => !currentKeywords.has(keyword)),
-    ];
-
-    const currentFilters = currentAudience.filters || {};
-    const taxonomyFilters = taxonomyAudience.filters || {};
-    const mergedFilters = { ...currentFilters };
-
-    Object.entries(taxonomyFilters).forEach(([filterKey, filterValues]) => {
-      const currentValues = new Set(mergedFilters[filterKey] || []);
-      const newValues = filterValues.filter(
-        (value) => !currentValues.has(value)
-      );
-
-      if (newValues.length > 0) {
-        mergedFilters[filterKey] = [
-          ...(mergedFilters[filterKey] || []),
-          ...newValues,
-        ];
-      }
-    });
-
-    const mergedCountries = currentAudience.countries || [];
-    if (taxonomyAudience.countries && taxonomyAudience.countries.length > 0) {
-      const currentCountriesSet = new Set(mergedCountries);
-      const newCountries = taxonomyAudience.countries.filter(
-        (country) => !currentCountriesSet.has(country)
-      );
-      mergedCountries.push(...newCountries);
-    }
-
-    return {
-      ...currentAudience,
-      keywords: mergedKeywords,
-      filters: mergedFilters,
-      countries: mergedCountries,
-    };
-  };
 
   const handleMergeConfirm = (
     selectedKeywords: string[],
