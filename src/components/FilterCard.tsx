@@ -6,6 +6,7 @@ import Card, { CardProps } from "@/components/Card";
 import FiltersEditorPopover from "@/components/FiltersEditorPopover";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { createFilterOptions, getFilterLabel } from "@/lib/filterUtils";
 import { API } from "@/lib/services/api";
@@ -33,6 +34,7 @@ const FilterCard: React.FC<FilterCardProps> = ({
   ...editorCardProps
 }) => {
   const featureFlags = useOrganizationFeatureFlags();
+  const { isPublicTaxonomy } = useIsPublicTaxonomy();
 
   function isFilterEnabled(filterKey: string) {
     const result = Object.entries(filtersFeatureFlagMap).some(
@@ -87,22 +89,26 @@ const FilterCard: React.FC<FilterCardProps> = ({
       label="Filters"
       icon={<Filter size={16} />}
       tooltip="Add filters to your audience"
-      actions={[
-        {
-          id: "add-filter",
-          label: "Add Filter",
-          icon: <ListFilterPlus size={16} />,
-          wrapper: (button) => (
-            <FiltersEditorPopover
-              className="h-full sm:h-96"
-              trigger={button}
-              value={value}
-              onChange={onChange}
-              schema={audienceFiltersSchema}
-            />
-          ),
-        },
-      ]}
+      actions={
+        !isPublicTaxonomy
+          ? [
+              {
+                id: "add-filter",
+                label: "Add Filter",
+                icon: <ListFilterPlus size={16} />,
+                wrapper: (button) => (
+                  <FiltersEditorPopover
+                    className="h-full sm:h-96"
+                    trigger={button}
+                    value={value}
+                    onChange={onChange}
+                    schema={audienceFiltersSchema}
+                  />
+                ),
+              },
+            ]
+          : []
+      }
     >
       {Object.entries(value || {}).length > 0 ? (
         <div className="flex flex-row gap-2 flex-wrap">
@@ -116,6 +122,7 @@ const FilterCard: React.FC<FilterCardProps> = ({
                 key={filterKey}
                 schema={schema}
                 value={filterValue}
+                disabled={isPublicTaxonomy}
                 onChange={(newFilterValue) => {
                   const newValue = {
                     ...value,

@@ -29,6 +29,7 @@ export interface SingleFilterEditorProps {
   onChange?: (newValue?: string[]) => void;
   emptyText?: string;
   skipConfirmation?: boolean;
+  disabled?: boolean;
 }
 
 const OPTIONS_LIMIT = 10;
@@ -40,12 +41,21 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
   onChange,
   emptyText,
   skipConfirmation,
+  disabled,
 }) => {
   const labelOptions =
     schema?.options?.filter((option) => value?.includes(option.value)) || [];
 
   const button = (
-    <Button className="bg-[#EFEFF3] text-[#6B6A8D] rounded-md text-xs hover:bg-[#EFEFF3] flex flex-row flex-wrap items-start justify-start gap-2 p-1.5 pr-2 h-auto whitespace-normal text-left">
+    <Button
+      className={cn(
+        "rounded-md text-xs flex flex-row flex-wrap items-start justify-start gap-2 p-1.5 pr-2 h-auto whitespace-normal text-left",
+        disabled
+          ? "bg-gray-200 text-gray-600 cursor-not-allowed hover:bg-gray-200"
+          : "bg-[#EFEFF3] text-[#6B6A8D] hover:bg-[#EFEFF3]"
+      )}
+      disabled={disabled}
+    >
       <ListFilter size={16} />
       {labelOptions?.length ? (
         <>
@@ -75,14 +85,16 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
               <span className="font-semibold">{emptyText}</span>
             </>
           ) : (
-            <span className="font-semibold">{emptyText || "Unknown filter"}</span>
+            <span className="font-semibold">
+              {emptyText || "Unknown filter"}
+            </span>
           )}
         </>
       )}
     </Button>
   );
 
-  if (!schema?.options?.length) {
+  if (!schema?.options?.length || disabled) {
     return button;
   }
 

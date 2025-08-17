@@ -12,6 +12,7 @@ import TaxonomyNodePicker, {
 } from "@/components/TaxonomyNodePicker";
 import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
+import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 import { Audience } from "@/models/Audience";
@@ -31,6 +32,7 @@ const AudienceDefinition = ({
 }: AudienceDefinitionProps) => {
   const { data: tokenData } = useAuth();
   const featureFlags = useOrganizationFeatureFlags();
+  const { isPublicTaxonomy } = useIsPublicTaxonomy();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     tokenData?.current_organization?._id
   );
@@ -274,6 +276,7 @@ const AudienceDefinition = ({
                       return data._id;
                     }}
                     isSearchable
+                    isDisabled={isPublicTaxonomy}
                   />
                 </Card>
               )}

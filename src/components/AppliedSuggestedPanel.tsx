@@ -288,57 +288,68 @@ const AppliedSection = ({
           Apply
         </Button>
       </div>
-      <div className="flex gap-1.5 flex-wrap">
-        {displayedItems.map((item) => {
-          const isNew = !initialValues?.find(
-            ({ value }) => value === item.value
-          );
-          const isToRemove =
-            !isNew &&
-            values &&
-            !values.find(({ value }) => value === item.value);
+      {appliedDisabled && !displayedItems.length ? (
+        <p className="text-sm text-gray-400">
+          No {sufix || "items"} applied yet
+        </p>
+      ) : (
+        <div className="flex gap-1.5 flex-wrap">
+          {displayedItems.map((item) => {
+            const isNew = !initialValues?.find(
+              ({ value }) => value === item.value
+            );
+            const isToRemove =
+              !isNew &&
+              values &&
+              !values.find(({ value }) => value === item.value);
 
-          return (
-            <ActionBadge
-              key={item.value}
-              variant="applied"
-              className={className}
-              selected={isToRemove ? "to-remove" : isNew ? "to-add" : undefined}
-              disabled={appliedDisabled}
-              onClick={() => handleToggleItem(item)}
-            >
-              {item.label || item.value}
-            </ActionBadge>
-          );
-        })}
-        {(hasMoreKeywords || canShowAll || canShowLess) && (
-          <div className="flex gap-1 mt-1 text-blue-900 ">
-            {hasMoreKeywords && (
-              <Button variant="link" size="xs" onClick={handleShowMore}>
-                Show more (
-                {Math.min(INCREMENT, allDisplayedItems.length - visibleCount)}{" "}
-                more)
-              </Button>
-            )}
-            {canShowAll && (
-              <Button variant="link" size="xs" onClick={handleShowAll}>
-                Show all ({allDisplayedItems.length} total)
-              </Button>
-            )}
-            {canShowLess && (
-              <Button variant="link" size="xs" onClick={handleShowLess}>
-                Show less
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
+            return (
+              <ActionBadge
+                key={item.value}
+                variant="applied"
+                className={className}
+                selected={
+                  isToRemove ? "to-remove" : isNew ? "to-add" : undefined
+                }
+                disabled={appliedDisabled}
+                onClick={() => handleToggleItem(item)}
+              >
+                {item.label || item.value}
+              </ActionBadge>
+            );
+          })}
+          {(hasMoreKeywords || canShowAll || canShowLess) && (
+            <div className="flex gap-1 mt-1 text-blue-900 ">
+              {hasMoreKeywords && (
+                <Button variant="link" size="xs" onClick={handleShowMore}>
+                  Show more (
+                  {Math.min(INCREMENT, allDisplayedItems.length - visibleCount)}{" "}
+                  more)
+                </Button>
+              )}
+              {canShowAll && (
+                <Button variant="link" size="xs" onClick={handleShowAll}>
+                  Show all ({allDisplayedItems.length} total)
+                </Button>
+              )}
+              {canShowLess && (
+                <Button variant="link" size="xs" onClick={handleShowLess}>
+                  Show less
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
       <div className="flex gap-1.5 flex-wrap">
         {!appliedDisabled && (
           <>
             {availableOptions ? (
               <MinimalSelect
-                className={cn("flex-1 min-w-fit flex-shrink-0", controlClassName)}
+                className={cn(
+                  "flex-1 min-w-fit flex-shrink-0",
+                  controlClassName
+                )}
                 placeholder="Add new..."
                 options={availableOptions}
                 onSelect={handleSelectAdd}
