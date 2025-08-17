@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import { createFilterOptions, getFilterLabel } from "@/lib/filterUtils";
 import { Audience } from "@/models/Audience";
@@ -13,7 +13,10 @@ interface TaxonomyAudienceMergeDialogProps
   extends Omit<ModalProps, "children"> {
   currentAudience: Audience;
   taxonomyAudience: Audience;
-  onSubmit: () => void;
+  onSubmit: (
+    selectedKeywords: string[],
+    selectedFilters: Record<string, string[]>
+  ) => void;
   isLoading?: boolean;
 }
 
@@ -32,6 +35,11 @@ const TaxonomyAudienceMergeDialog: React.FC<
   isLoading,
   ...props
 }) => {
+  const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
+  const [selectedFilters, setSelectedFilters] = useState<
+    Record<string, string[]>
+  >({});
+
   const mergePreview = useMemo((): MergePreview => {
     const currentKeywords = new Set(currentAudience.keywords || []);
     const taxonomyKeywords = taxonomyAudience.keywords || [];
@@ -61,12 +69,27 @@ const TaxonomyAudienceMergeDialog: React.FC<
     };
   }, [currentAudience, taxonomyAudience]);
 
+  useEffect(() => {
+    setSelectedKeywords(mergePreview.newKeywords);
+    setSelectedFilters(mergePreview.newFilters);
+  }, [mergePreview.newKeywords, mergePreview.newFilters]);
+
+  const handleKeywordToggle = (keyword: string) => {
+    setSelectedKeywords((prev) =>
+      prev.includes(keyword)
+        ? prev.filter((k) => k !== keyword)
+        : [...prev, keyword]
+    );
+  };
+
   const hasChanges =
-    mergePreview.newKeywords.length > 0 ||
-    Object.keys(mergePreview.newFilters).length > 0;
+    selectedKeywords.length > 0 ||
+    Object.values(selectedFilters).some(
+      (filterValues) => filterValues.length > 0
+    );
 
   const handleApply = () => {
-    onSubmit();
+    onSubmit(selectedKeywords, selectedFilters);
     onOpenChange?.(false);
   };
 
@@ -105,8 +128,8 @@ const TaxonomyAudienceMergeDialog: React.FC<
         {!hasChanges ? (
           <div className="flex items-center justify-center py-8">
             <p className="text-sm text-neutral-300 text-center">
-              No new data to add. The taxonomy audience is already included in
-              your conversation.
+              No new data to add. This audience definition is already included
+              in your conversation.
             </p>
           </div>
         ) : (
@@ -119,15 +142,20 @@ const TaxonomyAudienceMergeDialog: React.FC<
                   labelClassName="text-sm font-medium text-gray-900"
                   label="New Keywords"
                   tooltip="Keywords that will be added from the taxonomy audience"
-                  statusText={`${mergePreview.newKeywords.length} to add`}
+                  statusText={`${selectedKeywords.length} to add`}
                 />
                 <div className="flex flex-wrap gap-1.5">
                   {mergePreview.newKeywords.map((keyword) => (
                     <ActionBadge
                       key={keyword}
                       variant="suggested"
-                      selected="to-add"
+                      selected={
+                        selectedKeywords.includes(keyword)
+                          ? "to-add"
+                          : undefined
+                      }
                       className="h-6"
+                      onClick={() => handleKeywordToggle(keyword)}
                     >
                       {keyword}
                     </ActionBadge>
@@ -158,7 +186,19 @@ const TaxonomyAudienceMergeDialog: React.FC<
                           label: getFilterLabel(filterKey),
                           options: createFilterOptions(filterKey, values),
                         }}
-                        value={values}
+                        value={
+                          selectedFilters[filterKey] !== undefined
+                            ? selectedFilters[filterKey]
+                            : values
+                        }
+                        onChange={(newValues) =>
+                          setSelectedFilters((prev) => ({
+                            ...prev,
+                            [filterKey]: newValues || [],
+                          }))
+                        }
+                        emptyText="No filters"
+                        skipConfirmation
                       />
                     )
                   )}

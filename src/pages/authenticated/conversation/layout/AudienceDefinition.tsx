@@ -156,18 +156,37 @@ const AudienceDefinition = ({
     };
   };
 
-  const handleMergeConfirm = () => {
-    if (!mergeModalState.taxonomyAudience) return;
+  const handleMergeConfirm = (
+    selectedKeywords: string[],
+    selectedFilters: Record<string, string[]>
+  ) => {
+    const currentAudience = conversation.audience;
 
-    const mergedAudience = mergeAudiences(
-      conversation.audience,
-      mergeModalState.taxonomyAudience
-    );
+    const mergedKeywords = [
+      ...(currentAudience.keywords || []),
+      ...selectedKeywords,
+    ];
+
+    const mergedFilters = { ...(currentAudience.filters || {}) };
+    Object.entries(selectedFilters).forEach(([filterKey, filterValues]) => {
+      if (filterValues.length > 0) {
+        mergedFilters[filterKey] = [
+          ...(mergedFilters[filterKey] || []),
+          ...filterValues,
+        ];
+      }
+    });
+
+    const mergedAudience = {
+      ...currentAudience,
+      keywords: mergedKeywords,
+      filters: mergedFilters,
+    };
+
     const newConversation = {
       ...conversation,
       audience: mergedAudience,
     };
-
     mutate(newConversation);
   };
 

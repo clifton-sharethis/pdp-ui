@@ -27,6 +27,8 @@ export interface SingleFilterEditorProps {
   schema?: SingleFilterSchema;
   value?: string[];
   onChange?: (newValue?: string[]) => void;
+  emptyText?: string;
+  skipConfirmation?: boolean;
 }
 
 const OPTIONS_LIMIT = 10;
@@ -36,6 +38,8 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
   schema,
   value,
   onChange,
+  emptyText,
+  skipConfirmation,
 }) => {
   const labelOptions =
     schema?.options?.filter((option) => value?.includes(option.value)) || [];
@@ -64,7 +68,16 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
           )}
         </>
       ) : (
-        <span className="font-semibold">Unknown filter</span>
+        <>
+          {emptyText && schema?.label ? (
+            <>
+              <span className="font-semibold">{schema.label}:</span>
+              <span className="font-semibold">{emptyText}</span>
+            </>
+          ) : (
+            <span className="font-semibold">{emptyText || "Unknown filter"}</span>
+          )}
+        </>
       )}
     </Button>
   );
@@ -80,6 +93,7 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
       schema={schema}
       value={value}
       onChange={onChange}
+      skipConfirmation={skipConfirmation}
     />
   );
 };
