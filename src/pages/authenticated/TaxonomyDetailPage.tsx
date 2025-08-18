@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   FolderTree,
   FolderPlus,
@@ -8,6 +8,7 @@ import {
   SlidersHorizontal,
   Edit2,
   Search,
+  CopyPlus,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useParams, Link } from "react-router";
@@ -20,16 +21,13 @@ import SimpleTable, {
   type SortBy,
 } from "@/components/SimpleTable";
 import { StatusMessage } from "@/components/StatusMessage";
+import TaxonomyNodeCloneModal from "@/components/TaxonomyNodeCloneModal";
 import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
-import useCrudQuery from "@/hooks/useCrudQuery";
 import { API } from "@/lib/services/api";
-import {
-  buildHierarchyPath,
-  sortNodesHierarchically,
-} from "@/lib/taxonomyUtils";
+import { buildHierarchyPath, flattenTreeToNodes } from "@/lib/taxonomyUtils";
 import { ROLE_ADMIN } from "@/models/Organization";
-import { TaxonomyNode, Taxonomy } from "@/models/Taxonomy";
+import { TaxonomyNode } from "@/models/Taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
 import TaxonomyAudienceModal from "./TaxonomyAudienceModal";
@@ -46,7 +44,9 @@ export function TaxonomyDetailPage() {
 
   const [isNewAudienceModalOpen, setIsNewAudienceModalOpen] = useState(false);
   const [isNewFolderModalOpen, setIsNewFolderModalOpen] = useState(false);
+  const [isCloneModalOpen, setIsCloneModalOpen] = useState(false);
   const [editNode, setEditNode] = useState<TaxonomyNode | null>(null);
+  const [nodeToClone, setNodeToClone] = useState<TaxonomyNode | null>(null);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortBy>({
@@ -65,10 +65,31 @@ export function TaxonomyDetailPage() {
     [search]
   );
 
-  const taxonomyQuery = useCrudQuery<Taxonomy>("taxonomies");
-  const taxonomy = useMemo(() => {
-    return taxonomyQuery.query.data?.items.find((t) => t._id === id);
-  }, [taxonomyQuery.query.data?.items, id]);
+  const publicTaxonomiesQuery = useQuery({
+    queryKey: ["public-taxonomies"],
+    queryFn: () => API.getPublicTaxonomies(),
+    retry: false,
+  });
+
+  const publicTaxonomy = publicTaxonomiesQuery.data?.find((t) => t._id === id);
+  const isPublicTaxonomy = !!publicTaxonomy;
+
+  const taxonomyQuery = useQuery({
+    queryKey: ["taxonomy", id],
+    queryFn: () => API.getTaxonomy(id!),
+    enabled: !!id && !isPublicTaxonomy,
+    retry: false,
+  });
+
+  const taxonomyTreeQuery = useQuery({
+    queryKey: ["taxonomy-tree", id],
+    queryFn: () => API.getTaxonomyTree(id!),
+    enabled: !!id,
+    retry: false,
+  });
+
+  const taxonomy = isPublicTaxonomy ? publicTaxonomy : taxonomyQuery.data;
+  const taxonomyTree = taxonomyTreeQuery.data;
 
   const columns: Column<TaxonomyNode>[] = [
     {
@@ -78,7 +99,11 @@ export function TaxonomyDetailPage() {
       headClassName: "w-full",
       cellClassName: "w-full",
       render: (_, __, row: TaxonomyNode) => {
-        const hierarchyPath = buildHierarchyPath(row, taxonomy?.nodes || {});
+        const flatNodes = taxonomyTree
+          ? flattenTreeToNodes(taxonomyTree).nodes
+          : {};
+
+        const hierarchyPath = buildHierarchyPath(row, flatNodes);
         const content = (
           <div className="flex flex-row items-center gap-2">
             {row.type === "folder" ? (
@@ -106,41 +131,69 @@ export function TaxonomyDetailPage() {
     },
   ];
 
-  const nodesQuery = useCrudQuery<Taxonomy, TaxonomyNode>(
-    "taxonomies",
-    {},
-    {
-      select: (data) => {
-        const taxonomy = data.items.find((t: Taxonomy) => t._id === id);
-        if (!taxonomy?.nodes) {
-          return {
-            items: [],
-            count: 0,
-            numPages: 0,
-          };
-        }
-
-        let nodes = Object.values(taxonomy.nodes);
-        if (search) {
-          nodes = nodes.filter((node) => {
-            const hierarchyPath = buildHierarchyPath(node, taxonomy.nodes);
-            return hierarchyPath.toLowerCase().includes(search.toLowerCase());
-          });
-        }
-
-        const sortedNodes = sortNodesHierarchically(nodes);
-        const startIndex = (page - 1) * ROWS_PER_PAGE;
-        const endIndex = startIndex + ROWS_PER_PAGE;
-        const paginatedNodes = sortedNodes.slice(startIndex, endIndex);
-
-        return {
-          items: paginatedNodes,
-          count: sortedNodes.length,
-          numPages: Math.ceil(sortedNodes.length / ROWS_PER_PAGE),
-        };
-      },
+  const nodesData = useMemo(() => {
+    if (!taxonomyTree && !taxonomy) {
+      return {
+        items: [],
+        count: 0,
+        numPages: 0,
+      };
     }
-  );
+
+    let flatNodes: Record<string, TaxonomyNode> = {};
+    let nodes: TaxonomyNode[] = [];
+
+    if (taxonomyTree) {
+      const result = flattenTreeToNodes(taxonomyTree);
+      flatNodes = result.nodes;
+      nodes = result.orderedNodes;
+    } else {
+      return {
+        items: [],
+        count: 0,
+        numPages: 0,
+      };
+    }
+
+    if (search) {
+      nodes = nodes.filter((node) => {
+        const hierarchyPath = buildHierarchyPath(node, flatNodes);
+        return hierarchyPath.toLowerCase().includes(search.toLowerCase());
+      });
+    }
+
+    const startIndex = (page - 1) * ROWS_PER_PAGE;
+    const endIndex = startIndex + ROWS_PER_PAGE;
+    const paginatedNodes = nodes.slice(startIndex, endIndex);
+
+    return {
+      items: paginatedNodes,
+      count: nodes.length,
+      numPages: Math.ceil(nodes.length / ROWS_PER_PAGE),
+    };
+  }, [taxonomy, taxonomyTree, search, page]);
+
+  const nodesQuery = {
+    query: {
+      data: nodesData,
+      isLoading:
+        publicTaxonomiesQuery.isLoading ||
+        taxonomyTreeQuery.isLoading ||
+        (!isPublicTaxonomy && taxonomyQuery.isLoading),
+      isError:
+        publicTaxonomiesQuery.isError ||
+        taxonomyTreeQuery.isError ||
+        (!isPublicTaxonomy && taxonomyQuery.isError),
+      isFetched:
+        publicTaxonomiesQuery.isFetched &&
+        taxonomyTreeQuery.isFetched &&
+        (isPublicTaxonomy || taxonomyQuery.isFetched),
+      error:
+        publicTaxonomiesQuery.error ||
+        taxonomyTreeQuery.error ||
+        (!isPublicTaxonomy && taxonomyQuery.error),
+    },
+  };
 
   const totalPages = nodesQuery.query.data?.numPages || 0;
 
@@ -166,24 +219,31 @@ export function TaxonomyDetailPage() {
     onSuccess: () => {
       toast.success("Node deleted successfully");
       queryClient.invalidateQueries({
-        queryKey: ["taxonomies"],
+        queryKey: ["taxonomy"],
       });
       queryClient.invalidateQueries({
-        queryKey: ["taxonomy-detail"],
+        queryKey: ["taxonomy-tree"],
       });
     },
   });
 
   const handleFolderCreate = () => {
-    queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
-    queryClient.invalidateQueries({ queryKey: ["taxonomy-detail"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
     setEditNode(null);
   };
 
   const handleAudienceCreated = () => {
-    queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
-    queryClient.invalidateQueries({ queryKey: ["taxonomy-detail"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
     setEditNode(null);
+  };
+
+  const handleCloneSuccess = () => {
+    queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
+    queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
+    setNodeToClone(null);
+    toast.success("Node cloned successfully");
   };
 
   const handleFolderModalClose = (open: boolean) => {
@@ -200,20 +260,24 @@ export function TaxonomyDetailPage() {
     }
   };
 
-  const nodeActions = isAdmin
-    ? [
-        {
-          id: "edit",
-          icon: <Edit2 />,
-          tooltip: "Edit",
-        },
-        {
-          id: "delete",
-          icon: <Trash />,
-          tooltip: "Delete",
-        },
-      ]
-    : undefined;
+  const nodeActions =
+    isAdmin && !isPublicTaxonomy
+      ? [
+          {
+            id: "edit",
+            icon: <Edit2 />,
+            tooltip: "Edit",
+          },
+          {
+            id: "delete",
+            icon: <Trash />,
+            tooltip: "Delete",
+          },
+          { id: "clone", icon: <CopyPlus />, tooltip: "Clone" },
+        ]
+      : isAdmin && isPublicTaxonomy
+        ? [{ id: "clone", icon: <CopyPlus />, tooltip: "Clone" }]
+        : undefined;
 
   const handleNodeActions = async (actionId: string, node: TaxonomyNode) => {
     if (actionId === "edit") {
@@ -233,7 +297,7 @@ Are you sure you want to proceed?`,
         onConfirm: async () => {
           try {
             await deleteNodeMutation.mutateAsync({
-              taxonomyId: taxonomy!._id,
+              taxonomyId: id!,
               nodeId: node.id,
             });
           } catch (error) {
@@ -241,6 +305,9 @@ Are you sure you want to proceed?`,
           }
         },
       });
+    } else if (actionId === "clone") {
+      setNodeToClone(node);
+      setIsCloneModalOpen(true);
     }
   };
 
@@ -252,7 +319,7 @@ Are you sure you want to proceed?`,
     setPage(page);
   }
 
-  if (taxonomyQuery.query.isFetched === true && !id) {
+  if (!id) {
     return (
       <TaxonomyLayout>
         <StatusMessage
@@ -265,7 +332,7 @@ Are you sure you want to proceed?`,
     );
   }
 
-  if (taxonomyQuery.query.isError) {
+  if (taxonomyTreeQuery.isError) {
     return (
       <TaxonomyLayout>
         <StatusMessage
@@ -273,7 +340,7 @@ Are you sure you want to proceed?`,
           icon={AlertCircle}
           title="Error Loading Taxonomy"
           description={
-            taxonomyQuery.query.error?.message ||
+            taxonomyTreeQuery.error?.message ||
             "An error occurred while fetching the taxonomy. Please refresh the page or contact support if the issue persists."
           }
         />
@@ -281,7 +348,7 @@ Are you sure you want to proceed?`,
     );
   }
 
-  if (taxonomyQuery.query.isFetched && !taxonomy) {
+  if (taxonomyTreeQuery.isFetched && !taxonomy) {
     return (
       <TaxonomyLayout>
         <StatusMessage
@@ -308,7 +375,7 @@ Are you sure you want to proceed?`,
                 onChange={(e) => setSearch(e.target.value)}
                 onClear={() => setSearch("")}
               />
-              {isAdmin && (
+              {isAdmin && !isPublicTaxonomy && (
                 <div className="flex flex-row items-center gap-2">
                   <Button
                     variant="outline"
@@ -378,21 +445,35 @@ Are you sure you want to proceed?`,
         ) : null}
       </TaxonomyLayout>
 
-      <TaxonomyAudienceModal
-        open={isNewAudienceModalOpen}
-        onOpenChange={handleAudienceModalClose}
-        taxonomy={taxonomy}
-        onAudienceCreate={handleAudienceCreated}
-        editNode={editNode}
-      />
+      {taxonomy && (
+        <>
+          <TaxonomyAudienceModal
+            open={isNewAudienceModalOpen}
+            onOpenChange={handleAudienceModalClose}
+            taxonomy={taxonomy}
+            onAudienceCreate={handleAudienceCreated}
+            editNode={editNode}
+          />
 
-      <TaxonomyFolderModal
-        open={isNewFolderModalOpen}
-        onOpenChange={handleFolderModalClose}
-        taxonomy={taxonomy}
-        onFolderCreate={handleFolderCreate}
-        editNode={editNode}
-      />
+          <TaxonomyFolderModal
+            open={isNewFolderModalOpen}
+            onOpenChange={handleFolderModalClose}
+            taxonomy={taxonomy}
+            onFolderCreate={handleFolderCreate}
+            editNode={editNode}
+          />
+        </>
+      )}
+
+      {nodeToClone && id && (
+        <TaxonomyNodeCloneModal
+          open={isCloneModalOpen}
+          onOpenChange={setIsCloneModalOpen}
+          sourceNodeId={nodeToClone.id.toString()}
+          sourceTaxonomyId={id}
+          onSuccess={handleCloneSuccess}
+        />
+      )}
     </>
   );
 }

@@ -1,4 +1,31 @@
-import { TaxonomyNode } from "@/models/Taxonomy";
+import { TaxonomyNode, TreeNode } from "@/models/Taxonomy";
+
+export function flattenTreeToNodes(
+  tree: TreeNode[]
+): { nodes: Record<string, TaxonomyNode>; orderedNodes: TaxonomyNode[] } {
+  const nodes: Record<string, TaxonomyNode> = {};
+  const orderedNodes: TaxonomyNode[] = [];
+
+  function processNode(node: TreeNode) {
+    const taxonomyNode: TaxonomyNode = {
+      id: node.id,
+      name: node.name,
+      parentId: node.parentId,
+      type: node.type,
+      ...(node.conversationId && { conversationId: node.conversationId }),
+    };
+
+    nodes[node.id.toString()] = taxonomyNode;
+    orderedNodes.push(taxonomyNode);
+
+    if (node.children && node.children.length > 0) {
+      node.children.forEach(processNode);
+    }
+  }
+
+  tree.forEach(processNode);
+  return { nodes, orderedNodes };
+}
 
 export function buildHierarchyPath(
   node: TaxonomyNode,
@@ -17,59 +44,14 @@ export function buildHierarchyPath(
     const parentNode = Object.values(allNodes).find(
       (n) => n.id === currentNode.parentId
     );
+
     if (!parentNode) {
       break;
     }
     currentNode = parentNode;
   }
 
-  return path.join(" > ");
-}
-
-export function sortNodesHierarchically(nodes: TaxonomyNode[]): TaxonomyNode[] {
-  const nodeMap = new Map<number, TaxonomyNode>();
-  const children = new Map<number, TaxonomyNode[]>();
-
-  nodes.forEach((node) => {
-    nodeMap.set(node.id, node);
-    if (!children.has(node.parentId)) {
-      children.set(node.parentId, []);
-    }
-    children.get(node.parentId)!.push(node);
-  });
-
-  children.forEach((childArray) => {
-    childArray.sort((a, b) => a.name.localeCompare(b.name));
-  });
-
-  function buildHierarchy(parentId: number): TaxonomyNode[] {
-    const result: TaxonomyNode[] = [];
-    const childNodes = children.get(parentId) || [];
-
-    childNodes.forEach((child) => {
-      result.push(child);
-      result.push(...buildHierarchy(child.id));
-    });
-
-    return result;
-  }
-
-  const availableParentIds = Array.from(children.keys());
-
-  if (availableParentIds.includes(0)) {
-    return buildHierarchy(0);
-  }
-
-  const result: TaxonomyNode[] = [];
-  const processedNodes = new Set<number>();
-
-  availableParentIds.forEach((parentId) => {
-    if (!processedNodes.has(parentId)) {
-      const hierarchyFromThisParent = buildHierarchy(parentId);
-      hierarchyFromThisParent.forEach((node) => processedNodes.add(node.id));
-      result.push(...hierarchyFromThisParent);
-    }
-  });
-
+  const result = path.join(" > ");
   return result;
 }
+

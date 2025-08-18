@@ -1,4 +1,4 @@
-import { Database, Network, SlidersHorizontal } from "lucide-react";
+import { Database, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import AudienceSize from "@/components/AudienceSize";
@@ -12,6 +12,7 @@ import TaxonomyNodePicker, {
 } from "@/components/TaxonomyNodePicker";
 import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
+import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 import { Audience } from "@/models/Audience";
@@ -31,6 +32,7 @@ const AudienceDefinition = ({
 }: AudienceDefinitionProps) => {
   const { data: tokenData } = useAuth();
   const featureFlags = useOrganizationFeatureFlags();
+  const { isPublicTaxonomy } = useIsPublicTaxonomy();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     tokenData?.current_organization?._id
   );
@@ -110,64 +112,37 @@ const AudienceDefinition = ({
       });
   }
 
-  const mergeAudiences = (
-    currentAudience: Audience,
-    taxonomyAudience: Audience
-  ): Audience => {
-    const currentKeywords = new Set(currentAudience.keywords || []);
-    const taxonomyKeywords = taxonomyAudience.keywords || [];
+  const handleMergeConfirm = (
+    selectedKeywords: string[],
+    selectedFilters: Record<string, string[]>
+  ) => {
+    const currentAudience = conversation.audience;
+
     const mergedKeywords = [
       ...(currentAudience.keywords || []),
-      ...taxonomyKeywords.filter((keyword) => !currentKeywords.has(keyword)),
+      ...selectedKeywords,
     ];
 
-    const currentFilters = currentAudience.filters || {};
-    const taxonomyFilters = taxonomyAudience.filters || {};
-    const mergedFilters = { ...currentFilters };
-
-    Object.entries(taxonomyFilters).forEach(([filterKey, filterValues]) => {
-      const currentValues = new Set(mergedFilters[filterKey] || []);
-      const newValues = filterValues.filter(
-        (value) => !currentValues.has(value)
-      );
-
-      if (newValues.length > 0) {
+    const mergedFilters = { ...(currentAudience.filters || {}) };
+    Object.entries(selectedFilters).forEach(([filterKey, filterValues]) => {
+      if (filterValues.length > 0) {
         mergedFilters[filterKey] = [
           ...(mergedFilters[filterKey] || []),
-          ...newValues,
+          ...filterValues,
         ];
       }
     });
 
-    const mergedCountries = currentAudience.countries || [];
-    if (taxonomyAudience.countries && taxonomyAudience.countries.length > 0) {
-      const currentCountriesSet = new Set(mergedCountries);
-      const newCountries = taxonomyAudience.countries.filter(
-        (country) => !currentCountriesSet.has(country)
-      );
-      mergedCountries.push(...newCountries);
-    }
-
-    return {
+    const mergedAudience = {
       ...currentAudience,
       keywords: mergedKeywords,
       filters: mergedFilters,
-      countries: mergedCountries,
     };
-  };
 
-  const handleMergeConfirm = () => {
-    if (!mergeModalState.taxonomyAudience) return;
-
-    const mergedAudience = mergeAudiences(
-      conversation.audience,
-      mergeModalState.taxonomyAudience
-    );
     const newConversation = {
       ...conversation,
       audience: mergedAudience,
     };
-
     mutate(newConversation);
   };
 
@@ -209,27 +184,31 @@ const AudienceDefinition = ({
               Audience Definition
             </h2>
 
-            <div className="text-p sb bg-white rounded-l-2xl flex flex-row items-center gap-4 pl-4 pr-3 py-0">
+            <div className="text-p sb bg-white rounded-l-2xl flex flex-row items-center gap-4 pl-4 pr-3 py-0 h-10">
               <AudienceSize />
-              <div className="h-6 border-l border-gray-400" />
-              <SmartDefinitionToggle
-                checked={conversation.audience.smart_definition !== false}
-                onCheckedChange={() => {
-                  handleEditAudience(
-                    "smart_definition",
-                    conversation.audience.smart_definition === false
-                      ? true
-                      : false
-                  );
-                }}
-              />
+              {!isPublicTaxonomy && (
+                <>
+                  <div className="h-6 border-l border-gray-400" />
+                  <SmartDefinitionToggle
+                    checked={conversation.audience.smart_definition !== false}
+                    onCheckedChange={() => {
+                      handleEditAudience(
+                        "smart_definition",
+                        conversation.audience.smart_definition === false
+                          ? true
+                          : false
+                      );
+                    }}
+                  />
+                </>
+              )}
             </div>
           </div>
         </div>
 
         <div className="flex-1 min-h-0">
           <div className="relative space-y-2 -translate-y-20 h-[calc(100%+6rem)] overflow-y-scroll custom-scrollbar px-4 pr-2 pb-4 scrollbar-none sm:custom-scrollbar">
-            <div className="flex flex-row items-center gap-2">
+            <div className="flex flex-row items-center gap-2 h-14">
               {hasDataSources && (
                 <Card
                   className="p-2 flex-1 min-w-0"
@@ -255,17 +234,12 @@ const AudienceDefinition = ({
                       return data._id;
                     }}
                     isSearchable
+                    isDisabled={isPublicTaxonomy}
                   />
                 </Card>
               )}
               {!conversation?.taxonomy?._id && (
-                <Card
-                  className="p-4 flex-1 min-w-0"
-                  contentClassName="pl-1 pr-0 flex flex-row items-center gap-4"
-                >
-                  <Network size={20} className="text-royal" />
-                  <TaxonomyNodePicker onPick={handleTaxonomySelection} />
-                </Card>
+                <TaxonomyNodePicker onPick={handleTaxonomySelection} />
               )}
             </div>
 

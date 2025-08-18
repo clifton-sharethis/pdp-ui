@@ -67,11 +67,13 @@ Graph.Header = function GraphHeader({
   description,
   onChangeTitle,
   onChangeDescription,
+  disabled = false,
 }: {
   title: string;
   description: string;
   onChangeTitle: (title: string) => void;
   onChangeDescription: (description: string) => void;
+  disabled?: boolean;
 }) {
   return (
     <div
@@ -79,11 +81,20 @@ Graph.Header = function GraphHeader({
       data-graph-description={description}
       className="space-y-1 sm:space-y-2 p-4 sm:p-6 bg-neutral-600 rounded-t-2xl"
     >
-      <TitleEditor initialValue={title} onSave={onChangeTitle} />
-      <DescriptionEditor
-        initialValue={description}
-        onSave={onChangeDescription}
-      />
+      {disabled ? (
+        <>
+          <h2 className="text-h4 text-left inline mb-2 pl-2">{title}</h2>
+          <p className="text-p mb-2 pl-2">{description || "Add a description"}</p>
+        </>
+      ) : (
+        <>
+          <TitleEditor initialValue={title} onSave={onChangeTitle} />
+          <DescriptionEditor
+            initialValue={description}
+            onSave={onChangeDescription}
+          />
+        </>
+      )}
     </div>
   );
 };

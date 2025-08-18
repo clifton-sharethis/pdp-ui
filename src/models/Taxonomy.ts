@@ -22,3 +22,12 @@ export const TaxonomySchema = z.object({
 
 export type TaxonomyNode = z.infer<typeof TaxonomyNodeSchema>;
 export type Taxonomy = z.infer<typeof TaxonomySchema>;
+
+export interface TreeNode {
+  id: number;
+  name: string;
+  parentId: number; // Note: tree structure uses parentId, not parent_id
+  type: "folder" | "conversation";
+  conversationId?: string; // Note: tree structure uses conversationId, not conversation_id
+  children: TreeNode[];
+}

@@ -11,9 +11,11 @@ import { Input } from "./Input";
 const TitleEditor = ({
   initialValue,
   onSave,
+  disabled = false,
 }: {
   initialValue?: string;
   onSave: (newValue: string) => void;
+  disabled?: boolean;
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [value, setValue] = useState("");
@@ -82,9 +84,9 @@ const TitleEditor = ({
   return (
     <div className="relative mb-2 pl-2">
       <div
-        className="flex cursor-text items-center gap-1"
+        className={twMerge("flex items-center gap-1", disabled ? "" : "cursor-text")}
         ref={containerRef}
-        onClick={handleStartEditing}
+        onClick={disabled ? undefined : handleStartEditing}
       >
         {isEditing ? (
           <Input
@@ -101,8 +103,11 @@ const TitleEditor = ({
         )}
 
         <IconButton
-          className="rounded-lg p-1 text-elephant cursor-pointer remove-from-png"
-          onClick={(e) => {
+          className={twMerge(
+            "rounded-lg p-1 remove-from-png",
+            disabled ? "text-gray-400 cursor-not-allowed" : "text-elephant cursor-pointer"
+          )}
+          onClick={disabled ? undefined : (e) => {
             e.stopPropagation();
             if (isEditing) {
               handleSave();

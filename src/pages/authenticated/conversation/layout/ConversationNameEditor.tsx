@@ -20,7 +20,11 @@ import { useTaxonomyById } from "@/queries/taxonomy";
 
 const DEFAULT_NAME = "New Conversation";
 
-const ConversationNameEditor = () => {
+interface ConversationNameEditorProps {
+  disabled?: boolean;
+}
+
+const ConversationNameEditor = ({ disabled = false }: ConversationNameEditorProps) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -67,7 +71,8 @@ const ConversationNameEditor = () => {
     mutationKey: ["taxonomyNode", taxonomyNode?.id],
     onSuccess: () => {
       // Invalidate taxonomy queries to refresh the data
-      queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+      queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
+      queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
       queryClient.invalidateQueries({ queryKey: ["recentConversations"] });
     },
@@ -204,7 +209,7 @@ const ConversationNameEditor = () => {
       >
         {name}
       </span>
-      <div className="flex cursor-text items-center gap-3" ref={containerRef}>
+      <div className={twMerge("flex items-center gap-3", disabled ? "cursor-default" : "cursor-text")} ref={containerRef}>
         {conversation?.taxonomy?._id && (
           <ShadcnButton
             variant="icon"
@@ -230,12 +235,15 @@ const ConversationNameEditor = () => {
             width: inputWidth + (isEditing ? 16 : 0),
           }}
           className={twMerge(
-            "z-10 h-[32px] border-none bg-transparent p-0 !text-lg font-semibold text-elephant transition-all focus:underline focus:outline max-md:!min-w-0 max-md:!w-full"
+            "z-10 h-[32px] border-none bg-transparent p-0 !text-lg font-semibold text-elephant transition-all max-md:!min-w-0 max-md:!w-full",
+            disabled ? "cursor-default focus:outline-none focus:ring-0 focus:border-none" : "focus:underline focus:outline"
           )}
           value={name}
           onKeyDown={handleInputKeyDown}
           onChange={handleInputChange}
-          onClick={handleStartEditing}
+          onClick={disabled ? undefined : handleStartEditing}
+          readOnly={disabled}
+          tabIndex={disabled ? -1 : 0}
         />
         <div
           className="absolute top-[3px] left-0 z-0 grid overflow-hidden transition-[grid-template-columns]"
@@ -247,13 +255,14 @@ const ConversationNameEditor = () => {
             {conversation?.name}
           </span>
         </div>
-        <ShadcnButton
-          variant="icon"
-          size="icon"
-          className="text-elephant"
-          onClick={isEditing ? handleSaveName : handleStartEditing}
-          disabled={isPending}
-        >
+        {!disabled && (
+          <ShadcnButton
+            variant="icon"
+            size="icon"
+            className="text-elephant"
+            onClick={isEditing ? handleSaveName : handleStartEditing}
+            disabled={isPending}
+          >
           {isPending ? (
             <Loader2 size={16} className="animate-spin" />
           ) : isEditing ? (
@@ -261,7 +270,8 @@ const ConversationNameEditor = () => {
           ) : (
             <Pencil className="h-4 w-4" />
           )}
-        </ShadcnButton>
+          </ShadcnButton>
+        )}
       </div>
     </div>
   );

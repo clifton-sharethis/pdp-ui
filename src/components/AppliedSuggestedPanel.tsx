@@ -20,11 +20,13 @@ export interface AppliedSuggestedPanelProps {
   // applied items
   applied?: Item[];
   appliedOptions?: Item[];
+  appliedDisabled?: boolean;
 
   // suggested items
   suggested?: Item[];
   suggestedOptions?: Item[];
   suggestedLoading?: boolean;
+  suggestedDisabled?: boolean;
 
   // callbacks
   onAppliedChange?: (applied?: Item[]) => void;
@@ -36,6 +38,10 @@ interface Item {
   value: string | number;
 }
 
+const INITIAL_LIMIT = 30;
+const INCREMENT = 50;
+const MAX_LIMIT = 500;
+
 const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
   appliedControlClassName,
   appliedButtonClassName,
@@ -43,9 +49,11 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
   sufix,
   applied,
   appliedOptions,
+  appliedDisabled,
   suggested,
   suggestedOptions,
   suggestedLoading,
+  suggestedDisabled,
   onAppliedChange,
 }) => {
   const handleSuggestedAdd = (selectedItems: Item[] | undefined) => {
@@ -74,17 +82,22 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
         sufix={sufix}
         values={applied}
         appliedOptions={appliedOptions}
+        appliedDisabled={appliedDisabled}
         onChange={onAppliedChange}
       />
-      <hr className="my-0.5 border-t border-neutral-400" />
-      <SuggestedSection
-        className={suggestedButtonClassName}
-        sufix={sufix}
-        values={filteredSuggested}
-        options={suggestedOptions}
-        loading={suggestedLoading}
-        onAdd={handleSuggestedAdd}
-      />
+      {!suggestedDisabled && (
+        <>
+          <hr className="my-0.5 border-t border-neutral-400" />
+          <SuggestedSection
+            className={suggestedButtonClassName}
+            sufix={sufix}
+            values={filteredSuggested}
+            options={suggestedOptions}
+            loading={suggestedLoading}
+            onAdd={handleSuggestedAdd}
+          />
+        </>
+      )}
     </div>
   );
 };
@@ -95,6 +108,7 @@ const AppliedSection = ({
   sufix,
   values: initialValues,
   appliedOptions,
+  appliedDisabled,
   onChange,
 }: {
   className?: string;
@@ -102,8 +116,11 @@ const AppliedSection = ({
   sufix?: string;
   values: Item[] | undefined;
   appliedOptions?: Item[];
+  appliedDisabled?: boolean;
   onChange?: (values: Item[] | undefined) => void;
 }) => {
+  const [visibleCount, setVisibleCount] = useState(30);
+
   const [inputValue, setInputValue] = useState("");
   const [values, setValues] = useState<Item[]>();
   const [canDeleteWithBackspace, setCanDeleteWithBackspace] = useState(false);
@@ -222,6 +239,40 @@ const AppliedSection = ({
     );
   }, [appliedOptions, values, initialValues]);
 
+  const allDisplayedItems = useMemo(() => {
+    return [...(initialValues || []), ...(values || [])].filter(
+      (item, index, self) =>
+        index === self.findIndex((t) => t.value === item.value)
+    );
+  }, [initialValues, values]);
+
+  const displayedItems = useMemo(() => {
+    const limitedItems = allDisplayedItems.slice(
+      0,
+      Math.min(visibleCount, MAX_LIMIT)
+    );
+    return limitedItems;
+  }, [allDisplayedItems, visibleCount]);
+
+  const remainingItems = allDisplayedItems.length - visibleCount;
+  const hasMoreKeywords = remainingItems > 0 && visibleCount < MAX_LIMIT;
+  const canShowAll = visibleCount > INITIAL_LIMIT && remainingItems > 0 && visibleCount < MAX_LIMIT;
+  const canShowLess = visibleCount > INITIAL_LIMIT;
+
+  const handleShowMore = () => {
+    setVisibleCount((prev) =>
+      Math.min(prev + INCREMENT, allDisplayedItems.length, MAX_LIMIT)
+    );
+  };
+
+  const handleShowAll = () => {
+    setVisibleCount(Math.min(allDisplayedItems.length, MAX_LIMIT));
+  };
+
+  const handleShowLess = () => {
+    setVisibleCount(INITIAL_LIMIT);
+  };
+
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-row items-center justify-between">
@@ -237,18 +288,20 @@ const AppliedSection = ({
           Apply
         </Button>
       </div>
-      <div className="flex gap-1.5 flex-wrap">
-        {[...(initialValues || []), ...(values || [])]
-          .filter(
-            (item, index, self) =>
-              index === self.findIndex((t) => t.value === item.value)
-          )
-          .map((item) => {
+      {appliedDisabled && !displayedItems.length ? (
+        <p className="text-sm text-gray-400">
+          No {sufix || "items"} applied yet
+        </p>
+      ) : (
+        <div className="flex gap-1.5 flex-wrap">
+          {displayedItems.map((item) => {
             const isNew = !initialValues?.find(
               ({ value }) => value === item.value
             );
             const isToRemove =
-              !isNew && !values?.find(({ value }) => value === item.value);
+              !isNew &&
+              values &&
+              !values.find(({ value }) => value === item.value);
 
             return (
               <ActionBadge
@@ -258,57 +311,88 @@ const AppliedSection = ({
                 selected={
                   isToRemove ? "to-remove" : isNew ? "to-add" : undefined
                 }
+                disabled={appliedDisabled}
                 onClick={() => handleToggleItem(item)}
               >
                 {item.label || item.value}
               </ActionBadge>
             );
           })}
-
-        {availableOptions ? (
-          <MinimalSelect
-            className={cn("flex-1 min-w-fit flex-shrink-0", controlClassName)}
-            placeholder="Add new..."
-            options={availableOptions}
-            onSelect={handleSelectAdd}
-          />
-        ) : (
-          <Input
-            className={cn(
-              "border-none h-7 flex-1 min-w-fit flex-shrink-0",
-              controlClassName
-            )}
-            placeholder="Add new..."
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                const shouldApply =
-                  inputValue.trim() === "" && hasPendingChanges;
-                handleAdd(shouldApply);
-              }
-              if (
-                e.key === "Backspace" &&
-                inputValue === "" &&
-                values?.length
-              ) {
-                if (canDeleteWithBackspace) {
-                  e.preventDefault();
-                  handleToggleItem(values.slice(-1)[0]);
-                } else if (!hasDelayExpiredOnce) {
-                  // Restart timer when backspace pressed before delay expires
-                  if (timerRef.current) {
-                    clearTimeout(timerRef.current);
+          {(hasMoreKeywords || canShowAll || canShowLess) && (
+            <div className="flex gap-1 mt-1 text-blue-900 ">
+              {hasMoreKeywords && (
+                <Button variant="link" size="xs" onClick={handleShowMore}>
+                  Show more (
+                  {Math.min(INCREMENT, allDisplayedItems.length - visibleCount)}{" "}
+                  more)
+                </Button>
+              )}
+              {canShowAll && (
+                <Button variant="link" size="xs" onClick={handleShowAll}>
+                  Show all ({allDisplayedItems.length} total)
+                </Button>
+              )}
+              {canShowLess && (
+                <Button variant="link" size="xs" onClick={handleShowLess}>
+                  Show less
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+      <div className="flex gap-1.5 flex-wrap">
+        {!appliedDisabled && (
+          <>
+            {availableOptions ? (
+              <MinimalSelect
+                className={cn(
+                  "flex-1 min-w-fit flex-shrink-0",
+                  controlClassName
+                )}
+                placeholder="Add new..."
+                options={availableOptions}
+                onSelect={handleSelectAdd}
+              />
+            ) : (
+              <Input
+                className={cn(
+                  "border-none h-7 flex-1 min-w-fit flex-shrink-0",
+                  controlClassName
+                )}
+                placeholder="Add new..."
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    const shouldApply =
+                      inputValue.trim() === "" && hasPendingChanges;
+                    handleAdd(shouldApply);
                   }
-                  timerRef.current = setTimeout(() => {
-                    setCanDeleteWithBackspace(true);
-                    setHasDelayExpiredOnce(true);
-                  }, 500);
-                }
-              }
-            }}
-          />
+                  if (
+                    e.key === "Backspace" &&
+                    inputValue === "" &&
+                    values?.length
+                  ) {
+                    if (canDeleteWithBackspace) {
+                      e.preventDefault();
+                      handleToggleItem(values.slice(-1)[0]);
+                    } else if (!hasDelayExpiredOnce) {
+                      // Restart timer when backspace pressed before delay expires
+                      if (timerRef.current) {
+                        clearTimeout(timerRef.current);
+                      }
+                      timerRef.current = setTimeout(() => {
+                        setCanDeleteWithBackspace(true);
+                        setHasDelayExpiredOnce(true);
+                      }, 500);
+                    }
+                  }
+                }}
+              />
+            )}
+          </>
         )}
       </div>
     </div>
@@ -380,6 +464,7 @@ const SuggestedSection = ({
                   ? "to-add"
                   : undefined
               }
+              disabled={loading}
               className={className}
               onClick={() => handleClick(item)}
             >

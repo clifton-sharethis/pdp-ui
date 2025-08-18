@@ -5,6 +5,7 @@ import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
+import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 
@@ -18,6 +19,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   const { data: conversation } = useCurrentConversation();
 
   const { mutate } = useCurrentConversationMutation();
+  const { isPublicTaxonomy } = useIsPublicTaxonomy();
 
   const { data: similarKeywords, isLoading: similarKeywordsLoading } = useQuery(
     {
@@ -102,7 +104,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         tooltip="Quickly explain what are Keywords"
         data-cy="keywords-container"
         actions={
-          featureFlags?.["keyword_autoscale"] === true
+          featureFlags?.["keyword_autoscale"] === true && !isPublicTaxonomy
             ? [
                 {
                   id: "add",
@@ -118,8 +120,10 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         <AppliedSuggestedPanel
           sufix="keywords"
           applied={appliedKeywords}
+          appliedDisabled={isPublicTaxonomy}
           suggested={suggestedKeywords}
           suggestedLoading={similarKeywordsLoading}
+          suggestedDisabled={isPublicTaxonomy}
           onAppliedChange={(items) => {
             handleEdit(
               "keywords",
