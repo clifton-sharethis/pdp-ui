@@ -256,7 +256,7 @@ const AppliedSection = ({
 
   const remainingItems = allDisplayedItems.length - visibleCount;
   const hasMoreKeywords = remainingItems > 0 && visibleCount < MAX_LIMIT;
-  const canShowAll = visibleCount > INITIAL_LIMIT && remainingItems > 0;
+  const canShowAll = visibleCount > INITIAL_LIMIT && remainingItems > 0 && visibleCount < MAX_LIMIT;
   const canShowLess = visibleCount > INITIAL_LIMIT;
 
   const handleShowMore = () => {
