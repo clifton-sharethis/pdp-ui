@@ -6,10 +6,11 @@ import { toast } from "sonner";
 
 import Button from "@/components/Button";
 import CollapsibleGraph from "@/components/CollapsibleGraph";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import exportCustomInsights from "@/lib/pptx-export/exportCustomInsights";
 import { GraphMetric, GraphType } from "@/models/HistoryItem/Graph";
-import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useUserStore } from "@/stores/use-user-store";
 
 import DashboardTile from "./DashboardTile";
@@ -124,11 +125,11 @@ const MOCKED_GRAPHS_NO_TRENDS: {
   },
 ];
 
-
 export const CustomInsights: React.FC = () => {
   const user = useUserStore();
   const containerRef = useRef<HTMLDivElement>(null);
   const { data: conversation } = useCurrentConversation();
+  const { isPublicTaxonomy } = useIsPublicTaxonomy();
   const featureFlags = useOrganizationFeatureFlags();
 
   const isFetching = useIsFetching({
@@ -159,7 +160,10 @@ export const CustomInsights: React.FC = () => {
   const checkIsEmptyConversation = () => {
     let isKeywordEmpty = false;
     let isPredictorEmpty = false;
-    if (!conversation.audience.keywords || conversation.audience.keywords.length === 0) {
+    if (
+      !conversation.audience.keywords ||
+      conversation.audience.keywords.length === 0
+    ) {
       isKeywordEmpty = true;
     }
 
@@ -167,20 +171,26 @@ export const CustomInsights: React.FC = () => {
     // If feature flag is disabled, consider predictors empty
     // to maintain backward compatibility
     if (featureFlags?.predictors === true) {
-      if (!conversation.audience.predictors || conversation.audience.predictors.length === 0) {
+      if (
+        !conversation.audience.predictors ||
+        conversation.audience.predictors.length === 0
+      ) {
         isPredictorEmpty = true;
       }
-    }else{
+    } else {
       isPredictorEmpty = true;
     }
 
     return isKeywordEmpty && isPredictorEmpty;
-  }
+  };
 
   const isEmptyConversation = checkIsEmptyConversation();
 
-  const graphsToDisplay = conversation?.dataSource?.refreshType === ONE_TIME_INDEX ? MOCKED_GRAPHS_NO_TRENDS : MOCKED_GRAPHS;
-  
+  const graphsToDisplay =
+    conversation?.dataSource?.refreshType === ONE_TIME_INDEX
+      ? MOCKED_GRAPHS_NO_TRENDS
+      : MOCKED_GRAPHS;
+
   return (
     <div
       className="flex flex-col flex-1 min-h-0 overflow-auto custom-scrollbar h-full p-4"
@@ -228,6 +238,7 @@ export const CustomInsights: React.FC = () => {
               description={graph.description}
               conversation={conversation}
               isEmptyConversation={isEmptyConversation}
+              disabled={isPublicTaxonomy}
             />
           </CollapsibleGraph>
         ))}

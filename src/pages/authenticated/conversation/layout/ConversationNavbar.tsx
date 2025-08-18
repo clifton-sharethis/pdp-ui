@@ -11,6 +11,7 @@ import IconButton from "@/components/IconButton";
 import Navbar from "@/components/Navbar";
 import OnClickOutside from "@/components/OnClickOutside";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
 import useRecentConversations from "@/hooks/useRecentConversations";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
@@ -27,6 +28,8 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
   const confirm = useConfirmDialog();
   const { data: recentConversations, removeConversation } =
     useRecentConversations();
+
+  const { isPublicTaxonomy } = useIsPublicTaxonomy();
 
   const { mutateAsync } = useMutation({
     mutationFn: async (conversation: Conversation) => {
@@ -79,8 +82,10 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
     disabled?: boolean;
     disabledTooltip?: string;
     dataCy?: string;
-  }[] = [
-    {
+  }[] = [];
+
+  if (!isPublicTaxonomy) {
+    actionItems.push({
       Icon: <Trash size={20} className="flex-0" />,
       label: "Delete",
       preset: "error",
@@ -91,12 +96,12 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
       disabledTooltip:
         "Cannot delete conversation while delivery is configured.",
       dataCy: "delete-conversation",
-    },
-  ];
+    });
+  }
 
   return (
     <Navbar>
-      <ConversationNameEditor />
+      <ConversationNameEditor disabled={isPublicTaxonomy} />
 
       <div className="md:hidden flex items-center gap-2 flex-0">
         <div className="relative xl:hidden">

@@ -112,7 +112,6 @@ const AudienceDefinition = ({
       });
   }
 
-
   const handleMergeConfirm = (
     selectedKeywords: string[],
     selectedFilters: Record<string, string[]>
@@ -185,20 +184,24 @@ const AudienceDefinition = ({
               Audience Definition
             </h2>
 
-            <div className="text-p sb bg-white rounded-l-2xl flex flex-row items-center gap-4 pl-4 pr-3 py-0">
+            <div className="text-p sb bg-white rounded-l-2xl flex flex-row items-center gap-4 pl-4 pr-3 py-0 h-10">
               <AudienceSize />
-              <div className="h-6 border-l border-gray-400" />
-              <SmartDefinitionToggle
-                checked={conversation.audience.smart_definition !== false}
-                onCheckedChange={() => {
-                  handleEditAudience(
-                    "smart_definition",
-                    conversation.audience.smart_definition === false
-                      ? true
-                      : false
-                  );
-                }}
-              />
+              {!isPublicTaxonomy && (
+                <>
+                  <div className="h-6 border-l border-gray-400" />
+                  <SmartDefinitionToggle
+                    checked={conversation.audience.smart_definition !== false}
+                    onCheckedChange={() => {
+                      handleEditAudience(
+                        "smart_definition",
+                        conversation.audience.smart_definition === false
+                          ? true
+                          : false
+                      );
+                    }}
+                  />
+                </>
+              )}
             </div>
           </div>
         </div>
