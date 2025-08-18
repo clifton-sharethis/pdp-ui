@@ -17,6 +17,7 @@ import Graph from "../assistant/atoms/Graph";
 type CategoryBarGraphAtom = {
   className?: string;
   selectedData: string[];
+  disabled?: boolean;
 } & CategoryBarGraph;
 
 export const categoryColors = ["#590094", "#CE4789", "#2F82C4"];
@@ -33,6 +34,7 @@ const CategoryGraphTile = ({
   title,
   description,
   metric,
+  disabled = false,
 }: CategoryBarGraphAtom) => {
   const tableHeaders = [
     {
@@ -133,6 +135,7 @@ const CategoryGraphTile = ({
         description={newDescription || ""}
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
+        disabled={disabled}
       />
       <Graph.Actions>
         {Actions}

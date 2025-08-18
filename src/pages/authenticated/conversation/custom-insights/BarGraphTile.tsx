@@ -11,6 +11,7 @@ import Graph from "../assistant/atoms/Graph";
 
 type BarGraphAtomProps = {
   selectedData: string[];
+  disabled?: boolean;
 } & BarGraph;
 
 interface Datum {
@@ -28,6 +29,7 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   description,
   field,
   metric,
+  disabled = false,
 }) => {
   const shouldFormatLabels = !(field === "domain" || field === "url");
   const tableHeaders = [
@@ -105,6 +107,7 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
         description={newDescription || ""}
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
+        disabled={disabled}
       />
       <Graph.Actions className="justify-end">
         <Graph.CapturePNG />
