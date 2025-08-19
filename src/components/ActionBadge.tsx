@@ -10,6 +10,8 @@ interface ActionBadgeProps {
   selected?: "to-remove" | "to-add";
   /** Disabled state - makes badge non-interactive with muted styling */
   disabled?: boolean;
+  /** Function to transform the display value of children */
+  prettifier?: (value: React.ReactNode) => React.ReactNode;
   className?: string;
   children: React.ReactNode;
   onClick?: () => void;
@@ -37,6 +39,15 @@ interface ActionBadgeProps {
  *   React
  * </ActionBadge>
  *
+ * // Badge with prettifier to transform display value
+ * <ActionBadge
+ *   variant="applied"
+ *   prettifier={(value) => `#${value}`}
+ *   onClick={() => removeTag(item)}
+ * >
+ *   javascript
+ * </ActionBadge>
+ *
  * // Batch selection workflow
  * <ActionBadge
  *   variant="suggested"
@@ -62,6 +73,7 @@ const ActionBadge: React.FC<ActionBadgeProps> = ({
   children,
   selected,
   disabled,
+  prettifier,
   ...props
 }) => {
   return (
@@ -84,7 +96,7 @@ const ActionBadge: React.FC<ActionBadgeProps> = ({
       {...(disabled ? {} : props)}
     >
       <span className="font-medium text-xs text-left leading-5 flex-1">
-        {children}
+        {prettifier ? prettifier(children) : children}
       </span>
       {variant === "applied" && !disabled && <X size={12} />}
       {variant === "suggested" && !disabled && <Plus size={14} />}

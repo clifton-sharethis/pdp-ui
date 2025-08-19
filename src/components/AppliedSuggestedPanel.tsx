@@ -17,6 +17,7 @@ export interface AppliedSuggestedPanelProps {
 
   // display customization
   sufix?: string;
+  prettifier?: (value: React.ReactNode) => React.ReactNode;
 
   // applied items
   applied?: Item[];
@@ -39,12 +40,12 @@ interface Item {
   value: string | number;
 }
 
-
 const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
   appliedControlClassName,
   appliedButtonClassName,
   suggestedButtonClassName,
   sufix,
+  prettifier,
   applied,
   appliedOptions,
   appliedDisabled,
@@ -78,6 +79,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
         className={appliedButtonClassName}
         controlClassName={appliedControlClassName}
         sufix={sufix}
+        prettifier={prettifier}
         values={applied}
         appliedOptions={appliedOptions}
         appliedDisabled={appliedDisabled}
@@ -89,6 +91,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
           <SuggestedSection
             className={suggestedButtonClassName}
             sufix={sufix}
+            prettifier={prettifier}
             values={filteredSuggested}
             options={suggestedOptions}
             loading={suggestedLoading}
@@ -104,6 +107,7 @@ const AppliedSection = ({
   className,
   controlClassName,
   sufix,
+  prettifier,
   values: initialValues,
   appliedOptions,
   appliedDisabled,
@@ -112,12 +116,12 @@ const AppliedSection = ({
   className?: string;
   controlClassName?: string;
   sufix?: string;
+  prettifier?: (value: React.ReactNode) => React.ReactNode;
   values: Item[] | undefined;
   appliedOptions?: Item[];
   appliedDisabled?: boolean;
   onChange?: (values: Item[] | undefined) => void;
 }) => {
-
   const [inputValue, setInputValue] = useState("");
   const [values, setValues] = useState<Item[]>();
   const [canDeleteWithBackspace, setCanDeleteWithBackspace] = useState(false);
@@ -169,21 +173,35 @@ const AppliedSection = ({
     return JSON.stringify(values) !== JSON.stringify(initialValues);
   }, [values, initialValues]);
 
+  const checkDuplicate = (newItem: string | number, existingItems: Item[]): boolean => {
+    const prettifiedNew = prettifier
+      ? String(prettifier(newItem)).toLowerCase()
+      : String(newItem).toLowerCase();
+
+    return existingItems.some((item) => {
+      const prettifiedExisting = prettifier
+        ? String(prettifier(item.label || item.value)).toLowerCase()
+        : String(item.label || item.value).toLowerCase();
+      return prettifiedNew === prettifiedExisting;
+    });
+  };
+
   const handleAdd = (apply: boolean = false) => {
-    const hasInputValidValue =
-      inputValue.trim() !== "" &&
-      !values?.find((item) => item.value === inputValue);
-
+    const trimmedInput = inputValue.trim();
     const newValues = [...(values || [])];
-    if (hasInputValidValue) {
-      newValues.push({
-        value: inputValue,
-        label: inputValue,
-      });
-      setValues?.(newValues);
-    }
 
-    setInputValue("");
+    if (trimmedInput !== "") {
+      const isDuplicate = checkDuplicate(trimmedInput, values || []);
+
+      if (!isDuplicate) {
+        newValues.push({
+          value: inputValue,
+          label: inputValue,
+        });
+        setValues?.(newValues);
+      }
+      setInputValue("");
+    }
 
     if (apply) {
       onChange?.(newValues);
@@ -192,11 +210,12 @@ const AppliedSection = ({
 
   const handleSelectAdd = (selectedOption: Item) => {
     const newValues = [...(values || [])];
-    const alreadyExists = newValues.find(
-      (item) => item.value === selectedOption.value
+    const isDuplicate = checkDuplicate(
+      selectedOption.label || selectedOption.value,
+      newValues
     );
 
-    if (!alreadyExists) {
+    if (!isDuplicate) {
       newValues.push({
         ...selectedOption,
         value: selectedOption.value,
@@ -283,6 +302,7 @@ const AppliedSection = ({
                   isToRemove ? "to-remove" : isNew ? "to-add" : undefined
                 }
                 disabled={appliedDisabled}
+                prettifier={prettifier}
                 onClick={() => handleToggleItem(item)}
               >
                 {item.label || item.value}
@@ -353,6 +373,7 @@ const SuggestedSection = ({
   className,
   placeholder = "No suggestions yet",
   sufix,
+  prettifier,
   values,
   loading,
   onAdd,
@@ -360,6 +381,7 @@ const SuggestedSection = ({
   className?: string;
   placeholder?: string;
   sufix?: string;
+  prettifier?: (value: React.ReactNode) => React.ReactNode;
   values: Item[] | undefined;
   options: Item[] | undefined;
   loading?: boolean;
@@ -416,6 +438,7 @@ const SuggestedSection = ({
               }
               disabled={loading}
               className={className}
+              prettifier={prettifier}
               onClick={() => handleClick(item)}
             >
               {item.label || item.value}
