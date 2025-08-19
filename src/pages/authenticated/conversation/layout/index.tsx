@@ -5,7 +5,6 @@ import { Outlet, useLocation, useNavigate } from "react-router";
 import Navbar from "@/components/Navbar";
 import { ConversationUIStoreProvider } from "@/contexts/Conversation";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
-import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import useWindowSize from "@/hooks/useWindowSize";
 import { cn } from "@/lib/utils";
@@ -35,14 +34,15 @@ export function ConversationLayout() {
     error,
   } = useCurrentConversation();
   const { email } = useUserStore();
-  const { isPublicTaxonomy } = useIsPublicTaxonomy();
+  // const { isPublicTaxonomy } = useIsPublicTaxonomy();
   const featureFlags = useOrganizationFeatureFlags();
-
 
   const tabs = [
     conversation?.createdBy?.email === email && "assistant",
     featureFlags.show_custom_insights && "custom-insights",
-    featureFlags.audience_delivery_destination && !isPublicTaxonomy && "audience-delivery",
+    featureFlags.audience_delivery_destination &&
+      !conversation?.taxonomy?._id &&
+      "audience-delivery",
   ].filter(Boolean) as TTab[];
 
   const handleOnUpdateAudience = () => {
