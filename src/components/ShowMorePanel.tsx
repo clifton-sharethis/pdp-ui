@@ -13,35 +13,42 @@ interface ShowMorePanelProps<T> {
 
 const INITIAL_LIMIT = 30;
 const INCREMENT = 50;
-const MAX_LIMIT = 500;
 
 const ShowMorePanel = <T,>({
   items,
   renderItem,
   initialLimit = INITIAL_LIMIT,
   increment = INCREMENT,
-  maxLimit = MAX_LIMIT,
   className = "flex gap-1.5 flex-wrap",
 }: ShowMorePanelProps<T>) => {
   const [visibleCount, setVisibleCount] = useState(initialLimit);
 
   const displayedItems = useMemo(() => {
-    return items.slice(0, Math.min(visibleCount, maxLimit));
-  }, [items, visibleCount, maxLimit]);
+    return items.slice(0, visibleCount);
+  }, [items, visibleCount]);
 
   const remainingItems = items.length - visibleCount;
-  const hasMoreItems = remainingItems > 0 && visibleCount < maxLimit;
-  const canShowAll = visibleCount > initialLimit && remainingItems > 0 && visibleCount < maxLimit;
+  const hasMoreItems = remainingItems > 0;
+  const canShowAll = remainingItems > increment && visibleCount < items.length;
   const canShowLess = visibleCount > initialLimit;
 
+  console.log("ShowMorePanel debug:", {
+    itemsLength: items.length,
+    visibleCount,
+    remainingItems,
+    hasMoreItems,
+    canShowAll,
+    canShowLess,
+    initialLimit,
+    increment,
+  });
+
   const handleShowMore = () => {
-    setVisibleCount((prev) =>
-      Math.min(prev + increment, items.length, maxLimit)
-    );
+    setVisibleCount((prev) => Math.min(prev + increment, items.length));
   };
 
   const handleShowAll = () => {
-    setVisibleCount(Math.min(items.length, maxLimit));
+    setVisibleCount(items.length);
   };
 
   const handleShowLess = () => {
@@ -55,8 +62,8 @@ const ShowMorePanel = <T,>({
         <div className="flex gap-1 mt-1 text-blue-900">
           {hasMoreItems && (
             <Button variant="link" size="xs" onClick={handleShowMore}>
-              Show more (
-              {Math.min(increment, items.length - visibleCount)} more)
+              Show more ({Math.min(increment, items.length - visibleCount)}{" "}
+              more)
             </Button>
           )}
           {canShowAll && (
