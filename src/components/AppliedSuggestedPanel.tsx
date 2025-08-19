@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import ActionBadge from "./ActionBadge";
 import { Input } from "./Input";
 import MinimalSelect from "./MinimalSelect";
+import ShowMorePanel from "./ShowMorePanel";
 import { Skeleton } from "./Skeleton";
 import Button from "./ui/ShadcnButton";
 
@@ -16,6 +17,7 @@ export interface AppliedSuggestedPanelProps {
 
   // display customization
   sufix?: string;
+  prettifier?: (value: React.ReactNode) => React.ReactNode;
 
   // applied items
   applied?: Item[];
@@ -38,15 +40,12 @@ interface Item {
   value: string | number;
 }
 
-const INITIAL_LIMIT = 30;
-const INCREMENT = 50;
-const MAX_LIMIT = 500;
-
 const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
   appliedControlClassName,
   appliedButtonClassName,
   suggestedButtonClassName,
   sufix,
+  prettifier,
   applied,
   appliedOptions,
   appliedDisabled,
@@ -80,6 +79,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
         className={appliedButtonClassName}
         controlClassName={appliedControlClassName}
         sufix={sufix}
+        prettifier={prettifier}
         values={applied}
         appliedOptions={appliedOptions}
         appliedDisabled={appliedDisabled}
@@ -91,6 +91,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
           <SuggestedSection
             className={suggestedButtonClassName}
             sufix={sufix}
+            prettifier={prettifier}
             values={filteredSuggested}
             options={suggestedOptions}
             loading={suggestedLoading}
@@ -106,6 +107,7 @@ const AppliedSection = ({
   className,
   controlClassName,
   sufix,
+  prettifier,
   values: initialValues,
   appliedOptions,
   appliedDisabled,
@@ -114,13 +116,12 @@ const AppliedSection = ({
   className?: string;
   controlClassName?: string;
   sufix?: string;
+  prettifier?: (value: React.ReactNode) => React.ReactNode;
   values: Item[] | undefined;
   appliedOptions?: Item[];
   appliedDisabled?: boolean;
   onChange?: (values: Item[] | undefined) => void;
 }) => {
-  const [visibleCount, setVisibleCount] = useState(30);
-
   const [inputValue, setInputValue] = useState("");
   const [values, setValues] = useState<Item[]>();
   const [canDeleteWithBackspace, setCanDeleteWithBackspace] = useState(false);
@@ -172,21 +173,35 @@ const AppliedSection = ({
     return JSON.stringify(values) !== JSON.stringify(initialValues);
   }, [values, initialValues]);
 
+  const checkDuplicate = (newItem: string | number, existingItems: Item[]): boolean => {
+    const prettifiedNew = prettifier
+      ? String(prettifier(newItem)).toLowerCase()
+      : String(newItem).toLowerCase();
+
+    return existingItems.some((item) => {
+      const prettifiedExisting = prettifier
+        ? String(prettifier(item.label || item.value)).toLowerCase()
+        : String(item.label || item.value).toLowerCase();
+      return prettifiedNew === prettifiedExisting;
+    });
+  };
+
   const handleAdd = (apply: boolean = false) => {
-    const hasInputValidValue =
-      inputValue.trim() !== "" &&
-      !values?.find((item) => item.value === inputValue);
-
+    const trimmedInput = inputValue.trim();
     const newValues = [...(values || [])];
-    if (hasInputValidValue) {
-      newValues.push({
-        value: inputValue,
-        label: inputValue,
-      });
-      setValues?.(newValues);
-    }
 
-    setInputValue("");
+    if (trimmedInput !== "") {
+      const isDuplicate = checkDuplicate(trimmedInput, values || []);
+
+      if (!isDuplicate) {
+        newValues.push({
+          value: inputValue,
+          label: inputValue,
+        });
+        setValues?.(newValues);
+      }
+      setInputValue("");
+    }
 
     if (apply) {
       onChange?.(newValues);
@@ -195,11 +210,12 @@ const AppliedSection = ({
 
   const handleSelectAdd = (selectedOption: Item) => {
     const newValues = [...(values || [])];
-    const alreadyExists = newValues.find(
-      (item) => item.value === selectedOption.value
+    const isDuplicate = checkDuplicate(
+      selectedOption.label || selectedOption.value,
+      newValues
     );
 
-    if (!alreadyExists) {
+    if (!isDuplicate) {
       newValues.push({
         ...selectedOption,
         value: selectedOption.value,
@@ -246,33 +262,6 @@ const AppliedSection = ({
     );
   }, [initialValues, values]);
 
-  const displayedItems = useMemo(() => {
-    const limitedItems = allDisplayedItems.slice(
-      0,
-      Math.min(visibleCount, MAX_LIMIT)
-    );
-    return limitedItems;
-  }, [allDisplayedItems, visibleCount]);
-
-  const remainingItems = allDisplayedItems.length - visibleCount;
-  const hasMoreKeywords = remainingItems > 0 && visibleCount < MAX_LIMIT;
-  const canShowAll = visibleCount > INITIAL_LIMIT && remainingItems > 0 && visibleCount < MAX_LIMIT;
-  const canShowLess = visibleCount > INITIAL_LIMIT;
-
-  const handleShowMore = () => {
-    setVisibleCount((prev) =>
-      Math.min(prev + INCREMENT, allDisplayedItems.length, MAX_LIMIT)
-    );
-  };
-
-  const handleShowAll = () => {
-    setVisibleCount(Math.min(allDisplayedItems.length, MAX_LIMIT));
-  };
-
-  const handleShowLess = () => {
-    setVisibleCount(INITIAL_LIMIT);
-  };
-
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-row items-center justify-between">
@@ -288,13 +277,14 @@ const AppliedSection = ({
           Apply
         </Button>
       </div>
-      {appliedDisabled && !displayedItems.length ? (
+      {appliedDisabled && !allDisplayedItems.length ? (
         <p className="text-sm text-gray-400">
           No {sufix || "items"} applied yet
         </p>
       ) : (
-        <div className="flex gap-1.5 flex-wrap">
-          {displayedItems.map((item) => {
+        <ShowMorePanel
+          items={allDisplayedItems}
+          renderItem={(item) => {
             const isNew = !initialValues?.find(
               ({ value }) => value === item.value
             );
@@ -312,34 +302,14 @@ const AppliedSection = ({
                   isToRemove ? "to-remove" : isNew ? "to-add" : undefined
                 }
                 disabled={appliedDisabled}
+                prettifier={prettifier}
                 onClick={() => handleToggleItem(item)}
               >
                 {item.label || item.value}
               </ActionBadge>
             );
-          })}
-          {(hasMoreKeywords || canShowAll || canShowLess) && (
-            <div className="flex gap-1 mt-1 text-blue-900 ">
-              {hasMoreKeywords && (
-                <Button variant="link" size="xs" onClick={handleShowMore}>
-                  Show more (
-                  {Math.min(INCREMENT, allDisplayedItems.length - visibleCount)}{" "}
-                  more)
-                </Button>
-              )}
-              {canShowAll && (
-                <Button variant="link" size="xs" onClick={handleShowAll}>
-                  Show all ({allDisplayedItems.length} total)
-                </Button>
-              )}
-              {canShowLess && (
-                <Button variant="link" size="xs" onClick={handleShowLess}>
-                  Show less
-                </Button>
-              )}
-            </div>
-          )}
-        </div>
+          }}
+        />
       )}
       <div className="flex gap-1.5 flex-wrap">
         {!appliedDisabled && (
@@ -403,6 +373,7 @@ const SuggestedSection = ({
   className,
   placeholder = "No suggestions yet",
   sufix,
+  prettifier,
   values,
   loading,
   onAdd,
@@ -410,6 +381,7 @@ const SuggestedSection = ({
   className?: string;
   placeholder?: string;
   sufix?: string;
+  prettifier?: (value: React.ReactNode) => React.ReactNode;
   values: Item[] | undefined;
   options: Item[] | undefined;
   loading?: boolean;
@@ -466,6 +438,7 @@ const SuggestedSection = ({
               }
               disabled={loading}
               className={className}
+              prettifier={prettifier}
               onClick={() => handleClick(item)}
             >
               {item.label || item.value}
