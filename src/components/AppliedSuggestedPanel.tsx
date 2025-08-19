@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import ActionBadge from "./ActionBadge";
 import { Input } from "./Input";
 import MinimalSelect from "./MinimalSelect";
+import ShowMorePanel from "./ShowMorePanel";
 import { Skeleton } from "./Skeleton";
 import Button from "./ui/ShadcnButton";
 
@@ -38,9 +39,6 @@ interface Item {
   value: string | number;
 }
 
-const INITIAL_LIMIT = 30;
-const INCREMENT = 50;
-const MAX_LIMIT = 500;
 
 const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
   appliedControlClassName,
@@ -119,7 +117,6 @@ const AppliedSection = ({
   appliedDisabled?: boolean;
   onChange?: (values: Item[] | undefined) => void;
 }) => {
-  const [visibleCount, setVisibleCount] = useState(30);
 
   const [inputValue, setInputValue] = useState("");
   const [values, setValues] = useState<Item[]>();
@@ -246,33 +243,6 @@ const AppliedSection = ({
     );
   }, [initialValues, values]);
 
-  const displayedItems = useMemo(() => {
-    const limitedItems = allDisplayedItems.slice(
-      0,
-      Math.min(visibleCount, MAX_LIMIT)
-    );
-    return limitedItems;
-  }, [allDisplayedItems, visibleCount]);
-
-  const remainingItems = allDisplayedItems.length - visibleCount;
-  const hasMoreKeywords = remainingItems > 0 && visibleCount < MAX_LIMIT;
-  const canShowAll = visibleCount > INITIAL_LIMIT && remainingItems > 0 && visibleCount < MAX_LIMIT;
-  const canShowLess = visibleCount > INITIAL_LIMIT;
-
-  const handleShowMore = () => {
-    setVisibleCount((prev) =>
-      Math.min(prev + INCREMENT, allDisplayedItems.length, MAX_LIMIT)
-    );
-  };
-
-  const handleShowAll = () => {
-    setVisibleCount(Math.min(allDisplayedItems.length, MAX_LIMIT));
-  };
-
-  const handleShowLess = () => {
-    setVisibleCount(INITIAL_LIMIT);
-  };
-
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-row items-center justify-between">
@@ -288,13 +258,14 @@ const AppliedSection = ({
           Apply
         </Button>
       </div>
-      {appliedDisabled && !displayedItems.length ? (
+      {appliedDisabled && !allDisplayedItems.length ? (
         <p className="text-sm text-gray-400">
           No {sufix || "items"} applied yet
         </p>
       ) : (
-        <div className="flex gap-1.5 flex-wrap">
-          {displayedItems.map((item) => {
+        <ShowMorePanel
+          items={allDisplayedItems}
+          renderItem={(item) => {
             const isNew = !initialValues?.find(
               ({ value }) => value === item.value
             );
@@ -317,29 +288,8 @@ const AppliedSection = ({
                 {item.label || item.value}
               </ActionBadge>
             );
-          })}
-          {(hasMoreKeywords || canShowAll || canShowLess) && (
-            <div className="flex gap-1 mt-1 text-blue-900 ">
-              {hasMoreKeywords && (
-                <Button variant="link" size="xs" onClick={handleShowMore}>
-                  Show more (
-                  {Math.min(INCREMENT, allDisplayedItems.length - visibleCount)}{" "}
-                  more)
-                </Button>
-              )}
-              {canShowAll && (
-                <Button variant="link" size="xs" onClick={handleShowAll}>
-                  Show all ({allDisplayedItems.length} total)
-                </Button>
-              )}
-              {canShowLess && (
-                <Button variant="link" size="xs" onClick={handleShowLess}>
-                  Show less
-                </Button>
-              )}
-            </div>
-          )}
-        </div>
+          }}
+        />
       )}
       <div className="flex gap-1.5 flex-wrap">
         {!appliedDisabled && (

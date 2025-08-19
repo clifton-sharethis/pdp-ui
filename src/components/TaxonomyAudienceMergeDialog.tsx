@@ -6,6 +6,7 @@ import { Audience } from "@/models/Audience";
 import ActionBadge from "./ActionBadge";
 import Modal, { ModalProps } from "./Modal";
 import SectionHeader from "./SectionHeader";
+import ShowMorePanel from "./ShowMorePanel";
 import SingleFilterEditor from "./SingleFilterEditor";
 import Button from "./ui/ShadcnButton";
 
@@ -99,8 +100,8 @@ const TaxonomyAudienceMergeDialog: React.FC<
 
   return (
     <Modal
-      wrapperClassName="max-w-2xl overflow-hidden"
-      contentClassName="flex flex-col gap-4 overflow-hidden px-0 flex-1 min-h-0"
+      wrapperClassName="max-w-2xl"
+      contentClassName="flex flex-col gap-4 px-0"
       title="Apply Taxonomy"
       description="The following data will be added to your conversation"
       onOpenChange={onOpenChange}
@@ -124,7 +125,7 @@ const TaxonomyAudienceMergeDialog: React.FC<
       }
       {...props}
     >
-      <div className="flex flex-col gap-4 mx-4">
+      <div className="flex flex-col gap-4 px-4">
         {!hasChanges ? (
           <div className="flex items-center justify-center py-8">
             <p className="text-sm text-neutral-300 text-center">
@@ -144,8 +145,9 @@ const TaxonomyAudienceMergeDialog: React.FC<
                   tooltip="Keywords that will be added from the taxonomy audience"
                   statusText={`${selectedKeywords.length} to add`}
                 />
-                <div className="flex flex-wrap gap-1.5">
-                  {mergePreview.newKeywords.map((keyword) => (
+                <ShowMorePanel
+                  items={mergePreview.newKeywords}
+                  renderItem={(keyword) => (
                     <ActionBadge
                       key={keyword}
                       variant="suggested"
@@ -159,8 +161,8 @@ const TaxonomyAudienceMergeDialog: React.FC<
                     >
                       {keyword}
                     </ActionBadge>
-                  ))}
-                </div>
+                  )}
+                />
               </div>
             )}
 
