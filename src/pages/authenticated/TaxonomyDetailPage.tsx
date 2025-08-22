@@ -132,11 +132,9 @@ export function TaxonomyDetailPage() {
           : {};
 
         const hierarchyPath = buildHierarchyPath(row, flatNodes);
-        const isConversationClickable = row.type === "conversation" && row.conversationId;
-        const isFolderClickable = row.type === "folder";
-        const isClickable = isConversationClickable || isFolderClickable;
+        const isClickable = (row.type === "conversation" && row.conversationId) || row.type === "folder";
         
-        const content = (
+        return (
           <div className="flex flex-row items-center gap-2 w-full">
             {row.type === "folder" ? (
               <FolderKanban size={16} className="text-neutral-200" />
@@ -149,35 +147,6 @@ export function TaxonomyDetailPage() {
             )}
           </div>
         );
-
-        if (isConversationClickable) {
-          return (
-            <button
-              className="text-left w-full h-full cursor-pointer hover:text-blue-600"
-              onClick={() => {
-                window.location.href = `/taxonomy-management/${id}/audience/${row.id}/custom-insights`;
-              }}
-            >
-              {content}
-            </button>
-          );
-        }
-
-        if (isFolderClickable) {
-          return (
-            <button
-              className="text-left w-full h-full cursor-pointer hover:text-blue-600"
-              onClick={() => {
-                setCurrentFolderId(row.id);
-                setPage(1);
-              }}
-            >
-              {content}
-            </button>
-          );
-        }
-
-        return content;
       },
     },
   ];
@@ -484,7 +453,7 @@ Are you sure you want to proceed?`,
                     variant="default"
                     disabled={
                       nodesQuery.query.isFetched === false ||
-                      !nodesQuery.query.data?.count
+                      (currentFolderId === null && !nodesQuery.query.data?.count)
                     }
                     onClick={() => setIsNewAudienceModalOpen(true)}
                   >
@@ -520,7 +489,17 @@ Are you sure you want to proceed?`,
               sortedBy={sortBy}
               columns={columns}
               onSortedByChange={handleSortByChange}
-              onRowClick={undefined}
+              onRowClick={(row) => {
+                const isConversationClickable = row.type === "conversation" && row.conversationId;
+                const isFolderClickable = row.type === "folder";
+                
+                if (isConversationClickable) {
+                  window.location.href = `/taxonomy-management/${id}/audience/${row.id}/custom-insights`;
+                } else if (isFolderClickable) {
+                  setCurrentFolderId(row.id);
+                  setPage(1);
+                }
+              }}
               actions={nodeActions}
               onActionTrigger={handleNodeActions}
             />
@@ -550,6 +529,7 @@ Are you sure you want to proceed?`,
             taxonomy={taxonomy}
             onAudienceCreate={handleAudienceCreated}
             editNode={editNode}
+            currentFolderId={currentFolderId}
           />
 
           <TaxonomyFolderModal
@@ -558,6 +538,7 @@ Are you sure you want to proceed?`,
             taxonomy={taxonomy}
             onFolderCreate={handleFolderCreate}
             editNode={editNode}
+            currentFolderId={currentFolderId}
           />
         </>
       )}

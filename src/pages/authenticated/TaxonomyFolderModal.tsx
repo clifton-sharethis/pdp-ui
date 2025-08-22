@@ -23,12 +23,14 @@ interface TaxonomyFolderModalProps extends ModalProps {
   taxonomy?: Taxonomy;
   onFolderCreate?: () => void;
   editNode?: TaxonomyNode | null;
+  currentFolderId?: number | null;
 }
 
 const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
   taxonomy,
   onFolderCreate,
   editNode,
+  currentFolderId,
   ...props
 }) => {
   const [data, setData] = useState<FolderData>(folderDefaults);
@@ -38,13 +40,15 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
     if (editNode && editNode.type === "folder") {
       setData({ name: editNode.name, parentId: editNode.parentId });
     } else {
-      setData(folderDefaults);
+      const defaultParentId = currentFolderId ?? 0;
+      setData({ name: "", parentId: defaultParentId });
     }
-  }, [editNode]);
+  }, [editNode, currentFolderId]);
 
   const handleOnclose = () => {
     const { onOpenChange } = props;
-    setData(folderDefaults);
+    const defaultParentId = currentFolderId ?? 0;
+    setData({ name: "", parentId: defaultParentId });
     onOpenChange?.(false);
   };
 
