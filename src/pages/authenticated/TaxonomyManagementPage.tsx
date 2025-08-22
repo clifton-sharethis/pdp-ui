@@ -8,6 +8,7 @@ import {
   AlertCircle,
   Network,
   Edit2,
+  ChevronRight,
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -44,7 +45,8 @@ const columns: Column<Taxonomy>[] = [
       return (
         <div className="flex flex-row items-center gap-2">
           <Network size={16} className="text-neutral-200" />
-          <div>{formatted}</div>
+          <div className="group-hover/row:underline">{formatted}</div>
+          <ChevronRight size={18} className="text-gray-900" />
         </div>
       );
     },
@@ -249,7 +251,7 @@ Are you sure you want to proceed?`,
         {(publicTaxonomiesQuery.isLoading || hasPublicResults) && (
           <div className="mb-6">
             <h3 className="text-sm font-semibold ml-5 my-3 text-neutral-200">
-              Public Taxonomies
+              ShareThis Branded Taxonomy
             </h3>
             <SimpleTable<Taxonomy>
               headerClassName="sticky top-[54px] z-10"
@@ -271,7 +273,7 @@ Are you sure you want to proceed?`,
           <div>
             {(publicTaxonomiesQuery.isLoading || hasPublicResults) && (
               <h3 className="text-sm font-semibold ml-5 my-3 text-neutral-200">
-                Organization Taxonomies
+                Your Taxonomy
               </h3>
             )}
             {taxonomiesQuery.isError ? (

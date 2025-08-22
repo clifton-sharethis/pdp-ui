@@ -161,21 +161,13 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
     >
       <div className="space-y-4">
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-900">
-            Destination Taxonomy
-          </label>
-          <TaxonomySelect
-            value={selectedTaxonomyId}
-            onChange={setSelectedTaxonomyId}
-            placeholder="Select a taxonomy..."
-          />
-        </div>
-
-        {selectedTaxonomyId && (
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-900">
-              Clone to Folder
-            </label>
+          <label className="text-sm font-medium text-gray-900">Clone to</label>
+          <div className="grid grid-cols-2 gap-3">
+            <TaxonomySelect
+              value={selectedTaxonomyId}
+              onChange={setSelectedTaxonomyId}
+              placeholder="Select a taxonomy..."
+            />
             <TaxonomyNodeSelect
               key={`${selectedTaxonomyId}-${selectedParentId}`} // Force re-render when taxonomy or parent changes
               taxonomyId={selectedTaxonomyId}
@@ -183,10 +175,10 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
               value={selectedParentId}
               onChange={setSelectedParentId}
               placeholder="Select a parent folder..."
-              includeRoot={true}
+              includeRoot={false}
             />
           </div>
-        )}
+        </div>
 
         {sourceAudiences.length > 0 ? (
           <div className="space-y-2">
