@@ -9,9 +9,10 @@ import {
   Edit2,
   Search,
   CopyPlus,
+  ChevronRight,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
-import { useParams, Link } from "react-router";
+import { useParams } from "react-router";
 import { toast } from "sonner";
 
 import { SearchInput } from "@/components/SearchInput";
@@ -53,10 +54,12 @@ export function TaxonomyDetailPage() {
     key: "name",
     direction: "asc",
   });
+  const [currentFolderId, setCurrentFolderId] = useState<number | null>(null);
 
   const { currentOrganization } = useUserStore();
 
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
+
 
   useEffect(
     function resetPage() {
@@ -91,6 +94,31 @@ export function TaxonomyDetailPage() {
   const taxonomy = isPublicTaxonomy ? publicTaxonomy : taxonomyQuery.data;
   const taxonomyTree = taxonomyTreeQuery.data;
 
+  // Helper function to build breadcrumb path
+  const buildBreadcrumbPath = useMemo(() => {
+    if (!taxonomyTree || currentFolderId === null) return [];
+    
+    const { nodes: flatNodes } = flattenTreeToNodes(taxonomyTree);
+    const currentFolder = flatNodes[currentFolderId.toString()];
+    
+    if (!currentFolder) return [];
+    
+    const path: TaxonomyNode[] = [];
+    let current = currentFolder;
+    
+    while (current && current.parentId !== 0) {
+      path.unshift(current);
+      const parent = flatNodes[current.parentId.toString()];
+      current = parent;
+    }
+    
+    if (current && current.parentId === 0) {
+      path.unshift(current);
+    }
+    
+    return path;
+  }, [taxonomyTree, currentFolderId]);
+
   const columns: Column<TaxonomyNode>[] = [
     {
       key: "name",
@@ -104,29 +132,21 @@ export function TaxonomyDetailPage() {
           : {};
 
         const hierarchyPath = buildHierarchyPath(row, flatNodes);
-        const content = (
-          <div className="flex flex-row items-center gap-2">
+        const isClickable = (row.type === "conversation" && row.conversationId) || row.type === "folder";
+        
+        return (
+          <div className="flex flex-row items-center gap-2 w-full">
             {row.type === "folder" ? (
               <FolderKanban size={16} className="text-neutral-200" />
             ) : (
               <SlidersHorizontal size={16} className="text-neutral-200" />
             )}
-            <div>{hierarchyPath}</div>
+            <div className={isClickable ? "group-hover/row:underline" : ""}>{hierarchyPath}</div>
+            {isClickable && (
+              <ChevronRight size={18} className="text-gray-900" />
+            )}
           </div>
         );
-
-        if (row.type === "conversation" && row.conversationId) {
-          return (
-            <Link
-              to={`/taxonomy-management/${id}/audience/${row.id}/custom-insights`}
-              className="hover:text-blue-600 hover:underline"
-            >
-              {content}
-            </Link>
-          );
-        }
-
-        return content;
       },
     },
   ];
@@ -155,6 +175,15 @@ export function TaxonomyDetailPage() {
       };
     }
 
+    // Filter by current folder if navigated into a folder
+    if (currentFolderId !== null) {
+      nodes = nodes.filter((node) => node.parentId === currentFolderId);
+    } else {
+      // Show only top-level nodes when not in a folder
+      nodes = nodes.filter((node) => node.parentId === 0);
+    }
+
+    // Apply search filter
     if (search) {
       nodes = nodes.filter((node) => {
         const hierarchyPath = buildHierarchyPath(node, flatNodes);
@@ -171,7 +200,7 @@ export function TaxonomyDetailPage() {
       count: nodes.length,
       numPages: Math.ceil(nodes.length / ROWS_PER_PAGE),
     };
-  }, [taxonomy, taxonomyTree, search, page]);
+  }, [taxonomy, taxonomyTree, search, page, currentFolderId]);
 
   const nodesQuery = {
     query: {
@@ -366,7 +395,43 @@ Are you sure you want to proceed?`,
       <TaxonomyLayout
         header={
           <div className="flex flex-row items-center justify-between gap-4 w-full">
-            <h2 className="text-h5">&gt; {taxonomy?.name}</h2>
+            <div className="flex flex-col gap-1">
+              {buildBreadcrumbPath.length > 0 ? (
+                <nav className="flex items-center text-sm text-gray-900">
+                  <button
+                    onClick={() => setCurrentFolderId(null)}
+                    className="flex items-center gap-1 transition-colors duration-150 group"
+                  >
+                    <span className="group-hover:underline">{taxonomy?.name}</span>
+                    <ChevronRight size={18} className="text-gray-900" />
+                  </button>
+                  {buildBreadcrumbPath.map((folder, index) => (
+                    <div key={folder.id} className="flex items-center">
+                      <button
+                        onClick={() => {
+                          if (index < buildBreadcrumbPath.length - 1) {
+                            setCurrentFolderId(folder.id);
+                          }
+                        }}
+                        className={`flex items-center gap-1 transition-colors duration-150 ${
+                          index === buildBreadcrumbPath.length - 1 
+                            ? 'font-medium text-gray-900 cursor-default' 
+                            : 'group'
+                        }`}
+                        disabled={index === buildBreadcrumbPath.length - 1}
+                      >
+                        <span className={index === buildBreadcrumbPath.length - 1 ? '' : 'group-hover:underline'}>{folder.name}</span>
+                        {index < buildBreadcrumbPath.length - 1 && (
+                          <ChevronRight size={18} className="text-gray-900" />
+                        )}
+                      </button>
+                    </div>
+                  ))}
+                </nav>
+              ) : (
+                <span className="text-sm text-gray-900">{taxonomy?.name}</span>
+              )}
+            </div>
             <div className="flex flex-row items-center gap-4">
               <SearchInput
                 className="w-64"
@@ -388,7 +453,7 @@ Are you sure you want to proceed?`,
                     variant="default"
                     disabled={
                       nodesQuery.query.isFetched === false ||
-                      !nodesQuery.query.data?.count
+                      (currentFolderId === null && !nodesQuery.query.data?.count)
                     }
                     onClick={() => setIsNewAudienceModalOpen(true)}
                   >
@@ -424,6 +489,17 @@ Are you sure you want to proceed?`,
               sortedBy={sortBy}
               columns={columns}
               onSortedByChange={handleSortByChange}
+              onRowClick={(row) => {
+                const isConversationClickable = row.type === "conversation" && row.conversationId;
+                const isFolderClickable = row.type === "folder";
+                
+                if (isConversationClickable) {
+                  window.location.href = `/taxonomy-management/${id}/audience/${row.id}/custom-insights`;
+                } else if (isFolderClickable) {
+                  setCurrentFolderId(row.id);
+                  setPage(1);
+                }
+              }}
               actions={nodeActions}
               onActionTrigger={handleNodeActions}
             />
@@ -453,6 +529,7 @@ Are you sure you want to proceed?`,
             taxonomy={taxonomy}
             onAudienceCreate={handleAudienceCreated}
             editNode={editNode}
+            currentFolderId={currentFolderId}
           />
 
           <TaxonomyFolderModal
@@ -461,6 +538,7 @@ Are you sure you want to proceed?`,
             taxonomy={taxonomy}
             onFolderCreate={handleFolderCreate}
             editNode={editNode}
+            currentFolderId={currentFolderId}
           />
         </>
       )}

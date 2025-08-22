@@ -26,12 +26,14 @@ export interface TaxonomyAudienceModalProps extends ModalProps {
   taxonomy?: Taxonomy;
   editNode?: TaxonomyNode | null;
   onAudienceCreate?: () => void;
+  currentFolderId?: number | null;
 }
 
 const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
   taxonomy,
   editNode,
   onAudienceCreate,
+  currentFolderId,
   ...props
 }) => {
   const queryClient = useQueryClient();
@@ -43,13 +45,15 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
     if (editNode && editNode.type === "conversation") {
       setData({ nodeId: editNode.parentId, audienceName: editNode.name });
     } else {
-      setData(emptyAudienceDetails);
+      const defaultParentId = currentFolderId ?? 0;
+      setData({ nodeId: defaultParentId, audienceName: "" });
     }
-  }, [editNode]);
+  }, [editNode, currentFolderId]);
 
   const handleOnclose = () => {
     const { onOpenChange } = props;
-    setData(emptyAudienceDetails);
+    const defaultParentId = currentFolderId ?? 0;
+    setData({ nodeId: defaultParentId, audienceName: "" });
     onOpenChange?.(false);
   };
 
@@ -155,6 +159,7 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
             value={data.nodeId}
             onChange={(nodeId) => setData({ ...data, nodeId })}
             placeholder="Select parent folder"
+            includeRoot={false}
           />
         </label>
 

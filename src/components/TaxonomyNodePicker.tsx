@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Network } from "lucide-react";
 import React, { useMemo, useState } from "react";
 
@@ -5,6 +6,7 @@ import PopoverMenuPanel, {
   PopoverMenuPanelProps,
 } from "@/components/PopoverMenuPanel";
 import SearchableContainer from "@/components/SearchableContainer";
+import { API } from "@/lib/services/api";
 import { buildHierarchyPath } from "@/lib/taxonomyUtils";
 import { cn } from "@/lib/utils";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
@@ -30,6 +32,11 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
 }) => {
   const { query: taxonomiesQuery } = useTaxonomiesQuery();
 
+  const publicTaxonomiesQuery = useQuery({
+    queryKey: ["public-taxonomies"],
+    queryFn: () => API.getPublicTaxonomies(),
+  });
+
   const [selectedTaxonomyId, setSelectedTaxonomyId] = useState<string>();
   const [taxonomySearch, setTaxonomySearch] = useState<string>("");
   const [nodeSearch, setNodeSearch] = useState<string>("");
@@ -39,8 +46,10 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
   const [isOpen, setIsOpen] = useState(false);
 
   const taxonomies = useMemo(() => {
-    return taxonomiesQuery?.data?.items || [];
-  }, [taxonomiesQuery?.data?.items]);
+    const organizationTaxonomies = taxonomiesQuery?.data?.items || [];
+    const publicTaxonomies = publicTaxonomiesQuery?.data || [];
+    return [...publicTaxonomies, ...organizationTaxonomies];
+  }, [taxonomiesQuery?.data?.items, publicTaxonomiesQuery?.data]);
 
   const taxonomyOptions = useMemo(() => {
     return taxonomies
