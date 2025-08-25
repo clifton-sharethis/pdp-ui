@@ -4,13 +4,13 @@ import {
   FolderPlus,
   Trash,
   AlertCircle,
-  FolderKanban,
   SlidersHorizontal,
   Edit2,
   Search,
   CopyPlus,
   ChevronRight,
   PackageCheck,
+  Folder,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useParams } from "react-router";
@@ -142,7 +142,7 @@ export function TaxonomyDetailPage() {
         return (
           <div className="flex flex-row items-center gap-2 w-full">
             {row.type === "folder" ? (
-              <FolderKanban size={16} className="text-neutral-200" />
+              <Folder size={16} className="text-neutral-200" />
             ) : (
               <SlidersHorizontal size={16} className="text-neutral-200" />
             )}
@@ -192,6 +192,10 @@ export function TaxonomyDetailPage() {
         const currentFolder = flatNodes[currentFolderId.toString()];
         if (currentFolder) {
           nodes = nodes.filter((node) => {
+            if (node.id === currentFolderId) {
+              return false;
+            }
+
             let current = node;
             while (current && current.id !== currentFolderId) {
               if (current.parentId === 0) break;
