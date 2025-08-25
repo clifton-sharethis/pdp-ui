@@ -950,4 +950,30 @@ export const API = {
       },
     });
   },
+
+  async deliverTaxonomyNode({
+    taxonomyId,
+    nodeId,
+    destinations,
+    countries,
+    fields,
+  }: {
+    taxonomyId: string;
+    nodeId: string;
+    destinations: string[];
+    countries?: string[];
+    fields?: Record<string, string>;
+  }) {
+    return request<{
+      successes: Array<{ _id: string; node_id: number }>;
+      errors: Array<{ _id: string; node_id: number; error: string }>;
+    }>(`${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/deliver`, {
+      method: "POST",
+      body: {
+        destinations,
+        ...(countries && countries.length > 0 && { countries }),
+        ...(fields && Object.keys(fields).length > 0 && { fields }),
+      },
+    });
+  },
 };
