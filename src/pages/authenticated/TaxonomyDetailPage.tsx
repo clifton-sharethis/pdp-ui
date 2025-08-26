@@ -1,15 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   FolderTree,
   FolderPlus,
   Trash,
   AlertCircle,
-  FolderKanban,
   SlidersHorizontal,
   Edit2,
   Search,
   CopyPlus,
   ChevronRight,
+  Folder,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useParams } from "react-router";
@@ -23,8 +23,8 @@ import SimpleTable, {
 } from "@/components/SimpleTable";
 import { StatusMessage } from "@/components/StatusMessage";
 import TaxonomyNodeCloneModal from "@/components/TaxonomyNodeCloneModal";
+import TaxonomyNodeDeliveryDialog from "@/components/TaxonomyNodeDeliveryDialog";
 import Button from "@/components/ui/ShadcnButton";
-import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { API } from "@/lib/services/api";
 import { buildHierarchyPath, flattenTreeToNodes } from "@/lib/taxonomyUtils";
 import { ROLE_ADMIN } from "@/models/Organization";
@@ -32,6 +32,7 @@ import { TaxonomyNode } from "@/models/Taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
 import TaxonomyAudienceModal from "./TaxonomyAudienceModal";
+import { TaxonomyDeletionDialog } from "./TaxonomyDeletionDialog";
 import TaxonomyFolderModal from "./TaxonomyFolderModal";
 import TaxonomyLayout from "./TaxonomyLayout";
 
@@ -39,15 +40,18 @@ export const ROWS_PER_PAGE = 10;
 
 export function TaxonomyDetailPage() {
   const queryClient = useQueryClient();
-  const confirm = useConfirmDialog();
 
   const { id } = useParams<{ id: string }>();
 
   const [isNewAudienceModalOpen, setIsNewAudienceModalOpen] = useState(false);
   const [isNewFolderModalOpen, setIsNewFolderModalOpen] = useState(false);
   const [isCloneModalOpen, setIsCloneModalOpen] = useState(false);
+  const [isDeliveryModalOpen, setIsDeliveryModalOpen] = useState(false);
   const [editNode, setEditNode] = useState<TaxonomyNode | null>(null);
   const [nodeToClone, setNodeToClone] = useState<TaxonomyNode | null>(null);
+  const [nodeToDeliver, setNodeToDeliver] = useState<TaxonomyNode | null>(null);
+  const [nodeToDelete, setNodeToDelete] = useState<TaxonomyNode | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortBy>({
@@ -59,7 +63,6 @@ export function TaxonomyDetailPage() {
   const { currentOrganization } = useUserStore();
 
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
-
 
   useEffect(
     function resetPage() {
@@ -97,25 +100,25 @@ export function TaxonomyDetailPage() {
   // Helper function to build breadcrumb path
   const buildBreadcrumbPath = useMemo(() => {
     if (!taxonomyTree || currentFolderId === null) return [];
-    
+
     const { nodes: flatNodes } = flattenTreeToNodes(taxonomyTree);
     const currentFolder = flatNodes[currentFolderId.toString()];
-    
+
     if (!currentFolder) return [];
-    
+
     const path: TaxonomyNode[] = [];
     let current = currentFolder;
-    
+
     while (current && current.parentId !== 0) {
       path.unshift(current);
       const parent = flatNodes[current.parentId.toString()];
       current = parent;
     }
-    
+
     if (current && current.parentId === 0) {
       path.unshift(current);
     }
-    
+
     return path;
   }, [taxonomyTree, currentFolderId]);
 
@@ -132,16 +135,20 @@ export function TaxonomyDetailPage() {
           : {};
 
         const hierarchyPath = buildHierarchyPath(row, flatNodes);
-        const isClickable = (row.type === "conversation" && row.conversationId) || row.type === "folder";
-        
+        const isClickable =
+          (row.type === "conversation" && row.conversationId) ||
+          row.type === "folder";
+
         return (
           <div className="flex flex-row items-center gap-2 w-full">
             {row.type === "folder" ? (
-              <FolderKanban size={16} className="text-neutral-200" />
+              <Folder size={16} className="text-neutral-200" />
             ) : (
               <SlidersHorizontal size={16} className="text-neutral-200" />
             )}
-            <div className={isClickable ? "group-hover/row:underline" : ""}>{hierarchyPath}</div>
+            <div className={isClickable ? "group-hover/row:underline" : ""}>
+              {hierarchyPath}
+            </div>
             {isClickable && (
               <ChevronRight size={18} className="text-gray-900" />
             )}
@@ -175,20 +182,29 @@ export function TaxonomyDetailPage() {
       };
     }
 
-    // Filter by current folder if navigated into a folder
-    if (currentFolderId !== null) {
-      nodes = nodes.filter((node) => node.parentId === currentFolderId);
-    } else {
-      // Show only top-level nodes when not in a folder
-      nodes = nodes.filter((node) => node.parentId === 0);
-    }
-
-    // Apply search filter
     if (search) {
       nodes = nodes.filter((node) => {
         const hierarchyPath = buildHierarchyPath(node, flatNodes);
         return hierarchyPath.toLowerCase().includes(search.toLowerCase());
       });
+    } else {
+      if (currentFolderId !== null) {
+        const currentFolder = flatNodes[currentFolderId.toString()];
+        if (currentFolder) {
+          nodes = nodes.filter((node) => {
+            if (node.id === currentFolderId) {
+              return false;
+            }
+
+            let current = node;
+            while (current && current.id !== currentFolderId) {
+              if (current.parentId === 0) break;
+              current = flatNodes[current.parentId.toString()];
+            }
+            return current && current.id === currentFolderId;
+          });
+        }
+      }
     }
 
     const startIndex = (page - 1) * ROWS_PER_PAGE;
@@ -226,36 +242,6 @@ export function TaxonomyDetailPage() {
 
   const totalPages = nodesQuery.query.data?.numPages || 0;
 
-  const deleteNodeMutation = useMutation({
-    mutationFn: ({
-      taxonomyId,
-      nodeId,
-    }: {
-      taxonomyId: string;
-      nodeId: number;
-    }) => API.deleteTaxonomyNode(taxonomyId, nodeId),
-    onError: (
-      error: { response: { data: { message: string } } } | { message: string }
-    ) => {
-      const errorMessage =
-        "response" in error
-          ? error.response.data.message
-          : "message" in error
-            ? error.message
-            : "An unexpected error occurred";
-      toast.error(`Failed to delete node: ${errorMessage}`);
-    },
-    onSuccess: () => {
-      toast.success("Node deleted successfully");
-      queryClient.invalidateQueries({
-        queryKey: ["taxonomy"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["taxonomy-tree"],
-      });
-    },
-  });
-
   const handleFolderCreate = () => {
     queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
     queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
@@ -273,6 +259,11 @@ export function TaxonomyDetailPage() {
     queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
     setNodeToClone(null);
     toast.success("Node cloned successfully");
+  };
+
+  const handleDeliverySuccess = () => {
+    setNodeToDeliver(null);
+    toast.success("Audiences delivered successfully");
   };
 
   const handleFolderModalClose = (open: boolean) => {
@@ -303,6 +294,7 @@ export function TaxonomyDetailPage() {
             tooltip: "Delete",
           },
           { id: "clone", icon: <CopyPlus />, tooltip: "Clone" },
+          // { id: "delivery", icon: <PackageCheck />, tooltip: "Delivery" },
         ]
       : isAdmin && isPublicTaxonomy
         ? [{ id: "clone", icon: <CopyPlus />, tooltip: "Clone" }]
@@ -317,26 +309,14 @@ export function TaxonomyDetailPage() {
         setIsNewAudienceModalOpen(true);
       }
     } else if (actionId === "delete") {
-      const nodeTypeText = node.type === "folder" ? "folder" : "audience";
-      confirm({
-        title: `Delete ${nodeTypeText.charAt(0).toUpperCase() + nodeTypeText.slice(1)}`,
-        description: `You are about to delete the ${nodeTypeText} "${node.name}".
-This action is irreversible and will permanently remove this ${nodeTypeText} from the taxonomy.
-Are you sure you want to proceed?`,
-        onConfirm: async () => {
-          try {
-            await deleteNodeMutation.mutateAsync({
-              taxonomyId: id!,
-              nodeId: node.id,
-            });
-          } catch (error) {
-            console.error("Failed to delete node:", error);
-          }
-        },
-      });
+      setNodeToDelete(node);
+      setIsDeleteDialogOpen(true);
     } else if (actionId === "clone") {
       setNodeToClone(node);
       setIsCloneModalOpen(true);
+    } else if (actionId === "delivery") {
+      setNodeToDeliver(node);
+      setIsDeliveryModalOpen(true);
     }
   };
 
@@ -402,7 +382,9 @@ Are you sure you want to proceed?`,
                     onClick={() => setCurrentFolderId(null)}
                     className="flex items-center gap-1 transition-colors duration-150 group"
                   >
-                    <span className="group-hover:underline">{taxonomy?.name}</span>
+                    <span className="group-hover:underline">
+                      {taxonomy?.name}
+                    </span>
                     <ChevronRight size={18} className="text-gray-900" />
                   </button>
                   {buildBreadcrumbPath.map((folder, index) => (
@@ -414,13 +396,21 @@ Are you sure you want to proceed?`,
                           }
                         }}
                         className={`flex items-center gap-1 transition-colors duration-150 ${
-                          index === buildBreadcrumbPath.length - 1 
-                            ? 'font-medium text-gray-900 cursor-default' 
-                            : 'group'
+                          index === buildBreadcrumbPath.length - 1
+                            ? "font-medium text-gray-900 cursor-default"
+                            : "group"
                         }`}
                         disabled={index === buildBreadcrumbPath.length - 1}
                       >
-                        <span className={index === buildBreadcrumbPath.length - 1 ? '' : 'group-hover:underline'}>{folder.name}</span>
+                        <span
+                          className={
+                            index === buildBreadcrumbPath.length - 1
+                              ? ""
+                              : "group-hover:underline"
+                          }
+                        >
+                          {folder.name}
+                        </span>
                         {index < buildBreadcrumbPath.length - 1 && (
                           <ChevronRight size={18} className="text-gray-900" />
                         )}
@@ -453,7 +443,8 @@ Are you sure you want to proceed?`,
                     variant="default"
                     disabled={
                       nodesQuery.query.isFetched === false ||
-                      (currentFolderId === null && !nodesQuery.query.data?.count)
+                      (currentFolderId === null &&
+                        !nodesQuery.query.data?.count)
                     }
                     onClick={() => setIsNewAudienceModalOpen(true)}
                   >
@@ -490,9 +481,10 @@ Are you sure you want to proceed?`,
               columns={columns}
               onSortedByChange={handleSortByChange}
               onRowClick={(row) => {
-                const isConversationClickable = row.type === "conversation" && row.conversationId;
+                const isConversationClickable =
+                  row.type === "conversation" && row.conversationId;
                 const isFolderClickable = row.type === "folder";
-                
+
                 if (isConversationClickable) {
                   window.location.href = `/taxonomy-management/${id}/audience/${row.id}/custom-insights`;
                 } else if (isFolderClickable) {
@@ -550,6 +542,40 @@ Are you sure you want to proceed?`,
           sourceNodeId={nodeToClone.id.toString()}
           sourceTaxonomyId={id}
           onSuccess={handleCloneSuccess}
+        />
+      )}
+
+      {nodeToDeliver && id && taxonomyTree && (
+        <TaxonomyNodeDeliveryDialog
+          open={isDeliveryModalOpen}
+          onOpenChange={setIsDeliveryModalOpen}
+          nodeId={nodeToDeliver.id.toString()}
+          taxonomyId={id}
+          sourceTreeNodes={taxonomyTree}
+          onSuccess={handleDeliverySuccess}
+        />
+      )}
+
+      {nodeToDelete && taxonomy && (
+        <TaxonomyDeletionDialog
+          open={isDeleteDialogOpen}
+          onOpenChange={(open) => {
+            setIsDeleteDialogOpen(open);
+            if (!open) {
+              setNodeToDelete(null);
+            }
+          }}
+          taxonomy={taxonomy}
+          nodeId={nodeToDelete.id}
+          onDeleted={() => {
+            queryClient.invalidateQueries({
+              queryKey: ["taxonomy"],
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["taxonomy-tree"],
+            });
+            setNodeToDelete(null);
+          }}
         />
       )}
     </>

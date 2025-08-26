@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 
@@ -35,6 +36,12 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
 }) => {
   const [data, setData] = useState<FolderData>(folderDefaults);
   const [isLoading, setIsLoading] = useState(false);
+
+  const taxonomyTreeQuery = useQuery({
+    queryKey: ["taxonomy-tree", taxonomy?._id],
+    queryFn: () => API.getTaxonomyTree(taxonomy!._id),
+    enabled: !!taxonomy?._id,
+  });
 
   useEffect(() => {
     if (editNode && editNode.type === "folder") {
@@ -103,6 +110,7 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
   };
 
   const isEditMode = editNode && editNode.type === "folder";
+  const hasNodes = taxonomyTreeQuery.data && taxonomyTreeQuery.data.length > 0;
 
   return (
     <Modal
@@ -134,20 +142,22 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
           />
         </label>
 
-        <label className="flex flex-col gap-2">
-          <FieldLabel
-            label="Parent Folder"
-            tooltip="Choose where to place this folder in the hierarchy"
-          />
-          <TaxonomyNodeSelect
-            nodeType="folder"
-            taxonomyId={taxonomy?._id}
-            value={data.parentId}
-            onChange={(parentId) => setData({ ...data, parentId })}
-            placeholder="Select parent folder"
-            includeRoot={true}
-          />
-        </label>
+        {hasNodes && (
+          <label className="flex flex-col gap-2">
+            <FieldLabel
+              label="Parent Folder"
+              tooltip="Choose where to place this folder in the hierarchy"
+            />
+            <TaxonomyNodeSelect
+              nodeType="folder"
+              taxonomyId={taxonomy?._id}
+              value={data.parentId}
+              onChange={(parentId) => setData({ ...data, parentId })}
+              placeholder="Select parent folder"
+              includeRoot={true}
+            />
+          </label>
+        )}
 
         <label className="flex flex-col gap-2">
           <FieldLabel

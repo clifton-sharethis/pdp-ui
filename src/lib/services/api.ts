@@ -25,7 +25,12 @@ import { PredictorAttribute } from "@/models/PredictorAttribute";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
-import { Taxonomy, TaxonomyNode, TreeNode } from "@/models/Taxonomy";
+import {
+  Taxonomy,
+  TaxonomyNode,
+  TreeNode,
+  TaxonomyDeletionValidationResponse,
+} from "@/models/Taxonomy";
 import { User } from "@/models/User";
 
 import deleteUndefinedProps from "../deleteUndefinedProps";
@@ -949,5 +954,49 @@ export const API = {
         ...(audienceNames && { audience_names: audienceNames }),
       },
     });
+  },
+
+  async deliverTaxonomyNode({
+    taxonomyId,
+    nodeId,
+    destinations,
+    countries,
+    fields,
+  }: {
+    taxonomyId: string;
+    nodeId: string;
+    destinations: string[];
+    countries?: string[];
+    fields?: Record<string, string>;
+  }) {
+    return request<{
+      successes: Array<{ _id: string; node_id: number }>;
+      errors: Array<{ _id: string; node_id: number; error: string }>;
+    }>(`${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/deliver`, {
+      method: "POST",
+      body: {
+        destinations,
+        ...(countries && countries.length > 0 && { countries }),
+        ...(fields && Object.keys(fields).length > 0 && { fields }),
+      },
+    });
+  },
+
+  async validateTaxonomyForDeletion(taxonomyId: string) {
+    return request<TaxonomyDeletionValidationResponse>(
+      `${baseUrl}/taxonomies/${taxonomyId}/validate-for-deletion`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async validateTaxonomyNodeForDeletion(taxonomyId: string, nodeId: number) {
+    return request<TaxonomyDeletionValidationResponse>(
+      `${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/validate-for-deletion`,
+      {
+        method: "GET",
+      }
+    );
   },
 };

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import {
   Search,
@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { toast } from "sonner";
 
 import { SearchInput } from "@/components/SearchInput";
 import SimplePagination from "@/components/SimplePagination";
@@ -22,13 +21,13 @@ import SimpleTable, {
 } from "@/components/SimpleTable";
 import { StatusMessage } from "@/components/StatusMessage";
 import Button from "@/components/ui/ShadcnButton";
-import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { API } from "@/lib/services/api";
 import { ROLE_ADMIN } from "@/models/Organization";
 import { Taxonomy } from "@/models/Taxonomy";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
+import { TaxonomyDeletionDialog } from "./TaxonomyDeletionDialog";
 import TaxonomyLayout from "./TaxonomyLayout";
 import TaxonomyModal from "./TaxonomyModal";
 
@@ -115,9 +114,12 @@ export function TaxonomyManagementPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { currentOrganization } = useUserStore();
-  const confirm = useConfirmDialog();
   const [isNewTaxonomyModalOpen, setIsNewTaxonomyModalOpen] = useState(false);
   const [editTaxonomy, setEditTaxonomy] = useState<Taxonomy | null>(null);
+  const [validationModalOpen, setValidationModalOpen] = useState(false);
+  const [taxonomyToDelete, setTaxonomyToDelete] = useState<Taxonomy | null>(
+    null
+  );
 
   const publicTaxonomiesQuery = useQuery({
     queryKey: ["publicTaxonomies"],
@@ -177,19 +179,6 @@ export function TaxonomyManagementPage() {
       ]
     : undefined;
 
-  const deleteTaxonomyMutation = useMutation({
-    mutationFn: (taxonomyId: string) => API.deleteTaxonomy(taxonomyId),
-    onError: () => {
-      toast.error("Failed to delete taxonomy");
-    },
-    onSuccess: () => {
-      toast.success("Taxonomy deleted successfully");
-      queryClient.invalidateQueries({
-        queryKey: ["taxonomies"],
-      });
-    },
-  });
-
   const handleTaxonomyActions = async (
     actionId: string,
     taxonomy: Taxonomy
@@ -198,19 +187,8 @@ export function TaxonomyManagementPage() {
       setEditTaxonomy(taxonomy);
       setIsNewTaxonomyModalOpen(true);
     } else if (actionId === "delete") {
-      confirm({
-        title: "Delete Taxonomy",
-        description: `You are about to delete the taxonomy "${taxonomy.name}".
-This action is irreversible and will permanently remove the taxonomy and all its nodes from your account.
-Are you sure you want to proceed?`,
-        onConfirm: async () => {
-          try {
-            await deleteTaxonomyMutation.mutateAsync(taxonomy._id);
-          } catch (error) {
-            console.error("Failed to delete taxonomy:", error);
-          }
-        },
-      });
+      setTaxonomyToDelete(taxonomy);
+      setValidationModalOpen(true);
     }
   };
 
@@ -331,6 +309,23 @@ Are you sure you want to proceed?`,
         open={isNewTaxonomyModalOpen}
         onOpenChange={handleTaxonomyModalClose}
         onTaxonomyCreate={handleTaxonomyCreated}
+      />
+
+      <TaxonomyDeletionDialog
+        open={validationModalOpen}
+        onOpenChange={(open) => {
+          setValidationModalOpen(open);
+          if (!open) {
+            setTaxonomyToDelete(null);
+          }
+        }}
+        taxonomy={taxonomyToDelete}
+        onDeleted={() => {
+          queryClient.invalidateQueries({
+            queryKey: ["taxonomies"],
+          });
+          setTaxonomyToDelete(null);
+        }}
       />
     </>
   );
