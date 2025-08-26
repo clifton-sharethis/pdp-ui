@@ -9,7 +9,6 @@ import {
   Search,
   CopyPlus,
   ChevronRight,
-  PackageCheck,
   Folder,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
@@ -295,7 +294,7 @@ export function TaxonomyDetailPage() {
             tooltip: "Delete",
           },
           { id: "clone", icon: <CopyPlus />, tooltip: "Clone" },
-          { id: "delivery", icon: <PackageCheck />, tooltip: "Delivery" },
+          // { id: "delivery", icon: <PackageCheck />, tooltip: "Delivery" },
         ]
       : isAdmin && isPublicTaxonomy
         ? [{ id: "clone", icon: <CopyPlus />, tooltip: "Clone" }]
