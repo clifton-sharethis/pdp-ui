@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   FolderTree,
   FolderPlus,
@@ -26,7 +26,6 @@ import { StatusMessage } from "@/components/StatusMessage";
 import TaxonomyNodeCloneModal from "@/components/TaxonomyNodeCloneModal";
 import TaxonomyNodeDeliveryDialog from "@/components/TaxonomyNodeDeliveryDialog";
 import Button from "@/components/ui/ShadcnButton";
-import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { API } from "@/lib/services/api";
 import { buildHierarchyPath, flattenTreeToNodes } from "@/lib/taxonomyUtils";
 import { ROLE_ADMIN } from "@/models/Organization";
@@ -34,6 +33,7 @@ import { TaxonomyNode } from "@/models/Taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
 import TaxonomyAudienceModal from "./TaxonomyAudienceModal";
+import { TaxonomyDeletionDialog } from "./TaxonomyDeletionDialog";
 import TaxonomyFolderModal from "./TaxonomyFolderModal";
 import TaxonomyLayout from "./TaxonomyLayout";
 
@@ -41,7 +41,6 @@ export const ROWS_PER_PAGE = 10;
 
 export function TaxonomyDetailPage() {
   const queryClient = useQueryClient();
-  const confirm = useConfirmDialog();
 
   const { id } = useParams<{ id: string }>();
 
@@ -52,6 +51,8 @@ export function TaxonomyDetailPage() {
   const [editNode, setEditNode] = useState<TaxonomyNode | null>(null);
   const [nodeToClone, setNodeToClone] = useState<TaxonomyNode | null>(null);
   const [nodeToDeliver, setNodeToDeliver] = useState<TaxonomyNode | null>(null);
+  const [nodeToDelete, setNodeToDelete] = useState<TaxonomyNode | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortBy>({
@@ -242,36 +243,6 @@ export function TaxonomyDetailPage() {
 
   const totalPages = nodesQuery.query.data?.numPages || 0;
 
-  const deleteNodeMutation = useMutation({
-    mutationFn: ({
-      taxonomyId,
-      nodeId,
-    }: {
-      taxonomyId: string;
-      nodeId: number;
-    }) => API.deleteTaxonomyNode(taxonomyId, nodeId),
-    onError: (
-      error: { response: { data: { message: string } } } | { message: string }
-    ) => {
-      const errorMessage =
-        "response" in error
-          ? error.response.data.message
-          : "message" in error
-            ? error.message
-            : "An unexpected error occurred";
-      toast.error(`Failed to delete node: ${errorMessage}`);
-    },
-    onSuccess: () => {
-      toast.success("Node deleted successfully");
-      queryClient.invalidateQueries({
-        queryKey: ["taxonomy"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["taxonomy-tree"],
-      });
-    },
-  });
-
   const handleFolderCreate = () => {
     queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
     queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
@@ -339,23 +310,8 @@ export function TaxonomyDetailPage() {
         setIsNewAudienceModalOpen(true);
       }
     } else if (actionId === "delete") {
-      const nodeTypeText = node.type === "folder" ? "folder" : "audience";
-      confirm({
-        title: `Delete ${nodeTypeText.charAt(0).toUpperCase() + nodeTypeText.slice(1)}`,
-        description: `You are about to delete the ${nodeTypeText} "${node.name}".
-This action is irreversible and will permanently remove this ${nodeTypeText} from the taxonomy.
-Are you sure you want to proceed?`,
-        onConfirm: async () => {
-          try {
-            await deleteNodeMutation.mutateAsync({
-              taxonomyId: id!,
-              nodeId: node.id,
-            });
-          } catch (error) {
-            console.error("Failed to delete node:", error);
-          }
-        },
-      });
+      setNodeToDelete(node);
+      setIsDeleteDialogOpen(true);
     } else if (actionId === "clone") {
       setNodeToClone(node);
       setIsCloneModalOpen(true);
@@ -598,6 +554,29 @@ Are you sure you want to proceed?`,
           taxonomyId={id}
           sourceTreeNodes={taxonomyTree}
           onSuccess={handleDeliverySuccess}
+        />
+      )}
+
+      {nodeToDelete && taxonomy && (
+        <TaxonomyDeletionDialog
+          open={isDeleteDialogOpen}
+          onOpenChange={(open) => {
+            setIsDeleteDialogOpen(open);
+            if (!open) {
+              setNodeToDelete(null);
+            }
+          }}
+          taxonomy={taxonomy}
+          nodeId={nodeToDelete.id}
+          onDeleted={() => {
+            queryClient.invalidateQueries({
+              queryKey: ["taxonomy"],
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["taxonomy-tree"],
+            });
+            setNodeToDelete(null);
+          }}
         />
       )}
     </>

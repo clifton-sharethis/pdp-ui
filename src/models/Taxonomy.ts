@@ -31,3 +31,21 @@ export interface TreeNode {
   conversationId?: string; // Note: tree structure uses conversationId, not conversation_id
   children: TreeNode[];
 }
+
+export interface ActiveDelivery {
+  status: "active";
+  destination: string;
+  audienceId: string;
+  createdAt: string;
+}
+
+export interface ActiveConversation {
+  _id: string;
+  name: string;
+  activeDeliveries: ActiveDelivery[];
+}
+
+export interface TaxonomyDeletionValidationResponse {
+  isDeletable: boolean;
+  activeConversations?: ActiveConversation[];
+}

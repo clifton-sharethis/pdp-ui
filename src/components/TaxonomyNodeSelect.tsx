@@ -61,7 +61,7 @@ const TaxonomyNodeSelect: React.FC<TaxonomyNodeSelectProps> = ({
       label: buildHierarchyPath(node, flatNodes),
     }));
 
-    return includeRoot
+    return includeRoot && (folderNodes.length > 0 || orderedNodes.length > 0)
       ? [{ value: 0, label: "No parent - top level" }, ...options]
       : options;
   }, [treeNodes, nodeType, includeRoot]);

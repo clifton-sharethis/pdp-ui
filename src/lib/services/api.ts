@@ -25,7 +25,12 @@ import { PredictorAttribute } from "@/models/PredictorAttribute";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
-import { Taxonomy, TaxonomyNode, TreeNode } from "@/models/Taxonomy";
+import {
+  Taxonomy,
+  TaxonomyNode,
+  TreeNode,
+  TaxonomyDeletionValidationResponse,
+} from "@/models/Taxonomy";
 import { User } from "@/models/User";
 
 import deleteUndefinedProps from "../deleteUndefinedProps";
@@ -975,5 +980,23 @@ export const API = {
         ...(fields && Object.keys(fields).length > 0 && { fields }),
       },
     });
+  },
+
+  async validateTaxonomyForDeletion(taxonomyId: string) {
+    return request<TaxonomyDeletionValidationResponse>(
+      `${baseUrl}/taxonomies/${taxonomyId}/validate-for-deletion`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async validateTaxonomyNodeForDeletion(taxonomyId: string, nodeId: number) {
+    return request<TaxonomyDeletionValidationResponse>(
+      `${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/validate-for-deletion`,
+      {
+        method: "GET",
+      }
+    );
   },
 };
