@@ -54,7 +54,9 @@ const Modal: React.FC<ModalProps> = ({
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setInternalOpen(externalOpen === true);
+    if (externalOpen !== undefined) {
+      setInternalOpen(externalOpen);
+    }
   }, [externalOpen]);
 
   useEffect(() => {
@@ -135,8 +137,11 @@ const Modal: React.FC<ModalProps> = ({
                         {description}
                       </Dialog.Description>
                     )}
-                    <IconButton className="absolute top-2 right-3">
-                      <X size={20} onClick={() => onOpenChange(false)} />
+                    <IconButton 
+                      className="absolute top-2 right-3"
+                      onClick={() => onOpenChange(false)}
+                    >
+                      <X size={20} />
                     </IconButton>
                   </div>
                 )}
