@@ -1,13 +1,14 @@
 import { Plus, Trash } from "lucide-react";
 import React, { useState, useEffect, useMemo } from "react";
 
+import useOrganizationDestinations from "@/hooks/useOrganizationDestinations";
 import countryNames from "@/lib/ISO3166-1.alpha2.json";
 import { API } from "@/lib/services/api";
 import { flattenTreeToNodes } from "@/lib/taxonomyUtils";
 import * as constants from "@/models/Audience/constants";
+import { Destination } from "@/models/Destination";
 import { TaxonomyNode, TreeNode } from "@/models/Taxonomy";
 
-import ActionBadge from "./ActionBadge";
 import AudienceListPanel from "./AudienceListPanel";
 import Card from "./Card";
 import Modal, { ModalProps } from "./Modal";
@@ -21,13 +22,6 @@ interface TaxonomyNodeDeliveryDialogProps extends Omit<ModalProps, "children"> {
   onSuccess?: () => void;
 }
 
-interface Destination {
-  id: string;
-  name: string;
-  mappingIds: string[];
-  fields: Record<string, string>;
-}
-
 const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
   nodeId,
   taxonomyId,
@@ -38,9 +32,10 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
 }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
-  const [destinations, setDestinations] = useState<Destination[]>([]);
+  const [destinations, setDestinations] = useState<Partial<Destination>[]>([]);
 
-  // Get the audiences from the selected node
+  const availableDestinationsQuery = useOrganizationDestinations();
+
   const sourceAudiences = useMemo(() => {
     if (!sourceTreeNodes.length) return [];
 
@@ -97,66 +92,13 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
   }));
 
   const addDestination = () => {
-    const newDestination: Destination = {
-      id: `destination-${Date.now()}`,
-      name: "The Trade Desk",
-      mappingIds: ["iOS ID", "Android ID", "UID V2"],
-      fields: {
-        ttdPartnerId: "",
-        ttdRateType: "",
-        ttdCpmRate: "",
-        ttdPercentOfMediaCostRate: "",
-      },
-    };
+    const newDestination: Partial<Destination> = {};
     setDestinations([...destinations, newDestination]);
   };
 
-  const removeDestination = (destinationId: string) => {
-    setDestinations(destinations.filter((d) => d.id !== destinationId));
-  };
-
-  const removeMappingId = (destinationId: string, mappingId: string) => {
-    setDestinations(
-      destinations.map((dest) =>
-        dest.id === destinationId
-          ? {
-              ...dest,
-              mappingIds: dest.mappingIds.filter((id) => id !== mappingId),
-            }
-          : dest
-      )
-    );
-  };
-
-  const addMappingId = (destinationId: string) => {
-    const newMappingId = `New Mapping ID ${Date.now()}`;
-    setDestinations(
-      destinations.map((dest) =>
-        dest.id === destinationId
-          ? {
-              ...dest,
-              mappingIds: [...dest.mappingIds, newMappingId],
-            }
-          : dest
-      )
-    );
-  };
-
-  const updateDestinationField = (
-    destinationId: string,
-    field: string,
-    value: string
-  ) => {
-    setDestinations(
-      destinations.map((dest) =>
-        dest.id === destinationId
-          ? {
-              ...dest,
-              fields: { ...dest.fields, [field]: value },
-            }
-          : dest
-      )
-    );
+  const deleteDestination = (index: number) => {
+    const updatedDestinations = destinations.filter((_, i) => i !== index);
+    setDestinations(updatedDestinations);
   };
 
   const handleDeliver = async () => {
@@ -170,21 +112,10 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
       const deliveryPayload = {
         taxonomyId,
         nodeId,
-        destinations: destinations.map((d) =>
-          d.name.toLowerCase().replace(/\s+/g, "_")
-        ),
+        destinations:
+          destinations.filter((d) => d.slug).map((d) => d.slug!) || [],
         ...(selectedCountries.length > 0 && { countries: selectedCountries }),
-        fields: destinations.reduce(
-          (acc, dest) => {
-            Object.entries(dest.fields).forEach(([key, value]) => {
-              if (value.trim()) {
-                acc[`${dest.id}_${key}`] = value;
-              }
-            });
-            return acc;
-          },
-          {} as Record<string, string>
-        ),
+        fields: {},
       };
 
       await API.deliverTaxonomyNode(deliveryPayload);
@@ -201,7 +132,10 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
     onOpenChange?.(false);
   };
 
-  const canDeliver = destinations.length > 0 && !isLoading;
+  const canDeliver = 
+    destinations.length > 0 && 
+    destinations.some(d => d.slug) && 
+    !isLoading;
 
   return (
     <Modal
@@ -232,14 +166,12 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
       {...props}
     >
       <div className="space-y-6">
-        {/* Audiences Section */}
         <AudienceListPanel
           audiences={sourceAudiences}
           nodesTree={sourceTreeNodes}
           editable={false}
         />
 
-        {/* Countries Section */}
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-900">
             Bulk Replace Countries
@@ -265,7 +197,6 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
           />
         </div>
 
-        {/* Destinations Section */}
         <Card
           variant="outer"
           label="Destinations"
@@ -284,160 +215,51 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
             </div>
           ) : (
             <div className="space-y-4">
-              {destinations.map((destination) => (
+              {destinations.map((destination, index) => (
                 <Card
-                  key={destination.id}
+                  key={index}
                   variant="inner"
-                  label={destination.name}
+                  label={destination.name || "New Destination"}
                   actions={[
                     {
-                      id: "add-mapping",
-                      icon: <Plus size={16} />,
-                      label: "Add Mapping ID",
-                      onClick: () => addMappingId(destination.id),
-                    },
-                    {
-                      id: "remove",
+                      id: "delete",
                       icon: <Trash size={16} />,
-                      label: "Remove",
-                      onClick: () => removeDestination(destination.id),
+                      label: "Delete",
+                      onClick: () => deleteDestination(index),
                     },
                   ]}
                 >
-                  <div className="space-y-4">
-                    {/* Mapping IDs */}
-                    <div className="flex flex-wrap gap-2">
-                      {destination.mappingIds.map((mappingId) => (
-                        <ActionBadge
-                          key={mappingId}
-                          variant="applied"
-                          onClick={() =>
-                            removeMappingId(destination.id, mappingId)
+                  <Select
+                    className="border border-neutral-300 !rounded-md text-sm"
+                    placeholder="Select Destination"
+                    value={
+                      destination.slug
+                        ? {
+                            value: destination.slug,
+                            label: destination.name,
                           }
-                        >
-                          {mappingId}
-                        </ActionBadge>
-                      ))}
-                    </div>
-
-                    {/* TTD Fields */}
-                    <div className="bg-white border border-gray-200 rounded-md p-3">
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-xs text-gray-600 mb-1">
-                            TTD Partner ID
-                          </label>
-                          <Select
-                            className="border border-neutral-300 !rounded-md text-sm"
-                            placeholder="Select Partner ID..."
-                            value={
-                              destination.fields.ttdPartnerId
-                                ? {
-                                    value: destination.fields.ttdPartnerId,
-                                    label: destination.fields.ttdPartnerId,
-                                  }
-                                : null
-                            }
-                            options={[]} // TODO: Add actual options
-                            onChange={(
-                              selected: { value: string; label: string } | null
-                            ) =>
-                              updateDestinationField(
-                                destination.id,
-                                "ttdPartnerId",
-                                selected?.value || ""
-                              )
-                            }
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs text-gray-600 mb-1">
-                            TTD Rate Type
-                          </label>
-                          <Select
-                            className="border border-neutral-300 !rounded-md text-sm"
-                            placeholder="Select Rate Type..."
-                            value={
-                              destination.fields.ttdRateType
-                                ? {
-                                    value: destination.fields.ttdRateType,
-                                    label: destination.fields.ttdRateType,
-                                  }
-                                : null
-                            }
-                            options={[]} // TODO: Add actual options
-                            onChange={(
-                              selected: { value: string; label: string } | null
-                            ) =>
-                              updateDestinationField(
-                                destination.id,
-                                "ttdRateType",
-                                selected?.value || ""
-                              )
-                            }
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs text-gray-600 mb-1">
-                            TTD CPM Rate
-                          </label>
-                          <Select
-                            className="border border-neutral-300 !rounded-md text-sm"
-                            placeholder="Select CPM Rate..."
-                            value={
-                              destination.fields.ttdCpmRate
-                                ? {
-                                    value: destination.fields.ttdCpmRate,
-                                    label: destination.fields.ttdCpmRate,
-                                  }
-                                : null
-                            }
-                            options={[]} // TODO: Add actual options
-                            onChange={(
-                              selected: { value: string; label: string } | null
-                            ) =>
-                              updateDestinationField(
-                                destination.id,
-                                "ttdCpmRate",
-                                selected?.value || ""
-                              )
-                            }
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs text-gray-600 mb-1">
-                            TTD Percent of Media Cost Rate
-                          </label>
-                          <Select
-                            className="border border-neutral-300 !rounded-md text-sm"
-                            placeholder="Select Percent Rate..."
-                            value={
-                              destination.fields.ttdPercentOfMediaCostRate
-                                ? {
-                                    value:
-                                      destination.fields
-                                        .ttdPercentOfMediaCostRate,
-                                    label:
-                                      destination.fields
-                                        .ttdPercentOfMediaCostRate,
-                                  }
-                                : null
-                            }
-                            options={[]} // TODO: Add actual options
-                            onChange={(
-                              selected: { value: string; label: string } | null
-                            ) =>
-                              updateDestinationField(
-                                destination.id,
-                                "ttdPercentOfMediaCostRate",
-                                selected?.value || ""
-                              )
-                            }
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                        : null
+                    }
+                    options={availableDestinationsQuery
+                      .filter((dest) => 
+                        !destinations.some((d, i) => i !== index && d.slug === dest.slug)
+                      )
+                      .map((dest) => ({
+                        value: dest.slug,
+                        label: dest.name,
+                      }))}
+                    onChange={(selected: { value: string; label: string } | null) => {
+                      if (selected) {
+                        const updatedDestinations = [...destinations];
+                        updatedDestinations[index] = {
+                          ...availableDestinationsQuery.find(
+                            (d) => d.slug === selected.value
+                          ),
+                        };
+                        setDestinations(updatedDestinations);
+                      }
+                    }}
+                  />
                 </Card>
               ))}
             </div>
