@@ -58,7 +58,12 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
   hideActions = false,
 }) => {
   return (
-    <div className={cn("flex justify-between items-center gap-2", className)}>
+    <div
+      className={cn(
+        "flex justify-between items-center gap-2 select-none",
+        className
+      )}
+    >
       <div className="flex-1 my-1">
         <span className="flex items-center gap-1 text-p font-normal">
           {icon && <span className="flex items-center text-royal">{icon}</span>}

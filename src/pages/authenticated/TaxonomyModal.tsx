@@ -86,7 +86,7 @@ const TaxonomyModal: React.FC<NewTaxonomyModalProps> = ({
     <Modal
       className="text-neutral-200"
       wrapperClassName="max-w-2xl"
-      title={isEditMode ? "Edit Taxonomy" : "Create a new Taxonomy"}
+      title={isEditMode ? "Rename Taxonomy" : "Create a new Taxonomy"}
       description={
         isEditMode
           ? "Update the taxonomy name"

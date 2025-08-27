@@ -34,7 +34,7 @@ const SidebarItem = forwardRef<
       href,
       disabled,
       exact = true,
-      showTooltip = true,
+      showTooltip = false,
       onClick,
     },
     ref
@@ -90,7 +90,7 @@ const SidebarItem = forwardRef<
       <SimpleTooltip
         value={String(children || label || "")}
         side="right"
-        delayDuration={500}
+        delayDuration={800}
         asChild
       >
         {contentDiv}

@@ -71,11 +71,15 @@ const FilterCard: React.FC<FilterCardProps> = ({
           const restrictedValues = isFilterEnabled(key)
             ? restrictFilterValues(key, values)
             : (value?.[key] ?? []);
-          
+
           return {
             key,
             label: getFilterLabel(key),
-            options: createFilterOptions(key, restrictedValues, !isFilterEnabled(key)),
+            options: createFilterOptions(
+              key,
+              restrictedValues,
+              !isFilterEnabled(key)
+            ),
             disabled: !isFilterEnabled(key),
           };
         }),
@@ -138,7 +142,7 @@ const FilterCard: React.FC<FilterCardProps> = ({
           })}
         </div>
       ) : (
-        <p className="text-sm text-gray-500">No Filters</p>
+        <p className="text-sm text-gray-500 select-none">No Filters</p>
       )}
     </Card>
   );

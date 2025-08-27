@@ -219,7 +219,7 @@ export function TaxonomyDetailPage() {
     };
   }, [taxonomy, taxonomyTree, search, page, currentFolderId]);
 
-  const nodesQuery = {
+  const nodes = {
     query: {
       data: nodesData,
       isLoading:
@@ -241,7 +241,7 @@ export function TaxonomyDetailPage() {
     },
   };
 
-  const totalPages = nodesQuery.query.data?.numPages || 0;
+  const totalPages = nodes.query.data?.numPages || 0;
 
   const handleFolderCreate = () => {
     queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
@@ -358,7 +358,7 @@ export function TaxonomyDetailPage() {
     );
   }
 
-  if (taxonomyTreeQuery.isFetched && !taxonomy) {
+  if (nodes.query.isFetched && !taxonomy) {
     return (
       <TaxonomyLayout>
         <StatusMessage
@@ -443,9 +443,8 @@ export function TaxonomyDetailPage() {
                   <Button
                     variant="default"
                     disabled={
-                      nodesQuery.query.isFetched === false ||
-                      (currentFolderId === null &&
-                        !nodesQuery.query.data?.count)
+                      nodes.query.isFetched === false ||
+                      (currentFolderId === null && !nodes.query.data?.count)
                     }
                     onClick={() => setIsNewAudienceModalOpen(true)}
                   >
@@ -466,35 +465,13 @@ export function TaxonomyDetailPage() {
           )
         }
       >
-        {nodesQuery.query.isFetched === true ? (
-          nodesQuery.query.data?.count ? (
-            <SimpleTable<TaxonomyNode>
-              headerClassName="sticky top-[54px] z-10"
-              loading={nodesQuery.query.isLoading}
-              loadingSkeletonCount={ROWS_PER_PAGE}
-              error={
-                nodesQuery.query.isError
-                  ? "An error occurred while fetching taxonomy nodes"
-                  : undefined
-              }
-              data={nodesQuery.query.data?.items}
-              sortedBy={sortBy}
-              columns={columns}
-              onSortedByChange={handleSortByChange}
-              onRowClick={(row) => {
-                const isConversationClickable =
-                  row.type === "conversation" && row.conversationId;
-                const isFolderClickable = row.type === "folder";
-
-                if (isConversationClickable) {
-                  window.location.href = `/taxonomy-management/${id}/audience/${row.id}/custom-insights`;
-                } else if (isFolderClickable) {
-                  setCurrentFolderId(row.id);
-                  setPage(1);
-                }
-              }}
-              actions={nodeActions}
-              onActionTrigger={handleNodeActions}
+        {nodes.query.isFetched && nodes.query.data?.count === 0 ? (
+          search ? (
+            <StatusMessage
+              variant="info"
+              icon={Search}
+              title="No Nodes Found"
+              description={`No nodes match your search "${search}". Try adjusting your search terms.`}
             />
           ) : (
             <StatusMessage
@@ -504,14 +481,36 @@ export function TaxonomyDetailPage() {
               description="There is currently no audience available — please create a new node to begin populating this page."
             />
           )
-        ) : search ? (
-          <StatusMessage
-            variant="info"
-            icon={Search}
-            title="No Nodes Found"
-            description={`No nodes match your search "${search}". Try adjusting your search terms.`}
+        ) : (
+          <SimpleTable<TaxonomyNode>
+            headerClassName="sticky top-[54px] z-10"
+            loading={nodes.query.isLoading}
+            loadingSkeletonCount={ROWS_PER_PAGE}
+            error={
+              nodes.query.isError
+                ? "An error occurred while fetching taxonomy nodes"
+                : undefined
+            }
+            data={nodes.query.data?.items}
+            sortedBy={sortBy}
+            columns={columns}
+            onSortedByChange={handleSortByChange}
+            onRowClick={(row) => {
+              const isConversationClickable =
+                row.type === "conversation" && row.conversationId;
+              const isFolderClickable = row.type === "folder";
+
+              if (isConversationClickable) {
+                window.location.href = `/taxonomy-management/${id}/audience/${row.id}/custom-insights`;
+              } else if (isFolderClickable) {
+                setCurrentFolderId(row.id);
+                setPage(1);
+              }
+            }}
+            actions={nodeActions}
+            onActionTrigger={handleNodeActions}
           />
-        ) : null}
+        )}
       </TaxonomyLayout>
 
       {taxonomy && (

@@ -169,7 +169,7 @@ export function TaxonomyManagementPage() {
         {
           id: "edit",
           icon: <Edit2 />,
-          tooltip: "Edit Taxonomy",
+          tooltip: "Rename Taxonomy",
         },
         {
           id: "delete",

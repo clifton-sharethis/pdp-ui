@@ -173,7 +173,10 @@ const AppliedSection = ({
     return JSON.stringify(values) !== JSON.stringify(initialValues);
   }, [values, initialValues]);
 
-  const checkDuplicate = (newItem: string | number, existingItems: Item[]): boolean => {
+  const checkDuplicate = (
+    newItem: string | number,
+    existingItems: Item[]
+  ): boolean => {
     const prettifiedNew = prettifier
       ? String(prettifier(newItem)).toLowerCase()
       : String(newItem).toLowerCase();
@@ -263,7 +266,7 @@ const AppliedSection = ({
   }, [initialValues, values]);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 select-none">
       <div className="flex flex-row items-center justify-between">
         <h3 className="text-p">Applied{sufix && ` ${sufix}`}</h3>
         <Button
@@ -403,7 +406,7 @@ const SuggestedSection = ({
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 select-none">
       <div className="flex flex-row items-center justify-between">
         <h3 className="text-p">Similar suggested {sufix && ` ${sufix}`}</h3>
         <Button
