@@ -328,7 +328,7 @@ export function TaxonomyDetailPage() {
         tooltip: "Clone",
         hidden: (node: TaxonomyNode) => {
           return node.type === "folder" && 
-            taxonomyTree && 
+            !!taxonomyTree && 
             !hasConversationDescendants(node.id, flattenTreeToNodes(taxonomyTree).nodes);
         }
       },
@@ -338,7 +338,7 @@ export function TaxonomyDetailPage() {
         tooltip: "Delivery",
         hidden: (node: TaxonomyNode) => {
           return node.type === "folder" && 
-            taxonomyTree && 
+            !!taxonomyTree && 
             !hasConversationDescendants(node.id, flattenTreeToNodes(taxonomyTree).nodes);
         }
       },
