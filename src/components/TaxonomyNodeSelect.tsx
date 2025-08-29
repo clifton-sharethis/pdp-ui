@@ -14,6 +14,7 @@ interface TaxonomyNodeSelectProps {
   onChange?: (nodeId: number) => void;
   placeholder?: string;
   includeRoot?: boolean;
+  excludeNodeId?: number;
 }
 
 const TaxonomyNodeSelect: React.FC<TaxonomyNodeSelectProps> = ({
@@ -24,6 +25,7 @@ const TaxonomyNodeSelect: React.FC<TaxonomyNodeSelectProps> = ({
   onChange,
   placeholder = "Select a node...",
   includeRoot = true,
+  excludeNodeId,
 }) => {
   const [treeNodes, setTreeNodes] = useState<TreeNode[]>([]);
   const [loading, setLoading] = useState(false);
@@ -54,7 +56,11 @@ const TaxonomyNodeSelect: React.FC<TaxonomyNodeSelectProps> = ({
     if (!treeNodes.length) return [];
 
     const { nodes: flatNodes, orderedNodes } = flattenTreeToNodes(treeNodes);
-    const folderNodes = orderedNodes.filter((node) => node.type === nodeType);
+    let folderNodes = orderedNodes.filter((node) => node.type === nodeType);
+
+    if (excludeNodeId !== undefined) {
+      folderNodes = folderNodes.filter((node) => node.id !== excludeNodeId);
+    }
 
     const options = folderNodes.map((node) => ({
       value: node.id,
@@ -64,7 +70,7 @@ const TaxonomyNodeSelect: React.FC<TaxonomyNodeSelectProps> = ({
     return includeRoot && (folderNodes.length > 0 || orderedNodes.length > 0)
       ? [{ value: 0, label: "No parent - top level" }, ...options]
       : options;
-  }, [treeNodes, nodeType, includeRoot]);
+  }, [treeNodes, nodeType, includeRoot, excludeNodeId]);
 
   const selectedOption = options.find((option) => option.value === value);
 
