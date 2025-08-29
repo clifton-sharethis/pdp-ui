@@ -281,25 +281,69 @@ export function TaxonomyDetailPage() {
     }
   };
 
-  const nodeActions =
-    isAdmin && !isPublicTaxonomy
-      ? [
-          {
-            id: "edit",
-            icon: <Edit2 />,
-            tooltip: "Edit",
-          },
-          {
-            id: "delete",
-            icon: <Trash />,
-            tooltip: "Delete",
-          },
-          { id: "clone", icon: <CopyPlus />, tooltip: "Clone" },
-          { id: "delivery", icon: <PackageCheck />, tooltip: "Delivery" },
-        ]
-      : isAdmin && isPublicTaxonomy
-        ? [{ id: "clone", icon: <CopyPlus />, tooltip: "Clone" }]
-        : undefined;
+  const hasConversationDescendants = useMemo(() => {
+    return (folderId: number, flatNodes: Record<string, TaxonomyNode>): boolean => {
+      const checkDescendants = (nodeId: number): boolean => {
+        const node = flatNodes[nodeId.toString()];
+        if (!node) return false;
+        
+        if (node.type === "conversation") return true;
+        
+        if (node.type === "folder") {
+          for (const childNode of Object.values(flatNodes)) {
+            if (childNode.parentId === nodeId) {
+              if (checkDescendants(childNode.id)) return true;
+            }
+          }
+        }
+        
+        return false;
+      };
+      
+      return checkDescendants(folderId);
+    };
+  }, []);
+
+  const nodeActions = useMemo(() => {
+    if (!isAdmin) return undefined;
+    
+    if (isPublicTaxonomy) {
+      return [{ id: "clone", icon: <CopyPlus />, tooltip: "Clone" }];
+    }
+    
+    return [
+      {
+        id: "edit",
+        icon: <Edit2 />,
+        tooltip: "Edit",
+      },
+      {
+        id: "delete",
+        icon: <Trash />,
+        tooltip: "Delete",
+      },
+      { 
+        id: "clone", 
+        icon: <CopyPlus />, 
+        tooltip: "Clone",
+        hidden: (node: TaxonomyNode) => {
+          return node.type === "folder" && 
+            taxonomyTree && 
+            !hasConversationDescendants(node.id, flattenTreeToNodes(taxonomyTree).nodes);
+        }
+      },
+      { 
+        id: "delivery", 
+        icon: <PackageCheck />, 
+        tooltip: "Delivery",
+        hidden: (node: TaxonomyNode) => {
+          return node.type === "folder" && 
+            taxonomyTree && 
+            !hasConversationDescendants(node.id, flattenTreeToNodes(taxonomyTree).nodes);
+        }
+      },
+    ];
+  }, [isAdmin, isPublicTaxonomy, taxonomyTree, hasConversationDescendants]);
 
   const handleNodeActions = async (actionId: string, node: TaxonomyNode) => {
     if (actionId === "edit") {
