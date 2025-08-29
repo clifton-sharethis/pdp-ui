@@ -144,8 +144,7 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
       footer={
         <>
           <Button
-            variant="outline"
-            className="border-none"
+            variant="ghost"
             onClick={handleCancel}
             disabled={isLoading}
           >
