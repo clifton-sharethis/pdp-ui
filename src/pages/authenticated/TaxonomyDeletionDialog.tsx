@@ -1,10 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { AlertCircle, Check } from "lucide-react";
+import { AlertCircle, Check, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 
 import Modal from "@/components/Modal";
 import Button from "@/components/ui/ShadcnButton";
 import { API } from "@/lib/services/api";
+import { Conversation } from "@/models/Conversation";
 import { Taxonomy } from "@/models/Taxonomy";
 
 interface TaxonomyDeletionWarningDialogProps {
@@ -22,6 +23,13 @@ export function TaxonomyDeletionDialog({
   nodeId,
   onDeleted,
 }: TaxonomyDeletionWarningDialogProps) {
+  const getBlockingAudiences = (): Partial<Conversation>[] => {
+    if (!validateTaxonomyQuery.data?.activeConversations) {
+      return [];
+    }
+
+    return validateTaxonomyQuery.data.activeConversations;
+  };
   const validateTaxonomyQuery = useQuery({
     queryKey: ["validateTaxonomyForDeletion", taxonomy?._id, nodeId],
     queryFn: () => {
@@ -131,9 +139,29 @@ export function TaxonomyDeletionDialog({
                   <h3 className="font-semibold">Cannot Delete</h3>
                   <p className="text-sm mt-1">
                     This {nodeId !== undefined ? "node" : "taxonomy"} has active
-                    deliveries and cannot be deleted until they are completed or
-                    cancelled.
+                    deliveries and cannot be deleted until they are archived.
                   </p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-900">
+                  Blocking Audiences ({getBlockingAudiences().length})
+                </label>
+                <div className="space-y-2 max-h-40 overflow-y-auto border border-gray-200 rounded-md p-3 bg-gray-50">
+                  {getBlockingAudiences().map((conversation) => (
+                    <div
+                      key={conversation._id}
+                      className="flex items-center gap-2 bg-white p-2 rounded border"
+                    >
+                      <SlidersHorizontal
+                        size={16}
+                        className="text-neutral-200 flex-shrink-0"
+                      />
+                      <span className="flex-1 px-2 py-1 text-sm">
+                        {conversation.name}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

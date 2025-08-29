@@ -34,9 +34,13 @@ export interface TreeNode {
 
 export interface ActiveDelivery {
   status: "active";
-  destination: string;
-  audienceId: string;
+  destinations: Array<{
+    _id: string;
+    name: string;
+    externalId: string;
+  }>;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface ActiveConversation {

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 
 import FieldLabel from "@/components/FieldLabel";
@@ -8,6 +8,7 @@ import Modal, { ModalProps } from "@/components/Modal";
 import TaxonomyNodeSelect from "@/components/TaxonomyNodeSelect";
 import Button from "@/components/ui/ShadcnButton";
 import { API } from "@/lib/services/api";
+import { flattenTreeToNodes } from "@/lib/taxonomyUtils";
 import { Taxonomy, TaxonomyNode } from "@/models/Taxonomy";
 
 const folderDefaults = {
@@ -110,7 +111,25 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
   };
 
   const isEditMode = editNode && editNode.type === "folder";
-  const hasNodes = taxonomyTreeQuery.data && taxonomyTreeQuery.data.length > 0;
+  const hasNodes = useMemo(() => {
+    if (!taxonomyTreeQuery.data || taxonomyTreeQuery.data.length === 0)
+      return false;
+
+    const { orderedNodes } = flattenTreeToNodes(taxonomyTreeQuery.data);
+    const folderNodes = orderedNodes.filter((node) => node.type === "folder");
+
+    // If editing, exclude the current node
+    const availableFolders = isEditMode
+      ? folderNodes.filter((node) => node.id !== editNode.id)
+      : folderNodes;
+
+    // Auto-select the only available parent folder if there's exactly one
+    if (availableFolders.length === 1 && (!isEditMode || data.parentId === 0)) {
+      setData(prev => ({ ...prev, parentId: availableFolders[0].id }));
+    }
+
+    return availableFolders.length > 0;
+  }, [taxonomyTreeQuery.data, isEditMode, editNode?.id, data.parentId]);
 
   return (
     <Modal
@@ -155,6 +174,7 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
               onChange={(parentId) => setData({ ...data, parentId })}
               placeholder="Select parent folder"
               includeRoot={true}
+              excludeNodeId={editNode?.id}
             />
           </label>
         )}
@@ -177,7 +197,7 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
         <div className="pt-4 flex flex-row justify-end gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={handleOnclose}
             disabled={isLoading}
           >

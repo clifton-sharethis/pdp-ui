@@ -7,6 +7,7 @@ import {
   DatasetDeletionRequestSchema,
 } from "@/models/DatasetDeletionRequest";
 import { DemographicsData } from "@/models/DemographicsData";
+import { Destination } from "@/models/Destination";
 import { EnterpriseRequest } from "@/models/EnterpriseRequest";
 import { EntryData } from "@/models/EntryData";
 import { FreeTrialRequest } from "@/models/FreeTrialRequest";
@@ -965,7 +966,7 @@ export const API = {
   }: {
     taxonomyId: string;
     nodeId: string;
-    destinations: string[];
+    destinations: Partial<Destination>[];
     countries?: string[];
     fields?: Record<string, string>;
   }) {

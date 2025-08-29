@@ -141,8 +141,7 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
       footer={
         <>
           <Button
-            variant="outline"
-            className="border-none"
+            variant="ghost"
             onClick={handleCancel}
             disabled={isLoading}
           >

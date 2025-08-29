@@ -181,7 +181,7 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
         <div className="pt-4 flex flex-row justify-end gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={handleOnclose}
             disabled={isLoading}
           >

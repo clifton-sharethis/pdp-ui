@@ -112,8 +112,7 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
       const deliveryPayload = {
         taxonomyId,
         nodeId,
-        destinations:
-          destinations.filter((d) => d.slug).map((d) => d.slug!) || [],
+        destinations: destinations.filter((d) => d.slug) || [],
         ...(selectedCountries.length > 0 && { countries: selectedCountries }),
         fields: {},
       };
@@ -132,10 +131,8 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
     onOpenChange?.(false);
   };
 
-  const canDeliver = 
-    destinations.length > 0 && 
-    destinations.some(d => d.slug) && 
-    !isLoading;
+  const canDeliver =
+    destinations.length > 0 && destinations.some((d) => d.slug) && !isLoading;
 
   return (
     <Modal
@@ -147,8 +144,7 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
       footer={
         <>
           <Button
-            variant="outline"
-            className="border-none"
+            variant="ghost"
             onClick={handleCancel}
             disabled={isLoading}
           >
@@ -241,14 +237,19 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
                         : null
                     }
                     options={availableDestinationsQuery
-                      .filter((dest) => 
-                        !destinations.some((d, i) => i !== index && d.slug === dest.slug)
+                      .filter(
+                        (dest) =>
+                          !destinations.some(
+                            (d, i) => i !== index && d.slug === dest.slug
+                          )
                       )
                       .map((dest) => ({
                         value: dest.slug,
                         label: dest.name,
                       }))}
-                    onChange={(selected: { value: string; label: string } | null) => {
+                    onChange={(
+                      selected: { value: string; label: string } | null
+                    ) => {
                       if (selected) {
                         const updatedDestinations = [...destinations];
                         updatedDestinations[index] = {
