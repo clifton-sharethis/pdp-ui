@@ -123,8 +123,13 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
       ? folderNodes.filter((node) => node.id !== editNode.id)
       : folderNodes;
 
+    // Auto-select the only available parent folder if there's exactly one
+    if (availableFolders.length === 1 && (!isEditMode || data.parentId === 0)) {
+      setData(prev => ({ ...prev, parentId: availableFolders[0].id }));
+    }
+
     return availableFolders.length > 0;
-  }, [taxonomyTreeQuery.data, isEditMode, editNode?.id]);
+  }, [taxonomyTreeQuery.data, isEditMode, editNode?.id, data.parentId]);
 
   return (
     <Modal
