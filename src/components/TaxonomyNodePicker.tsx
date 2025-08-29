@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Network } from "lucide-react";
+import { Network } from "lucide-react";
 import React, { useMemo, useState } from "react";
 
 import PopoverMenuPanel, {
@@ -11,7 +11,8 @@ import { buildHierarchyPath } from "@/lib/taxonomyUtils";
 import { cn } from "@/lib/utils";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
 
-import Card from "./Card";
+import SimpleTooltip from "./SimpleTooltip";
+import Button from "./ui/ShadcnButton";
 
 export interface SelectedTaxonomyNode {
   taxonomyId: string | null;
@@ -167,17 +168,12 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
         }
       }}
       trigger={
-        <div className="flex-1 h-full cursor-pointer select-none">
-          <Card
-            className="p-0 w-full h-full justify-center"
-            contentClassName="flex flex-row items-center gap-2"
-          >
-            <Network size={20} className="text-royal" />
-            <span className="block text-neutral-300">Apply Taxonomy</span>
-            <div className="text-neutral-50 bg-neutral-500 rounded-full h-6 w-6 flex items-center justify-center absolute top-1 right-3">
-              <ArrowUpRight size={16} />
-            </div>
-          </Card>
+        <div>
+          <SimpleTooltip value="Apply Taxonomy" side="bottom">
+            <Button variant="default" size="icon" className="h-11 w-11">
+              <Network size={18} />
+            </Button>
+          </SimpleTooltip>
         </div>
       }
       searchPlaceholder="Search taxonomies..."
