@@ -35,12 +35,14 @@ const AutoSaveIndicator: React.FC<AutoSaveIndicatorProps> = ({
 
   return (
     <div
-      className={`inline-flex items-center gap-1 text-sm transition-opacity duration-500 ${
+      className={`inline-flex items-center gap-2 text-sm transition-opacity duration-500 ${
         isVisible ? "opacity-100" : "opacity-0"
       } ${className || ""}`}
     >
-      <Check size={14} className="text-green-500" />
-      <span className="text-neutral-200 mr-2">This audience is auto-saved</span>
+      <div className="rounded-full bg-green-500 h-7 w-7 flex items-center justify-center">
+        <Check size={18} className="text-white" />
+      </div>
+      <span className="text-neutral-100 mr-2">This audience is auto-saved</span>
     </div>
   );
 };
