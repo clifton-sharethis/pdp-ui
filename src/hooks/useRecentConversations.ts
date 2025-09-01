@@ -21,9 +21,6 @@ const useRecentConversations = () => {
           "taxonomy",
         ],
       }),
-    select: (data) => data.items.filter((item: any) => 
-      !item.taxonomy || (!item.taxonomy._id && !item.taxonomy.nodeId)
-    ),
   });
 
   const removeConversation = (id: string) => {
