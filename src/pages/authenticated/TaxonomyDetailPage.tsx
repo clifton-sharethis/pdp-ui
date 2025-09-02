@@ -361,12 +361,19 @@ export function TaxonomyDetailPage() {
       icon: <Archive />,
       tooltip: "Bulk Archive Deliveries",
       hidden: (node: TaxonomyNode) => {
-        return node.type === "folder" && !!taxonomyTree;
+        return (
+          node.type === "folder" &&
+          !!taxonomyTree &&
+          !hasConversationDescendants(
+            node.id,
+            flattenTreeToNodes(taxonomyTree).nodes
+          )
+        );
       },
     };
 
     if (isPublicTaxonomy) {
-      return [cloneAction, deliveryAction, bulkArchiveAction];
+      return [cloneAction, deliveryAction];
     }
 
     return [
