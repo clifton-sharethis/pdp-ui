@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Folder,
   PackageCheck,
+  Archive,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useParams } from "react-router";
@@ -33,6 +34,7 @@ import { TaxonomyNode } from "@/models/Taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
 import TaxonomyAudienceModal from "./TaxonomyAudienceModal";
+import { TaxonomyBulkArchiveDialog } from "./TaxonomyBulkArchiveDialog";
 import { TaxonomyDeletionDialog } from "./TaxonomyDeletionDialog";
 import TaxonomyFolderModal from "./TaxonomyFolderModal";
 import TaxonomyLayout from "./TaxonomyLayout";
@@ -52,7 +54,9 @@ export function TaxonomyDetailPage() {
   const [nodeToClone, setNodeToClone] = useState<TaxonomyNode | null>(null);
   const [nodeToDeliver, setNodeToDeliver] = useState<TaxonomyNode | null>(null);
   const [nodeToDelete, setNodeToDelete] = useState<TaxonomyNode | null>(null);
+  const [nodeToArchive, setNodeToArchive] = useState<TaxonomyNode | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isBulkArchiveDialogOpen, setIsBulkArchiveDialogOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortBy>({
@@ -267,6 +271,10 @@ export function TaxonomyDetailPage() {
     toast.success("Audiences delivered successfully");
   };
 
+  const handleBulkArchiveSuccess = () => {
+    setNodeToArchive(null);
+  };
+
   const handleFolderModalClose = (open: boolean) => {
     setIsNewFolderModalOpen(open);
     if (!open) {
@@ -342,6 +350,16 @@ export function TaxonomyDetailPage() {
             !hasConversationDescendants(node.id, flattenTreeToNodes(taxonomyTree).nodes);
         }
       },
+      { 
+        id: "bulk-archive", 
+        icon: <Archive />, 
+        tooltip: "Bulk Archive Deliveries",
+        hidden: (node: TaxonomyNode) => {
+          return node.type === "folder" && 
+            !!taxonomyTree && 
+            !hasConversationDescendants(node.id, flattenTreeToNodes(taxonomyTree).nodes);
+        }
+      },
     ];
   }, [isAdmin, isPublicTaxonomy, taxonomyTree, hasConversationDescendants]);
 
@@ -362,6 +380,9 @@ export function TaxonomyDetailPage() {
     } else if (actionId === "delivery") {
       setNodeToDeliver(node);
       setIsDeliveryModalOpen(true);
+    } else if (actionId === "bulk-archive") {
+      setNodeToArchive(node);
+      setIsBulkArchiveDialogOpen(true);
     }
   };
 
@@ -620,6 +641,21 @@ export function TaxonomyDetailPage() {
             });
             setNodeToDelete(null);
           }}
+        />
+      )}
+
+      {nodeToArchive && taxonomy && (
+        <TaxonomyBulkArchiveDialog
+          open={isBulkArchiveDialogOpen}
+          onOpenChange={(open) => {
+            setIsBulkArchiveDialogOpen(open);
+            if (!open) {
+              setNodeToArchive(null);
+            }
+          }}
+          taxonomy={taxonomy}
+          nodeId={nodeToArchive.id}
+          onArchived={handleBulkArchiveSuccess}
         />
       )}
     </>

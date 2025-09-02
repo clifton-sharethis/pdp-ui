@@ -1020,4 +1020,22 @@ export const API = {
       }
     );
   },
+
+  async bulkArchiveTaxonomyNodeDeliveries({
+    taxonomyId,
+    nodeId,
+  }: {
+    taxonomyId: string;
+    nodeId: string | number;
+  }) {
+    return request<Array<{
+      conversation_id: string;
+      archived_delivery_keys: string[];
+    }>>(
+      `${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/deliveries/archive`,
+      {
+        method: "PUT",
+      }
+    );
+  },
 };
