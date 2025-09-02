@@ -32,24 +32,30 @@ const shouldTransform: HumpsProcessor = (
 };
 
 function customCamelizeKeys(
-  obj: JsonObject | JsonArray
+  obj: JsonObject | JsonArray,
+  skipPaths: string[] = [],
+  currentPath = ""
 ): JsonObject | JsonArray {
   if (obj && typeof obj === "object" && !Array.isArray(obj)) {
     const result: JsonObject = {};
     for (const key in obj) {
       // eslint-disable-next-line no-prototype-builtins
       if (obj.hasOwnProperty(key)) {
-        if (key === "data" || key === "audience") {
-          result[key] = obj[key]; // Do not transform the 'data' key
+        const newPath = currentPath ? `${currentPath}.${key}` : key;
+        
+        if (key === "data" || key === "audience" || skipPaths.includes(newPath)) {
+          result[key] = obj[key]; // Do not transform keys in skip paths
         } else {
           const transformedKey = shouldTransform(key, humpsCamelize);
-          result[transformedKey] = customCamelizeKeys(obj[key]);
+          result[transformedKey] = customCamelizeKeys(obj[key], skipPaths, newPath);
         }
       }
     }
     return result;
   } else if (Array.isArray(obj)) {
-    return obj.map((item) => customCamelizeKeys(item));
+    return obj.map((item, index) => 
+      customCamelizeKeys(item, skipPaths, `${currentPath}[${index}]`)
+    );
   }
   return obj;
 }

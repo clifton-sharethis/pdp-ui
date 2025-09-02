@@ -9,6 +9,7 @@ import Button from "@/components/Button";
 import ErrorMessage from "@/components/ErrorMessage";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useOrganizationDestinations from "@/hooks/useOrganizationDestinations";
 import { API } from "@/lib/services/api";
 import { uppercaseFirstLetter } from "@/lib/valueFormatters";
@@ -17,8 +18,9 @@ import { Conversation } from "@/models/Conversation";
 import { Destination } from "@/models/Destination";
 import {
   getConversationQueryKey,
-  useConversationQuery,
 } from "@/queries/conversation";
+
+import { TaxonomyAudienceDelivery } from "../taxonomy-audience-delivery";
 
 interface Form {
   name: string;
@@ -33,11 +35,11 @@ interface Form {
   }[];
 }
 
-export const AudienceDelivery = () => {
+const CustomAudienceDelivery = () => {
   const queryClient = useQueryClient();
   const params = useParams();
   const conversationId = params.id as string;
-  const { data: conversation } = useConversationQuery(conversationId);
+  const { data: conversation } = useCurrentConversation();
   const audience = conversation?.audience;
   const destinations = useOrganizationDestinations();
 
@@ -392,4 +394,13 @@ export const AudienceDelivery = () => {
       </form>
     </div>
   );
+};
+
+export const AudienceDelivery = () => {
+  const { data: conversation } = useCurrentConversation();
+
+  if (conversation?.taxonomy?._id) {
+    return <TaxonomyAudienceDelivery />;
+  }
+  return <CustomAudienceDelivery />;
 };

@@ -341,6 +341,7 @@ export const API = {
       `${baseUrl}/conversations/${id}`,
       {
         method: "GET",
+        skipTransformPaths: ["deliveries"],
       }
     );
 
@@ -916,6 +917,7 @@ export const API = {
       `${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/conversation`,
       {
         method: "GET",
+        skipTransformPaths: ["deliveries"],
       }
     );
   },
@@ -997,6 +999,24 @@ export const API = {
       `${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/validate-for-deletion`,
       {
         method: "GET",
+      }
+    );
+  },
+
+  async archiveTaxonomyConversationDelivery({
+    conversationId,
+    deliveryKey,
+  }: {
+    conversationId: string;
+    deliveryKey: string;
+  }) {
+    return request<void>(
+      `${baseUrl}/taxonomies/conversation/${conversationId}/delivery/archive`,
+      {
+        method: "PUT",
+        body: {
+          delivery_key: deliveryKey,
+        },
       }
     );
   },
