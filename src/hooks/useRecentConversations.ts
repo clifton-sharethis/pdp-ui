@@ -22,6 +22,7 @@ const useRecentConversations = () => {
           "taxonomy",
         ],
       }),
+    select: ({ items }) => items,
   });
 
   const removeConversation = (id: string) => {
