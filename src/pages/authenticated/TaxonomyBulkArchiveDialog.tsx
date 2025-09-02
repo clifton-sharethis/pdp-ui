@@ -63,10 +63,12 @@ export function TaxonomyBulkArchiveDialog({
       toast.error("Failed to archive deliveries");
     },
     onSuccess: (result) => {
-      const totalArchived = result.reduce(
-        (sum, item) => sum + item.archived_delivery_keys.length,
-        0
-      );
+      const totalArchived = Array.isArray(result)
+        ? result.reduce((sum, item) => {
+            const count = item?.archived_delivery_keys?.length || 0;
+            return sum + count;
+          }, 0)
+        : 0;
       toast.success(`Successfully archived ${totalArchived} deliveries`);
       onArchived?.();
       onOpenChange(false);
