@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { API } from "@/lib/services/api";
+import { Conversation } from "@/models/Conversation";
 import { useUserStore } from "@/stores/use-user-store";
 
 const useRecentConversations = () => {
@@ -21,19 +22,15 @@ const useRecentConversations = () => {
           "taxonomy",
         ],
       }),
-    select: (data) => data.items.filter((item: any) => 
-      !item.taxonomy || (!item.taxonomy._id && !item.taxonomy.nodeId)
-    ),
+    select: ({ items }) => items,
   });
 
   const removeConversation = (id: string) => {
     queryClient.setQueryData(
       ["recentConversations", currentOrganization],
-      (data: any) => {
+      (data: { items: Conversation[] }) => {
         return {
-          items: data.items.filter(
-            (conversation: any) => conversation._id !== id
-          ),
+          items: data.items.filter((conversation) => conversation._id !== id),
         };
       }
     );
@@ -42,9 +39,9 @@ const useRecentConversations = () => {
   const updateConversationName = (id: string, newName: string) => {
     queryClient.setQueryData(
       ["recentConversations", currentOrganization],
-      (data: any) => {
+      (data: { items: Conversation[] }) => {
         return {
-          items: data.items.map((conversation: any) => {
+          items: data.items.map((conversation) => {
             if (conversation._id === id) {
               return {
                 ...conversation,

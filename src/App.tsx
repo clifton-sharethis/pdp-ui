@@ -422,6 +422,19 @@ function App() {
                             </>
                           }
                         />
+                        <Route
+                          path="/taxonomy-management/:id/audience/:audienceId/audience-delivery"
+                          element={
+                            <>
+                              <Helmet>
+                                <title>
+                                  Predactiv Data Platform - Audience Delivery
+                                </title>
+                              </Helmet>
+                              <AudienceDelivery />
+                            </>
+                          }
+                        />
                       </Route>
                     </Route>
 
