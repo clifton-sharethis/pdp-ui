@@ -267,11 +267,17 @@ export function TaxonomyDetailPage() {
   };
 
   const handleDeliverySuccess = () => {
+    if (isPublicTaxonomy) {
+      queryClient.invalidateQueries({ queryKey: ["public-taxonomies"] });
+    }
     setNodeToDeliver(null);
     toast.success("Audiences delivered successfully");
   };
 
   const handleBulkArchiveSuccess = () => {
+    if (isPublicTaxonomy) {
+      queryClient.invalidateQueries({ queryKey: ["public-taxonomies"] });
+    }
     setNodeToArchive(null);
   };
 
@@ -290,13 +296,16 @@ export function TaxonomyDetailPage() {
   };
 
   const hasConversationDescendants = useMemo(() => {
-    return (folderId: number, flatNodes: Record<string, TaxonomyNode>): boolean => {
+    return (
+      folderId: number,
+      flatNodes: Record<string, TaxonomyNode>
+    ): boolean => {
       const checkDescendants = (nodeId: number): boolean => {
         const node = flatNodes[nodeId.toString()];
         if (!node) return false;
-        
+
         if (node.type === "conversation") return true;
-        
+
         if (node.type === "folder") {
           for (const childNode of Object.values(flatNodes)) {
             if (childNode.parentId === nodeId) {
@@ -304,21 +313,62 @@ export function TaxonomyDetailPage() {
             }
           }
         }
-        
+
         return false;
       };
-      
+
       return checkDescendants(folderId);
     };
   }, []);
 
   const nodeActions = useMemo(() => {
     if (!isAdmin) return undefined;
-    
+
+    const cloneAction = {
+      id: "clone",
+      icon: <CopyPlus />,
+      tooltip: "Clone",
+      hidden: (node: TaxonomyNode) => {
+        return (
+          node.type === "folder" &&
+          !!taxonomyTree &&
+          !hasConversationDescendants(
+            node.id,
+            flattenTreeToNodes(taxonomyTree).nodes
+          )
+        );
+      },
+    };
+
+    const deliveryAction = {
+      id: "delivery",
+      icon: <PackageCheck />,
+      tooltip: "Delivery",
+      hidden: (node: TaxonomyNode) => {
+        return (
+          node.type === "folder" &&
+          !!taxonomyTree &&
+          !hasConversationDescendants(
+            node.id,
+            flattenTreeToNodes(taxonomyTree).nodes
+          )
+        );
+      },
+    };
+
+    const bulkArchiveAction = {
+      id: "bulk-archive",
+      icon: <Archive />,
+      tooltip: "Bulk Archive Deliveries",
+      hidden: (node: TaxonomyNode) => {
+        return node.type === "folder" && !!taxonomyTree;
+      },
+    };
+
     if (isPublicTaxonomy) {
-      return [{ id: "clone", icon: <CopyPlus />, tooltip: "Clone" }];
+      return [cloneAction, deliveryAction, bulkArchiveAction];
     }
-    
+
     return [
       {
         id: "edit",
@@ -330,36 +380,9 @@ export function TaxonomyDetailPage() {
         icon: <Trash />,
         tooltip: "Delete",
       },
-      { 
-        id: "clone", 
-        icon: <CopyPlus />, 
-        tooltip: "Clone",
-        hidden: (node: TaxonomyNode) => {
-          return node.type === "folder" && 
-            !!taxonomyTree && 
-            !hasConversationDescendants(node.id, flattenTreeToNodes(taxonomyTree).nodes);
-        }
-      },
-      { 
-        id: "delivery", 
-        icon: <PackageCheck />, 
-        tooltip: "Delivery",
-        hidden: (node: TaxonomyNode) => {
-          return node.type === "folder" && 
-            !!taxonomyTree && 
-            !hasConversationDescendants(node.id, flattenTreeToNodes(taxonomyTree).nodes);
-        }
-      },
-      { 
-        id: "bulk-archive", 
-        icon: <Archive />, 
-        tooltip: "Bulk Archive Deliveries",
-        hidden: (node: TaxonomyNode) => {
-          return node.type === "folder" && 
-            !!taxonomyTree && 
-            !hasConversationDescendants(node.id, flattenTreeToNodes(taxonomyTree).nodes);
-        }
-      },
+      cloneAction,
+      deliveryAction,
+      bulkArchiveAction,
     ];
   }, [isAdmin, isPublicTaxonomy, taxonomyTree, hasConversationDescendants]);
 
