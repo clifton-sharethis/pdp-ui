@@ -142,11 +142,7 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
       onOpenChange={onOpenChange}
       footer={
         <>
-          <Button
-            variant="ghost"
-            onClick={handleCancel}
-            disabled={isLoading}
-          >
+          <Button variant="ghost" onClick={handleCancel} disabled={isLoading}>
             Cancel
           </Button>
           <Button
@@ -161,6 +157,29 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
       {...props}
     >
       <div className="space-y-4">
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-900">
+            Clone from
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <TaxonomySelect
+              value={sourceTaxonomyId}
+              onChange={() => {}}
+              placeholder="Source taxonomy"
+              className="pointer-events-none bg-gray-100"
+            />
+            <TaxonomyNodeSelect
+              taxonomyId={sourceTaxonomyId}
+              nodeType={sourceNodeType || "conversation"}
+              value={parseInt(sourceNodeId)}
+              onChange={() => {}}
+              placeholder="Source node"
+              className="pointer-events-none bg-gray-100"
+              includeRoot={false}
+            />
+          </div>
+        </div>
+
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-900">Clone to</label>
           <div className="grid grid-cols-2 gap-3">
