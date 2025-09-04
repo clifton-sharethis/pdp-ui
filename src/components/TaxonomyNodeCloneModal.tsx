@@ -13,12 +13,14 @@ import Button from "./ui/ShadcnButton";
 interface TaxonomyNodeCloneModalProps extends Omit<ModalProps, "children"> {
   sourceNodeId: string;
   sourceTaxonomyId: string;
+  sourceNodeType?: "folder" | "conversation";
   onSuccess?: (clonedNode: TaxonomyNode) => void;
 }
 
 const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
   sourceNodeId,
   sourceTaxonomyId,
+  sourceNodeType,
   onSuccess,
   onOpenChange,
   ...props
@@ -135,8 +137,8 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
     <Modal
       wrapperClassName="max-w-3xl"
       contentClassName="flex flex-col gap-4"
-      title="Clone Taxonomy Node"
-      description="Select the destination taxonomy and parent folder for the cloned node"
+      title={`Clone ${sourceNodeType === "folder" ? "Taxonomy Folder" : "Taxonomy Audience"}`}
+      description="Create a copy in another taxonomy"
       onOpenChange={onOpenChange}
       footer={
         <>

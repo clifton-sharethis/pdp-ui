@@ -37,7 +37,7 @@ export interface Column<T, K extends keyof T = keyof T> {
 export interface RowAction<T> {
   id?: string;
   icon?: React.ReactNode;
-  tooltip?: string;
+  tooltip?: string | ((row: T) => string);
   hidden?: (row: T) => boolean;
 }
 
@@ -322,7 +322,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                         return action.tooltip ? (
                           <SimpleTooltip
                             key={index}
-                            value={action.tooltip}
+                            value={typeof action.tooltip === 'function' ? action.tooltip(row) : action.tooltip}
                             asChild
                           >
                             {button}

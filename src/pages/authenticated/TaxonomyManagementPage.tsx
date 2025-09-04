@@ -52,7 +52,7 @@ const columns: Column<Taxonomy>[] = [
   },
   {
     key: "nodes",
-    label: "Nodes",
+    label: "Items",
     sortable: false,
     format: (value) =>
       String(Object.keys(value as Record<string, unknown>).length),

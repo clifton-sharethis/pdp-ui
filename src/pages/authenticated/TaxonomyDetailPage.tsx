@@ -262,8 +262,9 @@ export function TaxonomyDetailPage() {
   const handleCloneSuccess = () => {
     queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
     queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
+    const nodeType = nodeToClone?.type === "folder" ? "Taxonomy Folder" : "Taxonomy Audience";
     setNodeToClone(null);
-    toast.success("Node cloned successfully");
+    toast.success(`${nodeType} cloned successfully`);
   };
 
   const handleDeliverySuccess = () => {
@@ -327,7 +328,7 @@ export function TaxonomyDetailPage() {
     const cloneAction = {
       id: "clone",
       icon: <CopyPlus />,
-      tooltip: "Clone",
+      tooltip: (node: TaxonomyNode) => node.type === "folder" ? "Clone Taxonomy Folder" : "Clone Taxonomy Audience",
       hidden: (node: TaxonomyNode) => {
         return (
           node.type === "folder" &&
@@ -343,7 +344,7 @@ export function TaxonomyDetailPage() {
     const deliveryAction = {
       id: "delivery",
       icon: <PackageCheck />,
-      tooltip: "Delivery",
+      tooltip: (node: TaxonomyNode) => node.type === "folder" ? "Deliver Taxonomy Folder" : "Deliver Taxonomy Audience",
       hidden: (node: TaxonomyNode) => {
         return (
           node.type === "folder" &&
@@ -359,7 +360,7 @@ export function TaxonomyDetailPage() {
     const bulkArchiveAction = {
       id: "bulk-archive",
       icon: <Archive />,
-      tooltip: "Bulk Archive Deliveries",
+      tooltip: (node: TaxonomyNode) => node.type === "folder" ? "Archive Taxonomy Folder Delivery" : "Archive Taxonomy Audience Delivery",
       hidden: (node: TaxonomyNode) => {
         return (
           node.type === "folder" &&
@@ -380,12 +381,12 @@ export function TaxonomyDetailPage() {
       {
         id: "edit",
         icon: <Edit2 />,
-        tooltip: "Edit",
+        tooltip: (node: TaxonomyNode) => node.type === "folder" ? "Edit Taxonomy Folder" : "Edit Taxonomy Audience",
       },
       {
         id: "delete",
         icon: <Trash />,
-        tooltip: "Delete",
+        tooltip: (node: TaxonomyNode) => node.type === "folder" ? "Delete Taxonomy Folder" : "Delete Taxonomy Audience",
       },
       cloneAction,
       deliveryAction,
@@ -521,7 +522,7 @@ export function TaxonomyDetailPage() {
             <div className="flex flex-row items-center gap-4">
               <SearchInput
                 className="w-64"
-                placeholder="Search nodes..."
+                placeholder="Search items..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onClear={() => setSearch("")}
@@ -565,15 +566,15 @@ export function TaxonomyDetailPage() {
             <StatusMessage
               variant="info"
               icon={Search}
-              title="No Nodes Found"
-              description={`No nodes match your search "${search}". Try adjusting your search terms.`}
+              title="No Items Found"
+              description={`No items match your search "${search}". Try adjusting your search terms.`}
             />
           ) : (
             <StatusMessage
               variant="info"
               icon={FolderTree}
               title="No Audience Yet"
-              description="There is currently no audience available — please create a new node to begin populating this page."
+              description="There is currently no audience available — please create a new folder or audience to begin populating this page."
             />
           )
         ) : (
@@ -583,7 +584,7 @@ export function TaxonomyDetailPage() {
             loadingSkeletonCount={ROWS_PER_PAGE}
             error={
               nodes.query.isError
-                ? "An error occurred while fetching taxonomy nodes"
+                ? "An error occurred while fetching taxonomy items"
                 : undefined
             }
             data={nodes.query.data?.items}
@@ -636,6 +637,7 @@ export function TaxonomyDetailPage() {
           onOpenChange={setIsCloneModalOpen}
           sourceNodeId={nodeToClone.id.toString()}
           sourceTaxonomyId={id}
+          sourceNodeType={nodeToClone.type}
           onSuccess={handleCloneSuccess}
         />
       )}
@@ -662,6 +664,7 @@ export function TaxonomyDetailPage() {
           }}
           taxonomy={taxonomy}
           nodeId={nodeToDelete.id}
+          nodeType={nodeToDelete.type}
           onDeleted={() => {
             queryClient.invalidateQueries({
               queryKey: ["taxonomy"],
@@ -685,6 +688,7 @@ export function TaxonomyDetailPage() {
           }}
           taxonomy={taxonomy}
           nodeId={nodeToArchive.id}
+          nodeType={nodeToArchive.type}
           onArchived={handleBulkArchiveSuccess}
         />
       )}

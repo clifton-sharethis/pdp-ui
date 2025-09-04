@@ -26,9 +26,7 @@ const AudienceListPanel: React.FC<AudienceListPanelProps> = ({
           Audiences (0)
         </label>
         <div className="border border-gray-200 rounded-md bg-gray-50 p-3">
-          <div className="text-sm text-gray-500 italic">
-            No audiences found in this node
-          </div>
+          <div className="text-sm text-gray-500 italic">No audiences found</div>
         </div>
       </div>
     );

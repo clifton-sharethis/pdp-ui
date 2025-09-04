@@ -61,7 +61,7 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
     e.preventDefault();
 
     if (data.nodeId === 0 && Object.keys(taxonomy?.nodes || {}).length > 0) {
-      toast.error("Please select a taxonomy node");
+      toast.error("Please select a parent folder");
       return;
     }
 
@@ -122,7 +122,7 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
     <Modal
       className="text-neutral-200"
       wrapperClassName="max-w-2xl"
-      title={isEditMode ? "Edit Audience" : "Create a new Audience"}
+      title={isEditMode ? "Edit Taxonomy Audience" : "Create a new Taxonomy Audience"}
       description={
         isEditMode
           ? "Edit the audience details"

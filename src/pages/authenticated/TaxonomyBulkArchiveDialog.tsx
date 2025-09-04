@@ -13,6 +13,7 @@ interface TaxonomyBulkArchiveDialogProps {
   onOpenChange: (open: boolean) => void;
   taxonomy: Taxonomy | null;
   nodeId?: number;
+  nodeType?: "folder" | "conversation";
   onArchived?: () => void;
 }
 
@@ -21,6 +22,7 @@ export function TaxonomyBulkArchiveDialog({
   onOpenChange,
   taxonomy,
   nodeId,
+  nodeType,
   onArchived,
 }: TaxonomyBulkArchiveDialogProps) {
   const getAffectedAudiences = (): Partial<Conversation>[] => {
@@ -92,8 +94,8 @@ export function TaxonomyBulkArchiveDialog({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="Bulk Archive Deliveries"
-      description="Archive all deliveries associated with this node"
+      title={`Archive ${nodeType === "folder" ? "Taxonomy Folder" : "Taxonomy Audience"} Delivery`}
+      description={`Archive all deliveries associated with this ${nodeType === "folder" ? "taxonomy folder" : "taxonomy audience"}`}
       footer={
         <div className="flex gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
@@ -127,8 +129,13 @@ export function TaxonomyBulkArchiveDialog({
               <div>
                 <h3 className="font-semibold">No audiences to archive</h3>
                 <p className="text-sm mt-1">
-                  This {nodeId !== undefined ? "node" : "taxonomy"} and its
-                  descendants have no active deliveries that can be archived.
+                  This{" "}
+                  {nodeId !== undefined
+                    ? nodeType === "folder"
+                      ? "taxonomy folder and its descendants have"
+                      : "taxonomy audience has"
+                    : "taxonomy and its descendants have"}{" "}
+                  no active deliveries that can be archived.
                 </p>
               </div>
             </div>
@@ -141,9 +148,12 @@ export function TaxonomyBulkArchiveDialog({
                 <div>
                   <h3 className="font-semibold">Archive Deliveries</h3>
                   <p className="text-sm mt-1">
-                    This will archive all active deliveries for this{" "}
-                    {nodeId !== undefined ? "node" : "taxonomy"} and its
-                    descendants.
+                    This will archive all active deliveries for{" "}
+                    {nodeId !== undefined
+                      ? nodeType === "folder"
+                        ? "audiences in this taxonomy folder"
+                        : "this taxonomy audience"
+                      : "this taxonomy and its descendants"}.
                   </p>
                 </div>
               </div>
