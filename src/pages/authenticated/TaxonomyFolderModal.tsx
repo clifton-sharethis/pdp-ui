@@ -44,16 +44,61 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
     enabled: !!taxonomy?._id,
   });
 
-  useEffect(() => {
-    if (editNode && editNode.type === "folder") {
-      setData({ name: editNode.name, parentId: editNode.parentId });
-    } else {
-      const defaultParentId = currentFolderId ?? 0;
-      setData({ name: "", parentId: defaultParentId });
-    }
-  }, [editNode, currentFolderId]);
+  useEffect(
+    function initData() {
+      if (editNode && editNode.type === "folder") {
+        setData({ name: editNode.name, parentId: editNode.parentId });
+      } else {
+        const defaultParentId = currentFolderId ?? 0;
+        setData({ name: "", parentId: defaultParentId });
+      }
+    },
+    [editNode, currentFolderId]
+  );
 
-  const handleOnclose = () => {
+  const isEditMode = editNode && editNode.type === "folder";
+  const hasNodes = useMemo(() => {
+    if (!taxonomyTreeQuery.data || taxonomyTreeQuery.data.length === 0)
+      return false;
+
+    const { orderedNodes } = flattenTreeToNodes(taxonomyTreeQuery.data);
+    const folderNodes = orderedNodes.filter((node) => node.type === "folder");
+
+    // If editing, exclude the current node
+    const availableFolders = isEditMode
+      ? folderNodes.filter((node) => node.id !== editNode.id)
+      : folderNodes;
+
+    return availableFolders.length > 0;
+  }, [taxonomyTreeQuery.data, isEditMode, editNode?.id]);
+
+  useEffect(
+    function autoSelectSingleFolder() {
+      if (
+        !props.open ||
+        !taxonomyTreeQuery.data ||
+        taxonomyTreeQuery.data.length === 0
+      )
+        return;
+
+      const { orderedNodes } = flattenTreeToNodes(taxonomyTreeQuery.data);
+      const folderNodes = orderedNodes.filter((node) => node.type === "folder");
+
+      const availableFolders = isEditMode
+        ? folderNodes.filter((node) => node.id !== editNode.id)
+        : folderNodes;
+
+      if (
+        availableFolders.length === 1 &&
+        (!isEditMode || data.parentId === 0)
+      ) {
+        setData((prev) => ({ ...prev, parentId: availableFolders[0].id }));
+      }
+    },
+    [props.open, taxonomyTreeQuery.data, isEditMode, editNode.id, data.parentId]
+  );
+
+  const handleOnClose = () => {
     const { onOpenChange } = props;
     const defaultParentId = currentFolderId ?? 0;
     setData({ name: "", parentId: defaultParentId });
@@ -110,39 +155,20 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
     }
   };
 
-  const isEditMode = editNode && editNode.type === "folder";
-  const hasNodes = useMemo(() => {
-    if (!taxonomyTreeQuery.data || taxonomyTreeQuery.data.length === 0)
-      return false;
-
-    const { orderedNodes } = flattenTreeToNodes(taxonomyTreeQuery.data);
-    const folderNodes = orderedNodes.filter((node) => node.type === "folder");
-
-    // If editing, exclude the current node
-    const availableFolders = isEditMode
-      ? folderNodes.filter((node) => node.id !== editNode.id)
-      : folderNodes;
-
-    // Auto-select the only available parent folder if there's exactly one
-    if (availableFolders.length === 1 && (!isEditMode || data.parentId === 0)) {
-      setData(prev => ({ ...prev, parentId: availableFolders[0].id }));
-    }
-
-    return availableFolders.length > 0;
-  }, [taxonomyTreeQuery.data, isEditMode, editNode?.id, data.parentId]);
-
   return (
     <Modal
       className="text-neutral-200"
       wrapperClassName="max-w-2xl"
-      title={isEditMode ? "Edit Taxonomy Folder" : "Create a new Taxonomy Folder"}
+      title={
+        isEditMode ? "Edit Taxonomy Folder" : "Create a new Taxonomy Folder"
+      }
       description={
         isEditMode
           ? "Edit the folder details"
           : "Create a folder to organize your taxonomy nodes"
       }
       {...props}
-      onOpenChange={handleOnclose}
+      onOpenChange={handleOnClose}
       autoFocus
       autoFocusIndex={hasNodes ? 2 : 1}
     >
@@ -198,7 +224,7 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
           <Button
             type="button"
             variant="ghost"
-            onClick={handleOnclose}
+            onClick={handleOnClose}
             disabled={isLoading}
           >
             Cancel
