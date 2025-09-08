@@ -64,14 +64,8 @@ export function TaxonomyBulkArchiveDialog({
     onError: () => {
       toast.error("Failed to archive deliveries");
     },
-    onSuccess: (result) => {
-      const totalArchived = Array.isArray(result)
-        ? result.reduce((sum, item) => {
-            const count = item?.archived_delivery_keys?.length || 0;
-            return sum + count;
-          }, 0)
-        : 0;
-      toast.success(`Successfully archived ${totalArchived} deliveries`);
+    onSuccess: () => {
+      toast.success(`Successfully archived deliveries`);
       onArchived?.();
       onOpenChange(false);
     },
@@ -153,7 +147,8 @@ export function TaxonomyBulkArchiveDialog({
                       ? nodeType === "folder"
                         ? "audiences in this taxonomy folder"
                         : "this taxonomy audience"
-                      : "this taxonomy and its descendants"}.
+                      : "this taxonomy and its descendants"}
+                    .
                   </p>
                 </div>
               </div>
