@@ -1,10 +1,11 @@
 import { Transition } from "@headlessui/react";
 import { useMutation } from "@tanstack/react-query";
-import { MoreVertical, Trash } from "lucide-react";
+import { MoreVertical, Network, Trash } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import AddToTaxonomyModal from "@/components/AddToTaxonomyModal";
 import AutoSaveIndicator from "@/components/AutoSaveIndicator";
 import Button, { ButtonPreset } from "@/components/Button";
 import IconButton from "@/components/IconButton";
@@ -48,6 +49,7 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
   });
 
   const [isActionsOpen, setIsActionsOpen] = useState(false);
+  const [isAddToTaxonomyOpen, setIsAddToTaxonomyOpen] = useState(false);
 
   const handleDelete = async () => {
     confirm({
@@ -74,6 +76,14 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
     });
   };
 
+  const handleAddToTaxonomy = () => {
+    setIsAddToTaxonomyOpen(true);
+  };
+
+  const handleAddToTaxonomySuccess = () => {
+    toast.success("Audience added to taxonomy successfully");
+  };
+
   const actionItems: {
     Icon: JSX.Element;
     label: string;
@@ -85,6 +95,13 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
   }[] = [];
 
   if (!isPublicTaxonomy) {
+    actionItems.push({
+      Icon: <Network size={20} className="flex-0" />,
+      label: "Add to Taxonomy",
+      preset: "royal",
+      onClick: handleAddToTaxonomy,
+      dataCy: "add-to-taxonomy",
+    });
     actionItems.push({
       Icon: <Trash size={20} className="flex-0" />,
       label: "Delete",
@@ -100,8 +117,9 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
   }
 
   return (
-    <Navbar>
-      <ConversationNameEditor disabled={isPublicTaxonomy} />
+    <>
+      <Navbar>
+        <ConversationNameEditor disabled={isPublicTaxonomy} />
 
       <div className="md:hidden flex items-center gap-2 flex-0">
         <div className="relative xl:hidden">
@@ -171,7 +189,15 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
           )
         )}
       </div>
-    </Navbar>
+      </Navbar>
+
+      <AddToTaxonomyModal
+        open={isAddToTaxonomyOpen}
+        onOpenChange={setIsAddToTaxonomyOpen}
+        conversation={conversation}
+        onSuccess={handleAddToTaxonomySuccess}
+      />
+    </>
   );
 };
 
