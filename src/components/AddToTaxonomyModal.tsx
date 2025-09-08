@@ -1,4 +1,6 @@
+import { useQueryClient } from "@tanstack/react-query";
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
 
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
@@ -20,6 +22,9 @@ const AddToTaxonomyModal: React.FC<AddToTaxonomyModalProps> = ({
   onOpenChange,
   ...props
 }) => {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
   const [selectedTaxonomyId, setSelectedTaxonomyId] = useState<string>("");
   const [selectedParentId, setSelectedParentId] = useState<number>(0);
   const [audienceName, setAudienceName] = useState<string>("");
@@ -58,6 +63,14 @@ const AddToTaxonomyModal: React.FC<AddToTaxonomyModalProps> = ({
         type: "conversation",
         conversationId: conversation._id,
       });
+
+      await queryClient.invalidateQueries({
+        queryKey: ["conversations"],
+      });
+
+      navigate(
+        `/taxonomy-management/${selectedTaxonomyId}/audience/${taxonomyNode.id}/custom-insights`
+      );
 
       onSuccess?.(taxonomyNode);
       onOpenChange?.(false);
