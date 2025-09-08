@@ -51,10 +51,12 @@ const AddToTaxonomyModal: React.FC<AddToTaxonomyModalProps> = ({
     try {
       setIsLoading(true);
 
-      const taxonomyNode = await API.createTaxonomyAudience({
+      const taxonomyNode = await API.createTaxonomyNode({
         taxonomyId: selectedTaxonomyId,
         name: audienceName.trim(),
         parentId: selectedParentId,
+        type: "conversation",
+        conversationId: conversation._id,
       });
 
       onSuccess?.(taxonomyNode);

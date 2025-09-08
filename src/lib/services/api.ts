@@ -831,11 +831,13 @@ export const API = {
     name,
     parentId = 0,
     type,
+    conversationId,
   }: {
     taxonomyId: string;
     name: string;
     parentId?: number;
     type: "folder" | "conversation";
+    conversationId?: string;
   }) {
     return request<TaxonomyNode>(`${baseUrl}/taxonomies/${taxonomyId}/node`, {
       method: "POST",
@@ -843,6 +845,7 @@ export const API = {
         name,
         parent_id: parentId,
         type,
+        ...(conversationId && { conversation_id: conversationId }),
       },
     });
   },
