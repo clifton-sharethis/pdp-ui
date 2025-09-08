@@ -18,9 +18,11 @@ import { useLocation, useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 import { useAuth } from "@/contexts/Auth";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import useOrganizationFeatureFlags, {
   FeatureFlags,
 } from "@/hooks/useOrganizationFeatureFlags";
+// Removed duplicate import
 import useRecentConversations from "@/hooks/useRecentConversations";
 import useWindowSize from "@/hooks/useWindowSize";
 import { API } from "@/lib/services/api";
@@ -107,7 +109,7 @@ const Sidebar = ({ logoSrc = "" }) => {
         ? "conversations"
         : null
   );
-
+  const { data: organizationData } = useCurrentOrganization();
   const featureFlags = useOrganizationFeatureFlags();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     tokenData?.current_organization?._id
@@ -365,14 +367,16 @@ const Sidebar = ({ logoSrc = "" }) => {
                   Audience Delivery
                 </SidebarGroupItem>
               )}
-              <SidebarGroupItem
-                href="/taxonomy-management"
-                exact={false}
-                onClick={maybeClose}
-                icon={<FolderTree size={18} />}
-              >
-                Taxonomy Management
-              </SidebarGroupItem>
+              {organizationData?.organization?.taxonomyFeatures?.enabled && (
+                <SidebarGroupItem
+                  href="/taxonomy-management"
+                  exact={false}
+                  onClick={maybeClose}
+                  icon={<FolderTree size={18} />}
+                >
+                  Taxonomy Management
+                </SidebarGroupItem>
+              )}
             </SidebarGroupContent>
           </SidebarGroup>
 

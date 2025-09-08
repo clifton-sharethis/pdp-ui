@@ -55,6 +55,9 @@ export const OrganizationSchema = z.object({
     .optional(),
   dataSources: z.array(datasourceSchema),
   defaultDataSource: datasourceSchema,
+  taxonomyFeatures: z.object({
+    enabled: z.boolean(),
+  }).optional(),
 });
 
 export const OrganizationRoleSchema = z.object({

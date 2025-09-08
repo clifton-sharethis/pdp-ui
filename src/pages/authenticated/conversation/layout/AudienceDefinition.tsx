@@ -12,6 +12,7 @@ import TaxonomyNodePicker, {
 } from "@/components/TaxonomyNodePicker";
 import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
@@ -36,7 +37,8 @@ const AudienceDefinition = ({
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     tokenData?.current_organization?._id
   );
-
+  const { data: organizationData } = useCurrentOrganization();
+  
   const { mutate } = useConversationMutation(
     conversation?._id,
     onUpdateAudience
@@ -238,7 +240,7 @@ const AudienceDefinition = ({
                   />
                 </Card>
               )}
-              {!conversation?.taxonomy?._id && (
+              {!conversation?.taxonomy?._id && organizationData?.organization?.taxonomyFeatures?.enabled && (
                 <TaxonomyNodePicker onPick={handleTaxonomySelection} />
               )}
             </div>
