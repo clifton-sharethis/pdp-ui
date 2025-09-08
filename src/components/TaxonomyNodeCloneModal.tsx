@@ -110,12 +110,18 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
 
     try {
       setIsLoading(true);
+
+      const rename: Record<string, string> = {};
+      Object.entries(audienceNames).forEach(([nodeId, name]) => {
+        rename[nodeId] = name;
+      });
+
       const clonedNode = await API.cloneTaxonomyNode({
         inputNodeId: sourceNodeId,
         inputTaxonomyId: sourceTaxonomyId,
         outputParentId: selectedParentId.toString(),
         outputTaxonomyId: selectedTaxonomyId,
-        audienceNames,
+        rename,
       });
 
       onSuccess?.(clonedNode);

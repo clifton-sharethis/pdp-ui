@@ -4,12 +4,14 @@ import React from "react";
 import { buildHierarchyPath, flattenTreeToNodes } from "@/lib/taxonomyUtils";
 import { TaxonomyNode, TreeNode } from "@/models/Taxonomy";
 
+import { Input } from "./Input";
+
 interface AudienceListPanelProps {
   audiences: TaxonomyNode[];
   nodesTree: TreeNode[];
   editable?: boolean;
   audienceNames?: Record<string, string>;
-  onAudienceNameChange?: (audienceId: string, name: string) => void;
+  onAudienceNameChange?: (nodeId: string, name: string) => void;
 }
 
 const AudienceListPanel: React.FC<AudienceListPanelProps> = ({
@@ -65,7 +67,7 @@ const AudienceListPanel: React.FC<AudienceListPanelProps> = ({
                     {folderPath} &gt;
                   </span>
                 )}
-                <input
+                <Input
                   type="text"
                   value={displayName}
                   onChange={(e) =>
@@ -74,7 +76,7 @@ const AudienceListPanel: React.FC<AudienceListPanelProps> = ({
                       e.target.value
                     )
                   }
-                  className="flex-1 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  className="flex-1"
                   placeholder="Audience name"
                 />
               </div>
