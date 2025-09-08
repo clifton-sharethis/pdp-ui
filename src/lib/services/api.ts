@@ -939,13 +939,13 @@ export const API = {
     inputTaxonomyId,
     outputParentId,
     outputTaxonomyId,
-    audienceNames,
+    rename,
   }: {
     inputNodeId: string;
     inputTaxonomyId: string;
     outputParentId: string;
     outputTaxonomyId: string;
-    audienceNames?: Record<string, string>;
+    rename?: Record<string, string>;
   }) {
     return request<TaxonomyNode>(`${baseUrl}/taxonomies/node/clone`, {
       method: "POST",
@@ -954,7 +954,7 @@ export const API = {
         input_taxonomy_id: inputTaxonomyId,
         output_parent_id: outputParentId,
         output_taxonomy_id: outputTaxonomyId,
-        ...(audienceNames && { audience_names: audienceNames }),
+        ...(rename && { rename }),
       },
     });
   },

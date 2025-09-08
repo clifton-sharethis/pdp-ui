@@ -2,21 +2,25 @@ import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import { decamelize } from "humps";
-import { Edit2, PackageCheck } from "lucide-react";
+import { Download, Edit2, PackageCheck } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 import { Badge } from "@/components/Badge";
 import ListViewPageLayout from "@/components/ListViewPageLayout";
+import { SearchInput } from "@/components/SearchInput";
 import Select from "@/components/Select";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, { Column, SortBy } from "@/components/SimpleTable";
 import SimpleTooltip from "@/components/SimpleTooltip";
+import Button from "@/components/ui/ShadcnButton";
 import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
 import { API } from "@/lib/services/api";
 import { truncateArray } from "@/lib/utils/truncateArray";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Audience } from "@/models/Audience";
+import { useTaxonomiesQuery } from "@/queries/taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
 dayjs.extend(RelativeTime);
@@ -177,6 +181,7 @@ const actions = [
 
 export function Deliveries() {
   const navigate = useNavigate();
+  const [searchTerm, setSearchTerm] = useState("");
 
   const { _id: userId, currentOrganization } = useUserStore();
 
@@ -196,6 +201,7 @@ export function Deliveries() {
         direction: "desc",
       },
       fields: columns.map((col) => decamelize(col.key)),
+      search: searchTerm || undefined,
     },
     { transformPayload: false }
   );
@@ -205,15 +211,33 @@ export function Deliveries() {
     queryFn: () => API.getAudienceCreatedByOptions(),
   });
 
-  const tagOptionsQuery = useQuery({
-    queryKey: ["audiences", "tagOptions", userId, currentOrganization],
-    queryFn: () => API.getAudienceTagOptions(),
-    select: (data) =>
-      Array.from(new Set(data.flat())).map(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (tag: any) => tag.label || String(tag)
-      ),
+  const publicTaxonomiesQuery = useQuery({
+    queryKey: ["taxonomies", "public"],
+    queryFn: () => API.getPublicTaxonomies(),
   });
+
+  const { query: organizationTaxonomiesQuery } = useTaxonomiesQuery();
+
+  const taxonomyOptions = useMemo(() => {
+    const publicTaxonomies = publicTaxonomiesQuery.data || [];
+    const orgTaxonomies = organizationTaxonomiesQuery.data?.items || [];
+
+    const allTaxonomies = [...publicTaxonomies, ...orgTaxonomies];
+
+    return allTaxonomies.map((taxonomy) => ({
+      label: taxonomy.name,
+      value: taxonomy._id,
+    }));
+  }, [publicTaxonomiesQuery.data, organizationTaxonomiesQuery.data?.items]);
+
+  const statusOptions = [
+    { label: "All", value: "" },
+    { label: "Draft", value: "draft" },
+    { label: "Approved", value: "approved" },
+    { label: "Processed", value: "processed" },
+    { label: "Archived", value: "archived" },
+    { label: "Deleted", value: "deleted" },
+  ];
 
   const totalPages = audiences.data?.numPages || 1;
 
@@ -223,6 +247,59 @@ export function Deliveries() {
 
   function handlePageChange(page: number) {
     setPage(page);
+  }
+
+  function handleSearchClear() {
+    setSearchTerm("");
+  }
+
+  function handleDownloadCSV() {
+    console.log("Download CSV clicked");
+  }
+
+  function handleTaxonomyFilterChange(value: string) {
+    if (value) {
+      setFilters((filters) => ({
+        ...filters,
+        "taxonomy._id": value,
+      }));
+    } else {
+      setFilters((filters) => {
+        const newFilters = { ...filters };
+        delete newFilters["taxonomy._id"];
+        return newFilters;
+      });
+    }
+  }
+
+  function handleStatusFilterChange(value: string) {
+    if (value) {
+      setFilters((filters) => ({
+        ...filters,
+        status: value,
+      }));
+    } else {
+      setFilters((filters) => {
+        const newFilters = { ...filters };
+        delete newFilters["status"];
+        return newFilters;
+      });
+    }
+  }
+
+  function handleCreatedByFilterChange(value: string) {
+    if (value) {
+      setFilters((filters) => ({
+        ...filters,
+        "createdBy.email": value,
+      }));
+    } else {
+      setFilters((filters) => {
+        const newFilters = { ...filters };
+        delete newFilters["createdBy.email"];
+        return newFilters;
+      });
+    }
   }
 
   const handleRowAction = (actionId: string, audience: Audience) => {
@@ -238,52 +315,12 @@ export function Deliveries() {
   return (
     <ListViewPageLayout
       header={
-        <AudienceHeader
-          createdByFilter={filters?.["createdBy.email"] || null}
-          createdByOptions={[
-            { label: "All", value: "" },
-            ...(createdByOptionsQuery.data || []).map((option) => ({
-              label: option,
-              value: option,
-            })),
-          ]}
-          onCreatedByFilter={(value) => {
-            if (value) {
-              setFilters((filters) => ({
-                ...filters,
-                "createdBy.email": value,
-              }));
-            } else {
-              setFilters((filters) => {
-                const newFilters = { ...filters };
-                delete newFilters["createdBy.email"];
-                return newFilters;
-              });
-            }
-          }}
-          tagsFilter={filters?.["apa.tags"] || null}
-          tagsOptions={[
-            { label: "All", value: "" },
-            ...(tagOptionsQuery.data || []).map((option) => ({
-              label: option,
-              value: option,
-            })),
-          ]}
-          onTagsFilterChange={(value) => {
-            if (value) {
-              setFilters((filters) => ({
-                ...filters,
-                "apa.tags": value,
-              }));
-            } else {
-              setFilters((filters) => {
-                const newFilters = { ...filters };
-                delete newFilters["apa.tags"];
-                return newFilters;
-              });
-            }
-          }}
-        />
+        <div className="flex flex-row items-center justify-between gap-4 w-full">
+          <h2 className="text-h5 sb flex flex-row items-center gap-2">
+            <PackageCheck />
+            Audiences
+          </h2>
+        </div>
       }
       footer={
         totalPages > 1 && (
@@ -295,6 +332,104 @@ export function Deliveries() {
         )
       }
     >
+      <div className="my-4 px-4 flex flex-col sm:flex-row gap-2 w-full items-center justify-end [&>*:first-child]:flex-1">
+        <div className="flex flex-col gap-1 flex-1">
+          <label className="text-xs font-medium text-gray-600 invisible">
+            Search
+          </label>
+          <SearchInput
+            placeholder="Search audiences..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onClear={handleSearchClear}
+          />
+        </div>
+
+        <div className="flex flex-row gap-2 sm:flex-nowrap flex-wrap">
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-gray-600">
+              Filter by Taxonomy
+            </label>
+            <Select
+              className="border border-neutral-200 !rounded-md text-sm"
+              placeholder="Select..."
+              options={[{ label: "All", value: "" }, ...taxonomyOptions]}
+              value={
+                filters?.["taxonomy._id"]
+                  ? [{ label: "All", value: "" }, ...taxonomyOptions]?.find(
+                      (opt) => opt.value === filters?.["taxonomy._id"]
+                    )
+                  : null
+              }
+              onChange={({ value }: { value: string }) =>
+                handleTaxonomyFilterChange(value)
+              }
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-gray-600">
+              Filter by Status
+            </label>
+            <Select
+              className="border border-neutral-200 !rounded-md text-sm"
+              placeholder="Select..."
+              options={statusOptions}
+              value={
+                filters?.["status"]
+                  ? statusOptions?.find(
+                      (opt) => opt.value === filters?.["status"]
+                    )
+                  : null
+              }
+              onChange={({ value }: { value: string }) =>
+                handleStatusFilterChange(value)
+              }
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-gray-600">
+              Filter by Created By
+            </label>
+            <Select
+              className="border border-neutral-200 !rounded-md text-sm"
+              placeholder="Select..."
+              options={[
+                { label: "All", value: "" },
+                ...(createdByOptionsQuery.data || []).map((option) => ({
+                  label: option,
+                  value: option,
+                })),
+              ]}
+              value={
+                filters?.["createdBy.email"]
+                  ? [
+                      { label: "All", value: "" },
+                      ...(createdByOptionsQuery.data || []).map((option) => ({
+                        label: option,
+                        value: option,
+                      })),
+                    ]?.find((opt) => opt.value === filters?.["createdBy.email"])
+                  : null
+              }
+              onChange={({ value }: { value: string }) =>
+                handleCreatedByFilterChange(value)
+              }
+              menu={{ width: "max-content", right: 0, left: "auto" }}
+              autosize={true}
+            />
+          </div>
+          <div className="flex flex-col gap-1 items-center">
+            <label className="text-xs font-medium text-gray-600 invisible">
+              Actions
+            </label>
+            <Button onClick={handleDownloadCSV} variant="outline">
+              <Download size={16} className="mr-2" />
+              CSV
+            </Button>
+          </div>
+        </div>
+      </div>
+
       <SimpleTable<Audience>
         headerClassName="sticky top-[54px] z-10"
         loading={audiences.isLoading}
@@ -312,60 +447,5 @@ export function Deliveries() {
         onSortedByChange={handleSortByChange}
       />
     </ListViewPageLayout>
-  );
-}
-
-interface AudienceHeaderProps {
-  tagsFilter?: string | null;
-  tagsOptions?: { label: string; value: string }[];
-  onTagsFilterChange?: (tagsFilter: string) => void;
-  createdByFilter?: string | null;
-  createdByOptions?: { label: string; value: string }[];
-  onCreatedByFilter?: (createdByFilter: string) => void;
-}
-
-function AudienceHeader({
-  tagsFilter,
-  tagsOptions,
-  onTagsFilterChange,
-  createdByFilter,
-  createdByOptions,
-  onCreatedByFilter,
-}: AudienceHeaderProps) {
-  return (
-    <div className="flex flex-row items-center justify-between gap-4 w-full">
-      <h2 className="text-h5 sb flex flex-row items-center gap-2">
-        <PackageCheck />
-        Audiences
-      </h2>
-      <div className="hidden sm:flex flex-row items-center gap-2 ">
-        <Select
-          className="border border-neutral-200 !rounded-md text-sm"
-          placeholder="Filter by Tag..."
-          options={tagsOptions}
-          value={
-            tagsFilter ? { label: tagsFilter, value: tagsFilter } : tagsFilter
-          }
-          onChange={({ value }: { value: string }) =>
-            onTagsFilterChange?.(value)
-          }
-        />
-        <Select
-          className="border border-neutral-200 !rounded-md text-sm"
-          placeholder="Created By..."
-          options={createdByOptions}
-          value={
-            createdByFilter
-              ? { label: createdByFilter, value: createdByFilter }
-              : createdByFilter
-          }
-          onChange={({ value }: { value: string }) =>
-            onCreatedByFilter?.(value)
-          }
-          menu={{ width: "max-content", right: 0, left: "auto" }}
-          autosize={true}
-        />
-      </div>
-    </div>
   );
 }

@@ -13,12 +13,14 @@ import Button from "./ui/ShadcnButton";
 interface TaxonomyNodeCloneModalProps extends Omit<ModalProps, "children"> {
   sourceNodeId: string;
   sourceTaxonomyId: string;
+  sourceNodeType?: "folder" | "conversation";
   onSuccess?: (clonedNode: TaxonomyNode) => void;
 }
 
 const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
   sourceNodeId,
   sourceTaxonomyId,
+  sourceNodeType,
   onSuccess,
   onOpenChange,
   ...props
@@ -108,12 +110,18 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
 
     try {
       setIsLoading(true);
+
+      const rename: Record<string, string> = {};
+      Object.entries(audienceNames).forEach(([nodeId, name]) => {
+        rename[nodeId] = name;
+      });
+
       const clonedNode = await API.cloneTaxonomyNode({
         inputNodeId: sourceNodeId,
         inputTaxonomyId: sourceTaxonomyId,
         outputParentId: selectedParentId.toString(),
         outputTaxonomyId: selectedTaxonomyId,
-        audienceNames,
+        rename,
       });
 
       onSuccess?.(clonedNode);
@@ -135,16 +143,12 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
     <Modal
       wrapperClassName="max-w-3xl"
       contentClassName="flex flex-col gap-4"
-      title="Clone Taxonomy Node"
-      description="Select the destination taxonomy and parent folder for the cloned node"
+      title={`Clone ${sourceNodeType === "folder" ? "Taxonomy Folder" : "Taxonomy Audience"}`}
+      description="Create a copy in another taxonomy"
       onOpenChange={onOpenChange}
       footer={
         <>
-          <Button
-            variant="ghost"
-            onClick={handleCancel}
-            disabled={isLoading}
-          >
+          <Button variant="ghost" onClick={handleCancel} disabled={isLoading}>
             Cancel
           </Button>
           <Button
@@ -159,6 +163,29 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
       {...props}
     >
       <div className="space-y-4">
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-900">
+            Clone from
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <TaxonomySelect
+              value={sourceTaxonomyId}
+              onChange={() => {}}
+              placeholder="Source taxonomy"
+              className="pointer-events-none bg-gray-100"
+            />
+            <TaxonomyNodeSelect
+              taxonomyId={sourceTaxonomyId}
+              nodeType={sourceNodeType || "conversation"}
+              value={parseInt(sourceNodeId)}
+              onChange={() => {}}
+              placeholder="Source node"
+              className="pointer-events-none bg-gray-100"
+              includeRoot={false}
+            />
+          </div>
+        </div>
+
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-900">Clone to</label>
           <div className="grid grid-cols-2 gap-3">

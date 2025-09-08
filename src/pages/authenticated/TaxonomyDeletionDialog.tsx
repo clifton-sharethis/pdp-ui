@@ -13,6 +13,7 @@ interface TaxonomyDeletionWarningDialogProps {
   onOpenChange: (open: boolean) => void;
   taxonomy: Taxonomy | null;
   nodeId?: number;
+  nodeType?: "folder" | "conversation";
   onDeleted?: () => void;
 }
 
@@ -21,6 +22,7 @@ export function TaxonomyDeletionDialog({
   onOpenChange,
   taxonomy,
   nodeId,
+  nodeType,
   onDeleted,
 }: TaxonomyDeletionWarningDialogProps) {
   const getBlockingAudiences = (): Partial<Conversation>[] => {
@@ -59,12 +61,16 @@ export function TaxonomyDeletionDialog({
       return API.deleteTaxonomy(taxonomyId);
     },
     onError: () => {
-      toast.error("Failed to delete taxonomy");
+      toast.error(
+        nodeId !== undefined
+          ? `Failed to delete ${nodeType === "folder" ? "taxonomy folder" : "taxonomy audience"}`
+          : "Failed to delete taxonomy"
+      );
     },
     onSuccess: () => {
       toast.success(
         nodeId !== undefined
-          ? "Node deleted successfully"
+          ? `${nodeType === "folder" ? "Taxonomy Folder" : "Taxonomy Audience"} deleted successfully`
           : "Taxonomy deleted successfully"
       );
       onDeleted?.();
@@ -89,8 +95,18 @@ export function TaxonomyDeletionDialog({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title={nodeId !== undefined ? "Delete Node" : "Delete Taxonomy"}
-      description={`Checking if ${nodeId !== undefined ? "node" : "taxonomy"} "${taxonomy?.name}" can be safely deleted`}
+      title={
+        nodeId !== undefined
+          ? `Delete ${nodeType === "folder" ? "Taxonomy Folder" : "Taxonomy Audience"}`
+          : "Delete Taxonomy"
+      }
+      description={`Checking if ${
+        nodeId !== undefined
+          ? nodeType === "folder"
+            ? "taxonomy folder"
+            : "taxonomy audience"
+          : "taxonomy"
+      } can be safely deleted`}
       footer={
         <div className="flex gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
@@ -124,8 +140,13 @@ export function TaxonomyDeletionDialog({
               <div>
                 <h3 className="font-semibold">No associated deliveries</h3>
                 <p className="text-sm mt-1">
-                  This {nodeId !== undefined ? "node" : "taxonomy"} has no
-                  active deliveries and can be safely deleted.
+                  This{" "}
+                  {nodeId !== undefined
+                    ? nodeType === "folder"
+                      ? "taxonomy folder"
+                      : "taxonomy audience"
+                    : "taxonomy"}{" "}
+                  has no active deliveries and can be safely deleted.
                 </p>
               </div>
             </div>
@@ -138,8 +159,13 @@ export function TaxonomyDeletionDialog({
                 <div>
                   <h3 className="font-semibold">Cannot Delete</h3>
                   <p className="text-sm mt-1">
-                    This {nodeId !== undefined ? "node" : "taxonomy"} has active
-                    deliveries and cannot be deleted until they are archived.
+                    This{" "}
+                    {nodeId !== undefined
+                      ? nodeType === "folder"
+                        ? "taxonomy folder"
+                        : "taxonomy audience"
+                      : "taxonomy"}{" "}
+                    has active deliveries and cannot be deleted until they are archived.
                   </p>
                 </div>
               </div>

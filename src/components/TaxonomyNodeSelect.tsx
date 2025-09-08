@@ -23,7 +23,7 @@ const TaxonomyNodeSelect: React.FC<TaxonomyNodeSelectProps> = ({
   nodeType,
   value = 0,
   onChange,
-  placeholder = "Select a node...",
+  placeholder = "Select an item...",
   includeRoot = true,
   excludeNodeId,
 }) => {
