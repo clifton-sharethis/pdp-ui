@@ -95,7 +95,7 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
         setData((prev) => ({ ...prev, parentId: availableFolders[0].id }));
       }
     },
-    [props.open, taxonomyTreeQuery.data, isEditMode, editNode.id, data.parentId]
+    [props.open, taxonomyTreeQuery.data, isEditMode, editNode?.id, data.parentId]
   );
 
   const handleOnClose = () => {
