@@ -356,7 +356,7 @@ const Sidebar = ({ logoSrc = "" }) => {
                 onClick={maybeClose}
                 icon={<MessageSquareQuote size={18} />}
               >
-                All Conversations
+                All Audiences
               </SidebarGroupItem>
               {featureFlags.audience_delivery_destination && (
                 <SidebarGroupItem
@@ -387,7 +387,7 @@ const Sidebar = ({ logoSrc = "" }) => {
                 <SidebarItem
                   variant="subgroup"
                   icon={<Clock size={18} />}
-                  label="Recent Conversations"
+                  label="Recent Audiences"
                 />
                 <SidebarGroup>
                   <SidebarGroupContent>
