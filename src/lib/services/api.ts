@@ -257,12 +257,9 @@ export const API = {
   },
 
   async getConversationCreatedByOptions() {
-    return request<string[]>(
-      `${baseUrl}/organizations/conversations/enum/created_by.email`,
-      {
-        method: "GET",
-      }
-    );
+    return request<string[]>(`${baseUrl}/conversations/enum/created_by.email`, {
+      method: "GET",
+    });
   },
 
   async getAudienceTagOptions() {

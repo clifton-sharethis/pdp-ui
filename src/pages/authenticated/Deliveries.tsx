@@ -422,7 +422,7 @@ export function Deliveries() {
               autosize={true}
             />
           </div>
-          <div className="flex flex-col gap-1 items-center">
+          {/* <div className="flex flex-col gap-1 items-center">
             <label className="text-xs font-medium text-gray-600 invisible">
               Actions
             </label>
@@ -430,7 +430,7 @@ export function Deliveries() {
               <Download size={16} className="mr-2" />
               CSV
             </Button>
-          </div>
+          </div> */}
         </div>
       </div>
 
