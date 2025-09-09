@@ -16,6 +16,7 @@ import SimpleTable, { Column, SortBy } from "@/components/SimpleTable";
 import SimpleTooltip from "@/components/SimpleTooltip";
 import Button from "@/components/ui/ShadcnButton";
 import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
 import { truncateArray } from "@/lib/utils/truncateArray";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
@@ -182,7 +183,7 @@ const actions = [
 export function Deliveries() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
-
+  const { data: organizationData } = useCurrentOrganization();
   const { _id: userId, currentOrganization } = useUserStore();
 
   const {
@@ -346,26 +347,29 @@ export function Deliveries() {
         </div>
 
         <div className="flex flex-row gap-2 sm:flex-nowrap flex-wrap">
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-600">
-              Filter by Taxonomy
-            </label>
-            <Select
-              className="border border-neutral-200 !rounded-md text-sm"
-              placeholder="Select..."
-              options={[{ label: "All", value: "" }, ...taxonomyOptions]}
-              value={
-                filters?.["taxonomy._id"]
-                  ? [{ label: "All", value: "" }, ...taxonomyOptions]?.find(
-                      (opt) => opt.value === filters?.["taxonomy._id"]
-                    )
-                  : null
-              }
-              onChange={({ value }: { value: string }) =>
-                handleTaxonomyFilterChange(value)
-              }
-            />
-          </div>
+          {organizationData?.organization?.taxonomyFeatures?.enabled && (
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-medium text-gray-600">
+                Filter by Taxonomy
+              </label>
+              <Select
+                className="border border-neutral-200 !rounded-md text-sm"
+                placeholder="Select..."
+                options={[{ label: "All", value: "" }, ...taxonomyOptions]}
+                value={
+                  filters?.["taxonomy._id"]
+                    ? [{ label: "All", value: "" }, ...taxonomyOptions]?.find(
+                        (opt) => opt.value === filters?.["taxonomy._id"]
+                      )
+                    : null
+                }
+                onChange={({ value }: { value: string }) =>
+                  handleTaxonomyFilterChange(value)
+                }
+              />
+            </div>
+          )}
+
           <div className="flex flex-col gap-1">
             <label className="text-xs font-medium text-gray-600">
               Filter by Status

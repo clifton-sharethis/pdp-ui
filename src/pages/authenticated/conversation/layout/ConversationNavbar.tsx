@@ -12,6 +12,7 @@ import IconButton from "@/components/IconButton";
 import Navbar from "@/components/Navbar";
 import OnClickOutside from "@/components/OnClickOutside";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
 import useRecentConversations from "@/hooks/useRecentConversations";
 import { API } from "@/lib/services/api";
@@ -29,6 +30,7 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
   const confirm = useConfirmDialog();
   const { data: recentConversations, removeConversation } =
     useRecentConversations();
+  const { data: organizationDa } = useCurrentOrganization();
 
   const { isPublicTaxonomy } = useIsPublicTaxonomy();
 
@@ -95,13 +97,16 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
   }[] = [];
 
   if (!isPublicTaxonomy) {
-    actionItems.push({
-      Icon: <Network size={20} className="flex-0" />,
-      label: "Add to Taxonomy",
-      preset: "royal",
-      onClick: handleAddToTaxonomy,
-      dataCy: "add-to-taxonomy",
-    });
+    if (organizationDa?.organization?.taxonomyFeatures?.enabled) {
+      actionItems.push({
+        Icon: <Network size={20} className="flex-0" />,
+        label: "Add to Taxonomy",
+        preset: "royal",
+        onClick: handleAddToTaxonomy,
+        dataCy: "add-to-taxonomy",
+      });
+    }
+   
     actionItems.push({
       Icon: <Trash size={20} className="flex-0" />,
       label: "Delete",
