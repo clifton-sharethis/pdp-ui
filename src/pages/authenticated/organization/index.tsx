@@ -9,7 +9,6 @@ import { Copy, Download, Loader2, Pencil, Trash } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-
 import Button from "@/components/Button";
 import ImageUploadModal from "@/components/ImageUploadModal";
 import Navbar from "@/components/Navbar";
@@ -60,7 +59,7 @@ const downloadS3KeysAsCSV = (row: S3AccessKey) => {
 
 const copyToClipboard = (text: string) => {
   navigator.clipboard.writeText(text).then(
-    () => toast.success("Successfully copied secret access key."),  // Simple success message
+    () => toast.success("Successfully copied secret access key."), // Simple success message
     () => toast.error("Error while copying secret access key.") // Handle any errors
   );
 };
@@ -104,8 +103,13 @@ export function OrganizationsPage() {
     queryFn: () => API.getOrganizationS3Keys(currentOrganization?._id!),
     enabled: !!currentOrganization?._id,
     placeholderData: keepPreviousData,
-    select: (data) => data.filter((item) => !item.deleted)
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+    select: (data) =>
+      data
+        .filter((item) => !item.deleted)
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        ),
   });
 
   const archivedS3Keys = useQuery({
@@ -114,8 +118,13 @@ export function OrganizationsPage() {
     queryFn: () => API.getOrganizationS3Keys(currentOrganization?._id!),
     enabled: !!currentOrganization?._id,
     placeholderData: keepPreviousData,
-    select: (data) => data.filter((item) => item.deleted)
-    .sort((a, b) => new Date(b.deletedAt).getTime() - new Date(a.deletedAt).getTime()),
+    select: (data) =>
+      data
+        .filter((item) => item.deleted)
+        .sort(
+          (a, b) =>
+            new Date(b.deletedAt).getTime() - new Date(a.deletedAt).getTime()
+        ),
   });
 
   const pendingMembers = useQuery({
@@ -388,8 +397,8 @@ export function OrganizationsPage() {
     setIsUploadImageOpen(true);
   };
 
-  const handleUpdateImage = (file: File) => {
-    return updateOrgImage.mutateAsync(file);
+  const handleUpdateImage = async (file: File): Promise<void> => {
+    await updateOrgImage.mutateAsync(file);
   };
 
   if (!currentOrganization || !organizations.data) {
@@ -421,12 +430,11 @@ export function OrganizationsPage() {
       key: "createdAt",
       headClassName: "w-full",
       cellClassName: "w-full",
-      format: (value: unknown) =>
-        dayjs(`${value}`).format("YYYY-MM-DD"),
+      format: (value: unknown) => dayjs(`${value}`).format("YYYY-MM-DD"),
     },
   ];
 
-  if(isNewS3AccessKeyGenerated){
+  if (isNewS3AccessKeyGenerated) {
     const secretKeyColumn = {
       label: "Secrets Access Key",
       key: "secretAccessKey",
@@ -459,7 +467,7 @@ export function OrganizationsPage() {
           </div>
         );
       },
-    }
+    };
     s3ActiveKeysColumns.splice(1, 0, secretKeyColumn);
   }
 
@@ -491,8 +499,7 @@ export function OrganizationsPage() {
       key: "createdAt",
       headClassName: "w-full",
       cellClassName: "w-full",
-      format: (value: unknown) =>
-        dayjs(`${value}`).format("YYYY-MM-DD"),
+      format: (value: unknown) => dayjs(`${value}`).format("YYYY-MM-DD"),
     },
     {
       label: "Archived By",
@@ -505,8 +512,7 @@ export function OrganizationsPage() {
       key: "deletedAt",
       headClassName: "w-full",
       cellClassName: "w-full",
-      format: (value: unknown) =>
-        dayjs(`${value}`).format("YYYY-MM-DD"),
+      format: (value: unknown) => dayjs(`${value}`).format("YYYY-MM-DD"),
     },
   ];
 
@@ -669,7 +675,11 @@ export function OrganizationsPage() {
               <div className="flex-1" />
               <div className="flex flex-row items-center gap-2">
                 {isAdmin && (
-                  <Button preset="royal" onClick={handleGenerateS3AccessKey} disabled={(activeS3Keys?.data ?? []).length >= 2}>
+                  <Button
+                    preset="royal"
+                    onClick={handleGenerateS3AccessKey}
+                    disabled={(activeS3Keys?.data ?? []).length >= 2}
+                  >
                     Generate New Key
                   </Button>
                 )}

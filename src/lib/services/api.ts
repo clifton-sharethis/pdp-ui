@@ -76,14 +76,14 @@ export const API = {
   },
 
   async inviteOrganizationMember(invitation: OrganizationInvitationCreate) {
-    return request<unknown>(`${baseUrl}/invitations`, {
+    return request<any>(`${baseUrl}/invitations`, {
       method: "POST",
       body: invitation,
     });
   },
 
   async deleteOrganizationMemberInvitation(invitationId: string) {
-    return request<unknown>(`${baseUrl}/invitations/${invitationId}`, {
+    return request<any>(`${baseUrl}/invitations/${invitationId}`, {
       method: "DELETE",
     });
   },
@@ -104,7 +104,7 @@ export const API = {
   },
 
   async acceptInvitation(invitationId: string) {
-    return request<unknown>(`${baseUrl}/invitations/accept`, {
+    return request<any>(`${baseUrl}/invitations/accept`, {
       method: "POST",
       body: {
         invitationId,
@@ -113,7 +113,7 @@ export const API = {
   },
 
   async rejectInvitation(invitationId: string) {
-    return request<unknown>(`${baseUrl}/invitations/reject`, {
+    return request<any>(`${baseUrl}/invitations/reject`, {
       method: "POST",
       body: {
         invitationId,
@@ -128,7 +128,7 @@ export const API = {
     userId: string;
     role: string;
   }) {
-    return request<unknown>(`${baseUrl}/organizations/user-role/${userId}`, {
+    return request<any>(`${baseUrl}/organizations/user-role/${userId}`, {
       method: "PUT",
       body: {
         role,
@@ -137,7 +137,7 @@ export const API = {
   },
 
   async removeOrganizationMember(userId: string, organizationId: string) {
-    return request<unknown>(
+    return request<any>(
       `${baseUrl}/organizations/remove-user/${userId}?org=${organizationId}`,
       {
         method: "PUT",
@@ -218,7 +218,7 @@ export const API = {
   },
 
   async updateOrganizationDefaultDataSource(dataSourceId: string) {
-    return request<unknown>(
+    return request<any>(
       `${baseUrl}/organizations/default-data-source/${dataSourceId}`,
       {
         method: "PUT",
@@ -452,7 +452,7 @@ export const API = {
   },
 
   async getConversationTrainingArgumentsSchemaData() {
-    return request<unknown>(
+    return request<any>(
       `${baseUrl}/conversation_training_data/arguments-schema`,
       {
         method: "GET",
@@ -461,8 +461,8 @@ export const API = {
     );
   },
 
-  async postConversationTrainingData(data: unknown) {
-    return request<unknown>(`${baseUrl}/conversation_training_data`, {
+  async postConversationTrainingData(data: any) {
+    return request<any>(`${baseUrl}/conversation_training_data`, {
       method: "POST",
       body: data,
     });
@@ -638,7 +638,7 @@ export const API = {
     conversationId: string;
     historyIndex: string;
   }) {
-    const response = await request<{ items?: unknown[] }>(
+    const response = await request<{ items?: any[] }>(
       `${baseUrl}/conversation_training_data?conversation_id=${conversationId}&history_index=${historyIndex}`,
       {
         method: "GET",
@@ -667,14 +667,14 @@ export const API = {
   },
 
   async postEnterpriseRequest(data: EnterpriseRequest) {
-    return request<unknown>(`${baseUrl}/enterprise_requests`, {
+    return request<any>(`${baseUrl}/enterprise_requests`, {
       method: "POST",
       body: data,
     });
   },
 
   async requestFreeTrial(data: FreeTrialRequest) {
-    return request<unknown>(`${baseUrl}/free_trial_requests`, {
+    return request<any>(`${baseUrl}/free_trial_requests`, {
       method: "POST",
       body: data,
     });
@@ -696,7 +696,7 @@ export const API = {
     const formData = new FormData();
     formData.append("logo", logo);
 
-    return request<unknown>(`${baseUrl}/organizations/upload-logo`, {
+    return request<any>(`${baseUrl}/organizations/upload-logo`, {
       method: "PUT",
       body: formData,
     });
@@ -712,7 +712,7 @@ export const API = {
   },
 
   async archiveS3AccessKey(accessKey: string, organizationId: string) {
-    return request<unknown>(
+    return request<any>(
       `${baseUrl}/organizations/${organizationId}/s3-access-keys/${accessKey}`,
       {
         method: "DELETE",
@@ -764,7 +764,7 @@ export const API = {
   async getAutoscallingProcess(processId: string) {
     return request<{
       id: string;
-      audience: Record<string, unknown>;
+      audience: Record<string, any>;
       description: string;
       keywords: string[];
 

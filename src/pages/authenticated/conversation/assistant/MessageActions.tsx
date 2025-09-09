@@ -131,7 +131,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({
         <IconButton
           disabled={feedbackDisabled}
           tooltip="Like"
-          onClick={() => handleFeedback(trainingData.data, "positive")}
+          onClick={() => handleFeedback(trainingData?.data, "positive")}
         >
           <ThumbsUp
             fill={feedback === "positive" ? "#A4A4B8" : "transparent"}
@@ -141,7 +141,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({
         <IconButton
           disabled={feedbackDisabled}
           tooltip="Dislike"
-          onClick={() => setMarkedAsNegative(trainingData.data)}
+          onClick={() => setMarkedAsNegative(trainingData?.data)}
         >
           <ThumbsDown
             fill={
@@ -155,7 +155,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({
       </div>
       <ResponseFeedbackModal
         open={!!markedAsNegative}
-        conversationTrainingData={trainingData.data}
+        conversationTrainingData={trainingData?.data}
         onOpenChange={(open) => !open && setMarkedAsNegative(undefined)}
         onSubmit={handleFeedbackSubmission}
       />
