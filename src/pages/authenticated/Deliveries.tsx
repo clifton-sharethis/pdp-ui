@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import { decamelize } from "humps";
-import { Download, Edit2, PackageCheck } from "lucide-react";
+import { Edit2, PackageCheck } from "lucide-react";
 import { useMemo } from "react";
 import { useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
@@ -14,7 +14,6 @@ import Select from "@/components/Select";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, { Column, SortBy } from "@/components/SimpleTable";
 import SimpleTooltip from "@/components/SimpleTooltip";
-import Button from "@/components/ui/ShadcnButton";
 import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
@@ -254,9 +253,6 @@ export function Deliveries() {
     setSearch("");
   }
 
-  function handleDownloadCSV() {
-    console.log("Download CSV clicked");
-  }
 
   function handleTaxonomyFilterChange(value: string) {
     if (value) {
@@ -422,7 +418,7 @@ export function Deliveries() {
               autosize={true}
             />
           </div>
-          <div className="flex flex-col gap-1 items-center">
+          {/* <div className="flex flex-col gap-1 items-center">
             <label className="text-xs font-medium text-gray-600 invisible">
               Actions
             </label>
@@ -430,7 +426,7 @@ export function Deliveries() {
               <Download size={16} className="mr-2" />
               CSV
             </Button>
-          </div>
+          </div> */}
         </div>
       </div>
 

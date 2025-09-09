@@ -1,8 +1,9 @@
 import { TaxonomyNode, TreeNode } from "@/models/Taxonomy";
 
-export function flattenTreeToNodes(
-  tree: TreeNode[]
-): { nodes: Record<string, TaxonomyNode>; orderedNodes: TaxonomyNode[] } {
+export function flattenTreeToNodes(tree: TreeNode[]): {
+  nodes: Record<string, TaxonomyNode>;
+  orderedNodes: TaxonomyNode[];
+} {
   const nodes: Record<string, TaxonomyNode> = {};
   const orderedNodes: TaxonomyNode[] = [];
 
@@ -13,6 +14,8 @@ export function flattenTreeToNodes(
       parentId: node.parentId,
       type: node.type,
       ...(node.conversationId && { conversationId: node.conversationId }),
+      ...(node.createdBy && { createdBy: node.createdBy }),
+      ...(node.updatedAt && { updatedAt: node.updatedAt }),
     };
 
     nodes[node.id.toString()] = taxonomyNode;
@@ -54,4 +57,3 @@ export function buildHierarchyPath(
   const result = path.join(" > ");
   return result;
 }
-

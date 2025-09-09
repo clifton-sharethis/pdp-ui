@@ -192,8 +192,6 @@ export function TaxonomyManagementPage() {
     }
   };
 
-  console.log({ items: taxonomiesQuery.data?.items });
-
   return (
     <>
       <TaxonomyLayout

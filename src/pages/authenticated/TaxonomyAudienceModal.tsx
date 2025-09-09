@@ -85,7 +85,6 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
           name: data.audienceName,
           parentId: data.nodeId,
         };
-        console.log("Updating audience node with data:", nodeData);
         await API.updateTaxonomyNode(nodeData);
         toast.success("Audience updated successfully");
       } else {
@@ -122,7 +121,9 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
     <Modal
       className="text-neutral-200"
       wrapperClassName="max-w-2xl"
-      title={isEditMode ? "Edit Taxonomy Audience" : "Create a new Taxonomy Audience"}
+      title={
+        isEditMode ? "Edit Taxonomy Audience" : "Create a new Taxonomy Audience"
+      }
       description={
         isEditMode
           ? "Edit the audience details"

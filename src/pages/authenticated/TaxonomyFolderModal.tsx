@@ -95,7 +95,13 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
         setData((prev) => ({ ...prev, parentId: availableFolders[0].id }));
       }
     },
-    [props.open, taxonomyTreeQuery.data, isEditMode, editNode?.id, data.parentId]
+    [
+      props.open,
+      taxonomyTreeQuery.data,
+      isEditMode,
+      editNode?.id,
+      data.parentId,
+    ]
   );
 
   const handleOnClose = () => {
@@ -128,7 +134,6 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
           name: data.name,
           parentId: data.parentId,
         };
-        console.log("Updating folder node with data:", nodeData);
         await API.updateTaxonomyNode(nodeData);
         toast.success("Folder updated successfully");
       } else {
@@ -138,7 +143,6 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
           parentId: data.parentId,
           type: "folder" as const,
         };
-        console.log("Creating folder node with data:", nodeData);
         await API.createTaxonomyNode(nodeData);
         toast.success("Folder created successfully");
       }

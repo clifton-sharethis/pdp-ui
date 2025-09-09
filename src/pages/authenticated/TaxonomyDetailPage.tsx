@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import dayjs from "dayjs";
 import {
   FolderTree,
   FolderPlus,
@@ -161,6 +162,25 @@ export function TaxonomyDetailPage() {
         );
       },
     },
+    {
+      key: "createdBy",
+      label: "Created By",
+      sortable: false,
+      headClassName: "w-48",
+      cellClassName: "w-48",
+      render: (value: any) => value?.email || "—",
+    },
+    {
+      key: "updatedAt",
+      label: "Updated At",
+      sortable: false,
+      headClassName: "w-48",
+      cellClassName: "w-48",
+      format: (value: any) => {
+        if (!value) return "—";
+        return dayjs(value).format("YYYY-MM-DD");
+      },
+    },
   ];
 
   const nodesData = useMemo(() => {
@@ -262,7 +282,8 @@ export function TaxonomyDetailPage() {
   const handleCloneSuccess = () => {
     queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
     queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
-    const nodeType = nodeToClone?.type === "folder" ? "Taxonomy Folder" : "Taxonomy Audience";
+    const nodeType =
+      nodeToClone?.type === "folder" ? "Taxonomy Folder" : "Taxonomy Audience";
     setNodeToClone(null);
     toast.success(`${nodeType} cloned successfully`);
   };
@@ -328,7 +349,10 @@ export function TaxonomyDetailPage() {
     const cloneAction = {
       id: "clone",
       icon: <CopyPlus />,
-      tooltip: (node: TaxonomyNode) => node.type === "folder" ? "Clone Taxonomy Folder" : "Clone Taxonomy Audience",
+      tooltip: (node: TaxonomyNode) =>
+        node.type === "folder"
+          ? "Clone Taxonomy Folder"
+          : "Clone Taxonomy Audience",
       hidden: (node: TaxonomyNode) => {
         return (
           node.type === "folder" &&
@@ -344,7 +368,10 @@ export function TaxonomyDetailPage() {
     const deliveryAction = {
       id: "delivery",
       icon: <PackageCheck />,
-      tooltip: (node: TaxonomyNode) => node.type === "folder" ? "Deliver Taxonomy Folder" : "Deliver Taxonomy Audience",
+      tooltip: (node: TaxonomyNode) =>
+        node.type === "folder"
+          ? "Deliver Taxonomy Folder"
+          : "Deliver Taxonomy Audience",
       hidden: (node: TaxonomyNode) => {
         return (
           node.type === "folder" &&
@@ -360,7 +387,10 @@ export function TaxonomyDetailPage() {
     const bulkArchiveAction = {
       id: "bulk-archive",
       icon: <Archive />,
-      tooltip: (node: TaxonomyNode) => node.type === "folder" ? "Archive Taxonomy Folder Delivery" : "Archive Taxonomy Audience Delivery",
+      tooltip: (node: TaxonomyNode) =>
+        node.type === "folder"
+          ? "Archive Taxonomy Folder Delivery"
+          : "Archive Taxonomy Audience Delivery",
       hidden: (node: TaxonomyNode) => {
         return (
           node.type === "folder" &&
@@ -381,12 +411,18 @@ export function TaxonomyDetailPage() {
       {
         id: "edit",
         icon: <Edit2 />,
-        tooltip: (node: TaxonomyNode) => node.type === "folder" ? "Edit Taxonomy Folder" : "Edit Taxonomy Audience",
+        tooltip: (node: TaxonomyNode) =>
+          node.type === "folder"
+            ? "Edit Taxonomy Folder"
+            : "Edit Taxonomy Audience",
       },
       {
         id: "delete",
         icon: <Trash />,
-        tooltip: (node: TaxonomyNode) => node.type === "folder" ? "Delete Taxonomy Folder" : "Delete Taxonomy Audience",
+        tooltip: (node: TaxonomyNode) =>
+          node.type === "folder"
+            ? "Delete Taxonomy Folder"
+            : "Delete Taxonomy Audience",
       },
       cloneAction,
       deliveryAction,

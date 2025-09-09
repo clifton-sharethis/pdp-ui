@@ -6,6 +6,8 @@ export const TaxonomyNodeSchema = z.object({
   parentId: z.number(),
   type: z.enum(["folder", "conversation"]),
   conversationId: z.string().optional(),
+  createdBy: z.union([z.string(), z.object({ email: z.string() })]).optional(),
+  updatedAt: z.string().optional(),
 });
 
 export const TaxonomySchema = z.object({
@@ -30,6 +32,8 @@ export interface TreeNode {
   type: "folder" | "conversation";
   conversationId?: string; // Note: tree structure uses conversationId, not conversation_id
   children: TreeNode[];
+  createdBy?: { email: string; _id: string };
+  updatedAt?: string;
 }
 
 export interface ActiveDelivery {
