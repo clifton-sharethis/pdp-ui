@@ -53,3 +53,26 @@ export interface TaxonomyDeletionValidationResponse {
   isDeletable: boolean;
   activeConversations?: ActiveConversation[];
 }
+
+export interface SelectedDestination {
+  _id: string;
+  name: string;
+  slug: string;
+}
+
+export interface UpdateTaxonomyConversationDeliveryParams {
+  conversationId: string;
+  deliveryKey: string;
+  destinations?: SelectedDestination[];
+  countries?: string[];
+  api_integration_fields?: Record<string, unknown>;
+}
+
+export interface UpdateTaxonomyConversationDeliveryResponse {
+  _id: string;
+  status: string;
+  destinations: SelectedDestination[];
+  countries: string[];
+  api_integration_fields: Record<string, unknown>;
+  updated_at: string;
+}

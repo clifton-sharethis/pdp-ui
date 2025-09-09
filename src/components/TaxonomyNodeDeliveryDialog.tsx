@@ -1,7 +1,5 @@
-import { Plus, Trash } from "lucide-react";
 import React, { useState, useEffect, useMemo } from "react";
 
-import useOrganizationDestinations from "@/hooks/useOrganizationDestinations";
 import countryNames from "@/lib/ISO3166-1.alpha2.json";
 import { API } from "@/lib/services/api";
 import { flattenTreeToNodes } from "@/lib/taxonomyUtils";
@@ -10,7 +8,7 @@ import { Destination } from "@/models/Destination";
 import { TaxonomyNode, TreeNode } from "@/models/Taxonomy";
 
 import AudienceListPanel from "./AudienceListPanel";
-import Card from "./Card";
+import DeliveryDestinationEditor from "./DeliveryDestinationEditor";
 import Modal, { ModalProps } from "./Modal";
 import Select from "./Select";
 import Button from "./ui/ShadcnButton";
@@ -33,8 +31,6 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [destinations, setDestinations] = useState<Partial<Destination>[]>([]);
-
-  const availableDestinationsQuery = useOrganizationDestinations();
 
   const sourceAudiences = useMemo(() => {
     if (!sourceTreeNodes.length) return [];
@@ -90,16 +86,6 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
         ? country
         : (countryNames as Record<string, string>)[country] || country,
   }));
-
-  const addDestination = () => {
-    const newDestination: Partial<Destination> = {};
-    setDestinations([...destinations, newDestination]);
-  };
-
-  const deleteDestination = (index: number) => {
-    const updatedDestinations = destinations.filter((_, i) => i !== index);
-    setDestinations(updatedDestinations);
-  };
 
   const handleDeliver = async () => {
     if (destinations.length === 0) {
@@ -193,79 +179,10 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
           />
         </div>
 
-        <Card
-          variant="outer"
-          label="Destinations"
-          actions={[
-            {
-              id: "add",
-              icon: <Plus size={16} />,
-              label: "Add Destinations",
-              onClick: addDestination,
-            },
-          ]}
-        >
-          {destinations.length === 0 ? (
-            <div className="text-sm text-gray-500 italic py-4">
-              No destinations added yet
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {destinations.map((destination, index) => (
-                <Card
-                  key={index}
-                  variant="inner"
-                  label={destination.name || "New Destination"}
-                  actions={[
-                    {
-                      id: "delete",
-                      icon: <Trash size={16} />,
-                      label: "Delete",
-                      onClick: () => deleteDestination(index),
-                    },
-                  ]}
-                >
-                  <Select
-                    className="border border-neutral-300 !rounded-md text-sm"
-                    placeholder="Select Destination"
-                    value={
-                      destination.slug
-                        ? {
-                            value: destination.slug,
-                            label: destination.name,
-                          }
-                        : null
-                    }
-                    options={availableDestinationsQuery
-                      .filter(
-                        (dest) =>
-                          !destinations.some(
-                            (d, i) => i !== index && d.slug === dest.slug
-                          )
-                      )
-                      .map((dest) => ({
-                        value: dest.slug,
-                        label: dest.name,
-                      }))}
-                    onChange={(
-                      selected: { value: string; label: string } | null
-                    ) => {
-                      if (selected) {
-                        const updatedDestinations = [...destinations];
-                        updatedDestinations[index] = {
-                          ...availableDestinationsQuery.find(
-                            (d) => d.slug === selected.value
-                          ),
-                        };
-                        setDestinations(updatedDestinations);
-                      }
-                    }}
-                  />
-                </Card>
-              ))}
-            </div>
-          )}
-        </Card>
+        <DeliveryDestinationEditor
+          destinations={destinations}
+          onDestinationsChange={setDestinations}
+        />
       </div>
     </Modal>
   );

@@ -31,6 +31,8 @@ import {
   TaxonomyNode,
   TreeNode,
   TaxonomyDeletionValidationResponse,
+  UpdateTaxonomyConversationDeliveryParams,
+  UpdateTaxonomyConversationDeliveryResponse,
 } from "@/models/Taxonomy";
 import { User } from "@/models/User";
 
@@ -155,7 +157,7 @@ export const API = {
       "features",
       "destinations",
       "audience_features",
-      "taxonomy_features"
+      "taxonomy_features",
     ];
 
     const queryParams = new URLSearchParams({
@@ -636,7 +638,7 @@ export const API = {
     conversationId: string;
     historyIndex: string;
   }) {
-    const response = await request<any>(
+    const response = await request<{ items?: any[] }>(
       `${baseUrl}/conversation_training_data?conversation_id=${conversationId}&history_index=${historyIndex}`,
       {
         method: "GET",
@@ -647,7 +649,7 @@ export const API = {
       return null;
     }
 
-    return response.items[0];
+    return response.items?.[0];
   },
 
   async getCategoryConcepts(category: string) {
@@ -762,7 +764,7 @@ export const API = {
   async getAutoscallingProcess(processId: string) {
     return request<{
       id: string;
-      audience: Record<string, unknown>;
+      audience: Record<string, any>;
       description: string;
       keywords: string[];
 
@@ -1034,6 +1036,27 @@ export const API = {
     );
   },
 
+  async updateTaxonomyConversationDelivery({
+    conversationId,
+    deliveryKey,
+    destinations,
+    countries,
+    api_integration_fields,
+  }: UpdateTaxonomyConversationDeliveryParams) {
+    return request<Partial<UpdateTaxonomyConversationDeliveryResponse>>(
+      `${baseUrl}/taxonomies/conversation/${conversationId}/delivery`,
+      {
+        method: "PUT",
+        body: {
+          delivery_key: deliveryKey,
+          ...(destinations && { destinations }),
+          ...(countries && { countries }),
+          ...(api_integration_fields && { api_integration_fields }),
+        },
+      }
+    );
+  },
+
   async bulkArchiveTaxonomyNodeDeliveries({
     taxonomyId,
     nodeId,
@@ -1041,14 +1064,13 @@ export const API = {
     taxonomyId: string;
     nodeId: string | number;
   }) {
-    return request<Array<{
-      conversation_id: string;
-      archived_delivery_keys: string[];
-    }>>(
-      `${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/deliveries/archive`,
-      {
-        method: "PUT",
-      }
-    );
+    return request<
+      Array<{
+        conversation_id: string;
+        archived_delivery_keys: string[];
+      }>
+    >(`${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/deliveries/archive`, {
+      method: "PUT",
+    });
   },
 };
