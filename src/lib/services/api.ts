@@ -31,6 +31,8 @@ import {
   TaxonomyNode,
   TreeNode,
   TaxonomyDeletionValidationResponse,
+  UpdateTaxonomyConversationDeliveryParams,
+  UpdateTaxonomyConversationDeliveryResponse,
 } from "@/models/Taxonomy";
 import { User } from "@/models/User";
 
@@ -74,14 +76,14 @@ export const API = {
   },
 
   async inviteOrganizationMember(invitation: OrganizationInvitationCreate) {
-    return request<any>(`${baseUrl}/invitations`, {
+    return request<unknown>(`${baseUrl}/invitations`, {
       method: "POST",
       body: invitation,
     });
   },
 
   async deleteOrganizationMemberInvitation(invitationId: string) {
-    return request<any>(`${baseUrl}/invitations/${invitationId}`, {
+    return request<unknown>(`${baseUrl}/invitations/${invitationId}`, {
       method: "DELETE",
     });
   },
@@ -102,7 +104,7 @@ export const API = {
   },
 
   async acceptInvitation(invitationId: string) {
-    return request<any>(`${baseUrl}/invitations/accept`, {
+    return request<unknown>(`${baseUrl}/invitations/accept`, {
       method: "POST",
       body: {
         invitationId,
@@ -111,7 +113,7 @@ export const API = {
   },
 
   async rejectInvitation(invitationId: string) {
-    return request<any>(`${baseUrl}/invitations/reject`, {
+    return request<unknown>(`${baseUrl}/invitations/reject`, {
       method: "POST",
       body: {
         invitationId,
@@ -126,7 +128,7 @@ export const API = {
     userId: string;
     role: string;
   }) {
-    return request<any>(`${baseUrl}/organizations/user-role/${userId}`, {
+    return request<unknown>(`${baseUrl}/organizations/user-role/${userId}`, {
       method: "PUT",
       body: {
         role,
@@ -135,7 +137,7 @@ export const API = {
   },
 
   async removeOrganizationMember(userId: string, organizationId: string) {
-    return request<any>(
+    return request<unknown>(
       `${baseUrl}/organizations/remove-user/${userId}?org=${organizationId}`,
       {
         method: "PUT",
@@ -155,7 +157,7 @@ export const API = {
       "features",
       "destinations",
       "audience_features",
-      "taxonomy_features"
+      "taxonomy_features",
     ];
 
     const queryParams = new URLSearchParams({
@@ -216,7 +218,7 @@ export const API = {
   },
 
   async updateOrganizationDefaultDataSource(dataSourceId: string) {
-    return request<any>(
+    return request<unknown>(
       `${baseUrl}/organizations/default-data-source/${dataSourceId}`,
       {
         method: "PUT",
@@ -450,7 +452,7 @@ export const API = {
   },
 
   async getConversationTrainingArgumentsSchemaData() {
-    return request<any>(
+    return request<unknown>(
       `${baseUrl}/conversation_training_data/arguments-schema`,
       {
         method: "GET",
@@ -459,8 +461,8 @@ export const API = {
     );
   },
 
-  async postConversationTrainingData(data: any) {
-    return request<any>(`${baseUrl}/conversation_training_data`, {
+  async postConversationTrainingData(data: unknown) {
+    return request<unknown>(`${baseUrl}/conversation_training_data`, {
       method: "POST",
       body: data,
     });
@@ -636,7 +638,7 @@ export const API = {
     conversationId: string;
     historyIndex: string;
   }) {
-    const response = await request<any>(
+    const response = await request<{ items?: unknown[] }>(
       `${baseUrl}/conversation_training_data?conversation_id=${conversationId}&history_index=${historyIndex}`,
       {
         method: "GET",
@@ -647,7 +649,7 @@ export const API = {
       return null;
     }
 
-    return response.items[0];
+    return response.items?.[0];
   },
 
   async getCategoryConcepts(category: string) {
@@ -665,14 +667,14 @@ export const API = {
   },
 
   async postEnterpriseRequest(data: EnterpriseRequest) {
-    return request<any>(`${baseUrl}/enterprise_requests`, {
+    return request<unknown>(`${baseUrl}/enterprise_requests`, {
       method: "POST",
       body: data,
     });
   },
 
   async requestFreeTrial(data: FreeTrialRequest) {
-    return request<any>(`${baseUrl}/free_trial_requests`, {
+    return request<unknown>(`${baseUrl}/free_trial_requests`, {
       method: "POST",
       body: data,
     });
@@ -694,7 +696,7 @@ export const API = {
     const formData = new FormData();
     formData.append("logo", logo);
 
-    return request<any>(`${baseUrl}/organizations/upload-logo`, {
+    return request<unknown>(`${baseUrl}/organizations/upload-logo`, {
       method: "PUT",
       body: formData,
     });
@@ -710,7 +712,7 @@ export const API = {
   },
 
   async archiveS3AccessKey(accessKey: string, organizationId: string) {
-    return request<any>(
+    return request<unknown>(
       `${baseUrl}/organizations/${organizationId}/s3-access-keys/${accessKey}`,
       {
         method: "DELETE",
@@ -1034,6 +1036,27 @@ export const API = {
     );
   },
 
+  async updateTaxonomyConversationDelivery({
+    conversationId,
+    deliveryKey,
+    destinations,
+    countries,
+    api_integration_fields,
+  }: UpdateTaxonomyConversationDeliveryParams) {
+    return request<Partial<UpdateTaxonomyConversationDeliveryResponse>>(
+      `${baseUrl}/taxonomies/conversation/${conversationId}/delivery`,
+      {
+        method: "PUT",
+        body: {
+          delivery_key: deliveryKey,
+          ...(destinations && { destinations }),
+          ...(countries && { countries }),
+          ...(api_integration_fields && { api_integration_fields }),
+        },
+      }
+    );
+  },
+
   async bulkArchiveTaxonomyNodeDeliveries({
     taxonomyId,
     nodeId,
@@ -1041,14 +1064,13 @@ export const API = {
     taxonomyId: string;
     nodeId: string | number;
   }) {
-    return request<Array<{
-      conversation_id: string;
-      archived_delivery_keys: string[];
-    }>>(
-      `${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/deliveries/archive`,
-      {
-        method: "PUT",
-      }
-    );
+    return request<
+      Array<{
+        conversation_id: string;
+        archived_delivery_keys: string[];
+      }>
+    >(`${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/deliveries/archive`, {
+      method: "PUT",
+    });
   },
 };

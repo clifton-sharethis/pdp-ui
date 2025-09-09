@@ -32,17 +32,6 @@ const ShowMorePanel = <T,>({
   const canShowAll = remainingItems > increment && visibleCount < items.length;
   const canShowLess = visibleCount > initialLimit;
 
-  console.log("ShowMorePanel debug:", {
-    itemsLength: items.length,
-    visibleCount,
-    remainingItems,
-    hasMoreItems,
-    canShowAll,
-    canShowLess,
-    initialLimit,
-    increment,
-  });
-
   const handleShowMore = () => {
     setVisibleCount((prev) => Math.min(prev + increment, items.length));
   };

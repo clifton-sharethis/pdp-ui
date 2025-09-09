@@ -1,21 +1,27 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { useParams } from "react-router";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/Badge";
-import Button from "@/components/ui/ShadcnButton";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { API } from "@/lib/services/api";
-import { uppercaseFirstLetter } from "@/lib/valueFormatters";
 import { Delivery } from "@/models/Conversation";
-import { getTaxonomyConversationQueryKey } from "@/queries/conversation";
+import { UpdateTaxonomyConversationDeliveryParams } from "@/models/Taxonomy";
+import {
+  getTaxonomyConversationQueryKey,
+  getConversationQueryKey,
+} from "@/queries/conversation";
+
+import DeliveryCard from "./DeliveryCard";
+import DeliveryEditPanel from "./DeliveryEditPanel";
 
 export const TaxonomyAudienceDelivery = () => {
   const queryClient = useQueryClient();
   const params = useParams();
   const { data: conversation, isLoading } = useCurrentConversation();
+  const [editingDelivery, setEditingDelivery] = useState<string | null>(null);
 
-  const { mutateAsync: archiveDelivery } = useMutation({
+  const { mutateAsync: archiveDelivery, isPending: isArchiving } = useMutation({
     mutationFn: (deliveryKey: string) =>
       API.archiveTaxonomyConversationDelivery({
         conversationId: conversation?._id || "",
@@ -23,18 +29,40 @@ export const TaxonomyAudienceDelivery = () => {
       }),
     onSuccess: () => {
       toast.success("Delivery archived successfully");
-
-      // Invalidate the taxonomy conversation query to refetch deliveries
-      const taxonomyId = params.id as string;
-      const audienceId = params.audienceId as string;
-      queryClient.invalidateQueries({
-        queryKey: getTaxonomyConversationQueryKey(taxonomyId, audienceId),
-      });
+      invalidateQueries();
     },
     onError: (error) => {
       toast.error(`Failed to archive delivery: ${error.message}`);
     },
   });
+
+  const { mutateAsync: updateDelivery, isPending: isUpdating } = useMutation({
+    mutationFn: (params: UpdateTaxonomyConversationDeliveryParams) =>
+      API.updateTaxonomyConversationDelivery(params),
+    onSuccess: () => {
+      toast.success("Delivery updated successfully");
+      setEditingDelivery(null);
+      invalidateQueries();
+    },
+    onError: (error) => {
+      toast.error(`Failed to update delivery: ${error.message}`);
+    },
+  });
+
+  const invalidateQueries = () => {
+    const taxonomyId = params.id as string;
+    const audienceId = params.audienceId as string;
+
+    queryClient.invalidateQueries({
+      queryKey: getTaxonomyConversationQueryKey(taxonomyId, audienceId),
+    });
+
+    if (conversation?._id) {
+      queryClient.invalidateQueries({
+        queryKey: getConversationQueryKey(conversation._id),
+      });
+    }
+  };
 
   const deliveriesMap = conversation?.deliveries || {};
   const deliveriesEntries = Object.entries(deliveriesMap).sort(
@@ -45,13 +73,26 @@ export const TaxonomyAudienceDelivery = () => {
     }
   );
 
-  if (isLoading) {
-    return (
-      <div className="max-w-7xl mx-auto p-4">
-        <div className="text-center">Loading...</div>
-      </div>
-    );
-  }
+  const handleEditDelivery = (deliveryKey: string) => {
+    setEditingDelivery(editingDelivery === deliveryKey ? null : deliveryKey);
+  };
+
+  const handleSaveDelivery = async (
+    deliveryKey: string,
+    updatedDelivery: Partial<Delivery>
+  ) => {
+    try {
+      await updateDelivery({
+        conversationId: conversation?._id || "",
+        deliveryKey,
+        destinations: updatedDelivery.destinations,
+        countries: updatedDelivery.countries,
+        api_integration_fields: updatedDelivery.api_integration_fields,
+      });
+    } catch (error) {
+      console.error("Error updating delivery:", error);
+    }
+  };
 
   const handleArchiveDelivery = async (deliveryKey: string) => {
     try {
@@ -61,89 +102,55 @@ export const TaxonomyAudienceDelivery = () => {
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+  const handleCancelEdit = () => {
+    setEditingDelivery(null);
   };
 
-  const getDestinationNames = (delivery: Delivery) => {
+  if (isLoading) {
     return (
-      delivery.destinations?.map((d) => d.name).join(", ") ||
-      "Unknown Destination"
+      <div className="max-w-7xl mx-auto p-4">
+        <div className="text-center">Loading...</div>
+      </div>
     );
-  };
-
-  const getBadgeVariant = (status: string): "default" | "archived" => {
-    return status === "active" ? "default" : "archived";
-  };
+  }
 
   if (!conversation?.taxonomy) {
     return null;
   }
 
   return (
-    <div className="max-w-7xl mx-auto p-4">
-      {deliveriesEntries.length === 0 ? (
-        <div className="border border-gray-200 rounded-lg p-6 text-center text-gray-500">
-          No deliveries found
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {deliveriesEntries.map(([deliveryKey, delivery]) => (
-            <div
-              key={deliveryKey}
-              className="border border-gray-200 rounded-lg p-4 bg-white"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h4 className="font-medium text-gray-900">
-                      {getDestinationNames(delivery)}
-                    </h4>
-                    <Badge variant={getBadgeVariant(delivery.status)}>
-                      {uppercaseFirstLetter(delivery.status)}
-                    </Badge>
-                  </div>
-                  <div className="text-sm text-gray-600 space-y-1">
-                    <p>
-                      <span className="font-medium">Updated:</span>{" "}
-                      {formatDate(delivery.updated_at || delivery.created_at)}
-                    </p>
-                    {delivery.countries && delivery.countries.length > 0 && (
-                      <p>
-                        <span className="font-medium">Countries:</span>{" "}
-                        {delivery.countries.join(", ")}
-                      </p>
-                    )}
-                    {delivery.datasphere_id && (
-                      <p>
-                        <span className="font-medium">Datasphere ID:</span>{" "}
-                        {delivery.datasphere_id}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                {delivery.status === "active" && (
-                  <div className="flex-shrink-0 ml-4">
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => handleArchiveDelivery(deliveryKey)}
-                    >
-                      Archive
-                    </Button>
-                  </div>
+    <div className="h-full overflow-y-auto">
+      <div className="max-w-7xl mx-auto p-4">
+        {deliveriesEntries.length === 0 ? (
+          <div className="border border-gray-200 rounded-lg p-6 text-center text-gray-500">
+            No deliveries found
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {deliveriesEntries.map(([deliveryKey, delivery]) => (
+              <DeliveryCard
+                key={deliveryKey}
+                delivery={delivery}
+                onEdit={() => handleEditDelivery(deliveryKey)}
+                onArchive={() => handleArchiveDelivery(deliveryKey)}
+                isArchiving={isArchiving}
+              >
+                {editingDelivery === deliveryKey && (
+                  <DeliveryEditPanel
+                    delivery={delivery}
+                    onSave={(updatedDelivery) =>
+                      handleSaveDelivery(deliveryKey, updatedDelivery)
+                    }
+                    onCancel={handleCancelEdit}
+                    isLoading={isUpdating}
+                    hideBulkReplaceCountries
+                  />
                 )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+              </DeliveryCard>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

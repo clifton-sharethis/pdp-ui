@@ -14,6 +14,7 @@ export interface CardProps {
   icon?: React.ReactNode;
   tooltip?: string;
   actions?: SectionHeaderAction[];
+  actionsFloating?: boolean;
   children: React.ReactNode;
   collapsible?: boolean;
   open?: boolean;
@@ -30,6 +31,7 @@ const Card: React.FC<CardProps> = ({
   label,
   tooltip,
   actions,
+  actionsFloating = false,
   children,
   collapsible = false,
   open = true,
@@ -60,6 +62,7 @@ const Card: React.FC<CardProps> = ({
               hideStatus={open}
               actions={actions}
               hideActions={!open}
+              actionsFloating={actionsFloating}
             />
             {collapsible && (
               <div className="flex items-center ml-2">
@@ -122,6 +125,7 @@ const Card: React.FC<CardProps> = ({
             hideStatus={open}
             actions={actions}
             hideActions={!open}
+            actionsFloating={actionsFloating}
           />
           {collapsible && (
             <div className="flex items-center ml-2">
