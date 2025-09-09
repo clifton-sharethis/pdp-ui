@@ -155,6 +155,7 @@ export const API = {
       "features",
       "destinations",
       "audience_features",
+      "taxonomy_features"
     ];
 
     const queryParams = new URLSearchParams({
