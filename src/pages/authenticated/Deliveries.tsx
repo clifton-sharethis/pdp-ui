@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import { decamelize } from "humps";
 import { Download, Edit2, PackageCheck } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 
@@ -182,7 +182,6 @@ const actions = [
 
 export function Deliveries() {
   const navigate = useNavigate();
-  const [searchTerm, setSearchTerm] = useState("");
   const { data: organizationData } = useCurrentOrganization();
   const { _id: userId, currentOrganization } = useUserStore();
 
@@ -194,6 +193,8 @@ export function Deliveries() {
     setPage,
     filters,
     setFilters,
+    search,
+    setSearch,
   } = useCrudQuery<Audience>(
     "organizations/audiences",
     {
@@ -202,7 +203,6 @@ export function Deliveries() {
         direction: "desc",
       },
       fields: columns.map((col) => decamelize(col.key)),
-      search: searchTerm || undefined,
     },
     { transformPayload: false }
   );
@@ -251,7 +251,7 @@ export function Deliveries() {
   }
 
   function handleSearchClear() {
-    setSearchTerm("");
+    setSearch("");
   }
 
   function handleDownloadCSV() {
@@ -340,8 +340,8 @@ export function Deliveries() {
           </label>
           <SearchInput
             placeholder="Search audiences..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            value={search || ""}
+            onChange={(e) => setSearch(e.target.value)}
             onClear={handleSearchClear}
           />
         </div>
