@@ -1,5 +1,5 @@
 import { Transition } from "@headlessui/react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { MoreVertical, Network, Trash } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -17,6 +17,10 @@ import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
 import useRecentConversations from "@/hooks/useRecentConversations";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
+import {
+  getConversationQueryKey,
+  getTaxonomyConversationQueryKey,
+} from "@/queries/conversation";
 
 import ConversationNameEditor from "./ConversationNameEditor";
 
@@ -27,6 +31,7 @@ interface ConversationNavbarProps {
 
 const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const confirm = useConfirmDialog();
   const { data: recentConversations, removeConversation } =
     useRecentConversations();
@@ -41,12 +46,32 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
           conversation.taxonomy?._id,
           conversation.taxonomy.nodeId
         );
+      } else {
+        return API.removeConversation(conversation._id);
       }
-      return API.removeConversation(conversation._id);
     },
     mutationKey: ["conversation", conversation._id],
     onSuccess: () => {
       removeConversation(conversation._id);
+
+      queryClient.invalidateQueries({
+        queryKey: getConversationQueryKey(conversation._id),
+      });
+
+      if (conversation.taxonomy?._id) {
+        queryClient.invalidateQueries({ queryKey: ["taxonomy"] });
+        queryClient.invalidateQueries({ queryKey: ["taxonomy-tree"] });
+        queryClient.invalidateQueries({ queryKey: ["public-taxonomies"] });
+
+        if (conversation.taxonomy.nodeId) {
+          queryClient.invalidateQueries({
+            queryKey: getTaxonomyConversationQueryKey(
+              conversation.taxonomy._id,
+              conversation.taxonomy.nodeId.toString()
+            ),
+          });
+        }
+      }
     },
   });
 
@@ -54,25 +79,46 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
   const [isAddToTaxonomyOpen, setIsAddToTaxonomyOpen] = useState(false);
 
   const handleDelete = async () => {
+    const isFromTaxonomy = !!conversation.taxonomy?._id;
+    const title = isFromTaxonomy
+      ? "Delete Taxonomy Audience"
+      : "Delete Audience";
+    const description = isFromTaxonomy
+      ? "Are you sure you want to delete this taxonomy audience?"
+      : "Are you sure you want to delete this audience?";
+
     confirm({
-      title: "Delete conversation",
-      description: `Are you sure you want to delete this conversation?`,
+      title,
+      description,
       onConfirm: async () => {
         try {
           await mutateAsync(conversation);
-          const otherConversations = (recentConversations || []).filter(
-            ({ _id }) => _id !== conversation._id
-          );
 
-          if (otherConversations.length !== 0) {
-            navigate(`/conversations/${otherConversations[0]._id}/assistant`);
+          if (conversation.taxonomy?._id) {
+            navigate(`/taxonomy-management/${conversation.taxonomy._id}`);
           } else {
-            navigate(`/conversations`);
+            const otherConversations = (recentConversations || []).filter(
+              ({ _id }) => _id !== conversation._id
+            );
+
+            if (otherConversations.length !== 0) {
+              navigate(`/conversations/${otherConversations[0]._id}/assistant`);
+            } else {
+              navigate(`/conversations`);
+            }
           }
 
-          toast.success("Conversation deleted successfully");
+          toast.success(
+            isFromTaxonomy
+              ? "Taxonomy audience deleted successfully"
+              : "Audience deleted successfully"
+          );
         } catch {
-          toast.error("Failed to delete conversation, please try again.");
+          toast.error(
+            isFromTaxonomy
+              ? "Failed to delete taxonomy audience, please try again."
+              : "Failed to delete audience, please try again."
+          );
         }
       },
     });
@@ -98,7 +144,10 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
 
   if (!isPublicTaxonomy) {
     // Only show "Add to Taxonomy" for custom audiences (not already in a taxonomy)
-    if (organizationDa?.organization?.taxonomyFeatures?.enabled && !conversation.taxonomy?._id) {
+    if (
+      organizationDa?.organization?.taxonomyFeatures?.enabled &&
+      !conversation.taxonomy?._id
+    ) {
       actionItems.push({
         Icon: <Network size={20} className="flex-0" />,
         label: "Add to Taxonomy",
@@ -107,7 +156,7 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
         dataCy: "add-to-taxonomy",
       });
     }
-   
+
     actionItems.push({
       Icon: <Trash size={20} className="flex-0" />,
       label: "Delete",
@@ -127,74 +176,74 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
       <Navbar>
         <ConversationNameEditor disabled={isPublicTaxonomy} />
 
-      <div className="md:hidden flex items-center gap-2 flex-0">
-        <div className="relative xl:hidden">
-          <IconButton
-            onClick={() => setIsActionsOpen(true)}
-            aria-label="Open options"
-          >
-            <MoreVertical />
-          </IconButton>
+        <div className="md:hidden flex items-center gap-2 flex-0">
+          <div className="relative xl:hidden">
+            <IconButton
+              onClick={() => setIsActionsOpen(true)}
+              aria-label="Open options"
+            >
+              <MoreVertical />
+            </IconButton>
 
-          <Transition
-            show={isActionsOpen}
-            enter="transition duration-100 ease-out"
-            enterFrom="transform scale-95 opacity-0"
-            enterTo="transform scale-100 opacity-100"
-            leave="transition duration-75 ease-out"
-            leaveFrom="transform scale-100 opacity-100"
-            leaveTo="transform scale-95 opacity-0"
-          >
-            <OnClickOutside
-              onClickOutside={() => setIsActionsOpen(false)}
-              className="bg-white p-2 absolute top-full right-0 border border-gray-100 rounded-md shadow-md flex flex-row gap-4"
+            <Transition
+              show={isActionsOpen}
+              enter="transition duration-100 ease-out"
+              enterFrom="transform scale-95 opacity-0"
+              enterTo="transform scale-100 opacity-100"
+              leave="transition duration-75 ease-out"
+              leaveFrom="transform scale-100 opacity-100"
+              leaveTo="transform scale-95 opacity-0"
             >
-              {actionItems.map(
-                ({ disabled, disabledTooltip, Icon, label, onClick }) => (
-                  <Button
-                    key={label}
-                    preset="gray"
-                    className="w-full flex items-center justify-start gap-2 whitespace-nowrap rounded"
-                    onClick={onClick}
-                    disabled={disabled}
-                    tooltip={disabled ? disabledTooltip : undefined}
-                  >
-                    {Icon}
-                    {label}
-                  </Button>
-                )
-              )}
-            </OnClickOutside>
-          </Transition>
+              <OnClickOutside
+                onClickOutside={() => setIsActionsOpen(false)}
+                className="bg-white p-2 absolute top-full right-0 border border-gray-100 rounded-md shadow-md flex flex-row gap-4"
+              >
+                {actionItems.map(
+                  ({ disabled, disabledTooltip, Icon, label, onClick }) => (
+                    <Button
+                      key={label}
+                      preset="gray"
+                      className="w-full flex items-center justify-start gap-2 whitespace-nowrap rounded"
+                      onClick={onClick}
+                      disabled={disabled}
+                      tooltip={disabled ? disabledTooltip : undefined}
+                    >
+                      {Icon}
+                      {label}
+                    </Button>
+                  )
+                )}
+              </OnClickOutside>
+            </Transition>
+          </div>
         </div>
-      </div>
-      <div className="max-md:hidden flex items-center gap-2 flex-0">
-        <AutoSaveIndicator trigger={conversation.audience} />
-        {actionItems.map(
-          ({
-            dataCy,
-            disabled,
-            disabledTooltip,
-            Icon,
-            label,
-            preset,
-            onClick,
-          }) => (
-            <Button
-              key={label}
-              preset={preset}
-              className="flex items-center gap-2"
-              onClick={onClick}
-              disabled={disabled}
-              tooltip={disabled ? disabledTooltip : undefined}
-              data-cy={dataCy}
-            >
-              {Icon}
-              {label}
-            </Button>
-          )
-        )}
-      </div>
+        <div className="max-md:hidden flex items-center gap-2 flex-0">
+          <AutoSaveIndicator trigger={conversation.audience} />
+          {actionItems.map(
+            ({
+              dataCy,
+              disabled,
+              disabledTooltip,
+              Icon,
+              label,
+              preset,
+              onClick,
+            }) => (
+              <Button
+                key={label}
+                preset={preset}
+                className="flex items-center gap-2"
+                onClick={onClick}
+                disabled={disabled}
+                tooltip={disabled ? disabledTooltip : undefined}
+                data-cy={dataCy}
+              >
+                {Icon}
+                {label}
+              </Button>
+            )
+          )}
+        </div>
       </Navbar>
 
       <AddToTaxonomyModal
