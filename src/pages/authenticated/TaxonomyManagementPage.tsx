@@ -120,21 +120,46 @@ export function TaxonomyManagementPage() {
   const [taxonomyToDelete, setTaxonomyToDelete] = useState<Taxonomy | null>(
     null
   );
+  const [publicTaxonomiesSortBy, setPublicTaxonomiesSortBy] = useState<SortBy>({ key: "updatedAt", direction: "desc" });
 
   const publicTaxonomiesQuery = useQuery({
     queryKey: ["publicTaxonomies"],
     queryFn: () => API.getPublicTaxonomies(),
   });
 
-  const filteredPublicTaxonomies = publicTaxonomiesQuery.data?.filter(
-    (taxonomy) => {
+  const filteredAndSortedPublicTaxonomies = publicTaxonomiesQuery.data
+    ?.filter((taxonomy) => {
       if (!search) return true;
       return taxonomy.name.toLowerCase().includes(search.toLowerCase());
-    }
-  );
+    })
+    ?.sort((a, b) => {
+      const { key, direction } = publicTaxonomiesSortBy;
+      let aValue: any;
+      let bValue: any;
+
+      // Handle nested keys like "createdBy.email"
+      if (key.includes('.')) {
+        const keys = key.split('.');
+        aValue = keys.reduce((obj, k) => obj?.[k], a);
+        bValue = keys.reduce((obj, k) => obj?.[k], b);
+      } else {
+        aValue = (a as any)[key];
+        bValue = (b as any)[key];
+      }
+
+      // Handle different data types
+      if (typeof aValue === 'string' && typeof bValue === 'string') {
+        aValue = aValue.toLowerCase();
+        bValue = bValue.toLowerCase();
+      }
+
+      if (aValue < bValue) return direction === 'asc' ? -1 : 1;
+      if (aValue > bValue) return direction === 'asc' ? 1 : -1;
+      return 0;
+    });
 
   const hasPublicResults =
-    filteredPublicTaxonomies && filteredPublicTaxonomies.length > 0;
+    filteredAndSortedPublicTaxonomies && filteredAndSortedPublicTaxonomies.length > 0;
   const hasOrganizationResults =
     taxonomiesQuery.data?.items && taxonomiesQuery.data.items.length > 0;
   const isLoading =
@@ -233,10 +258,10 @@ export function TaxonomyManagementPage() {
               headerClassName="sticky top-[54px] z-10"
               loading={publicTaxonomiesQuery.isLoading}
               loadingSkeletonCount={2}
-              data={filteredPublicTaxonomies}
-              sortedBy={undefined}
+              data={filteredAndSortedPublicTaxonomies}
+              sortedBy={publicTaxonomiesSortBy}
               columns={columns}
-              onSortedByChange={() => {}}
+              onSortedByChange={setPublicTaxonomiesSortBy}
               onRowClick={(row) => {
                 navigate(`/taxonomy-management/${row._id}`);
               }}
