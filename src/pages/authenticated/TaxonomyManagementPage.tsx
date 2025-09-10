@@ -22,6 +22,7 @@ import SimpleTable, {
 import { StatusMessage } from "@/components/StatusMessage";
 import Button from "@/components/ui/ShadcnButton";
 import { API } from "@/lib/services/api";
+import { sortTaxonomies } from "@/lib/taxonomyUtils";
 import { ROLE_ADMIN } from "@/models/Organization";
 import { Taxonomy } from "@/models/Taxonomy";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
@@ -128,35 +129,15 @@ export function TaxonomyManagementPage() {
   });
 
   const filteredAndSortedPublicTaxonomies = publicTaxonomiesQuery.data
-    ?.filter((taxonomy) => {
-      if (!search) return true;
-      return taxonomy.name.toLowerCase().includes(search.toLowerCase());
-    })
-    ?.sort((a, b) => {
-      const { key, direction } = publicTaxonomiesSortBy;
-      let aValue: any;
-      let bValue: any;
-
-      // Handle nested keys like "createdBy.email"
-      if (key.includes('.')) {
-        const keys = key.split('.');
-        aValue = keys.reduce((obj, k) => obj?.[k], a);
-        bValue = keys.reduce((obj, k) => obj?.[k], b);
-      } else {
-        aValue = (a as any)[key];
-        bValue = (b as any)[key];
-      }
-
-      // Handle different data types
-      if (typeof aValue === 'string' && typeof bValue === 'string') {
-        aValue = aValue.toLowerCase();
-        bValue = bValue.toLowerCase();
-      }
-
-      if (aValue < bValue) return direction === 'asc' ? -1 : 1;
-      if (aValue > bValue) return direction === 'asc' ? 1 : -1;
-      return 0;
-    });
+    ? sortTaxonomies(
+        publicTaxonomiesQuery.data
+          .filter((taxonomy) => {
+            if (!search) return true;
+            return taxonomy.name.toLowerCase().includes(search.toLowerCase());
+          }),
+        publicTaxonomiesSortBy
+      )
+    : undefined;
 
   const hasPublicResults =
     filteredAndSortedPublicTaxonomies && filteredAndSortedPublicTaxonomies.length > 0;
