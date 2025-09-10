@@ -1,6 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import React, { useMemo } from "react";
 
 import Select from "@/components/Select";
+import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
 
@@ -18,9 +20,23 @@ const TaxonomySelect: React.FC<TaxonomySelectProps> = ({
   placeholder = "Select a taxonomy...",
 }) => {
   const { query: taxonomiesQuery } = useTaxonomiesQuery();
+  const publicTaxonomiesQuery = useQuery({
+    queryKey: ["public-taxonomies"],
+    queryFn: () => API.getPublicTaxonomies(),
+  });
+
   const taxonomies = useMemo(() => {
-    return taxonomiesQuery?.data?.items || [];
-  }, [taxonomiesQuery?.data?.items]);
+    const regularTaxonomies = taxonomiesQuery?.data?.items || [];
+    const publicTaxonomies = publicTaxonomiesQuery?.data || [];
+
+    const combined = [...regularTaxonomies, ...publicTaxonomies];
+    const uniqueTaxonomies = combined.filter(
+      (taxonomy, index, self) =>
+        self.findIndex((t) => t._id === taxonomy._id) === index
+    );
+
+    return uniqueTaxonomies;
+  }, [taxonomiesQuery?.data?.items, publicTaxonomiesQuery?.data]);
 
   const options = useMemo(() => {
     return taxonomies.map((taxonomy) => ({

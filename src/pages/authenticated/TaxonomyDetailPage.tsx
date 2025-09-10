@@ -512,7 +512,10 @@ export function TaxonomyDetailPage() {
               {buildBreadcrumbPath.length > 0 ? (
                 <nav className="flex items-center text-sm text-gray-900">
                   <button
-                    onClick={() => setCurrentFolderId(null)}
+                    onClick={() => {
+                      setSearch("");
+                      setCurrentFolderId(null);
+                    }}
                     className="flex items-center gap-1 transition-colors duration-150 group"
                   >
                     <span className="group-hover:underline">
@@ -525,6 +528,7 @@ export function TaxonomyDetailPage() {
                       <button
                         onClick={() => {
                           if (index < buildBreadcrumbPath.length - 1) {
+                            setSearch("");
                             setCurrentFolderId(folder.id);
                           }
                         }}
@@ -635,6 +639,7 @@ export function TaxonomyDetailPage() {
               if (isConversationClickable) {
                 window.location.href = `/taxonomy-management/${id}/audience/${row.id}/custom-insights`;
               } else if (isFolderClickable) {
+                setSearch("");
                 setCurrentFolderId(row.id);
                 setPage(1);
               }
