@@ -100,7 +100,6 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
       taxonomyTreeQuery.data,
       isEditMode,
       editNode?.id,
-      data.parentId,
     ]
   );
 

@@ -20,6 +20,10 @@ export const TaxonomySchema = z.object({
   treeNeedsRebuild: z.boolean(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  createdBy: z.object({
+    email: z.string(),
+    _id: z.string().optional(),
+  }).optional(),
 });
 
 export type TaxonomyNode = z.infer<typeof TaxonomyNodeSchema>;

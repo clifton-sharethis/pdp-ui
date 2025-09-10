@@ -97,7 +97,8 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
   }[] = [];
 
   if (!isPublicTaxonomy) {
-    if (organizationDa?.organization?.taxonomyFeatures?.enabled) {
+    // Only show "Add to Taxonomy" for custom audiences (not already in a taxonomy)
+    if (organizationDa?.organization?.taxonomyFeatures?.enabled && !conversation.taxonomy?._id) {
       actionItems.push({
         Icon: <Network size={20} className="flex-0" />,
         label: "Add to Taxonomy",

@@ -253,17 +253,16 @@ export function Deliveries() {
     setSearch("");
   }
 
-
   function handleTaxonomyFilterChange(value: string) {
     if (value) {
       setFilters((filters) => ({
         ...filters,
-        "taxonomy._id": value,
+        "apa.taxonomy._id": value,
       }));
     } else {
       setFilters((filters) => {
         const newFilters = { ...filters };
-        delete newFilters["taxonomy._id"];
+        delete newFilters["apa.taxonomy._id"];
         return newFilters;
       });
     }
@@ -353,9 +352,9 @@ export function Deliveries() {
                 placeholder="Select..."
                 options={[{ label: "All", value: "" }, ...taxonomyOptions]}
                 value={
-                  filters?.["taxonomy._id"]
+                  filters?.["apa.taxonomy._id"]
                     ? [{ label: "All", value: "" }, ...taxonomyOptions]?.find(
-                        (opt) => opt.value === filters?.["taxonomy._id"]
+                        (opt) => opt.value === filters?.["apa.taxonomy._id"]
                       )
                     : null
                 }

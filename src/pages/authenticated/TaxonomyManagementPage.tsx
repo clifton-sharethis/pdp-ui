@@ -22,6 +22,7 @@ import SimpleTable, {
 import { StatusMessage } from "@/components/StatusMessage";
 import Button from "@/components/ui/ShadcnButton";
 import { API } from "@/lib/services/api";
+import { sortTaxonomies } from "@/lib/taxonomyUtils";
 import { ROLE_ADMIN } from "@/models/Organization";
 import { Taxonomy } from "@/models/Taxonomy";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
@@ -120,21 +121,26 @@ export function TaxonomyManagementPage() {
   const [taxonomyToDelete, setTaxonomyToDelete] = useState<Taxonomy | null>(
     null
   );
+  const [publicTaxonomiesSortBy, setPublicTaxonomiesSortBy] = useState<SortBy>({ key: "updatedAt", direction: "desc" });
 
   const publicTaxonomiesQuery = useQuery({
     queryKey: ["publicTaxonomies"],
     queryFn: () => API.getPublicTaxonomies(),
   });
 
-  const filteredPublicTaxonomies = publicTaxonomiesQuery.data?.filter(
-    (taxonomy) => {
-      if (!search) return true;
-      return taxonomy.name.toLowerCase().includes(search.toLowerCase());
-    }
-  );
+  const filteredAndSortedPublicTaxonomies = publicTaxonomiesQuery.data
+    ? sortTaxonomies(
+        publicTaxonomiesQuery.data
+          .filter((taxonomy) => {
+            if (!search) return true;
+            return taxonomy.name.toLowerCase().includes(search.toLowerCase());
+          }),
+        publicTaxonomiesSortBy
+      )
+    : undefined;
 
   const hasPublicResults =
-    filteredPublicTaxonomies && filteredPublicTaxonomies.length > 0;
+    filteredAndSortedPublicTaxonomies && filteredAndSortedPublicTaxonomies.length > 0;
   const hasOrganizationResults =
     taxonomiesQuery.data?.items && taxonomiesQuery.data.items.length > 0;
   const isLoading =
@@ -233,10 +239,10 @@ export function TaxonomyManagementPage() {
               headerClassName="sticky top-[54px] z-10"
               loading={publicTaxonomiesQuery.isLoading}
               loadingSkeletonCount={2}
-              data={filteredPublicTaxonomies}
-              sortedBy={undefined}
+              data={filteredAndSortedPublicTaxonomies}
+              sortedBy={publicTaxonomiesSortBy}
               columns={columns}
-              onSortedByChange={() => {}}
+              onSortedByChange={setPublicTaxonomiesSortBy}
               onRowClick={(row) => {
                 navigate(`/taxonomy-management/${row._id}`);
               }}
