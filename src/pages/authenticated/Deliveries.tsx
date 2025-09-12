@@ -51,8 +51,7 @@ const csvConfig = [
           const size = row.destination_sizes?.[dest.slug];
           return size ? `${dest.name}: ${formatHumanReadableNumber(size)}` : null;
         })
-        .filter(Boolean)
-        .join(" | ") ?? "-",
+        .filter((dest): dest is string => dest !== null) ?? "-"
   },
   {
     key: "status",
