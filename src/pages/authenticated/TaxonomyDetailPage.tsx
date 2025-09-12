@@ -476,7 +476,7 @@ export function TaxonomyDetailPage() {
     };
 
     if (isPublicTaxonomy) {
-      return [cloneAction, deliveryAction];
+      return [cloneAction, deliveryAction, bulkArchiveAction];
     }
 
     return [
