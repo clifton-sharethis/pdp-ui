@@ -143,10 +143,12 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
   }[] = [];
 
   if (!isPublicTaxonomy) {
-    // Only show "Add to Taxonomy" for custom audiences (not already in a taxonomy)
+    // Only show "Add to Taxonomy" for custom audiences (not already in a taxonomy) and without deliveries
     if (
       organizationDa?.organization?.taxonomyFeatures?.enabled &&
-      !conversation.taxonomy?._id
+      !conversation.taxonomy?._id &&
+      (!conversation.audience?.status ||
+        conversation.audience.status === "draft")
     ) {
       actionItems.push({
         Icon: <Network size={20} className="flex-0" />,
