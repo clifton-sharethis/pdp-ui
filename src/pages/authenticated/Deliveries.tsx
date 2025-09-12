@@ -616,13 +616,13 @@ export function Deliveries() {
               CSV
             </Button>
           </div> */}
-          <Button
+          {/* <Button
             type="submit"
             className="self-end py-2"
             onClick={handledDownloadAsCSV}
           >
             Download As CSV
-          </Button>
+          </Button> */}
         </div>
       </div>
 
