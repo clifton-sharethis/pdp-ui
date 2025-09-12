@@ -3,9 +3,9 @@ import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import { decamelize } from "humps";
 import { Edit2, PackageCheck } from "lucide-react";
-import { useMemo } from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
 import { Badge } from "@/components/Badge";
@@ -300,6 +300,7 @@ export function Deliveries() {
       console.log("response", response);
       exportToCSV(response?.items || [], csvConfig, "deliveries.csv");
     } catch (error) {
+      toast.error("Error while downloading deliveries as CSV");
       console.error("Error while downloading deliveries as CSV:", error);
     }
   };
