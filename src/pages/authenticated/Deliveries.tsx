@@ -54,7 +54,7 @@ const csvConfig = [
             ? `${dest.name}: ${formatHumanReadableNumber(size)}`
             : null;
         })
-        .filter(Boolean) ?? "-",
+        .filter((dest): dest is string => dest !== null) ?? "-"
   },
   {
     key: "status",
