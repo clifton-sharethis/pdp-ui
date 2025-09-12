@@ -162,7 +162,12 @@ export function Conversations() {
   });
 
   const createdByOptionsQuery = useQuery({
-    queryKey: ["conversations", "createdByOptions", userId, currentOrganization],
+    queryKey: [
+      "conversations",
+      "createdByOptions",
+      userId,
+      currentOrganization,
+    ],
     queryFn: () => API.getConversationCreatedByOptions(),
   });
 
@@ -353,7 +358,7 @@ export function Conversations() {
           <div className="flex flex-row items-center justify-between gap-4 w-full">
             <h2 className="text-h5 sb flex flex-row items-center gap-2">
               <MessageSquareQuote />
-              All Audiences
+              Custom Audiences
             </h2>
           </div>
         }
@@ -379,7 +384,7 @@ export function Conversations() {
               onClear={handleSearchClear}
             />
           </div>
-          
+
           <div className="flex flex-row gap-2 sm:flex-nowrap flex-wrap">
             <div className="flex flex-col gap-1">
               <label className="text-xs font-medium text-gray-600">
@@ -403,7 +408,9 @@ export function Conversations() {
                           label: option,
                           value: option,
                         })),
-                      ]?.find((opt) => opt.value === filters?.["createdBy.email"])
+                      ]?.find(
+                        (opt) => opt.value === filters?.["createdBy.email"]
+                      )
                     : null
                 }
                 onChange={({ value }: { value: string }) =>
@@ -415,7 +422,7 @@ export function Conversations() {
             </div>
           </div>
         </div>
-        
+
         <div className="m-4 lg:m-0 block lg:hidden space-y-4">
           {conversations.data?.items.map((conversation) => (
             <div

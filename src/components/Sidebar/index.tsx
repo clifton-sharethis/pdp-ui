@@ -356,7 +356,7 @@ const Sidebar = ({ logoSrc = "" }) => {
                 onClick={maybeClose}
                 icon={<MessageSquareQuote size={18} />}
               >
-                All Audiences
+                Custom Audiences
               </SidebarGroupItem>
               {featureFlags.audience_delivery_destination && (
                 <SidebarGroupItem
