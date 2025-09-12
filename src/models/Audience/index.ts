@@ -41,9 +41,11 @@ export const AudienceSchema = z
     apa: z
       .object({
         conversationId: z.string(),
+        tags: z.array(z.string()).optional(),
       })
       .optional(),
     predictors: z.array(z.string()).optional(),
+    updated_at: z.string().optional(),
   })
   .passthrough();
 

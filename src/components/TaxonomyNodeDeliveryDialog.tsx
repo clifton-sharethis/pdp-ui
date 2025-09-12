@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { toast } from "sonner";
 
 import countryNames from "@/lib/ISO3166-1.alpha2.json";
 import { API } from "@/lib/services/api";
@@ -105,11 +106,19 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
         fields: {},
       };
 
-      await API.deliverTaxonomyNode(deliveryPayload);
+      const response = await API.deliverTaxonomyNode(deliveryPayload);
+      
+      if (response.errors && response.errors.length > 0) {
+        const errorMessages = response.errors.map(err => err.error).join(', ');
+        toast.error(`Delivery failed: ${errorMessages}`);
+        return;
+      }
+      
       onSuccess?.();
       onOpenChange?.(false);
     } catch (error) {
       console.error("Failed to deliver taxonomy node:", error);
+      toast.error("Failed to deliver taxonomy node. Please try again.");
     } finally {
       setIsLoading(false);
     }
