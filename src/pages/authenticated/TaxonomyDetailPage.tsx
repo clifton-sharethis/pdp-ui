@@ -15,7 +15,8 @@ import {
   Archive,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
-import { useParams } from "react-router";
+import { useParams, useNavigate } from "react-router";
+import slugify from "slugify";
 import { toast } from "sonner";
 
 import { SearchInput } from "@/components/SearchInput";
@@ -31,7 +32,7 @@ import Button from "@/components/ui/ShadcnButton";
 import { API } from "@/lib/services/api";
 import { buildHierarchyPath, flattenTreeToNodes } from "@/lib/taxonomyUtils";
 import { ROLE_ADMIN } from "@/models/Organization";
-import { TaxonomyNode } from "@/models/Taxonomy";
+import { TaxonomyNode, TreeNode } from "@/models/Taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
 import TaxonomyAudienceModal from "./TaxonomyAudienceModal";
@@ -45,7 +46,8 @@ export const ROWS_PER_PAGE = 10;
 export function TaxonomyDetailPage() {
   const queryClient = useQueryClient();
 
-  const { id } = useParams<{ id: string }>();
+  const { id, "*": folderPath } = useParams<{ id: string; "*": string }>();
+  const navigate = useNavigate();
 
   const [isNewAudienceModalOpen, setIsNewAudienceModalOpen] = useState(false);
   const [isNewFolderModalOpen, setIsNewFolderModalOpen] = useState(false);
@@ -64,18 +66,72 @@ export function TaxonomyDetailPage() {
     key: "name",
     direction: "asc",
   });
-  const [currentFolderId, setCurrentFolderId] = useState<number | null>(null);
 
   const { currentOrganization } = useUserStore();
 
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
-  useEffect(
-    function resetPage() {
-      setPage(1);
-    },
-    [search]
-  );
+  const generateSlug = (name: string): string => {
+    return slugify(name, {
+      lower: true,
+      strict: true,
+      trim: true,
+    });
+  };
+
+  const generateUniqueSlug = (
+    node: TaxonomyNode,
+    siblings: TaxonomyNode[]
+  ): string => {
+    const baseSlug = generateSlug(node.name);
+
+    const conflictingSiblings = siblings.filter(
+      (s) =>
+        s.id !== node.id &&
+        s.type === "folder" &&
+        generateSlug(s.name) === baseSlug
+    );
+
+    if (conflictingSiblings.length === 0) return baseSlug;
+
+    const folderSiblings = siblings
+      .filter((s) => s.type === "folder" && generateSlug(s.name) === baseSlug)
+      .sort((a, b) => a.id - b.id);
+
+    const nodeIndex = folderSiblings.findIndex((s) => s.id === node.id);
+    return nodeIndex > 0 ? `${baseSlug}-${nodeIndex + 1}` : baseSlug;
+  };
+
+  const buildSlugPath = (
+    nodeId: number,
+    nodes: Record<string, TaxonomyNode>
+  ): string[] => {
+    const path: string[] = [];
+    let current = nodes[nodeId.toString()];
+
+    while (current && current.parentId !== 0) {
+      const parent = nodes[current.parentId.toString()];
+      const siblings = parent
+        ? Object.values(nodes).filter((n) => n.parentId === parent.id)
+        : [];
+
+      if (current.type === "folder") {
+        path.unshift(generateUniqueSlug(current, siblings));
+      }
+      current = nodes[current.parentId.toString()];
+    }
+
+    if (current && current.type === "folder" && current.parentId === 0) {
+      const rootSiblings = Object.values(nodes).filter((n) => n.parentId === 0);
+      path.unshift(generateUniqueSlug(current, rootSiblings));
+    }
+
+    return path;
+  };
+
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   const publicTaxonomiesQuery = useQuery({
     queryKey: ["public-taxonomies"],
@@ -102,6 +158,45 @@ export function TaxonomyDetailPage() {
 
   const taxonomy = isPublicTaxonomy ? publicTaxonomy : taxonomyQuery.data;
   const taxonomyTree = taxonomyTreeQuery.data;
+
+  const currentFolderId = useMemo(() => {
+    if (!folderPath || !taxonomyTree) return null;
+
+    const slugs = folderPath.split("/").filter(Boolean);
+    if (slugs.length === 0) return null;
+
+    let currentLevel: TreeNode[] = taxonomyTree;
+    let resolvedId: number | null = null;
+
+    for (const slug of slugs) {
+      const matchingFolder = currentLevel.find((node) => {
+        if (node.type !== "folder") return false;
+        const siblings = currentLevel.filter((n) => n.type === "folder");
+        return (
+          generateUniqueSlug(
+            node as TaxonomyNode,
+            siblings as TaxonomyNode[]
+          ) === slug
+        );
+      });
+
+      if (!matchingFolder) return null; // Invalid path
+
+      resolvedId = matchingFolder.id;
+      currentLevel = matchingFolder.children || [];
+    }
+
+    return resolvedId;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [folderPath, taxonomyTree]);
+
+  // Redirect invalid paths to taxonomy root
+  useEffect(() => {
+    if (folderPath && currentFolderId === null && taxonomyTree) {
+      // Invalid path, redirect to taxonomy root
+      navigate(`/taxonomy-management/${id}`, { replace: true });
+    }
+  }, [folderPath, currentFolderId, taxonomyTree, id, navigate]);
 
   // Helper function to build breadcrumb path
   const buildBreadcrumbPath = useMemo(() => {
@@ -514,7 +609,7 @@ export function TaxonomyDetailPage() {
                   <button
                     onClick={() => {
                       setSearch("");
-                      setCurrentFolderId(null);
+                      navigate(`/taxonomy-management/${id}`);
                     }}
                     className="flex items-center gap-1 transition-colors duration-150 group"
                   >
@@ -529,7 +624,11 @@ export function TaxonomyDetailPage() {
                         onClick={() => {
                           if (index < buildBreadcrumbPath.length - 1) {
                             setSearch("");
-                            setCurrentFolderId(folder.id);
+                            const { nodes } = flattenTreeToNodes(taxonomyTree!);
+                            const slugPath = buildSlugPath(folder.id, nodes);
+                            navigate(
+                              `/taxonomy-management/${id}/${slugPath.join("/")}`
+                            );
                           }
                         }}
                         className={`flex items-center gap-1 transition-colors duration-150 ${
@@ -637,11 +736,22 @@ export function TaxonomyDetailPage() {
               const isFolderClickable = row.type === "folder";
 
               if (isConversationClickable) {
-                window.location.href = `/taxonomy-management/${id}/audience/${row.id}/custom-insights`;
+                navigate(
+                  `/taxonomy-management/${id}/audience/${row.id}/custom-insights`,
+                  {
+                    state: {
+                      fromTaxonomyFolder: !!currentFolderId,
+                      folderPath: folderPath,
+                    },
+                  }
+                );
               } else if (isFolderClickable) {
                 setSearch("");
-                setCurrentFolderId(row.id);
                 setPage(1);
+
+                const { nodes } = flattenTreeToNodes(taxonomyTree!);
+                const slugPath = buildSlugPath(row.id, nodes);
+                navigate(`/taxonomy-management/${id}/${slugPath.join("/")}`);
               }
             }}
             actions={nodeActions}

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, Loader2, Pencil } from "lucide-react";
 import { useState, useRef, useLayoutEffect } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 import { Input } from "@/components/Input";
@@ -24,9 +24,12 @@ interface ConversationNameEditorProps {
   disabled?: boolean;
 }
 
-const ConversationNameEditor = ({ disabled = false }: ConversationNameEditorProps) => {
+const ConversationNameEditor = ({
+  disabled = false,
+}: ConversationNameEditorProps) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { data: conversation } = useCurrentConversation();
   const conversationId = conversation?._id;
@@ -175,7 +178,28 @@ const ConversationNameEditor = ({ disabled = false }: ConversationNameEditorProp
 
   const handleNavigateToTaxonomy = () => {
     if (conversation?.taxonomy?._id) {
-      navigate(`/taxonomy-management/${conversation.taxonomy._id}`);
+      const navigationState = location.state as {
+        fromTaxonomyFolder?: boolean;
+        folderPath?: string;
+      } | null;
+
+      const referrerUrl = document.referrer;
+      const currentOrigin = window.location.origin;
+      const taxonomyId = conversation.taxonomy._id;
+
+      const cameFromTaxonomyFolder =
+        navigationState?.fromTaxonomyFolder ||
+        (referrerUrl.startsWith(currentOrigin) &&
+          referrerUrl.includes(`/taxonomy-management/${taxonomyId}/`) &&
+          !referrerUrl.includes("/audience/"));
+
+      if (cameFromTaxonomyFolder) {
+        // Act like browser back button - go back to the folder we came from
+        navigate(-1);
+      } else {
+        // Navigate to taxonomy root as before
+        navigate(`/taxonomy-management/${taxonomyId}`);
+      }
     }
   };
 
@@ -209,7 +233,13 @@ const ConversationNameEditor = ({ disabled = false }: ConversationNameEditorProp
       >
         {name}
       </span>
-      <div className={twMerge("flex items-center gap-3", disabled ? "cursor-default" : "cursor-text")} ref={containerRef}>
+      <div
+        className={twMerge(
+          "flex items-center gap-3",
+          disabled ? "cursor-default" : "cursor-text"
+        )}
+        ref={containerRef}
+      >
         {conversation?.taxonomy?._id && (
           <ShadcnButton
             variant="icon"
@@ -236,7 +266,9 @@ const ConversationNameEditor = ({ disabled = false }: ConversationNameEditorProp
           }}
           className={twMerge(
             "z-10 h-[32px] border-none bg-transparent p-0 !text-lg font-semibold text-elephant transition-all max-md:!min-w-0 max-md:!w-full",
-            disabled ? "cursor-default focus:outline-none focus:ring-0 focus:border-none" : "focus:underline focus:outline"
+            disabled
+              ? "cursor-default focus:outline-none focus:ring-0 focus:border-none"
+              : "focus:underline focus:outline"
           )}
           value={name}
           onKeyDown={handleInputKeyDown}
@@ -263,13 +295,13 @@ const ConversationNameEditor = ({ disabled = false }: ConversationNameEditorProp
             onClick={isEditing ? handleSaveName : handleStartEditing}
             disabled={isPending}
           >
-          {isPending ? (
-            <Loader2 size={16} className="animate-spin" />
-          ) : isEditing ? (
-            <Check className="h-4 w-4" />
-          ) : (
-            <Pencil className="h-4 w-4" />
-          )}
+            {isPending ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : isEditing ? (
+              <Check className="h-4 w-4" />
+            ) : (
+              <Pencil className="h-4 w-4" />
+            )}
           </ShadcnButton>
         )}
       </div>
