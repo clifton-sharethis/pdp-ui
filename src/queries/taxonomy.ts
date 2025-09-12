@@ -15,25 +15,32 @@ export function useTaxonomiesQuery() {
 }
 
 export function useTaxonomyById(taxonomyId: string) {
-  const { query } = useCrudQuery<Taxonomy>("taxonomies");
   const publicTaxonomiesQuery = useQuery({
     queryKey: ["public-taxonomies"],
     queryFn: () => API.getPublicTaxonomies(),
     enabled: !!taxonomyId,
   });
 
+  const { data: customTaxonomy } = useQuery({
+    queryKey: ["taxonomy", taxonomyId],
+    queryFn: () => API.getTaxonomy(taxonomyId),
+    enabled: !!taxonomyId,
+  });
+
   return useMemo(() => {
     // First try to find in custom taxonomies
-    const customTaxonomy = query.data?.items.find(
-      (taxonomy) => taxonomy._id === taxonomyId
-    );
     if (customTaxonomy) {
       return customTaxonomy;
     }
 
     // If not found, try public taxonomies
-    return publicTaxonomiesQuery.data?.find(
+    const publicTaxonomy = publicTaxonomiesQuery.data?.find(
       (taxonomy) => taxonomy._id === taxonomyId
     );
-  }, [query.data?.items, publicTaxonomiesQuery.data, taxonomyId]);
+    if (publicTaxonomy) {
+      return publicTaxonomy;
+    }
+
+    return customTaxonomy;
+  }, [publicTaxonomiesQuery.data, customTaxonomy, taxonomyId]);
 }
