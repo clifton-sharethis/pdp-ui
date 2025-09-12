@@ -40,7 +40,7 @@ const csvConfig = [
     label: "Segment Ids",
     explode: true,
     render: (row: Audience) =>
-      row.destinations?.map((d) => `${d.name}: ${d.external_id}`) ?? "-",
+      row.destinations?.map((d) => `${d.name || ""}: ${d.external_id || ""}`) ?? "-",
   },
   {
     key: "destination_sizes",
