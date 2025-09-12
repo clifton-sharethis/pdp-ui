@@ -30,7 +30,6 @@ dayjs.extend(RelativeTime);
 
 type Tag = { label: string; value: string } | string;
 
-
 const csvConfig = [
   {
     key: "name",
@@ -39,20 +38,23 @@ const csvConfig = [
   {
     key: "destinations",
     label: "Segment Ids",
+    explode: true,
     render: (row: Audience) =>
-      row.destinations?.map((d) => `${d.name}: ${d.external_id}`).join(" | ") ?? "-",
+      row.destinations?.map((d) => `${d.name}: ${d.external_id}`) ?? "-",
   },
   {
     key: "destination_sizes",
     label: "Estimated Sizes",
+    explode: true,
     render: (row: Audience) =>
       row.destinations
         ?.map((dest) => {
           const size = row.destination_sizes?.[dest.slug];
-          return size ? `${dest.name}: ${formatHumanReadableNumber(size)}` : null;
+          return size
+            ? `${dest.name}: ${formatHumanReadableNumber(size)}`
+            : null;
         })
-        .filter(Boolean)
-        .join(" | ") ?? "-",
+        .filter(Boolean) ?? "-",
   },
   {
     key: "status",
@@ -72,8 +74,11 @@ const csvConfig = [
     key: "apa.tags",
     label: "Tags",
     render: (row: Audience) =>
-      row.apa?.tags?.map((tag: Tag) => (typeof tag === "string" ? tag : tag.label ?? tag.value)).join(", ") ??
-      "-",
+      row.apa?.tags
+        ?.map((tag: Tag) =>
+          typeof tag === "string" ? tag : (tag.label ?? tag.value)
+        )
+        .join(", ") ?? "-",
   },
   {
     key: "created_by.email",
@@ -85,8 +90,6 @@ const csvConfig = [
     render: (row: Audience) => dayjs(row.updated_at).format("YYYY-MM-DD"),
   },
 ];
-
-
 
 const columns: Column<Audience>[] = [
   {
@@ -275,9 +278,10 @@ export function Deliveries() {
   >({});
   const [deliverySearch, setDEliverySearch] = useState<string>("");
 
-  const [deliverySortBy, setDeliverySortBy] = useState<SortBy | undefined>(
-    { key: "updatedAt", direction: "desc" }
-  );
+  const [deliverySortBy, setDeliverySortBy] = useState<SortBy | undefined>({
+    key: "updatedAt",
+    direction: "desc",
+  });
 
   const handledDownloadAsCSV = async () => {
     try {
@@ -289,16 +293,21 @@ export function Deliveries() {
         fields: columns.map((col) => decamelize(col.key)),
         q: deliverySearch,
         sort: deliverySortBy?.key
-                ? decamelize(`${deliverySortBy.key},${deliverySortBy.direction === "desc" ? -1 : 1}`)
-                : undefined
+          ? decamelize(
+              `${deliverySortBy.key},${deliverySortBy.direction === "desc" ? -1 : 1}`
+            )
+          : undefined,
       };
       const response = await API.getCrud<Audience>(
         "organizations/audiences",
         apiParams,
         false
       );
-      console.log("response", response);
-      exportToCSV(response?.items || [], csvConfig, "deliveries.csv");
+      exportToCSV(
+        response?.items || [],
+        csvConfig,
+        `${currentOrganization?.name}-${dayjs().format("MM-D-YYYY")}-deliveries.csv`
+      );
     } catch (error) {
       console.error("Error while downloading deliveries as CSV:", error);
     }
