@@ -5,7 +5,7 @@ import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
-import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
+import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 
@@ -19,7 +19,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   const { data: conversation } = useCurrentConversation();
 
   const { mutate } = useCurrentConversationMutation();
-  const { isPublicTaxonomy } = useIsPublicTaxonomy();
+  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
 
   const { data: similarKeywords, isLoading: similarKeywordsLoading } = useQuery(
     {
@@ -79,19 +79,51 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     : "No keywords yet";
 
   const prettifyKeyword = (value: React.ReactNode): React.ReactNode => {
-    if (typeof value !== 'string') return value;
-    
+    if (typeof value !== "string") return value;
+
     // Words that should remain lowercase (except when first word)
     const lowercaseWords = new Set([
-      'a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'if', 'in', 'nor', 
-      'of', 'on', 'or', 'so', 'the', 'to', 'up', 'yet', 'with', 'from',
-      'into', 'onto', 'upon', 'over', 'under', 'above', 'below', 'between',
-      'among', 'through', 'during', 'before', 'after', 'since', 'until'
+      "a",
+      "an",
+      "and",
+      "as",
+      "at",
+      "but",
+      "by",
+      "for",
+      "if",
+      "in",
+      "nor",
+      "of",
+      "on",
+      "or",
+      "so",
+      "the",
+      "to",
+      "up",
+      "yet",
+      "with",
+      "from",
+      "into",
+      "onto",
+      "upon",
+      "over",
+      "under",
+      "above",
+      "below",
+      "between",
+      "among",
+      "through",
+      "during",
+      "before",
+      "after",
+      "since",
+      "until",
     ]);
-    
+
     const capitalizeWord = (word: string, isFirst: boolean = false): string => {
       const lowerWord = word.toLowerCase();
-      
+
       // If word is all uppercase, keep it as is
       if (word === word.toUpperCase() && word.length > 1) {
         return word;
@@ -110,19 +142,21 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
 
     return value
       .split(/[_\s]+/) // Split on both underscores and spaces
-      .filter(word => word.length > 0) // Remove empty strings
+      .filter((word) => word.length > 0) // Remove empty strings
       .map((word, index) => {
         // Handle slashes within words
-        if (word.includes('/')) {
+        if (word.includes("/")) {
           return word
-            .split('/')
-            .map((part, partIndex) => capitalizeWord(part, index === 0 && partIndex === 0))
-            .join('/');
+            .split("/")
+            .map((part, partIndex) =>
+              capitalizeWord(part, index === 0 && partIndex === 0)
+            )
+            .join("/");
         }
-        
+
         return capitalizeWord(word, index === 0);
       })
-      .join(' ');
+      .join(" ");
   };
 
   if (!conversation) return null;

@@ -31,6 +31,7 @@ export interface Column<T, K extends keyof T = keyof T> {
   cellClassName?: string;
   render?: (value: T[K], formatted: string, row: T) => React.ReactNode;
   format?: (value: T[K]) => string;
+  noValueRender?: (row: T) => React.ReactNode;
   onActionTrigger?: (actionId: string) => void;
 }
 
@@ -291,6 +292,8 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                     >
                       {hasValueToRender(columnValue)
                         ? renderFn(columnValue, formatFn(columnValue), row)
+                        : column.noValueRender
+                        ? column.noValueRender(row)
                         : noValueRender()}
                     </TableCell>
                   );

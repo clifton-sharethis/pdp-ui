@@ -4,7 +4,7 @@ import { API } from "@/lib/services/api";
 
 import { useCurrentConversation } from "./useCurrentConversation";
 
-export function useIsPublicTaxonomy() {
+export function useIsCurrentAudiencePublicTaxonomy() {
   const { data: conversation } = useCurrentConversation();
 
   const publicTaxonomiesQuery = useQuery({

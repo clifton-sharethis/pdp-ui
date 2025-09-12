@@ -13,7 +13,7 @@ import Navbar from "@/components/Navbar";
 import OnClickOutside from "@/components/OnClickOutside";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
-import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
+import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useRecentConversations from "@/hooks/useRecentConversations";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
@@ -37,7 +37,7 @@ const ConversationNavbar = ({ conversation }: ConversationNavbarProps) => {
     useRecentConversations();
   const { data: organizationDa } = useCurrentOrganization();
 
-  const { isPublicTaxonomy } = useIsPublicTaxonomy();
+  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
 
   const { mutateAsync } = useMutation({
     mutationFn: async (conversation: Conversation) => {

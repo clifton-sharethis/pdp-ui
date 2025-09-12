@@ -2,8 +2,8 @@ import { Blend } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
 import Card, { CardProps } from "@/components/Card";
-import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 
 import IntelligentMLSignalsCard from "./IntelligentMLSignalsCard";
 import KeywordsCard from "./KeywordsCard";

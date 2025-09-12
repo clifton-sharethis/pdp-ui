@@ -143,7 +143,7 @@ export function Conversations() {
   const featureFlags = useOrganizationFeatureFlags();
   const confirm = useConfirmDialog();
   const queryClient = useQueryClient();
-  const { _id: userId, currentOrganization } = useUserStore();
+  const { _id: userId, currentOrganization, email: userEmail } = useUserStore();
 
   const { mutateAsync: removeConversation } = useMutation({
     mutationFn: async (conversation: Conversation) => {
@@ -178,6 +178,7 @@ export function Conversations() {
     setSearch,
   } = useCrudQuery<Conversation>("conversations", {
     sortBy: { key: "updatedAt", direction: "desc" },
+    filters: userEmail ? { "createdBy.email": userEmail } : {},
     fields: [
       "_id",
       "name",

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { toast } from "sonner";
 
 import countryNames from "@/lib/ISO3166-1.alpha2.json";
 import { API } from "@/lib/services/api";
@@ -16,16 +17,18 @@ import Button from "./ui/ShadcnButton";
 interface TaxonomyNodeDeliveryDialogProps extends Omit<ModalProps, "children"> {
   nodeId: string;
   taxonomyId: string;
-  sourceTreeNodes: TreeNode[];
+  sourceTreeNodes?: TreeNode[];
   onSuccess?: () => void;
+  hideAudiences?: boolean;
 }
 
 const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
   nodeId,
   taxonomyId,
-  sourceTreeNodes,
+  sourceTreeNodes = [],
   onSuccess,
   onOpenChange,
+  hideAudiences = false,
   ...props
 }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -103,11 +106,19 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
         fields: {},
       };
 
-      await API.deliverTaxonomyNode(deliveryPayload);
+      const response = await API.deliverTaxonomyNode(deliveryPayload);
+      
+      if (response.errors && response.errors.length > 0) {
+        const errorMessages = response.errors.map(err => err.error).join(', ');
+        toast.error(`Delivery failed: ${errorMessages}`);
+        return;
+      }
+      
       onSuccess?.();
       onOpenChange?.(false);
     } catch (error) {
       console.error("Failed to deliver taxonomy node:", error);
+      toast.error("Failed to deliver taxonomy node. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -125,7 +136,11 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
       wrapperClassName="max-w-4xl"
       contentClassName="flex flex-col gap-4"
       title="Audience Delivery"
-      description={`You are delivering ${numberOfAudiences} audience${numberOfAudiences !== 1 ? "s" : ""}.`}
+      description={
+        hideAudiences 
+          ? "Create a new delivery configuration." 
+          : `You are delivering ${numberOfAudiences} audience${numberOfAudiences !== 1 ? "s" : ""}.`
+      }
       onOpenChange={onOpenChange}
       footer={
         <>
@@ -148,11 +163,13 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
       {...props}
     >
       <div className="space-y-6">
-        <AudienceListPanel
-          audiences={sourceAudiences}
-          nodesTree={sourceTreeNodes}
-          editable={false}
-        />
+        {!hideAudiences && (
+          <AudienceListPanel
+            audiences={sourceAudiences}
+            nodesTree={sourceTreeNodes}
+            editable={false}
+          />
+        )}
 
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-900">

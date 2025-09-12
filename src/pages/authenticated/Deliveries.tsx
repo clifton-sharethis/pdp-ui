@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import { decamelize } from "humps";
-import { Edit2, PackageCheck } from "lucide-react";
+import { Edit2, PackageCheck, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -54,7 +54,7 @@ const csvConfig = [
             ? `${dest.name}: ${formatHumanReadableNumber(size)}`
             : null;
         })
-        .filter((dest): dest is string => dest !== null) ?? "-"
+        .filter((dest): dest is string => dest !== null) ?? "-",
   },
   {
     key: "status",
@@ -98,6 +98,21 @@ const columns: Column<Audience>[] = [
     sortable: true,
     headClassName: "w-full",
     cellClassName: "w-full",
+    render: (_, __, row: Audience) => {
+      const conversationId =
+        // @ts-expect-error: conversationId/covnersation_id may exist depending on backend response
+        row.apa?.conversationId || row.apa?.conversation_id;
+      const isClickable = !!conversationId;
+
+      return (
+        <div className="flex flex-row items-center gap-2 w-full">
+          <div className={isClickable ? "group-hover/row:underline" : ""}>
+            {row.name}
+          </div>
+          {isClickable && <ChevronRight size={18} className="text-gray-900" />}
+        </div>
+      );
+    },
   },
   {
     key: "destinations",
@@ -188,7 +203,19 @@ const columns: Column<Audience>[] = [
     },
   },
   {
-    key: "apa.tags",
+    key: "apa.taxonomy._id",
+    label: "Type",
+    headClassName: "w-24",
+    cellClassName: "w-24",
+    render: () => {
+      return "Taxonomy";
+    },
+    noValueRender: () => {
+      return "Custom";
+    },
+  },
+  {
+    key: "apa",
     label: "Tags",
     headClassName: "w-48",
     cellClassName: "w-48",
@@ -264,7 +291,9 @@ export function Deliveries() {
           (result, [key, value]) => ({ ...result, [decamelize(key)]: value }),
           {}
         ),
-        fields: columns.map((col) => decamelize(col.key)),
+        fields: columns
+          .map((col) => decamelize(col.key))
+          .filter((field) => field !== "apa.taxonomy._id"),
         q: deliverySearch,
         sort: deliverySortBy?.key
           ? decamelize(
@@ -305,7 +334,11 @@ export function Deliveries() {
         key: "updatedAt",
         direction: "desc",
       },
-      fields: columns.map((col) => decamelize(col.key)),
+      fields: [
+        ...columns
+          .map((col) => decamelize(col.key))
+          .filter((field) => field !== "apa.taxonomy._id"),
+      ],
     },
     { transformPayload: false }
   );
@@ -438,6 +471,15 @@ export function Deliveries() {
     if (actionId === "go-audience-delivery" && conversationId) {
       navigate(`/conversations/${conversationId}/audience-delivery`);
       return;
+    }
+  };
+
+  const handleRowClick = (audience: Audience) => {
+    const conversationId =
+      // @ts-expect-error: conversationId/covnersation_id may exist depending on backend response
+      audience.apa?.conversationId || audience.apa?.conversation_id;
+    if (conversationId) {
+      navigate(`/conversations/${conversationId}/audience-delivery`);
     }
   };
 
@@ -586,6 +628,7 @@ export function Deliveries() {
         columns={columns}
         actions={actions}
         onActionTrigger={handleRowAction}
+        onRowClick={handleRowClick}
         onSortedByChange={handleSortByChange}
       />
     </ListViewPageLayout>

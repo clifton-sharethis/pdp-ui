@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import Button from "@/components/Button";
 import CollapsibleGraph from "@/components/CollapsibleGraph";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
-import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
+import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import exportCustomInsights from "@/lib/pptx-export/exportCustomInsights";
 import { GraphMetric, GraphType } from "@/models/HistoryItem/Graph";
@@ -129,7 +129,7 @@ export const CustomInsights: React.FC = () => {
   const user = useUserStore();
   const containerRef = useRef<HTMLDivElement>(null);
   const { data: conversation } = useCurrentConversation();
-  const { isPublicTaxonomy } = useIsPublicTaxonomy();
+  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const featureFlags = useOrganizationFeatureFlags();
 
   const isFetching = useIsFetching({
