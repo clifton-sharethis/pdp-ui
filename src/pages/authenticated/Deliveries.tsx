@@ -3,9 +3,8 @@ import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import { decamelize } from "humps";
 import { Edit2, PackageCheck, ChevronRight } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router";
-import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
 import { Badge } from "@/components/Badge";
@@ -15,10 +14,8 @@ import Select from "@/components/Select";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, { Column, SortBy } from "@/components/SimpleTable";
 import SimpleTooltip from "@/components/SimpleTooltip";
-import Button from "@/components/ui/ShadcnButton";
 import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
-import { exportToCSV } from "@/lib/csv-export";
 import { API } from "@/lib/services/api";
 import { truncateArray } from "@/lib/utils/truncateArray";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
@@ -29,68 +26,6 @@ import { useUserStore } from "@/stores/use-user-store";
 dayjs.extend(RelativeTime);
 
 type Tag = { label: string; value: string } | string;
-
-const csvConfig = [
-  {
-    key: "name",
-    label: "Name",
-  },
-  {
-    key: "destinations",
-    label: "Segment Ids",
-    explode: true,
-    render: (row: Audience) =>
-      row.destinations?.map((d) => `${d.name || ""}: ${d.external_id || ""}`) ??
-      "-",
-  },
-  {
-    key: "destination_sizes",
-    label: "Estimated Sizes",
-    explode: true,
-    render: (row: Audience) =>
-      row.destinations
-        ?.map((dest) => {
-          const size = row.destination_sizes?.[dest.slug];
-          return size
-            ? `${dest.name}: ${formatHumanReadableNumber(size)}`
-            : null;
-        })
-        .filter((dest): dest is string => dest !== null) ?? "-",
-  },
-  {
-    key: "status",
-    label: "Status",
-    render: (row: Audience) => {
-      const statusLabelMap: Record<string, string> = {
-        draft: "Draft",
-        approved: "Approved",
-        archived: "Archived",
-        processed: "Processed",
-        deleted: "Deleted",
-      };
-      return statusLabelMap[row.status ?? ""] || row.status;
-    },
-  },
-  {
-    key: "apa.tags",
-    label: "Tags",
-    render: (row: Audience) =>
-      row.apa?.tags
-        ?.map((tag: Tag) =>
-          typeof tag === "string" ? tag : (tag.label ?? tag.value)
-        )
-        .join(", ") ?? "-",
-  },
-  {
-    key: "created_by.email",
-    label: "Created By",
-  },
-  {
-    key: "updated_at",
-    label: "Updated At",
-    render: (row: Audience) => dayjs(row.updated_at).format("YYYY-MM-DD"),
-  },
-];
 
 const columns: Column<Audience>[] = [
   {
@@ -275,48 +210,6 @@ export function Deliveries() {
   const navigate = useNavigate();
   const { data: organizationData } = useCurrentOrganization();
   const { _id: userId, currentOrganization } = useUserStore();
-  const [deliveryFilters, setDeliveryFilters] = useState<
-    Record<string, string> | undefined
-  >({});
-  const [deliverySearch, setDEliverySearch] = useState<string>("");
-
-  const [deliverySortBy, setDeliverySortBy] = useState<SortBy | undefined>({
-    key: "updatedAt",
-    direction: "desc",
-  });
-
-  const handledDownloadAsCSV = async () => {
-    try {
-      const apiParams = {
-        ...Object.entries(deliveryFilters || []).reduce(
-          (result, [key, value]) => ({ ...result, [decamelize(key)]: value }),
-          {}
-        ),
-        fields: columns
-          .map((col) => decamelize(col.key))
-          .filter((field) => field !== "apa.taxonomy._id"),
-        q: deliverySearch,
-        sort: deliverySortBy?.key
-          ? decamelize(
-              `${deliverySortBy.key},${deliverySortBy.direction === "desc" ? -1 : 1}`
-            )
-          : undefined,
-      };
-      const response = await API.getCrud<Audience>(
-        "organizations/audiences",
-        apiParams,
-        false
-      );
-      exportToCSV(
-        response?.items || [],
-        csvConfig,
-        `${currentOrganization?.name}-${dayjs().format("MM-D-YYYY")}-deliveries.csv`
-      );
-    } catch (error) {
-      toast.error("Error while downloading deliveries as CSV");
-      console.error("Error while downloading deliveries as CSV:", error);
-    }
-  };
 
   const {
     query: audiences,
@@ -381,7 +274,6 @@ export function Deliveries() {
 
   function handleSortByChange(sortBy: SortBy) {
     setSortBy(sortBy);
-    setDeliverySortBy(sortBy);
   }
 
   function handlePageChange(page: number) {
@@ -390,7 +282,6 @@ export function Deliveries() {
 
   function handleSearchClear() {
     setSearch("");
-    setDEliverySearch("");
   }
 
   function handleTaxonomyFilterChange(value: string) {
@@ -399,18 +290,9 @@ export function Deliveries() {
         ...filters,
         "apa.taxonomy._id": value,
       }));
-      setDeliveryFilters({
-        ...deliveryFilters,
-        "apa.taxonomy._id": value,
-      });
     } else {
       setFilters((filters) => {
         const newFilters = { ...filters };
-        delete newFilters["apa.taxonomy._id"];
-        return newFilters;
-      });
-      setDeliveryFilters(() => {
-        const newFilters = { ...deliveryFilters };
         delete newFilters["apa.taxonomy._id"];
         return newFilters;
       });
@@ -423,18 +305,9 @@ export function Deliveries() {
         ...filters,
         status: value,
       }));
-      setDeliveryFilters({
-        ...deliveryFilters,
-        status: value,
-      });
     } else {
       setFilters((filters) => {
         const newFilters = { ...filters };
-        delete newFilters["status"];
-        return newFilters;
-      });
-      setDeliveryFilters(() => {
-        const newFilters = { ...deliveryFilters };
         delete newFilters["status"];
         return newFilters;
       });
@@ -447,18 +320,9 @@ export function Deliveries() {
         ...filters,
         "createdBy.email": value,
       }));
-      setDeliveryFilters({
-        ...deliveryFilters,
-        "createdBy.email": value,
-      });
     } else {
       setFilters((filters) => {
         const newFilters = { ...filters };
-        delete newFilters["createdBy.email"];
-        return newFilters;
-      });
-      setDeliveryFilters(() => {
-        const newFilters = { ...deliveryFilters };
         delete newFilters["createdBy.email"];
         return newFilters;
       });
@@ -525,7 +389,6 @@ export function Deliveries() {
             value={search || ""}
             onChange={(e) => {
               setSearch(e.target.value);
-              setDEliverySearch(e.target.value);
             }}
             onClear={handleSearchClear}
           />
