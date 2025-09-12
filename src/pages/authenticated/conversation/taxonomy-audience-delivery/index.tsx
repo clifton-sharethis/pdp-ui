@@ -13,7 +13,6 @@ import {
   getTaxonomyConversationQueryKey,
   getConversationQueryKey,
 } from "@/queries/conversation";
-import { useTaxonomyById } from "@/queries/taxonomy";
 
 import DeliveryCard from "./DeliveryCard";
 import DeliveryEditPanel from "./DeliveryEditPanel";
@@ -27,7 +26,6 @@ export const TaxonomyAudienceDelivery = () => {
 
   const taxonomyId = conversation?.taxonomy?._id || "";
   const nodeId = conversation?.taxonomy?.nodeId?.toString() || "";
-  const taxonomy = useTaxonomyById(taxonomyId);
 
   const { mutateAsync: archiveDelivery, isPending: isArchiving } = useMutation({
     mutationFn: (deliveryKey: string) =>
@@ -168,7 +166,7 @@ export const TaxonomyAudienceDelivery = () => {
             <Button
               onClick={() => setShowAddDeliveryDialog(true)}
               variant="default"
-              disabled={!taxonomyId || !nodeId || !taxonomy}
+              disabled={!taxonomyId || !nodeId}
             >
               Add Delivery
             </Button>
