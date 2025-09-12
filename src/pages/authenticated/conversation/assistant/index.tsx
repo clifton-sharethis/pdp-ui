@@ -1,5 +1,5 @@
-import useSchema from "@/hooks/useSchema";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import useSchema from "@/hooks/useSchema";
 import { cn } from "@/lib/utils";
 
 import ConversationEntries from "./ConversationEntries";
