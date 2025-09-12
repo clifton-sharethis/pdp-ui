@@ -16,16 +16,18 @@ import Button from "./ui/ShadcnButton";
 interface TaxonomyNodeDeliveryDialogProps extends Omit<ModalProps, "children"> {
   nodeId: string;
   taxonomyId: string;
-  sourceTreeNodes: TreeNode[];
+  sourceTreeNodes?: TreeNode[];
   onSuccess?: () => void;
+  hideAudiences?: boolean;
 }
 
 const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
   nodeId,
   taxonomyId,
-  sourceTreeNodes,
+  sourceTreeNodes = [],
   onSuccess,
   onOpenChange,
+  hideAudiences = false,
   ...props
 }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -125,7 +127,11 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
       wrapperClassName="max-w-4xl"
       contentClassName="flex flex-col gap-4"
       title="Audience Delivery"
-      description={`You are delivering ${numberOfAudiences} audience${numberOfAudiences !== 1 ? "s" : ""}.`}
+      description={
+        hideAudiences 
+          ? "Create a new delivery configuration." 
+          : `You are delivering ${numberOfAudiences} audience${numberOfAudiences !== 1 ? "s" : ""}.`
+      }
       onOpenChange={onOpenChange}
       footer={
         <>
@@ -148,11 +154,13 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
       {...props}
     >
       <div className="space-y-6">
-        <AudienceListPanel
-          audiences={sourceAudiences}
-          nodesTree={sourceTreeNodes}
-          editable={false}
-        />
+        {!hideAudiences && (
+          <AudienceListPanel
+            audiences={sourceAudiences}
+            nodesTree={sourceTreeNodes}
+            editable={false}
+          />
+        )}
 
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-900">
