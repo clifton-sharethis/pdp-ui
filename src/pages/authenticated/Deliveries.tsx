@@ -45,9 +45,7 @@ const columns: Column<Audience>[] = [
           <div className={isClickable ? "group-hover/row:underline" : ""}>
             {row.name}
           </div>
-          {isClickable && (
-            <ChevronRight size={18} className="text-gray-900" />
-          )}
+          {isClickable && <ChevronRight size={18} className="text-gray-900" />}
         </div>
       );
     },
@@ -141,6 +139,18 @@ const columns: Column<Audience>[] = [
     },
   },
   {
+    key: "apa.taxonomy._id",
+    label: "Type",
+    headClassName: "w-24",
+    cellClassName: "w-24",
+    render: () => {
+      return "Taxonomy";
+    },
+    noValueRender: () => {
+      return "Custom";
+    },
+  },
+  {
     key: "apa",
     label: "Tags",
     headClassName: "w-48",
@@ -218,7 +228,11 @@ export function Deliveries() {
         key: "updatedAt",
         direction: "desc",
       },
-      fields: columns.map((col) => decamelize(col.key)),
+      fields: [
+        ...columns
+          .map((col) => decamelize(col.key))
+          .filter((field) => field !== "apa.taxonomy._id"),
+      ],
     },
     { transformPayload: false }
   );
