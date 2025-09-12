@@ -444,10 +444,7 @@ export function TaxonomyDetailPage() {
     const cloneAction = {
       id: "clone",
       icon: <CopyPlus />,
-      tooltip: (node: TaxonomyNode) =>
-        node.type === "folder"
-          ? "Clone Taxonomy Folder"
-          : "Clone Taxonomy Audience",
+      tooltip: "Clone",
       hidden: (node: TaxonomyNode) => {
         return (
           node.type === "folder" &&
@@ -463,10 +460,7 @@ export function TaxonomyDetailPage() {
     const deliveryAction = {
       id: "delivery",
       icon: <PackageCheck />,
-      tooltip: (node: TaxonomyNode) =>
-        node.type === "folder"
-          ? "Deliver Taxonomy Folder"
-          : "Deliver Taxonomy Audience",
+      tooltip: "Delivery",
       hidden: (node: TaxonomyNode) => {
         return (
           node.type === "folder" &&
@@ -482,10 +476,7 @@ export function TaxonomyDetailPage() {
     const bulkArchiveAction = {
       id: "bulk-archive",
       icon: <Archive />,
-      tooltip: (node: TaxonomyNode) =>
-        node.type === "folder"
-          ? "Archive Taxonomy Folder Delivery"
-          : "Archive Taxonomy Audience Delivery",
+      tooltip: "Archive Delivery",
       hidden: (node: TaxonomyNode) => {
         return (
           node.type === "folder" &&
@@ -506,18 +497,12 @@ export function TaxonomyDetailPage() {
       {
         id: "edit",
         icon: <Edit2 />,
-        tooltip: (node: TaxonomyNode) =>
-          node.type === "folder"
-            ? "Edit Taxonomy Folder"
-            : "Edit Taxonomy Audience",
+        tooltip: "Edit",
       },
       {
         id: "delete",
         icon: <Trash />,
-        tooltip: (node: TaxonomyNode) =>
-          node.type === "folder"
-            ? "Delete Taxonomy Folder"
-            : "Delete Taxonomy Audience",
+        tooltip: "Delete",
       },
       cloneAction,
       deliveryAction,
@@ -769,6 +754,7 @@ export function TaxonomyDetailPage() {
             onAudienceCreate={handleAudienceCreated}
             editNode={editNode}
             currentFolderId={currentFolderId}
+            folderPath={folderPath}
           />
 
           <TaxonomyFolderModal
