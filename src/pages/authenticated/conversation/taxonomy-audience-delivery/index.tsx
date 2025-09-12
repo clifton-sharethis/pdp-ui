@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useParams } from "react-router";
 import { toast } from "sonner";
 
+import TaxonomyNodeDeliveryDialog from "@/components/TaxonomyNodeDeliveryDialog";
+import Button from "@/components/ui/ShadcnButton";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { API } from "@/lib/services/api";
 import { Delivery } from "@/models/Conversation";
@@ -20,6 +22,10 @@ export const TaxonomyAudienceDelivery = () => {
   const params = useParams();
   const { data: conversation, isLoading } = useCurrentConversation();
   const [editingDelivery, setEditingDelivery] = useState<string | null>(null);
+  const [showAddDeliveryDialog, setShowAddDeliveryDialog] = useState(false);
+
+  const taxonomyId = conversation?.taxonomy?._id || "";
+  const nodeId = conversation?.taxonomy?.nodeId?.toString() || "";
 
   const { mutateAsync: archiveDelivery, isPending: isArchiving } = useMutation({
     mutationFn: (deliveryKey: string) =>
@@ -106,6 +112,10 @@ export const TaxonomyAudienceDelivery = () => {
     setEditingDelivery(null);
   };
 
+  const handleAddDeliverySuccess = () => {
+    invalidateQueries();
+  };
+
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto p-4">
@@ -119,38 +129,59 @@ export const TaxonomyAudienceDelivery = () => {
   }
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="max-w-7xl mx-auto p-4">
-        {deliveriesEntries.length === 0 ? (
-          <div className="border border-gray-200 rounded-lg p-6 text-center text-gray-500">
-            No deliveries found
+    <>
+      <div className="h-full overflow-y-auto">
+        <div className="max-w-7xl mx-auto p-4">
+          {deliveriesEntries.length === 0 ? (
+            <div className="border border-gray-200 rounded-lg p-6 text-center text-gray-500">
+              No deliveries found
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {deliveriesEntries.map(([deliveryKey, delivery]) => (
+                <DeliveryCard
+                  key={deliveryKey}
+                  delivery={delivery}
+                  onEdit={() => handleEditDelivery(deliveryKey)}
+                  onArchive={() => handleArchiveDelivery(deliveryKey)}
+                  isArchiving={isArchiving}
+                >
+                  {editingDelivery === deliveryKey && (
+                    <DeliveryEditPanel
+                      delivery={delivery}
+                      onSave={(updatedDelivery) =>
+                        handleSaveDelivery(deliveryKey, updatedDelivery)
+                      }
+                      onCancel={handleCancelEdit}
+                      isLoading={isUpdating}
+                      hideBulkReplaceCountries
+                    />
+                  )}
+                </DeliveryCard>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-6 flex justify-end">
+            <Button
+              onClick={() => setShowAddDeliveryDialog(true)}
+              variant="default"
+              disabled={!taxonomyId || !nodeId}
+            >
+              Add Delivery
+            </Button>
           </div>
-        ) : (
-          <div className="space-y-4">
-            {deliveriesEntries.map(([deliveryKey, delivery]) => (
-              <DeliveryCard
-                key={deliveryKey}
-                delivery={delivery}
-                onEdit={() => handleEditDelivery(deliveryKey)}
-                onArchive={() => handleArchiveDelivery(deliveryKey)}
-                isArchiving={isArchiving}
-              >
-                {editingDelivery === deliveryKey && (
-                  <DeliveryEditPanel
-                    delivery={delivery}
-                    onSave={(updatedDelivery) =>
-                      handleSaveDelivery(deliveryKey, updatedDelivery)
-                    }
-                    onCancel={handleCancelEdit}
-                    isLoading={isUpdating}
-                    hideBulkReplaceCountries
-                  />
-                )}
-              </DeliveryCard>
-            ))}
-          </div>
-        )}
+        </div>
       </div>
-    </div>
+
+      <TaxonomyNodeDeliveryDialog
+        open={showAddDeliveryDialog}
+        onOpenChange={setShowAddDeliveryDialog}
+        nodeId={nodeId}
+        taxonomyId={taxonomyId}
+        hideAudiences
+        onSuccess={handleAddDeliverySuccess}
+      />
+    </>
   );
 };

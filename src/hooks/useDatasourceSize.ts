@@ -3,8 +3,9 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { API } from "@/lib/services/api";
-import { useCurrentConversation } from "./useCurrentConversation";
 import { useUserStore } from "@/stores/use-user-store";
+
+import { useCurrentConversation } from "./useCurrentConversation";
 
 export default function useDatasourceSize() {
   const { _id: userId, currentOrganization } = useUserStore();

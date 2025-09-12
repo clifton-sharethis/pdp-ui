@@ -6,7 +6,7 @@ import Card, { CardProps } from "@/components/Card";
 import FiltersEditorPopover from "@/components/FiltersEditorPopover";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
-import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
+import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { createFilterOptions, getFilterLabel } from "@/lib/filterUtils";
 import { API } from "@/lib/services/api";
@@ -34,7 +34,7 @@ const FilterCard: React.FC<FilterCardProps> = ({
   ...editorCardProps
 }) => {
   const featureFlags = useOrganizationFeatureFlags();
-  const { isPublicTaxonomy } = useIsPublicTaxonomy();
+  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
 
   function isFilterEnabled(filterKey: string) {
     const result = Object.entries(filtersFeatureFlagMap).some(

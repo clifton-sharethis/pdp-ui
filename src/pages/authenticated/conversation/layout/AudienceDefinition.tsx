@@ -13,7 +13,7 @@ import TaxonomyNodePicker, {
 import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
-import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
+import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 import { Audience } from "@/models/Audience";
@@ -33,12 +33,12 @@ const AudienceDefinition = ({
 }: AudienceDefinitionProps) => {
   const { data: tokenData } = useAuth();
   const featureFlags = useOrganizationFeatureFlags();
-  const { isPublicTaxonomy } = useIsPublicTaxonomy();
+  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     tokenData?.current_organization?._id
   );
   const { data: organizationData } = useCurrentOrganization();
-  
+
   const { mutate } = useConversationMutation(
     conversation?._id,
     onUpdateAudience
@@ -240,9 +240,10 @@ const AudienceDefinition = ({
                   />
                 </Card>
               )}
-              {!conversation?.taxonomy?._id && organizationData?.organization?.taxonomyFeatures?.enabled && (
-                <TaxonomyNodePicker onPick={handleTaxonomySelection} />
-              )}
+              {!conversation?.taxonomy?._id &&
+                organizationData?.organization?.taxonomyFeatures?.enabled && (
+                  <TaxonomyNodePicker onPick={handleTaxonomySelection} />
+                )}
             </div>
 
             <SignalsCard />

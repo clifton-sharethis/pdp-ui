@@ -380,7 +380,7 @@ function App() {
                         }
                       />
                       <Route
-                        path="/taxonomy-management/:id"
+                        path="/taxonomy-management/:id/*"
                         element={
                           <>
                             <Helmet>
