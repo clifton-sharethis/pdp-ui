@@ -27,6 +27,7 @@ export interface TaxonomyAudienceModalProps extends ModalProps {
   editNode?: TaxonomyNode | null;
   onAudienceCreate?: () => void;
   currentFolderId?: number | null;
+  folderPath?: string;
 }
 
 const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
@@ -34,6 +35,7 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
   editNode,
   onAudienceCreate,
   currentFolderId,
+  folderPath,
   ...props
 }) => {
   const queryClient = useQueryClient();
@@ -95,7 +97,13 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
         };
         const createdAudience = await API.createTaxonomyAudience(nodeData);
         navigate(
-          `/taxonomy-management/${taxonomy._id}/audience/${createdAudience.id}/assistant`
+          `/taxonomy-management/${taxonomy._id}/audience/${createdAudience.id}/assistant`,
+          {
+            state: {
+              fromTaxonomyFolder: !!currentFolderId,
+              folderPath: folderPath,
+            },
+          }
         );
         toast.success("Audience created successfully");
       }
