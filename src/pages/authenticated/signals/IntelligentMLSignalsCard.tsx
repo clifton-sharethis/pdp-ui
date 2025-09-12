@@ -6,7 +6,7 @@ import Card, { CardProps } from "@/components/Card";
 import PredictorAttributesModal from "@/components/MLIntelligentFieldContainer/PredictorAttributesModal";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
-import { useIsPublicTaxonomy } from "@/hooks/useIsPublicTaxonomy";
+import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import { transformPredictorAttribute } from "@/lib/predictors";
 import { API } from "@/lib/services/api";
 
@@ -20,7 +20,7 @@ const IntelligentMLSignalsCard: React.FC<
   const conversationId = conversation?._id;
 
   const { mutate } = useCurrentConversationMutation();
-  const { isPublicTaxonomy } = useIsPublicTaxonomy();
+  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const { data: predictorOptions } = useQuery({
     queryKey: ["predictors"],
     queryFn: () => API.getPredictorAttributes(""),

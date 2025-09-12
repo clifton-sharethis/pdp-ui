@@ -29,6 +29,7 @@ import { StatusMessage } from "@/components/StatusMessage";
 import TaxonomyNodeCloneModal from "@/components/TaxonomyNodeCloneModal";
 import TaxonomyNodeDeliveryDialog from "@/components/TaxonomyNodeDeliveryDialog";
 import Button from "@/components/ui/ShadcnButton";
+import { usePublicTaxonomy } from "@/hooks/usePublicTaxonomy";
 import { API } from "@/lib/services/api";
 import { buildHierarchyPath, flattenTreeToNodes } from "@/lib/taxonomyUtils";
 import { ROLE_ADMIN } from "@/models/Organization";
@@ -133,14 +134,8 @@ export function TaxonomyDetailPage() {
     setPage(1);
   }, [search]);
 
-  const publicTaxonomiesQuery = useQuery({
-    queryKey: ["public-taxonomies"],
-    queryFn: () => API.getPublicTaxonomies(),
-    retry: false,
-  });
-
-  const publicTaxonomy = publicTaxonomiesQuery.data?.find((t) => t._id === id);
-  const isPublicTaxonomy = !!publicTaxonomy;
+  const { publicTaxonomy, isPublicTaxonomy, isLoading: isPublicTaxonomyLoading } =
+    usePublicTaxonomy(id);
 
   const taxonomyQuery = useQuery({
     queryKey: ["taxonomy", id],
@@ -342,21 +337,18 @@ export function TaxonomyDetailPage() {
     query: {
       data: nodesData,
       isLoading:
-        publicTaxonomiesQuery.isLoading ||
+        isPublicTaxonomyLoading ||
         taxonomyTreeQuery.isLoading ||
         (!isPublicTaxonomy && taxonomyQuery.isLoading),
       isError:
-        publicTaxonomiesQuery.isError ||
         taxonomyTreeQuery.isError ||
         (!isPublicTaxonomy && taxonomyQuery.isError),
       isFetched:
-        publicTaxonomiesQuery.isFetched &&
+        !isPublicTaxonomyLoading &&
         taxonomyTreeQuery.isFetched &&
         (isPublicTaxonomy || taxonomyQuery.isFetched),
       error:
-        publicTaxonomiesQuery.error ||
-        taxonomyTreeQuery.error ||
-        (!isPublicTaxonomy && taxonomyQuery.error),
+        taxonomyTreeQuery.error || (!isPublicTaxonomy && taxonomyQuery.error),
     },
   };
 
@@ -384,17 +376,11 @@ export function TaxonomyDetailPage() {
   };
 
   const handleDeliverySuccess = () => {
-    if (isPublicTaxonomy) {
-      queryClient.invalidateQueries({ queryKey: ["public-taxonomies"] });
-    }
     setNodeToDeliver(null);
     toast.success("Audiences delivered successfully");
   };
 
   const handleBulkArchiveSuccess = () => {
-    if (isPublicTaxonomy) {
-      queryClient.invalidateQueries({ queryKey: ["public-taxonomies"] });
-    }
     setNodeToArchive(null);
   };
 
