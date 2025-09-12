@@ -40,7 +40,8 @@ const csvConfig = [
     label: "Segment Ids",
     explode: true,
     render: (row: Audience) =>
-      row.destinations?.map((d) => `${d.name || ""}: ${d.external_id || ""}`) ?? "-",
+      row.destinations?.map((d) => `${d.name || ""}: ${d.external_id || ""}`) ??
+      "-",
   },
   {
     key: "destination_sizes",
@@ -465,12 +466,8 @@ export function Deliveries() {
   }
 
   const handleRowAction = (actionId: string, audience: Audience) => {
-    const conversationId =
-      // @ts-expect-error: conversationId/covnersation_id may exist depending on backend response
-      audience.apa?.conversationId || audience.apa?.conversation_id;
-    if (actionId === "go-audience-delivery" && conversationId) {
-      navigate(`/conversations/${conversationId}/audience-delivery`);
-      return;
+    if (actionId === "go-audience-delivery") {
+      handleRowClick(audience);
     }
   };
 
@@ -478,8 +475,23 @@ export function Deliveries() {
     const conversationId =
       // @ts-expect-error: conversationId/covnersation_id may exist depending on backend response
       audience.apa?.conversationId || audience.apa?.conversation_id;
+
     if (conversationId) {
-      navigate(`/conversations/${conversationId}/audience-delivery`);
+      // Check if the delivery is linked to a taxonomy
+      // @ts-expect-error: taxonomy may exist depending on backend response
+      const taxonomyId = audience.apa?.taxonomy?._id;
+      // @ts-expect-error: taxonomy.nodeId may exist depending on backend response
+      const nodeId = audience.apa?.taxonomy?.node_id;
+
+      if (taxonomyId && nodeId) {
+        // Route to taxonomy-based audience delivery
+        navigate(
+          `/taxonomy-management/${taxonomyId}/audience/${nodeId}/audience-delivery`
+        );
+      } else {
+        // Keep the current route for non-taxonomy deliveries
+        navigate(`/conversations/${conversationId}/audience-delivery`);
+      }
     }
   };
 
