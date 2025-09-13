@@ -1,4 +1,3 @@
-import React from "react";
 import { twMerge } from "tailwind-merge";
 
 import {
@@ -23,45 +22,81 @@ export default function SimplePagination({
   className,
   totalPages,
   currentPage = 1,
-  maxVisiblePages = Number.MAX_SAFE_INTEGER,
+  maxVisiblePages = 7,
   onPageChange,
 }: SimplePaginationProps) {
-  const [visiblePages] = React.useState<number[]>(
-    new Array(Math.min(totalPages, maxVisiblePages))
-      .fill(0)
-      .map((_, i) => i + 1)
-  );
+  const getVisiblePages = (): (number | string)[] => {
+    if (totalPages <= maxVisiblePages) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+
+    const pages: (number | string)[] = [];
+    const halfVisible = Math.floor(maxVisiblePages / 2);
+
+    pages.push(1);
+
+    let startPage = Math.max(2, currentPage - halfVisible + 1);
+    let endPage = Math.min(totalPages - 1, currentPage + halfVisible - 1);
+
+    if (currentPage <= halfVisible) {
+      endPage = Math.min(totalPages - 1, maxVisiblePages - 1);
+    }
+
+    if (currentPage >= totalPages - halfVisible) {
+      startPage = Math.max(2, totalPages - maxVisiblePages + 2);
+    }
+
+    if (startPage > 2) {
+      pages.push("...");
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+
+    if (endPage < totalPages - 1) {
+      pages.push("...");
+    }
+
+    if (totalPages > 1) {
+      pages.push(totalPages);
+    }
+
+    return pages;
+  };
+
+  const visiblePages = getVisiblePages();
 
   return (
     <Pagination className={twMerge("justify-end", className)}>
       <PaginationContent>
         <PaginationItem>
           <PaginationPrevious
-            aria-disabled={false}
+            aria-disabled={currentPage === 1}
             onClick={() => {
               if (currentPage === 1) return;
               onPageChange?.(currentPage - 1);
             }}
           />
         </PaginationItem>
-        {visiblePages.map((page) => (
-          <PaginationItem key={page}>
-            <PaginationLink
-              href="#"
-              isActive={currentPage === page}
-              onClick={() => onPageChange?.(page)}
-            >
-              {page}
-            </PaginationLink>
+        {visiblePages.map((page, index) => (
+          <PaginationItem key={`${page}-${index}`}>
+            {page === "..." ? (
+              <PaginationEllipsis />
+            ) : (
+              <PaginationLink
+                href="#"
+                isActive={currentPage === page}
+                onClick={() => onPageChange?.(page as number)}
+              >
+                {page}
+              </PaginationLink>
+            )}
           </PaginationItem>
         ))}
-        {maxVisiblePages < totalPages && (
-          <PaginationItem>
-            <PaginationEllipsis />
-          </PaginationItem>
-        )}
         <PaginationItem>
           <PaginationNext
+            aria-disabled={currentPage === totalPages}
             onClick={() => {
               if (currentPage === totalPages) return;
               onPageChange?.(currentPage + 1);

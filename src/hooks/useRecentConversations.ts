@@ -1,13 +1,15 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { API } from "@/lib/services/api";
+import { Conversation } from "@/models/Conversation";
+import { QueryOptions } from "@/models/QueryOptions";
 import { useUserStore } from "@/stores/use-user-store";
 
 const useRecentConversations = () => {
   const queryClient = useQueryClient();
-  const { currentOrganization } = useUserStore();
+  const { currentOrganization, email } = useUserStore();
   const recentConversations = useQuery({
-    queryKey: ["recentConversations", currentOrganization],
+    queryKey: ["recentConversations", currentOrganization, email],
     queryFn: () =>
       API.getConversations({
         limit: 5,
@@ -18,19 +20,21 @@ const useRecentConversations = () => {
           "updated_at",
           "data_source",
           "audience.countries",
+          "taxonomy",
+          "created_by.email",
         ],
-      }),
-    select: (data) => data.items,
+        "created_by.email": email,
+      } as QueryOptions & { "created_by.email": string }),
+    select: ({ items }) => items,
+    enabled: !!email,
   });
 
   const removeConversation = (id: string) => {
     queryClient.setQueryData(
-      ["recentConversations", currentOrganization],
-      (data: any) => {
+      ["recentConversations", currentOrganization, email],
+      (data: { items: Conversation[] }) => {
         return {
-          items: data.items.filter(
-            (conversation: any) => conversation._id !== id
-          ),
+          items: data.items.filter((conversation) => conversation._id !== id),
         };
       }
     );
@@ -38,10 +42,10 @@ const useRecentConversations = () => {
 
   const updateConversationName = (id: string, newName: string) => {
     queryClient.setQueryData(
-      ["recentConversations", currentOrganization],
-      (data: any) => {
+      ["recentConversations", currentOrganization, email],
+      (data: { items: Conversation[] }) => {
         return {
-          items: data.items.map((conversation: any) => {
+          items: data.items.map((conversation) => {
             if (conversation._id === id) {
               return {
                 ...conversation,

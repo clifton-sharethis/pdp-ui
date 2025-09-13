@@ -20,6 +20,7 @@ export interface PopoverMenuPanelProps
   searchPlaceholder?: string;
   submitDisabled?: boolean;
   searchAppendRender?: React.ReactNode;
+  emptyMessage?: string;
   onSearchChange?: (search: string) => void;
   onChange?: (value: string) => void;
   onClear?: (value: string) => void;
@@ -67,6 +68,7 @@ interface PopoverMenuPanelOption {
   search,
   searchPlaceholder = "Search...",
   submitDisabled,
+  emptyMessage = "No options found",
   onSearchChange,
   onChange,
   onClear,
@@ -135,7 +137,7 @@ interface PopoverMenuPanelOption {
               value: selectedOption.value,
             })
           ) : (
-            <CenteredInfoMessage>Select a filter type</CenteredInfoMessage>
+            <CenteredInfoMessage>{emptyMessage}</CenteredInfoMessage>
           )}
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { twMerge } from "tailwind-merge";
 
 import IconButton from "@/components/IconButton";
@@ -19,6 +19,8 @@ export interface ModalProps {
   footer?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  autoFocus?: boolean;
+  autoFocusIndex?: number;
 }
 
 /**
@@ -45,11 +47,35 @@ const Modal: React.FC<ModalProps> = ({
   wrapperClassName,
   contentClassName,
   onOpenChange = () => {},
+  autoFocus = false,
+  autoFocusIndex = 0,
 }) => {
   const [internalOpen, setInternalOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    setInternalOpen(externalOpen === true);
+    if (externalOpen !== undefined) {
+      setInternalOpen(externalOpen);
+    }
   }, [externalOpen]);
+
+  useEffect(() => {
+    if (internalOpen && autoFocus) {
+      setTimeout(() => {
+        if (contentRef.current) {
+          const focusableElements = contentRef.current.querySelectorAll(
+            "input, select, textarea"
+          ) as NodeListOf<
+            HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+          >;
+          const targetElement = focusableElements[autoFocusIndex];
+          if (targetElement) {
+            targetElement.focus();
+          }
+        }
+      }, 200);
+    }
+  }, [internalOpen, autoFocus, autoFocusIndex]);
 
   function handleChange(newOpen: boolean) {
     setInternalOpen(newOpen);
@@ -92,8 +118,9 @@ const Modal: React.FC<ModalProps> = ({
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel
+                ref={contentRef}
                 className={cn(
-                  "w-full max-w-4xl h-screen sm:h-auto bg-white rounded-md shadow-lg transform transition-all sm:mx-auto sm:my-32 sm:max-h-[calc(100vh-16rem)] flex flex-col relative",
+                  "w-full max-w-4xl h-screen sm:h-auto bg-white rounded-xl shadow-lg transform transition-all sm:mx-auto sm:my-32 sm:max-h-[calc(100vh-12rem)] flex flex-col relative",
                   wrapperClassName
                 )}
               >
@@ -110,8 +137,11 @@ const Modal: React.FC<ModalProps> = ({
                         {description}
                       </Dialog.Description>
                     )}
-                    <IconButton className="absolute top-2 right-3">
-                      <X size={20} onClick={() => onOpenChange(false)} />
+                    <IconButton 
+                      className="absolute top-2 right-3"
+                      onClick={() => onOpenChange(false)}
+                    >
+                      <X size={20} />
                     </IconButton>
                   </div>
                 )}

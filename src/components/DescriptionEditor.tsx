@@ -11,9 +11,11 @@ import IconButton from "./IconButton";
 const DescriptionEditor = ({
   initialValue,
   onSave,
+  disabled = false,
 }: {
   initialValue?: string;
   onSave: (newValue: string) => void;
+  disabled?: boolean;
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [value, setValue] = useState("");
@@ -82,8 +84,8 @@ const DescriptionEditor = ({
 
   return (
     <div
-      className="flex cursor-text items-center gap-1 mb-2 pl-2"
-      onClick={handleStartEditing}
+      className={twMerge("flex items-center gap-1 mb-2 pl-2", disabled ? "" : "cursor-text")}
+      onClick={disabled ? undefined : handleStartEditing}
       ref={containerRef}
     >
       {isEditing ? (
@@ -101,8 +103,11 @@ const DescriptionEditor = ({
       )}
 
       <IconButton
-        className="rounded-lg p-1 text-elephant cursor-pointer remove-from-png"
-        onClick={(e) => {
+        className={twMerge(
+          "rounded-lg p-1 remove-from-png",
+          disabled ? "text-gray-400 cursor-not-allowed" : "text-elephant cursor-pointer"
+        )}
+        onClick={disabled ? undefined : (e) => {
           e.stopPropagation();
           if (isEditing) {
             handleSave();

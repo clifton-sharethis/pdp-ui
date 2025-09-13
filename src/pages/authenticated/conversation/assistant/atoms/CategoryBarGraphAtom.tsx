@@ -1,6 +1,5 @@
 import { ArrowLeft, Cloudy, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useParams } from "react-router";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
@@ -12,12 +11,12 @@ import {
 import TableData from "@/components/charts/TableData";
 import Checkbox from "@/components/Checkbox";
 import IconButton from "@/components/IconButton";
-import { useConversationMutation } from "@/hooks/useConversationMutation";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { formatCategories } from "@/lib/categories";
 import formatMetric from "@/lib/formatMetric";
 import { CategoryBarGraph } from "@/models/HistoryItem/Graph";
-import { useConversationQuery } from "@/queries/conversation";
 
 import Graph from "./Graph";
 import useEntryDataHandling from "./useEntryDataHandling";
@@ -116,8 +115,6 @@ export function useCategoryGraphActions() {
   const [levels, setLevels] = useState<Array<Levels>>(["L2", "L3"]);
   const [view, setView] = useState<View>(null);
   const featureFlags = useOrganizationFeatureFlags();
-  const params = useParams();
-  const conversationId = params.id as string;
 
   const handleOpenWordCloud = (category: string) => {
     setView({ view: "wordcloud", category });
@@ -127,8 +124,8 @@ export function useCategoryGraphActions() {
     setView({ view: "category", category });
   };
 
-  const { mutate } = useConversationMutation(conversationId);
-  const { data: conversation } = useConversationQuery(conversationId);
+  const { mutate } = useCurrentConversationMutation();
+  const { data: conversation } = useCurrentConversation();
 
   const addCategoryAsPredictor = (category: string) => {
     if (featureFlags?.predictors && conversation) {

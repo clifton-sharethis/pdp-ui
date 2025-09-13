@@ -79,6 +79,7 @@ interface ConfigInit extends Pick<RequestInit, "method" | "credentials"> {
   body?: any;
   transformPayload?: boolean;
   headers?: Record<string, string | undefined>;
+  skipTransformPaths?: string[];
 }
 
 const getConfig = ({
@@ -172,7 +173,7 @@ export async function request<T>(
 
   const data = await response.json();
   const transformedData =
-    options.transformPayload === false ? data : customCamelizeKeys(data);
+    options.transformPayload === false ? data : customCamelizeKeys(data, options.skipTransformPaths || []);
 
   return transformedData as Promise<T>;
 }
@@ -225,7 +226,7 @@ export async function streamRequest(
       if (chunk) {
         try {
           const parsedChunk = JSON.parse(chunk);
-          onData(customCamelizeKeys(parsedChunk));
+          onData(customCamelizeKeys(parsedChunk, options.skipTransformPaths || []));
         } catch {
           throw new Error("Something went wrong, please try again later.");
         }
@@ -236,7 +237,7 @@ export async function streamRequest(
   if (buffer.trim()) {
     try {
       const parsedChunk = JSON.parse(buffer);
-      onEnd(customCamelizeKeys(parsedChunk));
+      onEnd(customCamelizeKeys(parsedChunk, options.skipTransformPaths || []));
     } catch {
       throw new Error("Something went wrong, please try again later.");
     }

@@ -29,6 +29,39 @@ export const dataSourceSchema = z
   .passthrough()
   .optional();
 
+export const DeliverySchema = z.object({
+  _id: z.string().optional(),
+  status: z.enum(["active", "archived"]),
+  datasphere_id: z.string().optional(),
+  destinations: z
+    .array(
+      z.object({
+        _id: z.string(),
+        name: z.string(),
+        slug: z.string(),
+      })
+    )
+    .optional(),
+  countries: z.array(z.string()).optional(),
+  api_integration_fields: z.record(z.string(), z.any()).optional(),
+  created_at: z.string(),
+  updated_at: z.string().optional(),
+  created_by: z
+    .object({
+      _id: z.string(),
+      email: z.string(),
+    })
+    .optional(),
+  updated_by: z
+    .object({
+      _id: z.string(),
+      email: z.string(),
+    })
+    .optional(),
+});
+
+export type Delivery = z.infer<typeof DeliverySchema>;
+
 export const ConversationSchema = z.object({
   _id: z.string(),
   name: z.string(),
@@ -36,6 +69,12 @@ export const ConversationSchema = z.object({
   updatedAt: z.string(),
   autogenerateName: z.boolean().optional().default(false),
   audience: AudienceSchema,
+  taxonomy: z
+    .object({
+      _id: z.string().nullable(),
+      nodeId: z.number().nullable(),
+    })
+    .optional(),
   history: z.array(HistoryItemSchema).optional().default([]),
   stages: z.array(StageSchema).optional(),
   userCookie: z.string().optional().default(""),
@@ -47,6 +86,7 @@ export const ConversationSchema = z.object({
       admin: z.boolean().optional(),
     })
     .optional(),
+  deliveries: z.record(z.string(), DeliverySchema).optional().default({}),
 });
 
 export type Conversation = z.infer<typeof ConversationSchema>;

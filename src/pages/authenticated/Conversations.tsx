@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import {
@@ -10,6 +10,7 @@ import {
   Globe,
   Clock,
   Database,
+  User,
 } from "lucide-react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
@@ -18,6 +19,8 @@ import { twMerge } from "tailwind-merge";
 
 import { Badge } from "@/components/Badge";
 import ListViewPageLayout from "@/components/ListViewPageLayout";
+import { SearchInput } from "@/components/SearchInput";
+import Select from "@/components/Select";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
   SimpleTableProps,
@@ -30,6 +33,7 @@ import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 import { truncateArray } from "@/lib/utils/truncateArray";
 import { Conversation } from "@/models/Conversation";
+import { useUserStore } from "@/stores/use-user-store";
 
 dayjs.extend(RelativeTime);
 
@@ -139,14 +143,32 @@ export function Conversations() {
   const featureFlags = useOrganizationFeatureFlags();
   const confirm = useConfirmDialog();
   const queryClient = useQueryClient();
+  const { _id: userId, currentOrganization, email: userEmail } = useUserStore();
 
   const { mutateAsync: removeConversation } = useMutation({
-    mutationFn: (conversation: Conversation) =>
-      API.removeConversation(conversation._id),
+    mutationFn: async (conversation: Conversation) => {
+      if (conversation.taxonomy?._id && conversation?.taxonomy?.nodeId) {
+        await API.deleteTaxonomyNode(
+          conversation.taxonomy?._id,
+          conversation.taxonomy.nodeId
+        );
+      }
+      return API.removeConversation(conversation._id);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
       queryClient.invalidateQueries({ queryKey: ["recentConversations"] });
     },
+  });
+
+  const createdByOptionsQuery = useQuery({
+    queryKey: [
+      "conversations",
+      "createdByOptions",
+      userId,
+      currentOrganization,
+    ],
+    queryFn: () => API.getConversationCreatedByOptions(),
   });
 
   const {
@@ -155,8 +177,13 @@ export function Conversations() {
     setSortBy,
     page,
     setPage,
+    filters,
+    setFilters,
+    search,
+    setSearch,
   } = useCrudQuery<Conversation>("conversations", {
     sortBy: { key: "updatedAt", direction: "desc" },
+    filters: userEmail ? { "createdBy.email": userEmail } : {},
     fields: [
       "_id",
       "name",
@@ -167,6 +194,9 @@ export function Conversations() {
       "audience.keywords",
       "audience.countries",
       "audience.type",
+      "taxonomy._id",
+      "taxonomy.node_id",
+      "created_by.email",
     ],
   });
 
@@ -216,6 +246,25 @@ export function Conversations() {
     setSortBy(value);
   };
 
+  const handleSearchClear = () => {
+    setSearch("");
+  };
+
+  const handleCreatedByChange = (value: string) => {
+    if (value) {
+      setFilters((filters) => ({
+        ...filters,
+        "createdBy.email": value,
+      }));
+    } else {
+      setFilters((filters) => {
+        const newFilters = { ...filters };
+        delete newFilters["createdBy.email"];
+        return newFilters;
+      });
+    }
+  };
+
   const tableConfig: Pick<
     SimpleTableProps<Conversation>,
     "columns" | "actions"
@@ -263,6 +312,19 @@ export function Conversations() {
           );
         },
       },
+      {
+        label: "Created By",
+        key: "createdBy.email",
+        sortable: true,
+        render: (_, email: unknown) => {
+          return (
+            <div className="flex flex-row items-center gap-2">
+              <User size={16} />
+              <div>{`${email || "—"}`}</div>
+            </div>
+          );
+        },
+      },
     ],
     actions: [
       {
@@ -293,10 +355,12 @@ export function Conversations() {
     <>
       <ListViewPageLayout
         header={
-          <>
-            <MessageSquareQuote />
-            <h2 className="text-h5 sb">All Conversations</h2>
-          </>
+          <div className="flex flex-row items-center justify-between gap-4 w-full">
+            <h2 className="text-h5 sb flex flex-row items-center gap-2">
+              <MessageSquareQuote />
+              Custom Audiences
+            </h2>
+          </div>
         }
         footer={
           totalPages > 1 && (
@@ -308,6 +372,57 @@ export function Conversations() {
           )
         }
       >
+        <div className="my-4 px-4 flex flex-col sm:flex-row gap-2 w-full items-center justify-end [&>*:first-child]:flex-1">
+          <div className="flex flex-col gap-1 flex-1">
+            <label className="text-xs font-medium text-gray-600 invisible">
+              Search
+            </label>
+            <SearchInput
+              placeholder="Search audiences..."
+              value={search || ""}
+              onChange={(e) => setSearch(e.target.value)}
+              onClear={handleSearchClear}
+            />
+          </div>
+
+          <div className="flex flex-row gap-2 sm:flex-nowrap flex-wrap">
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-medium text-gray-600">
+                Filter by Creator
+              </label>
+              <Select
+                className="border border-neutral-200 !rounded-md text-sm"
+                placeholder="Select..."
+                options={[
+                  { label: "All", value: "" },
+                  ...(createdByOptionsQuery.data || []).map((option) => ({
+                    label: option,
+                    value: option,
+                  })),
+                ]}
+                value={
+                  filters?.["createdBy.email"]
+                    ? [
+                        { label: "All", value: "" },
+                        ...(createdByOptionsQuery.data || []).map((option) => ({
+                          label: option,
+                          value: option,
+                        })),
+                      ]?.find(
+                        (opt) => opt.value === filters?.["createdBy.email"]
+                      )
+                    : null
+                }
+                onChange={({ value }: { value: string }) =>
+                  handleCreatedByChange(value)
+                }
+                menu={{ width: "max-content", right: 0, left: "auto" }}
+                autosize={true}
+              />
+            </div>
+          </div>
+        </div>
+
         <div className="m-4 lg:m-0 block lg:hidden space-y-4">
           {conversations.data?.items.map((conversation) => (
             <div

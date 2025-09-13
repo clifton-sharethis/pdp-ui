@@ -31,13 +31,14 @@ export interface Column<T, K extends keyof T = keyof T> {
   cellClassName?: string;
   render?: (value: T[K], formatted: string, row: T) => React.ReactNode;
   format?: (value: T[K]) => string;
+  noValueRender?: (row: T) => React.ReactNode;
   onActionTrigger?: (actionId: string) => void;
 }
 
 export interface RowAction<T> {
-  id: string;
+  id?: string;
   icon?: React.ReactNode;
-  tooltip?: string;
+  tooltip?: string | ((row: T) => string);
   hidden?: (row: T) => boolean;
 }
 
@@ -291,6 +292,8 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                     >
                       {hasValueToRender(columnValue)
                         ? renderFn(columnValue, formatFn(columnValue), row)
+                        : column.noValueRender
+                        ? column.noValueRender(row)
                         : noValueRender()}
                     </TableCell>
                   );
@@ -304,13 +307,16 @@ export default function SimpleTable<T extends Record<string, unknown>>({
 
                         if (action.hidden?.(row)) return null;
 
+                        if (!action.id)
+                          return <div key={index} className="w-8 h-8" />;
+
                         const button = (
                           <SimpleTableButton
                             key={index}
                             data-testid={`action-button-${action.id}`}
                             onClick={(e) => {
                               e.stopPropagation();
-                              onActionTrigger?.(action.id, row);
+                              onActionTrigger?.(action.id!, row);
                             }}
                           >
                             {action.icon}
@@ -319,7 +325,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                         return action.tooltip ? (
                           <SimpleTooltip
                             key={index}
-                            value={action.tooltip}
+                            value={typeof action.tooltip === 'function' ? action.tooltip(row) : action.tooltip}
                             asChild
                           >
                             {button}

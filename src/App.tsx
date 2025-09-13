@@ -30,6 +30,8 @@ import GuidePage from "./pages/authenticated/help/index";
 import HelpLayout from "./pages/authenticated/help/Layout";
 import { AuthenticatedLayout } from "./pages/authenticated/Layout";
 import { OrganizationsPage } from "./pages/authenticated/organization";
+import { TaxonomyDetailPage } from "./pages/authenticated/TaxonomyDetailPage";
+import { TaxonomyManagementPage } from "./pages/authenticated/TaxonomyManagementPage";
 import { UpgradePlanLoggedIn } from "./pages/authenticated/UpgradePlan";
 import { User } from "./pages/authenticated/user";
 import Changelog from "./pages/changelog/index.mdx";
@@ -364,6 +366,76 @@ function App() {
                           </>
                         }
                       />
+                      <Route
+                        path="/taxonomy-management"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Taxonomy Management
+                              </title>
+                            </Helmet>
+                            <TaxonomyManagementPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/taxonomy-management/:id/*"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Taxonomy Management
+                              </title>
+                            </Helmet>
+                            <TaxonomyDetailPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/taxonomy-management/:id/audience/:audienceId"
+                        element={<ConversationLayout />}
+                      >
+                        <Route
+                          path="/taxonomy-management/:id/audience/:audienceId/assistant"
+                          element={
+                            <>
+                              <Helmet>
+                                <title>
+                                  Predactiv Data Platform - Assistant
+                                </title>
+                              </Helmet>
+                              <Assistant />
+                            </>
+                          }
+                        />
+                        <Route
+                          path="/taxonomy-management/:id/audience/:audienceId/custom-insights"
+                          element={
+                            <>
+                              <Helmet>
+                                <title>
+                                  Predactiv Data Platform - Custom Insights
+                                </title>
+                              </Helmet>
+                              <CustomInsights />
+                            </>
+                          }
+                        />
+                        <Route
+                          path="/taxonomy-management/:id/audience/:audienceId/audience-delivery"
+                          element={
+                            <>
+                              <Helmet>
+                                <title>
+                                  Predactiv Data Platform - Audience Delivery
+                                </title>
+                              </Helmet>
+                              <AudienceDelivery />
+                            </>
+                          }
+                        />
+                      </Route>
                     </Route>
 
                     <Route path="/changelog" element={<ChangelogLayout />}>

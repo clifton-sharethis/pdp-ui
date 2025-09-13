@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { useMemo, useState } from "react";
-import { useParams } from "react-router";
 
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
 import PredictorAttributesModal from "@/components/MLIntelligentFieldContainer/PredictorAttributesModal";
-import { useConversationMutation } from "@/hooks/useConversationMutation";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
+import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import { transformPredictorAttribute } from "@/lib/predictors";
 import { API } from "@/lib/services/api";
-import { useConversationQuery } from "@/queries/conversation";
 
 const IntelligentMLSignalsCard: React.FC<
   Omit<CardProps, "children" | "closedText">
@@ -16,11 +16,11 @@ const IntelligentMLSignalsCard: React.FC<
   const wrappedOnOpenChange = (open: boolean) => {
     onOpenChange?.(open);
   };
-  const params = useParams();
-  const conversationId = params.id as string;
+  const { data: conversation } = useCurrentConversation();
+  const conversationId = conversation?._id;
 
-  const { data: conversation } = useConversationQuery(conversationId);
-  const { mutate } = useConversationMutation(conversationId);
+  const { mutate } = useCurrentConversationMutation();
+  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const { data: predictorOptions } = useQuery({
     queryKey: ["predictors"],
     queryFn: () => API.getPredictorAttributes(""),
@@ -56,6 +56,8 @@ const IntelligentMLSignalsCard: React.FC<
         : "datasource-insights",
     ],
     queryFn: () => {
+      if (!conversationId) throw new Error("No conversation ID");
+
       if (
         appliedPredictors?.length ||
         conversation?.audience?.keywords?.length
@@ -92,6 +94,7 @@ const IntelligentMLSignalsCard: React.FC<
     : "No predictors yet";
 
   if (!conversation) return null;
+  if (isPublicTaxonomy) return null;
 
   const handleEdit = async (
     key: string,
@@ -110,13 +113,17 @@ const IntelligentMLSignalsCard: React.FC<
         label="Intelligent ML Signals"
         tooltip="Intelligent Behavioral Signals Powered by Machine Learning"
         data-cy="intelligent-ml-signals-container"
-        actions={[
-          {
-            id: "add",
-            label: "Add Predictors",
-            onClick: handleAddPredictor,
-          },
-        ]}
+        actions={
+          !isPublicTaxonomy
+            ? [
+                {
+                  id: "add",
+                  label: "Add Predictors",
+                  onClick: handleAddPredictor,
+                },
+              ]
+            : []
+        }
         closedText={closedText}
         onOpenChange={wrappedOnOpenChange}
         {...props}
@@ -126,13 +133,18 @@ const IntelligentMLSignalsCard: React.FC<
           appliedControlClassName="min-w-full"
           applied={appliedPredictorsLabeled}
           appliedOptions={predictorOptions}
+          appliedDisabled={isPublicTaxonomy}
           suggested={suggestedPredictors?.map((item) => ({
             label: transformPredictorAttribute(item),
             value: item,
           }))}
           suggestedLoading={suggestedLoading}
+          suggestedDisabled={isPublicTaxonomy}
           onAppliedChange={(items) =>
-            handleEdit("predictors", items?.map((item) => item.value) || [])
+            handleEdit(
+              "predictors",
+              items?.map((item) => String(item.value)) || []
+            )
           }
         />
       </Card>

@@ -7,6 +7,7 @@ import {
   DatasetDeletionRequestSchema,
 } from "@/models/DatasetDeletionRequest";
 import { DemographicsData } from "@/models/DemographicsData";
+import { Destination } from "@/models/Destination";
 import { EnterpriseRequest } from "@/models/EnterpriseRequest";
 import { EntryData } from "@/models/EntryData";
 import { FreeTrialRequest } from "@/models/FreeTrialRequest";
@@ -25,6 +26,14 @@ import { PredictorAttribute } from "@/models/PredictorAttribute";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
+import {
+  Taxonomy,
+  TaxonomyNode,
+  TreeNode,
+  TaxonomyDeletionValidationResponse,
+  UpdateTaxonomyConversationDeliveryParams,
+  UpdateTaxonomyConversationDeliveryResponse,
+} from "@/models/Taxonomy";
 import { User } from "@/models/User";
 
 import deleteUndefinedProps from "../deleteUndefinedProps";
@@ -148,6 +157,7 @@ export const API = {
       "features",
       "destinations",
       "audience_features",
+      "taxonomy_features",
     ];
 
     const queryParams = new URLSearchParams({
@@ -246,6 +256,12 @@ export const API = {
     );
   },
 
+  async getConversationCreatedByOptions() {
+    return request<string[]>(`${baseUrl}/conversations/enum/created_by.email`, {
+      method: "GET",
+    });
+  },
+
   async getAudienceTagOptions() {
     return request<string[]>(
       `${baseUrl}/organizations/audiences/enum/apa.tags`,
@@ -334,6 +350,7 @@ export const API = {
       `${baseUrl}/conversations/${id}`,
       {
         method: "GET",
+        skipTransformPaths: ["deliveries"],
       }
     );
 
@@ -618,7 +635,7 @@ export const API = {
     conversationId: string;
     historyIndex: string;
   }) {
-    const response = await request<any>(
+    const response = await request<{ items?: any[] }>(
       `${baseUrl}/conversation_training_data?conversation_id=${conversationId}&history_index=${historyIndex}`,
       {
         method: "GET",
@@ -629,7 +646,7 @@ export const API = {
       return null;
     }
 
-    return response.items[0];
+    return response.items?.[0];
   },
 
   async getCategoryConcepts(category: string) {
@@ -744,7 +761,7 @@ export const API = {
   async getAutoscallingProcess(processId: string) {
     return request<{
       id: string;
-      audience: Record<string, unknown>;
+      audience: Record<string, any>;
       description: string;
       keywords: string[];
 
@@ -792,5 +809,265 @@ export const API = {
         method: "GET",
       }
     );
+  },
+
+  async createTaxonomy({ name }: { name: string }) {
+    return request<Taxonomy>(`${baseUrl}/taxonomies`, {
+      method: "POST",
+      body: {
+        name,
+      },
+    });
+  },
+
+  async updateTaxonomy({
+    taxonomyId,
+    name,
+  }: {
+    taxonomyId: string;
+    name: string;
+  }) {
+    return request<Taxonomy>(`${baseUrl}/taxonomies/${taxonomyId}`, {
+      method: "PUT",
+      body: {
+        name,
+      },
+    });
+  },
+
+  async createTaxonomyNode({
+    taxonomyId,
+    name,
+    parentId = 0,
+    type,
+    conversationId,
+  }: {
+    taxonomyId: string;
+    name: string;
+    parentId?: number;
+    type: "folder" | "conversation";
+    conversationId?: string;
+  }) {
+    return request<TaxonomyNode>(`${baseUrl}/taxonomies/${taxonomyId}/node`, {
+      method: "POST",
+      body: {
+        name,
+        parent_id: parentId,
+        type,
+        ...(conversationId && { conversation_id: conversationId }),
+      },
+    });
+  },
+
+  async createTaxonomyAudience({
+    taxonomyId,
+    name,
+    parentId = 0,
+  }: {
+    taxonomyId: string;
+    name: string;
+    parentId?: number;
+  }) {
+    return request<TaxonomyNode>(
+      `${baseUrl}/taxonomies/${taxonomyId}/node/conversation`,
+      {
+        method: "POST",
+        body: {
+          name,
+          parent_id: parentId,
+        },
+      }
+    );
+  },
+
+  async updateTaxonomyNode({
+    taxonomyId,
+    nodeId,
+    name,
+    parentId,
+  }: {
+    taxonomyId: string;
+    nodeId: number;
+    name?: string;
+    parentId?: number;
+  }) {
+    return request<TaxonomyNode>(
+      `${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}`,
+      {
+        method: "PUT",
+        body: {
+          ...(name !== undefined && { name }),
+          ...(parentId !== undefined && { parent_id: parentId }),
+        },
+      }
+    );
+  },
+
+  async deleteTaxonomy(taxonomyId: string) {
+    return request<void>(`${baseUrl}/taxonomies/${taxonomyId}`, {
+      method: "DELETE",
+    });
+  },
+
+  async deleteTaxonomyNode(taxonomyId: string, nodeId: number) {
+    return request<void>(`${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}`, {
+      method: "DELETE",
+    });
+  },
+
+  async getPublicTaxonomies() {
+    return request<Taxonomy[]>(`${baseUrl}/taxonomies/public`, {
+      method: "GET",
+    });
+  },
+
+  async getConversationFromTaxonomyNode(
+    taxonomyId: string,
+    nodeId: string | number
+  ) {
+    return request<Conversation>(
+      `${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/conversation`,
+      {
+        method: "GET",
+        skipTransformPaths: ["deliveries"],
+      }
+    );
+  },
+
+  async getTaxonomy(taxonomyId: string) {
+    return request<Taxonomy>(`${baseUrl}/taxonomies/${taxonomyId}`, {
+      method: "GET",
+    });
+  },
+
+  async getTaxonomyTree(taxonomyId: string) {
+    return request<TreeNode[]>(`${baseUrl}/taxonomies/${taxonomyId}/tree`, {
+      method: "GET",
+    });
+  },
+
+  async cloneTaxonomyNode({
+    inputNodeId,
+    inputTaxonomyId,
+    outputParentId,
+    outputTaxonomyId,
+    rename,
+  }: {
+    inputNodeId: string;
+    inputTaxonomyId: string;
+    outputParentId: string;
+    outputTaxonomyId: string;
+    rename?: Record<string, string>;
+  }) {
+    return request<TaxonomyNode>(`${baseUrl}/taxonomies/node/clone`, {
+      method: "POST",
+      body: {
+        input_node_id: inputNodeId,
+        input_taxonomy_id: inputTaxonomyId,
+        output_parent_id: outputParentId,
+        output_taxonomy_id: outputTaxonomyId,
+        ...(rename && { rename }),
+      },
+    });
+  },
+
+  async deliverTaxonomyNode({
+    taxonomyId,
+    nodeId,
+    destinations,
+    countries,
+    fields,
+  }: {
+    taxonomyId: string;
+    nodeId: string;
+    destinations: Partial<Destination>[];
+    countries?: string[];
+    fields?: Record<string, string>;
+  }) {
+    return request<{
+      successes: Array<{ _id: string; node_id: number }>;
+      errors: Array<{ _id: string; node_id: number; error: string }>;
+    }>(`${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/deliver`, {
+      method: "POST",
+      body: {
+        destinations,
+        ...(countries && countries.length > 0 && { countries }),
+        ...(fields && Object.keys(fields).length > 0 && { fields }),
+      },
+    });
+  },
+
+  async validateTaxonomyForDeletion(taxonomyId: string) {
+    return request<TaxonomyDeletionValidationResponse>(
+      `${baseUrl}/taxonomies/${taxonomyId}/validate-for-deletion`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async validateTaxonomyNodeForDeletion(taxonomyId: string, nodeId: number) {
+    return request<TaxonomyDeletionValidationResponse>(
+      `${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/validate-for-deletion`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async archiveTaxonomyConversationDelivery({
+    conversationId,
+    deliveryKey,
+  }: {
+    conversationId: string;
+    deliveryKey: string;
+  }) {
+    return request<void>(
+      `${baseUrl}/taxonomies/conversation/${conversationId}/delivery/archive`,
+      {
+        method: "PUT",
+        body: {
+          delivery_key: deliveryKey,
+        },
+      }
+    );
+  },
+
+  async updateTaxonomyConversationDelivery({
+    conversationId,
+    deliveryKey,
+    destinations,
+    countries,
+    api_integration_fields,
+  }: UpdateTaxonomyConversationDeliveryParams) {
+    return request<Partial<UpdateTaxonomyConversationDeliveryResponse>>(
+      `${baseUrl}/taxonomies/conversation/${conversationId}/delivery`,
+      {
+        method: "PUT",
+        body: {
+          delivery_key: deliveryKey,
+          ...(destinations && { destinations }),
+          ...(countries && { countries }),
+          ...(api_integration_fields && { api_integration_fields }),
+        },
+      }
+    );
+  },
+
+  async bulkArchiveTaxonomyNodeDeliveries({
+    taxonomyId,
+    nodeId,
+  }: {
+    taxonomyId: string;
+    nodeId: string | number;
+  }) {
+    return request<
+      Array<{
+        conversation_id: string;
+        archived_delivery_keys: string[];
+      }>
+    >(`${baseUrl}/taxonomies/${taxonomyId}/node/${nodeId}/deliveries/archive`, {
+      method: "PUT",
+    });
   },
 };

@@ -12,6 +12,7 @@ import Graph from "../assistant/atoms/Graph";
 
 type LineGraphAtomProps = {
   historyIndex?: string;
+  disabled?: boolean;
 } & LineGraph;
 
 type Interval = "daily" | "weekly" | "monthly";
@@ -45,6 +46,7 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
   title,
   description,
   data,
+  disabled = false,
 }) => {
   const [interval, setInterval] = useState<Interval>("weekly");
 
@@ -110,6 +112,7 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
         description={newDescription || ""}
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
+        disabled={disabled}
       />
       <Graph.Actions className="justify-end">
         <Graph.CapturePNG />

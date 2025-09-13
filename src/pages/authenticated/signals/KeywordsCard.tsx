@@ -1,26 +1,25 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { useMemo, useState } from "react";
-import { useParams } from "react-router";
 
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
-import { useConversationMutation } from "@/hooks/useConversationMutation";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
+import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
-import { useConversationQuery } from "@/queries/conversation";
 
 import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
 
 const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   props
 ) => {
-  const params = useParams();
-  const conversationId = params.id as string;
-
   const featureFlags = useOrganizationFeatureFlags();
 
-  const { data: conversation } = useConversationQuery(conversationId);
-  const { mutate } = useConversationMutation(conversationId);
+  const { data: conversation } = useCurrentConversation();
+
+  const { mutate } = useCurrentConversationMutation();
+  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
 
   const { data: similarKeywords, isLoading: similarKeywordsLoading } = useQuery(
     {
@@ -79,6 +78,87 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     ? `${appliedKeywords.length} applied`
     : "No keywords yet";
 
+  const prettifyKeyword = (value: React.ReactNode): React.ReactNode => {
+    if (typeof value !== "string") return value;
+
+    // Words that should remain lowercase (except when first word)
+    const lowercaseWords = new Set([
+      "a",
+      "an",
+      "and",
+      "as",
+      "at",
+      "but",
+      "by",
+      "for",
+      "if",
+      "in",
+      "nor",
+      "of",
+      "on",
+      "or",
+      "so",
+      "the",
+      "to",
+      "up",
+      "yet",
+      "with",
+      "from",
+      "into",
+      "onto",
+      "upon",
+      "over",
+      "under",
+      "above",
+      "below",
+      "between",
+      "among",
+      "through",
+      "during",
+      "before",
+      "after",
+      "since",
+      "until",
+    ]);
+
+    const capitalizeWord = (word: string, isFirst: boolean = false): string => {
+      const lowerWord = word.toLowerCase();
+
+      // If word is all uppercase, keep it as is
+      if (word === word.toUpperCase() && word.length > 1) {
+        return word;
+      }
+      // If word has internal capitalization, just ensure first letter is capitalized
+      if (word.slice(1).match(/[A-Z]/)) {
+        return word.charAt(0).toUpperCase() + word.slice(1);
+      }
+      // If it's a lowercase word and not the first word, keep it lowercase
+      if (!isFirst && lowercaseWords.has(lowerWord)) {
+        return lowerWord;
+      }
+      // Otherwise, apply title case
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    };
+
+    return value
+      .split(/[_\s]+/) // Split on both underscores and spaces
+      .filter((word) => word.length > 0) // Remove empty strings
+      .map((word, index) => {
+        // Handle slashes within words
+        if (word.includes("/")) {
+          return word
+            .split("/")
+            .map((part, partIndex) =>
+              capitalizeWord(part, index === 0 && partIndex === 0)
+            )
+            .join("/");
+        }
+
+        return capitalizeWord(word, index === 0);
+      })
+      .join(" ");
+  };
+
   if (!conversation) return null;
 
   const handleEdit = async (
@@ -105,7 +185,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         tooltip="Quickly explain what are Keywords"
         data-cy="keywords-container"
         actions={
-          featureFlags?.["keyword_autoscale"] === true
+          featureFlags?.["keyword_autoscale"] === true && !isPublicTaxonomy
             ? [
                 {
                   id: "add",
@@ -120,11 +200,17 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       >
         <AppliedSuggestedPanel
           sufix="keywords"
+          prettifier={prettifyKeyword}
           applied={appliedKeywords}
+          appliedDisabled={isPublicTaxonomy}
           suggested={suggestedKeywords}
           suggestedLoading={similarKeywordsLoading}
+          suggestedDisabled={isPublicTaxonomy}
           onAppliedChange={(items) => {
-            handleEdit("keywords", items?.map((item) => item.value) || []);
+            handleEdit(
+              "keywords",
+              items?.map((item) => String(item.value)) || []
+            );
           }}
         />
         <AutoscaleTopicsModal

@@ -9,6 +9,7 @@ export interface SectionHeaderAction {
   id: string;
   icon?: React.ReactNode;
   label?: string;
+  variant?: "default" | "outline" | "ghost";
   wrapper?: (children: React.ReactNode) => React.ReactNode;
   onClick?: (e?: React.MouseEvent) => void;
   disabled?: boolean;
@@ -22,6 +23,7 @@ interface SectionHeaderProps {
   hideStatus?: boolean;
   actions?: SectionHeaderAction[];
   hideActions?: boolean;
+  actionsFloating?: boolean;
   variant?: "primary" | "secondary";
   className?: string;
   labelClassName?: string;
@@ -56,10 +58,16 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
   hideStatus = false,
   actions,
   hideActions = false,
+  actionsFloating = false,
 }) => {
   return (
-    <div className={cn("flex justify-between items-center gap-2", className)}>
-      <div className="flex-1 my-1">
+    <div
+      className={cn(
+        actionsFloating ? "relative" : "flex justify-between items-center gap-2 select-none",
+        className
+      )}
+    >
+      <div className={actionsFloating ? "" : "flex-1 my-1"}>
         <span className="flex items-center gap-1 text-p font-normal">
           {icon && <span className="flex items-center text-royal">{icon}</span>}
           {label && (
@@ -83,13 +91,30 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
       </div>
 
       {actions && !hideActions && (
-        <div className="flex items-center gap-2">
+        <div className={cn(
+          "flex items-center gap-2",
+          actionsFloating && "absolute top-0 right-0"
+        )}>
           {actions.map((action) => {
+            const getButtonVariant = () => {
+              if (action.variant) {
+                return action.variant === "default" ? undefined : action.variant;
+              }
+              return variant === "primary" ? undefined : "outline";
+            };
+
+            const isIconOnly = action.icon && !action.label;
+
             const buttonRender = (
               <Button
-                variant={variant === "primary" ? undefined : "outline"}
-                className={cn("gap-1.5", { "pr-3": action.icon })}
-                size="sm"
+                variant={isIconOnly ? "icon" : getButtonVariant()}
+                className={cn(
+                  isIconOnly ? "w-8 h-8 p-1.5" : "gap-1.5",
+                  { 
+                    "pr-3": action.icon && action.label
+                  }
+                )}
+                size={isIconOnly ? "icon" : "sm"}
                 disabled={action.disabled}
                 onClick={(e) => {
                   e?.stopPropagation();

@@ -9,16 +9,20 @@ import {
   X,
   CircleHelp,
   UserRoundSearch,
-  Plus,
+  FolderTree,
+  PackageCheck,
+  MessageSquareQuote,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 import { useAuth } from "@/contexts/Auth";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import useOrganizationFeatureFlags, {
   FeatureFlags,
 } from "@/hooks/useOrganizationFeatureFlags";
+// Removed duplicate import
 import useRecentConversations from "@/hooks/useRecentConversations";
 import useWindowSize from "@/hooks/useWindowSize";
 import { API } from "@/lib/services/api";
@@ -99,12 +103,13 @@ const Sidebar = ({ logoSrc = "" }) => {
     location.pathname.startsWith("/datasets")
       ? "datasets"
       : location.pathname.startsWith("/conversations") ||
-          location.pathname.startsWith("/conversations") ||
+          location.pathname.startsWith("/deliveries") ||
+          location.pathname.startsWith("/taxonomy-management") ||
           location.pathname === "/"
         ? "conversations"
         : null
   );
-
+  const { data: organizationData } = useCurrentOrganization();
   const featureFlags = useOrganizationFeatureFlags();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     tokenData?.current_organization?._id
@@ -270,12 +275,16 @@ const Sidebar = ({ logoSrc = "" }) => {
                 <SidebarGroupItem
                   variant="subitem"
                   className="italic"
-                  icon={<Plus size={16} />}
+                  icon={<PlusCircle size={18} />}
                   onClick={() => setNewDatasetModalOpen(true)}
                 >
                   New Dataset
                 </SidebarGroupItem>
-                <SidebarGroupItem href="/datasets" onClick={maybeClose}>
+                <SidebarGroupItem
+                  href="/datasets"
+                  onClick={maybeClose}
+                  icon={<Database size={18} />}
+                >
                   All Datasets
                 </SidebarGroupItem>
               </SidebarGroupContent>
@@ -329,7 +338,7 @@ const Sidebar = ({ logoSrc = "" }) => {
           }}
         >
           <SidebarGroup>
-            <SidebarGroupContent>
+            {/* <SidebarGroupContent>
               <SidebarGroupItem
                 variant="subitem"
                 className="italic"
@@ -338,16 +347,34 @@ const Sidebar = ({ logoSrc = "" }) => {
               >
                 New Conversation
               </SidebarGroupItem>
-            </SidebarGroupContent>
+            </SidebarGroupContent> */}
           </SidebarGroup>
           <SidebarGroup>
             <SidebarGroupContent>
-              <SidebarGroupItem href="/conversations" onClick={maybeClose}>
-                All Conversations
+              <SidebarGroupItem
+                href="/conversations"
+                onClick={maybeClose}
+                icon={<MessageSquareQuote size={18} />}
+              >
+                Custom Audiences
               </SidebarGroupItem>
               {featureFlags.audience_delivery_destination && (
-                <SidebarGroupItem href="/deliveries" onClick={maybeClose}>
+                <SidebarGroupItem
+                  href="/deliveries"
+                  onClick={maybeClose}
+                  icon={<PackageCheck size={18} />}
+                >
                   Audience Delivery
+                </SidebarGroupItem>
+              )}
+              {organizationData?.organization?.taxonomyFeatures?.enabled && (
+                <SidebarGroupItem
+                  href="/taxonomy-management"
+                  exact={false}
+                  onClick={maybeClose}
+                  icon={<FolderTree size={18} />}
+                >
+                  Taxonomy Management
                 </SidebarGroupItem>
               )}
             </SidebarGroupContent>
@@ -360,7 +387,7 @@ const Sidebar = ({ logoSrc = "" }) => {
                 <SidebarItem
                   variant="subgroup"
                   icon={<Clock size={18} />}
-                  label="Recent Conversations"
+                  label="Recent Audiences"
                 />
                 <SidebarGroup>
                   <SidebarGroupContent>
@@ -369,6 +396,7 @@ const Sidebar = ({ logoSrc = "" }) => {
                         key={conversation._id}
                         href={`/conversations/${conversation._id}/assistant`}
                         onClick={maybeClose}
+                        showTooltip
                       >
                         {conversation.name || "Untitled"}
                       </SidebarGroupItem>
@@ -455,6 +483,7 @@ const SidebarGroupItem = ({
   children,
   className,
   href,
+  exact,
   ...props
 }: SidebarItemProps) => {
   return (
@@ -462,10 +491,11 @@ const SidebarGroupItem = ({
       variant="subitem"
       onClick={props.onClick}
       className={twMerge(
-        "text-sm rounded-md font-normal min-h-0 truncate pr-8",
+        "text-sm rounded-md font-normal min-h-0 truncate pr-8 ml-1.5",
         className
       )}
       href={href}
+      exact={exact}
       {...props}
     >
       {children}

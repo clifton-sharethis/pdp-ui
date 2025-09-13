@@ -2,21 +2,25 @@ import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import { decamelize } from "humps";
-import { Edit2, PackageCheck } from "lucide-react";
+import { Edit2, PackageCheck, ChevronRight } from "lucide-react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 import { Badge } from "@/components/Badge";
 import ListViewPageLayout from "@/components/ListViewPageLayout";
+import { SearchInput } from "@/components/SearchInput";
 import Select from "@/components/Select";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, { Column, SortBy } from "@/components/SimpleTable";
 import SimpleTooltip from "@/components/SimpleTooltip";
 import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
 import { truncateArray } from "@/lib/utils/truncateArray";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Audience } from "@/models/Audience";
+import { useTaxonomiesQuery } from "@/queries/taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
 dayjs.extend(RelativeTime);
@@ -30,6 +34,21 @@ const columns: Column<Audience>[] = [
     sortable: true,
     headClassName: "w-full",
     cellClassName: "w-full",
+    render: (_, __, row: Audience) => {
+      const conversationId =
+        // @ts-expect-error: conversationId/covnersation_id may exist depending on backend response
+        row.apa?.conversationId || row.apa?.conversation_id;
+      const isClickable = !!conversationId;
+
+      return (
+        <div className="flex flex-row items-center gap-2 w-full">
+          <div className={isClickable ? "group-hover/row:underline" : ""}>
+            {row.name}
+          </div>
+          {isClickable && <ChevronRight size={18} className="text-gray-900" />}
+        </div>
+      );
+    },
   },
   {
     key: "destinations",
@@ -120,6 +139,18 @@ const columns: Column<Audience>[] = [
     },
   },
   {
+    key: "apa.taxonomy._id",
+    label: "Type",
+    headClassName: "w-24",
+    cellClassName: "w-24",
+    render: () => {
+      return "Taxonomy";
+    },
+    noValueRender: () => {
+      return "Custom";
+    },
+  },
+  {
     key: "apa",
     label: "Tags",
     headClassName: "w-48",
@@ -177,7 +208,7 @@ const actions = [
 
 export function Deliveries() {
   const navigate = useNavigate();
-
+  const { data: organizationData } = useCurrentOrganization();
   const { _id: userId, currentOrganization } = useUserStore();
 
   const {
@@ -188,6 +219,8 @@ export function Deliveries() {
     setPage,
     filters,
     setFilters,
+    search,
+    setSearch,
   } = useCrudQuery<Audience>(
     "organizations/audiences",
     {
@@ -195,7 +228,11 @@ export function Deliveries() {
         key: "updatedAt",
         direction: "desc",
       },
-      fields: columns.map((col) => decamelize(col.key)),
+      fields: [
+        ...columns
+          .map((col) => decamelize(col.key))
+          .filter((field) => field !== "apa.taxonomy._id"),
+      ],
     },
     { transformPayload: false }
   );
@@ -205,15 +242,33 @@ export function Deliveries() {
     queryFn: () => API.getAudienceCreatedByOptions(),
   });
 
-  const tagOptionsQuery = useQuery({
-    queryKey: ["audiences", "tagOptions", userId, currentOrganization],
-    queryFn: () => API.getAudienceTagOptions(),
-    select: (data) =>
-      Array.from(new Set(data.flat())).map(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (tag: any) => tag.label || String(tag)
-      ),
+  const publicTaxonomiesQuery = useQuery({
+    queryKey: ["taxonomies", "public"],
+    queryFn: () => API.getPublicTaxonomies(),
   });
+
+  const { query: organizationTaxonomiesQuery } = useTaxonomiesQuery();
+
+  const taxonomyOptions = useMemo(() => {
+    const publicTaxonomies = publicTaxonomiesQuery.data || [];
+    const orgTaxonomies = organizationTaxonomiesQuery.data?.items || [];
+
+    const allTaxonomies = [...publicTaxonomies, ...orgTaxonomies];
+
+    return allTaxonomies.map((taxonomy) => ({
+      label: taxonomy.name,
+      value: taxonomy._id,
+    }));
+  }, [publicTaxonomiesQuery.data, organizationTaxonomiesQuery.data?.items]);
+
+  const statusOptions = [
+    { label: "All", value: "" },
+    { label: "Draft", value: "draft" },
+    { label: "Approved", value: "approved" },
+    { label: "Processed", value: "processed" },
+    { label: "Archived", value: "archived" },
+    { label: "Deleted", value: "deleted" },
+  ];
 
   const totalPages = audiences.data?.numPages || 1;
 
@@ -225,65 +280,94 @@ export function Deliveries() {
     setPage(page);
   }
 
+  function handleSearchClear() {
+    setSearch("");
+  }
+
+  function handleTaxonomyFilterChange(value: string) {
+    if (value) {
+      setFilters((filters) => ({
+        ...filters,
+        "apa.taxonomy._id": value,
+      }));
+    } else {
+      setFilters((filters) => {
+        const newFilters = { ...filters };
+        delete newFilters["apa.taxonomy._id"];
+        return newFilters;
+      });
+    }
+  }
+
+  function handleStatusFilterChange(value: string) {
+    if (value) {
+      setFilters((filters) => ({
+        ...filters,
+        status: value,
+      }));
+    } else {
+      setFilters((filters) => {
+        const newFilters = { ...filters };
+        delete newFilters["status"];
+        return newFilters;
+      });
+    }
+  }
+
+  function handleCreatedByFilterChange(value: string) {
+    if (value) {
+      setFilters((filters) => ({
+        ...filters,
+        "createdBy.email": value,
+      }));
+    } else {
+      setFilters((filters) => {
+        const newFilters = { ...filters };
+        delete newFilters["createdBy.email"];
+        return newFilters;
+      });
+    }
+  }
+
   const handleRowAction = (actionId: string, audience: Audience) => {
+    if (actionId === "go-audience-delivery") {
+      handleRowClick(audience);
+    }
+  };
+
+  const handleRowClick = (audience: Audience) => {
     const conversationId =
       // @ts-expect-error: conversationId/covnersation_id may exist depending on backend response
       audience.apa?.conversationId || audience.apa?.conversation_id;
-    if (actionId === "go-audience-delivery" && conversationId) {
-      navigate(`/conversations/${conversationId}/audience-delivery`);
-      return;
+
+    if (conversationId) {
+      // Check if the delivery is linked to a taxonomy
+      // @ts-expect-error: taxonomy may exist depending on backend response
+      const taxonomyId = audience.apa?.taxonomy?._id;
+      // @ts-expect-error: taxonomy.nodeId may exist depending on backend response
+      const nodeId = audience.apa?.taxonomy?.node_id;
+
+      if (taxonomyId && nodeId) {
+        // Route to taxonomy-based audience delivery
+        navigate(
+          `/taxonomy-management/${taxonomyId}/audience/${nodeId}/audience-delivery`
+        );
+      } else {
+        // Keep the current route for non-taxonomy deliveries
+        navigate(`/conversations/${conversationId}/audience-delivery`);
+      }
     }
   };
 
   return (
     <ListViewPageLayout
       header={
-        <AudienceHeader
-          createdByFilter={filters?.["createdBy.email"] || null}
-          createdByOptions={[
-            { label: "All", value: "" },
-            ...(createdByOptionsQuery.data || []).map((option) => ({
-              label: option,
-              value: option,
-            })),
-          ]}
-          onCreatedByFilter={(value) => {
-            if (value) {
-              setFilters((filters) => ({
-                ...filters,
-                "createdBy.email": value,
-              }));
-            } else {
-              setFilters((filters) => {
-                const newFilters = { ...filters };
-                delete newFilters["createdBy.email"];
-                return newFilters;
-              });
-            }
-          }}
-          tagsFilter={filters?.["apa.tags"] || null}
-          tagsOptions={[
-            { label: "All", value: "" },
-            ...(tagOptionsQuery.data || []).map((option) => ({
-              label: option,
-              value: option,
-            })),
-          ]}
-          onTagsFilterChange={(value) => {
-            if (value) {
-              setFilters((filters) => ({
-                ...filters,
-                "apa.tags": value,
-              }));
-            } else {
-              setFilters((filters) => {
-                const newFilters = { ...filters };
-                delete newFilters["apa.tags"];
-                return newFilters;
-              });
-            }
-          }}
-        />
+        <div className="flex flex-row items-center justify-between gap-4 w-full">
+          <h2 className="text-h5 sb flex flex-row items-center gap-2">
+            <PackageCheck />
+            Audiences
+          </h2>
+        </div>
       }
       footer={
         totalPages > 1 && (
@@ -295,6 +379,116 @@ export function Deliveries() {
         )
       }
     >
+      <div className="my-4 px-4 flex flex-col sm:flex-row gap-2 w-full items-center justify-end [&>*:first-child]:flex-1">
+        <div className="flex flex-col gap-1 flex-1">
+          <label className="text-xs font-medium text-gray-600 invisible">
+            Search
+          </label>
+          <SearchInput
+            placeholder="Search audiences..."
+            value={search || ""}
+            onChange={(e) => {
+              setSearch(e.target.value);
+            }}
+            onClear={handleSearchClear}
+          />
+        </div>
+
+        <div className="flex flex-row gap-2 sm:flex-nowrap flex-wrap">
+          {organizationData?.organization?.taxonomyFeatures?.enabled && (
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-medium text-gray-600">
+                Filter by Taxonomy
+              </label>
+              <Select
+                className="border border-neutral-200 !rounded-md text-sm"
+                placeholder="Select..."
+                options={[{ label: "All", value: "" }, ...taxonomyOptions]}
+                value={
+                  filters?.["apa.taxonomy._id"]
+                    ? [{ label: "All", value: "" }, ...taxonomyOptions]?.find(
+                        (opt) => opt.value === filters?.["apa.taxonomy._id"]
+                      )
+                    : null
+                }
+                onChange={({ value }: { value: string }) =>
+                  handleTaxonomyFilterChange(value)
+                }
+              />
+            </div>
+          )}
+
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-gray-600">
+              Filter by Status
+            </label>
+            <Select
+              className="border border-neutral-200 !rounded-md text-sm"
+              placeholder="Select..."
+              options={statusOptions}
+              value={
+                filters?.["status"]
+                  ? statusOptions?.find(
+                      (opt) => opt.value === filters?.["status"]
+                    )
+                  : null
+              }
+              onChange={({ value }: { value: string }) =>
+                handleStatusFilterChange(value)
+              }
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-gray-600">
+              Filter by Created By
+            </label>
+            <Select
+              className="border border-neutral-200 !rounded-md text-sm"
+              placeholder="Select..."
+              options={[
+                { label: "All", value: "" },
+                ...(createdByOptionsQuery.data || []).map((option) => ({
+                  label: option,
+                  value: option,
+                })),
+              ]}
+              value={
+                filters?.["createdBy.email"]
+                  ? [
+                      { label: "All", value: "" },
+                      ...(createdByOptionsQuery.data || []).map((option) => ({
+                        label: option,
+                        value: option,
+                      })),
+                    ]?.find((opt) => opt.value === filters?.["createdBy.email"])
+                  : null
+              }
+              onChange={({ value }: { value: string }) =>
+                handleCreatedByFilterChange(value)
+              }
+              menu={{ width: "max-content", right: 0, left: "auto" }}
+              autosize={true}
+            />
+          </div>
+          {/* <div className="flex flex-col gap-1 items-center">
+            <label className="text-xs font-medium text-gray-600 invisible">
+              Actions
+            </label>
+            <Button onClick={handleDownloadCSV} variant="outline">
+              <Download size={16} className="mr-2" />
+              CSV
+            </Button>
+          </div> */}
+          {/* <Button
+            type="submit"
+            className="self-end py-2"
+            onClick={handledDownloadAsCSV}
+          >
+            Download As CSV
+          </Button> */}
+        </div>
+      </div>
+
       <SimpleTable<Audience>
         headerClassName="sticky top-[54px] z-10"
         loading={audiences.isLoading}
@@ -309,63 +503,9 @@ export function Deliveries() {
         columns={columns}
         actions={actions}
         onActionTrigger={handleRowAction}
+        onRowClick={handleRowClick}
         onSortedByChange={handleSortByChange}
       />
     </ListViewPageLayout>
-  );
-}
-
-interface AudienceHeaderProps {
-  tagsFilter?: string | null;
-  tagsOptions?: { label: string; value: string }[];
-  onTagsFilterChange?: (tagsFilter: string) => void;
-  createdByFilter?: string | null;
-  createdByOptions?: { label: string; value: string }[];
-  onCreatedByFilter?: (createdByFilter: string) => void;
-}
-
-function AudienceHeader({
-  tagsFilter,
-  tagsOptions,
-  onTagsFilterChange,
-  createdByFilter,
-  createdByOptions,
-  onCreatedByFilter,
-}: AudienceHeaderProps) {
-  return (
-    <div className="flex flex-row items-center justify-between gap-4 w-full">
-      <h2 className="text-h5 sb flex flex-row items-center gap-2">
-        <PackageCheck />
-        Audiences
-      </h2>
-      <div className="hidden sm:flex flex-row items-center gap-2 ">
-        <Select
-          className="border border-neutral-200 !rounded-md text-sm"
-          placeholder="Filter by Tag..."
-          options={tagsOptions}
-          value={
-            tagsFilter ? { label: tagsFilter, value: tagsFilter } : tagsFilter
-          }
-          onChange={({ value }: { value: string }) =>
-            onTagsFilterChange?.(value)
-          }
-        />
-        <Select
-          className="border border-neutral-200 !rounded-md text-sm"
-          placeholder="Created By..."
-          options={createdByOptions}
-          value={
-            createdByFilter
-              ? { label: createdByFilter, value: createdByFilter }
-              : createdByFilter
-          }
-          onChange={({ value }: { value: string }) =>
-            onCreatedByFilter?.(value)
-          }
-          menu={{ width: "max-content", right: 0, left: "auto" }}
-          autosize={true}
-        />
-      </div>
-    </div>
   );
 }

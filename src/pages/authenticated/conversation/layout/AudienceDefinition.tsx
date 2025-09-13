@@ -1,19 +1,27 @@
 import { Database, SlidersHorizontal } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import AudienceSize from "@/components/AudienceSize";
 import Card from "@/components/Card";
 import FilterCard from "@/components/FilterCard";
 import Select from "@/components/Select";
-import SparklesIcon from "@/components/SparklesIcon";
-import Toggle from "@/components/Toggle";
+import SmartDefinitionToggle from "@/components/SmartDefinitionToggle";
+import TaxonomyAudienceMergeDialog from "@/components/TaxonomyAudienceMergeDialog";
+import TaxonomyNodePicker, {
+  SelectedTaxonomyNode,
+} from "@/components/TaxonomyNodePicker";
 import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import { API } from "@/lib/services/api";
+import { Audience } from "@/models/Audience";
 import { Conversation } from "@/models/Conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 
 import SignalsCard from "../../signals/SignalsCard";
+
 interface AudienceDefinitionProps {
   conversation: Conversation;
   onUpdateAudience: () => void;
@@ -25,16 +33,26 @@ const AudienceDefinition = ({
 }: AudienceDefinitionProps) => {
   const { data: tokenData } = useAuth();
   const featureFlags = useOrganizationFeatureFlags();
+  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     tokenData?.current_organization?._id
   );
+  const { data: organizationData } = useCurrentOrganization();
 
   const { mutate } = useConversationMutation(
     conversation?._id,
     onUpdateAudience
   );
 
-  const handleEdit = async (
+  const [mergeModalState, setMergeModalState] = useState<{
+    isOpen: boolean;
+    taxonomyAudience: Audience | null;
+  }>({
+    isOpen: false,
+    taxonomyAudience: null,
+  });
+
+  const handleEditAudience = async (
     key: string,
     value: string | string[] | boolean
   ) => {
@@ -80,7 +98,55 @@ const AudienceDefinition = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation.dataSource, tokenData, hasDataSources]);
 
-  const selectFieldContainerAdjust = "-ml-2 !w-[calc(100%_+_1rem)] -mb-2";
+  function handleTaxonomySelection(value: SelectedTaxonomyNode | null) {
+    if (!value || !value.taxonomyId || !value.nodeId) return;
+
+    const { taxonomyId, nodeId } = value;
+    API.getConversationFromTaxonomyNode(taxonomyId, nodeId)
+      .then((taxonomyConversation) => {
+        setMergeModalState({
+          isOpen: true,
+          taxonomyAudience: taxonomyConversation.audience,
+        });
+      })
+      .catch((error) => {
+        console.error("Failed to fetch taxonomy conversation:", error);
+      });
+  }
+
+  const handleMergeConfirm = (
+    selectedKeywords: string[],
+    selectedFilters: Record<string, string[]>
+  ) => {
+    const currentAudience = conversation.audience;
+
+    const mergedKeywords = [
+      ...(currentAudience.keywords || []),
+      ...selectedKeywords,
+    ];
+
+    const mergedFilters = { ...(currentAudience.filters || {}) };
+    Object.entries(selectedFilters).forEach(([filterKey, filterValues]) => {
+      if (filterValues.length > 0) {
+        mergedFilters[filterKey] = [
+          ...(mergedFilters[filterKey] || []),
+          ...filterValues,
+        ];
+      }
+    });
+
+    const mergedAudience = {
+      ...currentAudience,
+      keywords: mergedKeywords,
+      filters: mergedFilters,
+    };
+
+    const newConversation = {
+      ...conversation,
+      audience: mergedAudience,
+    };
+    mutate(newConversation);
+  };
 
   function handleFilterChange(newFilter?: Record<string, string[]>) {
     const newConversation = {
@@ -96,88 +162,100 @@ const AudienceDefinition = ({
   }
 
   return (
-    <div
-      data-cy="audience-definition"
-      className="flex flex-col h-full md:border-r border-neutral-400 bg-gray-50"
-    >
-      <div className="relative top-0 mb-12 bg-neutral-500">
-        <div className="flex justify-between items-center gap-2 w-[calc(100%-2rem)] mx-4 mt-2 md:mt-4 pb-16 bg-neutral-500">
-          <h2 className="text-h5 sb flex items-center gap-2">
-            <SlidersHorizontal />
-            Audience Definition
-          </h2>
+    <>
+      <TaxonomyAudienceMergeDialog
+        open={mergeModalState.isOpen}
+        currentAudience={conversation.audience}
+        taxonomyAudience={mergeModalState.taxonomyAudience || { name: "" }}
+        onSubmit={handleMergeConfirm}
+        onOpenChange={(open) => {
+          if (!open) {
+            setMergeModalState({ isOpen: false, taxonomyAudience: null });
+          }
+        }}
+      />
 
-          <span className="text-p sb">
-            <AudienceSize />
-          </span>
+      <div
+        data-cy="audience-definition"
+        className="flex flex-col h-full md:border-r border-neutral-400 bg-gray-50"
+      >
+        <div className="relative top-0 mb-12 bg-neutral-500">
+          <div className="flex justify-between items-center gap-2 w-[calc(100%-1rem)] ml-4 mt-2 md:mt-4 pb-12 bg-neutral-500">
+            <h2 className="text-h5 sb flex items-center gap-2 select-none">
+              <SlidersHorizontal />
+              Audience Definition
+            </h2>
+
+            <div className="text-p sb bg-white rounded-l-2xl flex flex-row items-center gap-4 pl-4 pr-3 py-0 h-10">
+              <AudienceSize />
+              {!isPublicTaxonomy && (
+                <>
+                  <div className="h-6 border-l border-gray-400" />
+                  <SmartDefinitionToggle
+                    checked={conversation.audience.smart_definition !== false}
+                    onCheckedChange={() => {
+                      handleEditAudience(
+                        "smart_definition",
+                        conversation.audience.smart_definition === false
+                          ? true
+                          : false
+                      );
+                    }}
+                  />
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex-1 min-h-0">
+          <div className="relative space-y-2 -translate-y-20 h-[calc(100%+6rem)] overflow-y-scroll custom-scrollbar px-4 pr-2 pb-4 scrollbar-none sm:custom-scrollbar">
+            <div className="flex flex-row items-center gap-2 h-14">
+              {hasDataSources && (
+                <Card
+                  className="p-2 flex-1 min-w-0"
+                  contentClassName="pl-2 pr-0 flex flex-row items-center gap-1"
+                >
+                  <Database size={24} className="text-royal" />
+                  <Select
+                    name="dataSource"
+                    menu={{ width: "495px" }}
+                    value={
+                      conversation.dataSource?._id
+                        ? conversation.dataSource
+                        : undefined
+                    }
+                    onChange={handleEditDataSource}
+                    options={orgDataSources}
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    getOptionLabel={(data: any) => {
+                      return data.name;
+                    }}
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    getOptionValue={(data: any) => {
+                      return data._id;
+                    }}
+                    isSearchable
+                    isDisabled={isPublicTaxonomy}
+                  />
+                </Card>
+              )}
+              {!conversation?.taxonomy?._id &&
+                organizationData?.organization?.taxonomyFeatures?.enabled && (
+                  <TaxonomyNodePicker onPick={handleTaxonomySelection} />
+                )}
+            </div>
+
+            <SignalsCard />
+
+            <FilterCard
+              value={conversation.audience.filters}
+              onChange={handleFilterChange}
+            />
+          </div>
         </div>
       </div>
-
-      <div className="flex-1 min-h-0">
-        <div className="relative space-y-2 -translate-y-24 h-[calc(100%+6rem)] overflow-y-scroll custom-scrollbar px-4 pr-2 pb-4 scrollbar-none sm:custom-scrollbar">
-          <Card contentClassName="flex-row">
-            <div className="flex-1">
-              <div className="flex items-center gap-2 flex-1 mb-2">
-                <SparklesIcon className="text-royal" />
-                <p className="text-h5">Smart definition</p>
-              </div>
-              <p className="text-small text-neutral-200">
-                Let AI define your audience automatically
-              </p>
-            </div>
-            <div className="flex-0">
-              <Toggle
-                checked={conversation.audience.smart_definition !== false}
-                onChange={() => {
-                  handleEdit(
-                    "smart_definition",
-                    conversation.audience.smart_definition === false
-                      ? true
-                      : false
-                  );
-                }}
-              />
-            </div>
-          </Card>
-
-          {hasDataSources && (
-            <Card
-              label="Data Source"
-              icon={<Database size={16} />}
-              contentClassName="mt-0"
-            >
-              <Select
-                className={selectFieldContainerAdjust}
-                name="dataSource"
-                value={
-                  conversation.dataSource?._id
-                    ? conversation.dataSource
-                    : undefined
-                }
-                onChange={handleEditDataSource}
-                options={orgDataSources}
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                getOptionLabel={(data: any) => {
-                  return data.name;
-                }}
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                getOptionValue={(data: any) => {
-                  return data._id;
-                }}
-                isSearchable
-              />
-            </Card>
-          )}
-
-          <SignalsCard />
-
-          <FilterCard
-            value={conversation.audience.filters}
-            onChange={handleFilterChange}
-          />
-        </div>
-      </div>
-    </div>
+    </>
   );
 };
 

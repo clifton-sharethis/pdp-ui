@@ -1,18 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { useParams } from "react-router";
 import { toast } from "sonner";
 
 import { API } from "@/lib/services/api";
-import { useConversationQuery } from "@/queries/conversation";
 import { useUserStore } from "@/stores/use-user-store";
 
-export default function useDatasourceSize() {
-  const params = useParams();
-  const conversationId = params.id as string;
+import { useCurrentConversation } from "./useCurrentConversation";
 
+export default function useDatasourceSize() {
   const { _id: userId, currentOrganization } = useUserStore();
-  const { data: conversation } = useConversationQuery(conversationId);
+  const { data: conversation } = useCurrentConversation();
+  const conversationId = conversation?._id;
 
   const {
     data: size,

@@ -1,13 +1,13 @@
 import { Loader2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { Outlet, useLocation, useNavigate, useParams } from "react-router";
+import { Outlet, useLocation, useNavigate } from "react-router";
 
 import Navbar from "@/components/Navbar";
 import { ConversationUIStoreProvider } from "@/contexts/Conversation";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import useWindowSize from "@/hooks/useWindowSize";
 import { cn } from "@/lib/utils";
-import { useConversationQuery } from "@/queries/conversation";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -27,16 +27,14 @@ export function ConversationLayout() {
 
   const [notificationTab, setNotificationTab] = useState<TTab | null>(null);
 
-  const params = useParams();
-  const conversationId = params.id as string;
-
   const {
     data: conversation,
     isLoading,
     isError,
     error,
-  } = useConversationQuery(conversationId);
+  } = useCurrentConversation();
   const { email } = useUserStore();
+  // const { isPublicTaxonomy } = useIsPublicTaxonomy();
   const featureFlags = useOrganizationFeatureFlags();
 
   const tabs = [
@@ -83,7 +81,7 @@ export function ConversationLayout() {
     ) {
       navigate(`custom-insights`);
     }
-  }, [email, conversation, currentTab, conversationId, navigate]);
+  }, [email, conversation, currentTab, navigate]);
 
   if (
     isLoading ||
@@ -144,9 +142,12 @@ export function ConversationLayout() {
   return (
     <ConversationUIStoreProvider>
       <div className="flex flex-col h-full overflow-hidden">
-        <ConversationNavbar conversation={conversation} />
+        <ConversationNavbar
+          conversation={conversation}
+          onUpdateAudience={handleOnUpdateAudience}
+        />
         <div className="flex flex-1 min-h-0 max-md:pb-[55px] overflow-hidden">
-          <div className="flex-0 w-80 lg:w-[30rem] h-full max-md:hidden">
+          <div className="flex-0 w-80 lg:w-[36rem] h-full max-md:hidden">
             <AudienceDefinition
               conversation={conversation}
               onUpdateAudience={handleOnUpdateAudience}

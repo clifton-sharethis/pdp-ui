@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import ActionBadge from "./ActionBadge";
 import { Input } from "./Input";
 import MinimalSelect from "./MinimalSelect";
+import ShowMorePanel from "./ShowMorePanel";
 import { Skeleton } from "./Skeleton";
 import Button from "./ui/ShadcnButton";
 
@@ -16,15 +17,18 @@ export interface AppliedSuggestedPanelProps {
 
   // display customization
   sufix?: string;
+  prettifier?: (value: React.ReactNode) => React.ReactNode;
 
   // applied items
   applied?: Item[];
   appliedOptions?: Item[];
+  appliedDisabled?: boolean;
 
   // suggested items
   suggested?: Item[];
   suggestedOptions?: Item[];
   suggestedLoading?: boolean;
+  suggestedDisabled?: boolean;
 
   // callbacks
   onAppliedChange?: (applied?: Item[]) => void;
@@ -33,7 +37,7 @@ export interface AppliedSuggestedPanelProps {
 
 interface Item {
   label?: string;
-  value: string;
+  value: string | number;
 }
 
 const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
@@ -41,11 +45,14 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
   appliedButtonClassName,
   suggestedButtonClassName,
   sufix,
+  prettifier,
   applied,
   appliedOptions,
+  appliedDisabled,
   suggested,
   suggestedOptions,
   suggestedLoading,
+  suggestedDisabled,
   onAppliedChange,
 }) => {
   const handleSuggestedAdd = (selectedItems: Item[] | undefined) => {
@@ -72,19 +79,26 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
         className={appliedButtonClassName}
         controlClassName={appliedControlClassName}
         sufix={sufix}
+        prettifier={prettifier}
         values={applied}
         appliedOptions={appliedOptions}
+        appliedDisabled={appliedDisabled}
         onChange={onAppliedChange}
       />
-      <hr className="my-0.5 border-t border-neutral-400" />
-      <SuggestedSection
-        className={suggestedButtonClassName}
-        sufix={sufix}
-        values={filteredSuggested}
-        options={suggestedOptions}
-        loading={suggestedLoading}
-        onAdd={handleSuggestedAdd}
-      />
+      {!suggestedDisabled && (
+        <>
+          <hr className="my-0.5 border-t border-neutral-400" />
+          <SuggestedSection
+            className={suggestedButtonClassName}
+            sufix={sufix}
+            prettifier={prettifier}
+            values={filteredSuggested}
+            options={suggestedOptions}
+            loading={suggestedLoading}
+            onAdd={handleSuggestedAdd}
+          />
+        </>
+      )}
     </div>
   );
 };
@@ -93,15 +107,19 @@ const AppliedSection = ({
   className,
   controlClassName,
   sufix,
+  prettifier,
   values: initialValues,
   appliedOptions,
+  appliedDisabled,
   onChange,
 }: {
   className?: string;
   controlClassName?: string;
   sufix?: string;
+  prettifier?: (value: React.ReactNode) => React.ReactNode;
   values: Item[] | undefined;
   appliedOptions?: Item[];
+  appliedDisabled?: boolean;
   onChange?: (values: Item[] | undefined) => void;
 }) => {
   const [inputValue, setInputValue] = useState("");
@@ -155,38 +173,56 @@ const AppliedSection = ({
     return JSON.stringify(values) !== JSON.stringify(initialValues);
   }, [values, initialValues]);
 
+  const checkDuplicate = (
+    newItem: string | number,
+    existingItems: Item[]
+  ): boolean => {
+    const prettifiedNew = prettifier
+      ? String(prettifier(newItem)).toLowerCase()
+      : String(newItem).toLowerCase();
+
+    return existingItems.some((item) => {
+      const prettifiedExisting = prettifier
+        ? String(prettifier(item.label || item.value)).toLowerCase()
+        : String(item.label || item.value).toLowerCase();
+      return prettifiedNew === prettifiedExisting;
+    });
+  };
+
   const handleAdd = (apply: boolean = false) => {
-    const hasInputValidValue =
-      inputValue.trim() !== "" &&
-      !values?.find((item) => item.value === inputValue);
-
+    const trimmedInput = inputValue.trim();
     const newValues = [...(values || [])];
-    if (hasInputValidValue) {
-      newValues.push({
-        value: inputValue,
-        label: inputValue,
-      });
-      setValues?.(newValues);
-    }
 
-    setInputValue("");
+    if (trimmedInput !== "") {
+      const isDuplicate = checkDuplicate(trimmedInput, values || []);
+
+      if (!isDuplicate) {
+        newValues.push({
+          value: inputValue,
+          label: inputValue,
+        });
+        setValues?.(newValues);
+      }
+      setInputValue("");
+    }
 
     if (apply) {
       onChange?.(newValues);
     }
   };
 
-  const handleSelectAdd = (selectedOption: {
-    label?: string;
-    value: string;
-  }) => {
+  const handleSelectAdd = (selectedOption: Item) => {
     const newValues = [...(values || [])];
-    const alreadyExists = newValues.find(
-      (item) => item.value === selectedOption.value
+    const isDuplicate = checkDuplicate(
+      selectedOption.label || selectedOption.value,
+      newValues
     );
 
-    if (!alreadyExists) {
-      newValues.push(selectedOption);
+    if (!isDuplicate) {
+      newValues.push({
+        ...selectedOption,
+        value: selectedOption.value,
+      });
       setValues?.(newValues);
       onChange?.(newValues);
     }
@@ -222,8 +258,15 @@ const AppliedSection = ({
     );
   }, [appliedOptions, values, initialValues]);
 
+  const allDisplayedItems = useMemo(() => {
+    return [...(initialValues || []), ...(values || [])].filter(
+      (item, index, self) =>
+        index === self.findIndex((t) => t.value === item.value)
+    );
+  }, [initialValues, values]);
+
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 select-none">
       <div className="flex flex-row items-center justify-between">
         <h3 className="text-p">Applied{sufix && ` ${sufix}`}</h3>
         <Button
@@ -237,18 +280,21 @@ const AppliedSection = ({
           Apply
         </Button>
       </div>
-      <div className="flex gap-1.5 flex-wrap">
-        {[...(initialValues || []), ...(values || [])]
-          .filter(
-            (item, index, self) =>
-              index === self.findIndex((t) => t.value === item.value)
-          )
-          .map((item) => {
+      {appliedDisabled && !allDisplayedItems.length ? (
+        <p className="text-sm text-gray-400">
+          No {sufix || "items"} applied yet
+        </p>
+      ) : (
+        <ShowMorePanel
+          items={allDisplayedItems}
+          renderItem={(item) => {
             const isNew = !initialValues?.find(
               ({ value }) => value === item.value
             );
             const isToRemove =
-              !isNew && !values?.find(({ value }) => value === item.value);
+              !isNew &&
+              values &&
+              !values.find(({ value }) => value === item.value);
 
             return (
               <ActionBadge
@@ -258,57 +304,68 @@ const AppliedSection = ({
                 selected={
                   isToRemove ? "to-remove" : isNew ? "to-add" : undefined
                 }
+                disabled={appliedDisabled}
+                prettifier={prettifier}
                 onClick={() => handleToggleItem(item)}
               >
                 {item.label || item.value}
               </ActionBadge>
             );
-          })}
-
-        {availableOptions ? (
-          <MinimalSelect
-            className={cn("flex-1 min-w-fit flex-shrink-0", controlClassName)}
-            placeholder="Add new..."
-            options={availableOptions}
-            onSelect={handleSelectAdd}
-          />
-        ) : (
-          <Input
-            className={cn(
-              "border-none h-7 flex-1 min-w-fit flex-shrink-0",
-              controlClassName
-            )}
-            placeholder="Add new..."
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                const shouldApply =
-                  inputValue.trim() === "" && hasPendingChanges;
-                handleAdd(shouldApply);
-              }
-              if (
-                e.key === "Backspace" &&
-                inputValue === "" &&
-                values?.length
-              ) {
-                if (canDeleteWithBackspace) {
-                  e.preventDefault();
-                  handleToggleItem(values.slice(-1)[0]);
-                } else if (!hasDelayExpiredOnce) {
-                  // Restart timer when backspace pressed before delay expires
-                  if (timerRef.current) {
-                    clearTimeout(timerRef.current);
+          }}
+        />
+      )}
+      <div className="flex gap-1.5 flex-wrap">
+        {!appliedDisabled && (
+          <>
+            {availableOptions ? (
+              <MinimalSelect
+                className={cn(
+                  "flex-1 min-w-fit flex-shrink-0",
+                  controlClassName
+                )}
+                placeholder="Add new..."
+                options={availableOptions}
+                onSelect={handleSelectAdd}
+              />
+            ) : (
+              <Input
+                className={cn(
+                  "border-none h-7 flex-1 min-w-fit flex-shrink-0",
+                  controlClassName
+                )}
+                placeholder="Add new..."
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    const shouldApply =
+                      inputValue.trim() === "" && hasPendingChanges;
+                    handleAdd(shouldApply);
                   }
-                  timerRef.current = setTimeout(() => {
-                    setCanDeleteWithBackspace(true);
-                    setHasDelayExpiredOnce(true);
-                  }, 500);
-                }
-              }
-            }}
-          />
+                  if (
+                    e.key === "Backspace" &&
+                    inputValue === "" &&
+                    values?.length
+                  ) {
+                    if (canDeleteWithBackspace) {
+                      e.preventDefault();
+                      handleToggleItem(values.slice(-1)[0]);
+                    } else if (!hasDelayExpiredOnce) {
+                      // Restart timer when backspace pressed before delay expires
+                      if (timerRef.current) {
+                        clearTimeout(timerRef.current);
+                      }
+                      timerRef.current = setTimeout(() => {
+                        setCanDeleteWithBackspace(true);
+                        setHasDelayExpiredOnce(true);
+                      }, 500);
+                    }
+                  }
+                }}
+              />
+            )}
+          </>
         )}
       </div>
     </div>
@@ -319,6 +376,7 @@ const SuggestedSection = ({
   className,
   placeholder = "No suggestions yet",
   sufix,
+  prettifier,
   values,
   loading,
   onAdd,
@@ -326,6 +384,7 @@ const SuggestedSection = ({
   className?: string;
   placeholder?: string;
   sufix?: string;
+  prettifier?: (value: React.ReactNode) => React.ReactNode;
   values: Item[] | undefined;
   options: Item[] | undefined;
   loading?: boolean;
@@ -347,7 +406,7 @@ const SuggestedSection = ({
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 select-none">
       <div className="flex flex-row items-center justify-between">
         <h3 className="text-p">Similar suggested {sufix && ` ${sufix}`}</h3>
         <Button
@@ -380,7 +439,9 @@ const SuggestedSection = ({
                   ? "to-add"
                   : undefined
               }
+              disabled={loading}
               className={className}
+              prettifier={prettifier}
               onClick={() => handleClick(item)}
             >
               {item.label || item.value}

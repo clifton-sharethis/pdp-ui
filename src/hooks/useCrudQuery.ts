@@ -18,7 +18,7 @@ interface QueryParams {
   filters?: Record<string, string>;
 }
 
-type PaginatedResponse<T> = {
+export type PaginatedResponse<T> = {
   items: T[];
   count: number;
   numPages: number;
@@ -44,10 +44,14 @@ export function getCrudQueryKey({ endpoint, params, options }: CrudQuery) {
   return [...(options?.keyPrefix || [endpoint]), params];
 }
 
-export default function useCrudQuery<T>(
+export default function useCrudQuery<T, TResult = T>(
   endpoint: string,
   defaultValues: QueryParams = {},
-  options?: UseQueryOptions<PaginatedResponse<T>> | CrudQuery["options"]
+  options?: Omit<
+    UseQueryOptions<PaginatedResponse<T>, Error, PaginatedResponse<TResult>>,
+    "queryKey" | "queryFn"
+  > &
+    CrudQuery["options"]
 ) {
   const [search, setSearch] = useState<string | undefined>(
     defaultValues?.search
@@ -60,16 +64,27 @@ export default function useCrudQuery<T>(
   );
   const [page, setPage] = useState<number>(defaultValues?.page || 1);
 
-  const query = useQuery<PaginatedResponse<T>>({
+  // Separate CRUD-specific options
+  const crudOptions: CrudQuery["options"] = {
+    keyPrefix: options?.keyPrefix,
+    enabled: options?.enabled,
+    transformPayload: options?.transformPayload,
+  };
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { keyPrefix, transformPayload, ...queryOptions } = options || {};
+
+  const query = useQuery<PaginatedResponse<T>, Error, PaginatedResponse<TResult>>({
     queryKey: getCrudQueryKey({
       endpoint,
       params: {
+        search,
         filters,
         sortBy,
         page,
         fields: defaultValues?.fields,
       },
-      options: options as CrudQuery["options"],
+      options: crudOptions,
     }),
     queryFn: async () => {
       const sort = sortBy?.key
@@ -91,7 +106,7 @@ export default function useCrudQuery<T>(
       const response = await API.getCrud<T>(
         endpoint,
         apiParams,
-        (options as CrudQuery["options"])?.transformPayload
+        crudOptions.transformPayload
       );
 
       return {
@@ -99,7 +114,7 @@ export default function useCrudQuery<T>(
         numPages: Math.ceil(response.count / ROWS_PER_PAGE),
       };
     },
-    ...options,
+    ...queryOptions,
   });
 
   return {

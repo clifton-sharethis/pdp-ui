@@ -30,6 +30,7 @@ interface EnumEditorPopoverProps
   schema: EnumSchema;
   value?: string[];
   onChange?: (value?: string[]) => void;
+  skipConfirmation?: boolean;
 }
 
 /**
@@ -47,6 +48,7 @@ const EnumEditorPopover: React.FC<EnumEditorPopoverProps> = ({
   schema,
   value: initialValue,
   onChange,
+  skipConfirmation,
   ...popoverProps
 }) => {
   const pendingConfirmation = useRef(false);
@@ -92,6 +94,13 @@ const EnumEditorPopover: React.FC<EnumEditorPopoverProps> = ({
   };
 
   const handleClear = () => {
+    if (skipConfirmation) {
+      onChange?.([]);
+      setOpen(false);
+      setSearch("");
+      return;
+    }
+
     pendingConfirmation.current = true;
     confirm({
       title: "Remove all values?",

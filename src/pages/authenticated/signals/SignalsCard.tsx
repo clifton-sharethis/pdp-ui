@@ -1,20 +1,16 @@
 import { Blend } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router";
 
 import Card, { CardProps } from "@/components/Card";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
-import { useConversationQuery } from "@/queries/conversation";
 
 import IntelligentMLSignalsCard from "./IntelligentMLSignalsCard";
 import KeywordsCard from "./KeywordsCard";
 
 const SignalsCard: React.FC<Omit<CardProps, "children">> = (props) => {
-  const params = useParams();
-  const conversationId = params.id as string;
-
   const featureFlags = useOrganizationFeatureFlags();
-  const { data: conversation } = useConversationQuery(conversationId);
+  const { data: conversation } = useCurrentConversation();
 
   const [keywordsOpen, setKeywordsOpen] = useState(
     !!conversation?.audience.keywords?.length
