@@ -107,13 +107,15 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
       };
 
       const response = await API.deliverTaxonomyNode(deliveryPayload);
-      
+
       if (response.errors && response.errors.length > 0) {
-        const errorMessages = response.errors.map(err => err.error).join(', ');
+        const errorMessages = response.errors
+          .map((err) => err.error)
+          .join(", ");
         toast.error(`Delivery failed: ${errorMessages}`);
         return;
       }
-      
+
       onSuccess?.();
       onOpenChange?.(false);
     } catch (error) {
@@ -137,18 +139,14 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
       contentClassName="flex flex-col gap-4"
       title="Audience Delivery"
       description={
-        hideAudiences 
-          ? "Create a new delivery configuration." 
+        hideAudiences
+          ? "Create a new delivery configuration."
           : `You are delivering ${numberOfAudiences} audience${numberOfAudiences !== 1 ? "s" : ""}.`
       }
       onOpenChange={onOpenChange}
       footer={
         <>
-          <Button
-            variant="ghost"
-            onClick={handleCancel}
-            disabled={isLoading}
-          >
+          <Button variant="ghost" onClick={handleCancel} disabled={isLoading}>
             Cancel
           </Button>
           <Button
@@ -172,9 +170,7 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
         )}
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-900">
-            Bulk Replace Countries
-          </label>
+          <label className="text-sm font-medium text-gray-900">Countries</label>
           <Select
             className="border border-neutral-300 !rounded-md text-sm"
             isMulti={true}
