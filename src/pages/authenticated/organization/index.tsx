@@ -83,6 +83,7 @@ export function OrganizationsPage() {
     _id: userId,
     setUser,
     currentOrganization: userCurrentOrg,
+    email,
   } = useUserStore();
   const [inviteMemberModalOpen, setInviteMemberModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabItem>(ACTIVE_MEMBERS);
@@ -743,13 +744,14 @@ export function OrganizationsPage() {
       key: "createdBy",
       headClassName: "w-full",
       cellClassName: "w-full",
+      format: (value: unknown) => (value ? String(value) : String(email)),
     },
     {
       label: "Updated At",
       key: "updatedAt",
       headClassName: "w-full",
       cellClassName: "w-full",
-      format: (value: unknown) => dayjs(`${value}`).format("YYYY-MM-DD"),
+      format: (value: unknown) => dayjs(`${value ? value : new Date()}`).format("YYYY-MM-DD"),
     },
   ];
 
@@ -881,7 +883,7 @@ export function OrganizationsPage() {
             <h2 className="text-h5 sb">Delivery Custom fields</h2>
             <div className="flex-1" />
             <div className="flex flex-row items-center gap-2">
-              <Button preset="royal" onClick={addNewDeliveryCustomField}>
+              <Button preset="green" onClick={addNewDeliveryCustomField}>
                 Add New Field
               </Button>
               <Button preset="royal" onClick={updateDeliveryCustomFields}>
