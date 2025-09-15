@@ -58,6 +58,17 @@ export const OrganizationSchema = z.object({
   taxonomyFeatures: z.object({
     enabled: z.boolean(),
   }).optional(),
+  deliveryCustomFields: z.array(
+    z.object({
+      name: z.string(),
+      label: z.string(),
+      defaultValue: z.string(),
+      createdAt: z.string(),
+      createdBy: z.string(),
+      updatedAt: z.string(),
+      updatedBy: z.string(),
+    })
+  ).optional(),
 });
 
 export const OrganizationRoleSchema = z.object({
@@ -108,6 +119,16 @@ export type Member = {
   role: string;
   lastActive: string;
 };
+
+export type DeliveryCustomField = { 
+  name: string;
+  label: string; 
+  defaultValue: string;
+  createdAt: string;
+  createdBy: string;
+  updatedAt: string;
+  updatedBy: string;
+}
 
 export const PendingInvitationSchema = z.object({
   _id: z.string(),
