@@ -8,7 +8,6 @@ import {
   AlertCircle,
   Network,
   Edit2,
-  ChevronRight,
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -46,7 +45,6 @@ const columns: Column<Taxonomy>[] = [
         <div className="flex flex-row items-center gap-2">
           <Network size={16} className="text-neutral-200" />
           <div className="group-hover/row:underline">{formatted}</div>
-          <ChevronRight size={18} className="text-gray-900" />
         </div>
       );
     },
@@ -121,7 +119,10 @@ export function TaxonomyManagementPage() {
   const [taxonomyToDelete, setTaxonomyToDelete] = useState<Taxonomy | null>(
     null
   );
-  const [publicTaxonomiesSortBy, setPublicTaxonomiesSortBy] = useState<SortBy>({ key: "updatedAt", direction: "desc" });
+  const [publicTaxonomiesSortBy, setPublicTaxonomiesSortBy] = useState<SortBy>({
+    key: "updatedAt",
+    direction: "desc",
+  });
 
   const publicTaxonomiesQuery = useQuery({
     queryKey: ["publicTaxonomies"],
@@ -130,17 +131,17 @@ export function TaxonomyManagementPage() {
 
   const filteredAndSortedPublicTaxonomies = publicTaxonomiesQuery.data
     ? sortTaxonomies(
-        publicTaxonomiesQuery.data
-          .filter((taxonomy) => {
-            if (!search) return true;
-            return taxonomy.name.toLowerCase().includes(search.toLowerCase());
-          }),
+        publicTaxonomiesQuery.data.filter((taxonomy) => {
+          if (!search) return true;
+          return taxonomy.name.toLowerCase().includes(search.toLowerCase());
+        }),
         publicTaxonomiesSortBy
       )
     : undefined;
 
   const hasPublicResults =
-    filteredAndSortedPublicTaxonomies && filteredAndSortedPublicTaxonomies.length > 0;
+    filteredAndSortedPublicTaxonomies &&
+    filteredAndSortedPublicTaxonomies.length > 0;
   const hasOrganizationResults =
     taxonomiesQuery.data?.items && taxonomiesQuery.data.items.length > 0;
   const isLoading =
