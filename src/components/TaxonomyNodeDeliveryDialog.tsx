@@ -14,6 +14,10 @@ import Modal, { ModalProps } from "./Modal";
 import Select from "./Select";
 import Button from "./ui/ShadcnButton";
 
+interface DestinationWithFields extends Partial<Destination> {
+  fields?: Record<string, string>;
+}
+
 interface TaxonomyNodeDeliveryDialogProps extends Omit<ModalProps, "children"> {
   nodeId: string;
   taxonomyId: string;
@@ -33,7 +37,8 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
 }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
-  const [destinations, setDestinations] = useState<Partial<Destination>[]>([]);
+  const [destinations, setDestinations] = useState<DestinationWithFields[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const sourceAudiences = useMemo(() => {
     if (!sourceTreeNodes.length) return [];
@@ -79,6 +84,7 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
     if (props.open) {
       setSelectedCountries([]);
       setDestinations([]);
+      setFieldErrors({});
     }
   }, [props.open]);
 
@@ -95,15 +101,52 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
       return;
     }
 
+    const validationErrors: Record<string, string> = {};
+
+    destinations.forEach((destination) => {
+      if (destination.apaInputFields && destination.slug) {
+        destination.apaInputFields.forEach((field) => {
+          const fieldKey = `${destination.slug}_${field.field}`;
+          const fieldValue = destination.fields?.[field.field];
+
+          if (!fieldValue || fieldValue.trim() === "") {
+            validationErrors[fieldKey] = `${field.name} is required`;
+          }
+        });
+      }
+    });
+
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors);
+      toast.error("Please fill in all required integration fields");
+      return;
+    }
+
+    setFieldErrors({});
+
     try {
       setIsLoading(true);
+
+      // Collect all api_integration_fields from all destinations
+      const api_integration_fields: Record<string, string> = {};
+      destinations.forEach((destination) => {
+        if (destination.fields) {
+          Object.entries(destination.fields).forEach(([key, value]) => {
+            if (value && value.trim() !== "") {
+              api_integration_fields[key] = value;
+            }
+          });
+        }
+      });
 
       const deliveryPayload = {
         taxonomyId,
         nodeId,
         destinations: destinations.filter((d) => d.slug) || [],
         ...(selectedCountries.length > 0 && { countries: selectedCountries }),
-        fields: {},
+        ...(Object.keys(api_integration_fields).length > 0 && {
+          api_integration_fields,
+        }),
       };
 
       const response = await API.deliverTaxonomyNode(deliveryPayload);
@@ -195,6 +238,7 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
         <DeliveryDestinationEditor
           destinations={destinations}
           onDestinationsChange={setDestinations}
+          errors={fieldErrors}
         />
       </div>
     </Modal>

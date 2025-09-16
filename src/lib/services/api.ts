@@ -976,13 +976,13 @@ export const API = {
     nodeId,
     destinations,
     countries,
-    fields,
+    api_integration_fields,
   }: {
     taxonomyId: string;
     nodeId: string;
     destinations: Partial<Destination>[];
     countries?: string[];
-    fields?: Record<string, string>;
+    api_integration_fields?: Record<string, string>;
   }) {
     return request<{
       successes: Array<{ _id: string; node_id: number }>;
@@ -992,7 +992,7 @@ export const API = {
       body: {
         destinations,
         ...(countries && countries.length > 0 && { countries }),
-        ...(fields && Object.keys(fields).length > 0 && { fields }),
+        ...(api_integration_fields && Object.keys(api_integration_fields).length > 0 && { api_integration_fields }),
       },
     });
   },
