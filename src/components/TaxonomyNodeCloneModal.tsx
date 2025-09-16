@@ -193,6 +193,7 @@ const TaxonomyNodeCloneModal: React.FC<TaxonomyNodeCloneModalProps> = ({
               value={selectedTaxonomyId}
               onChange={setSelectedTaxonomyId}
               placeholder="Select a taxonomy..."
+              hidePublicTaxonomies
             />
             <TaxonomyNodeSelect
               key={`${selectedTaxonomyId}-${selectedParentId}`} // Force re-render when taxonomy or parent changes
