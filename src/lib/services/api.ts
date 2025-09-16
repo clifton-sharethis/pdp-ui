@@ -159,7 +159,7 @@ export const API = {
       "destinations",
       "audience_features",
       "taxonomy_features",
-      "delivery_custom_fields",
+      "audience_delivery_fields",
     ];
 
     const queryParams = new URLSearchParams({
@@ -1080,10 +1080,10 @@ export const API = {
     orgId: string;
     deliveryCustomFields: DeliveryCustomField[];
   }) {
-    return request<any>(`${baseUrl}/organizations/delivery-custom-fields/${orgId}`, {
+    return request<any>(`${baseUrl}/organizations/audience_delivery_fields/${orgId}`, {
       method: "PUT",
       body: {
-        delivery_custom_fields: deliveryCustomFields,
+        audience_delivery_fields: deliveryCustomFields,
       },
     });
   }

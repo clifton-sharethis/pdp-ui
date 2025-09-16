@@ -114,10 +114,10 @@ export function OrganizationsPage() {
   });
 
   useEffect(() => {
-    if (currentOrganization?.deliveryCustomFields) {
-      setOrgDeliveryCustomFields(currentOrganization.deliveryCustomFields);
+    if (currentOrganization?.audienceDeliveryFields) {
+      setOrgDeliveryCustomFields(currentOrganization.audienceDeliveryFields);
     }
-  }, [currentOrganization?.deliveryCustomFields]);
+  }, [currentOrganization?.audienceDeliveryFields]);
 
   const activeS3Keys = useQuery({
     queryKey: ["organizations", "active", "s3keys", currentOrganization?._id],

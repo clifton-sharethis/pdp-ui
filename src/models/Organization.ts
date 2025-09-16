@@ -58,7 +58,7 @@ export const OrganizationSchema = z.object({
   taxonomyFeatures: z.object({
     enabled: z.boolean(),
   }).optional(),
-  deliveryCustomFields: z.array(
+  audienceDeliveryFields: z.array(
     z.object({
       name: z.string(),
       label: z.string(),
