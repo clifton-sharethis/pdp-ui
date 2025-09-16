@@ -59,15 +59,21 @@ const downloadS3KeysAsCSV = (row: S3AccessKey) => {
   downloadCSV(headers, data, "s3-keys");
 };
 
-const emptyDeliveryCustomField: DeliveryCustomField = {
-  name: "",
+type EditableDeliveryCustomField = DeliveryCustomField & {
+  new?: boolean; // optional, only when needed
+};
+
+const emptyDeliveryCustomField: EditableDeliveryCustomField = {
   label: "",
   defaultValue: "",
   createdAt: "",
   createdBy: "",
   updatedAt: "",
   updatedBy: "",
+  new : true
 };
+
+
 
 const copyToClipboard = (text: string) => {
   navigator.clipboard.writeText(text).then(
@@ -238,6 +244,14 @@ export function OrganizationsPage() {
 
   const updateDeliveryCustomFields = async () => {
     try {
+      const firstMissingLabel = orgDeliveryCustomFields.find(
+        (field) => !field.label?.trim()
+      );
+      
+      if (firstMissingLabel) {
+        toast.error("All custom fields must have a label.");
+        return;
+      }
       await API.updateOrgDeliveryCustomFields({
         orgId: currentOrganization!._id,
         deliveryCustomFields: orgDeliveryCustomFields,
@@ -253,8 +267,9 @@ export function OrganizationsPage() {
       });
       toast.success("Delivery custom fields updated successfully.");
     } catch (error) {
+      console.error("Error updating delivery custom fields:", error);
       toast.error(
-        "Failed to update delivery custom fields, please try again. " + error
+        "Failed to update delivery custom fields, please try again. " + (error instanceof Error ? error.message : "")
       );
     }
   };
@@ -399,11 +414,14 @@ export function OrganizationsPage() {
     if (actionId === "delete-delivery-custom-field") {
       confirm({
         title: "Confirm Delete Action",
-        description: `You are about to delete the field "${deliveryCustomField?.label ? deliveryCustomField?.label : "Empty" }".
+        description: `You are about to delete the field "${deliveryCustomField?.label ? deliveryCustomField?.label : "Empty"}".
                       Are you sure you want to proceed?`,
         onConfirm: () => {
           setOrgDeliveryCustomFields((prev) =>
-            prev.filter((_, i) => i !== orgDeliveryCustomFields.indexOf(deliveryCustomField))
+            prev.filter(
+              (_, i) =>
+                i !== orgDeliveryCustomFields.indexOf(deliveryCustomField)
+            )
           );
         },
       });
@@ -688,28 +706,27 @@ export function OrganizationsPage() {
       key: "label",
       headClassName: "w-full",
       cellClassName: "w-full",
-      render: (value: string, _formatted: string, row: DeliveryCustomField) => {
-        return (
-          <div>
-            <Input
-              value={value}
-              onChange={(e) => {
-                const newValue = e.target.value;
-                const newRow = { ...row, label: newValue };
-                const updatedFields = orgDeliveryCustomFields.map((field, i) =>
-                  field.name
-                    ? field.name === row.name
-                      ? newRow
-                      : field
-                    : i === orgDeliveryCustomFields.indexOf(row)
-                      ? newRow
-                      : field
-                );
-                setOrgDeliveryCustomFields(updatedFields);
-              }}
-            />
-          </div>
-        );
+      render: (value: string, _formatted: string, row: EditableDeliveryCustomField) => {
+        if (row.new){
+          return (
+            <div>
+              <Input
+                value={value}
+                onChange={(e) => {
+                  const newValue = e.target.value;
+                  const newRow = { ...row, label: newValue };
+                  const updatedFields = orgDeliveryCustomFields.map((field, i) =>
+                    i === orgDeliveryCustomFields.indexOf(row) ? newRow : field
+                  );
+                  setOrgDeliveryCustomFields(updatedFields);
+                }}
+              />
+            </div>
+          );
+        }else{
+            return <div>{value}</div>;
+        } 
+        
       },
     },
     {
@@ -724,13 +741,7 @@ export function OrganizationsPage() {
                 const newValue = e.target.value;
                 const newRow = { ...row, defaultValue: newValue };
                 const updatedFields = orgDeliveryCustomFields.map((field, i) =>
-                  field.name
-                    ? field.name === row.name
-                      ? newRow
-                      : field
-                    : i === orgDeliveryCustomFields.indexOf(row)
-                      ? newRow
-                      : field
+                  i === orgDeliveryCustomFields.indexOf(row) ? newRow : field
                 );
                 setOrgDeliveryCustomFields(updatedFields);
               }}
@@ -751,7 +762,8 @@ export function OrganizationsPage() {
       key: "updatedAt",
       headClassName: "w-full",
       cellClassName: "w-full",
-      format: (value: unknown) => dayjs(`${value ? value : new Date()}`).format("YYYY-MM-DD"),
+      format: (value: unknown) =>
+        dayjs(`${value ? value : new Date()}`).format("YYYY-MM-DD"),
     },
   ];
 
@@ -894,7 +906,6 @@ export function OrganizationsPage() {
 
           <SimpleTable
             columns={deliveryCustomFields}
-            actions={deliveryCustomFieldActions}
             data={orgDeliveryCustomFields || []}
             loading={!orgDeliveryCustomFields}
             error={
