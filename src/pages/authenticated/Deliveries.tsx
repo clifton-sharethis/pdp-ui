@@ -23,6 +23,7 @@ import { API } from "@/lib/services/api";
 import { truncateArray } from "@/lib/utils/truncateArray";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Audience } from "@/models/Audience";
+import { DeliveryCustomField } from "@/models/Organization";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -391,6 +392,29 @@ export function Deliveries() {
     setDeliverySearch("");
   }
 
+  function handleCustomFieldsClear(fieldName: string) {
+    setFilters((filters) => {
+      const newFilters = { ...filters };
+      delete newFilters[`pdp_audience_delivery_fields.${fieldName}`];
+      return newFilters;
+    });
+  }
+
+  function handleCustomFieldChange(fieldName: string, value: string) {
+    if (!value) {
+      setFilters((filters) => {
+        const newFilters = { ...filters };
+        delete newFilters[`pdp_audience_delivery_fields.${fieldName}`];
+        return newFilters;
+      });
+      return;
+    }
+    setFilters((filters) => ({
+      ...filters,
+      [`pdp_audience_delivery_fields.${fieldName}`]: value,
+    }));
+  }
+
   function handleTaxonomyFilterChange(value: string) {
     if (value) {
       setFilters((filters) => ({
@@ -530,6 +554,33 @@ export function Deliveries() {
         </div>
 
         <div className="flex flex-row gap-2 sm:flex-nowrap flex-wrap">
+          {organizationData?.organization?.audienceDeliveryFields?.length
+            ? organizationData.organization.audienceDeliveryFields.map(
+                (field: DeliveryCustomField) => {
+                  const fieldName = field.label
+                    .toLowerCase()
+                    .replace(/\s+/g, "_");
+                  return (
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-medium text-gray-600">
+                        {field.label}
+                      </label>
+                      <SearchInput
+                        key={fieldName}
+                        value={
+                          filters?.[
+                            `pdp_audience_delivery_fields.${fieldName}`
+                          ] || ""
+                        }
+                        onChange={(e) => handleCustomFieldChange(fieldName, e.target.value)}
+                        onClear={() => handleCustomFieldsClear(fieldName)}
+                      />
+                    </div>
+                  );
+                }
+              )
+            : null}
+
           {organizationData?.organization?.taxonomyFeatures?.enabled && (
             <div className="flex flex-col gap-1">
               <label className="text-xs font-medium text-gray-600">
