@@ -124,6 +124,7 @@ const AddToTaxonomyModal: React.FC<AddToTaxonomyModalProps> = ({
               value={selectedTaxonomyId}
               onChange={setSelectedTaxonomyId}
               placeholder="Select a taxonomy..."
+              hidePublicTaxonomies
             />
             <TaxonomyNodeSelect
               key={`${selectedTaxonomyId}-${selectedParentId}`}

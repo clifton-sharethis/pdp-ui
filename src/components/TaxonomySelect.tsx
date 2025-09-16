@@ -11,6 +11,7 @@ interface TaxonomySelectProps {
   value?: string;
   onChange?: (taxonomyId: string) => void;
   placeholder?: string;
+  hidePublicTaxonomies?: boolean;
 }
 
 const TaxonomySelect: React.FC<TaxonomySelectProps> = ({
@@ -18,16 +19,18 @@ const TaxonomySelect: React.FC<TaxonomySelectProps> = ({
   value,
   onChange,
   placeholder = "Select a taxonomy...",
+  hidePublicTaxonomies = false,
 }) => {
   const { query: taxonomiesQuery } = useTaxonomiesQuery();
   const publicTaxonomiesQuery = useQuery({
     queryKey: ["public-taxonomies"],
     queryFn: () => API.getPublicTaxonomies(),
+    enabled: !hidePublicTaxonomies,
   });
 
   const taxonomies = useMemo(() => {
     const regularTaxonomies = taxonomiesQuery?.data?.items || [];
-    const publicTaxonomies = publicTaxonomiesQuery?.data || [];
+    const publicTaxonomies = hidePublicTaxonomies ? [] : (publicTaxonomiesQuery?.data || []);
 
     const combined = [...regularTaxonomies, ...publicTaxonomies];
     const uniqueTaxonomies = combined.filter(
@@ -36,7 +39,7 @@ const TaxonomySelect: React.FC<TaxonomySelectProps> = ({
     );
 
     return uniqueTaxonomies;
-  }, [taxonomiesQuery?.data?.items, publicTaxonomiesQuery?.data]);
+  }, [taxonomiesQuery?.data?.items, publicTaxonomiesQuery?.data, hidePublicTaxonomies]);
 
   const options = useMemo(() => {
     return taxonomies.map((taxonomy) => ({
