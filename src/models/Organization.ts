@@ -60,7 +60,6 @@ export const OrganizationSchema = z.object({
   }).optional(),
   audienceDeliveryFields: z.array(
     z.object({
-      name: z.string(),
       label: z.string(),
       defaultValue: z.string(),
       createdAt: z.string(),
@@ -120,8 +119,7 @@ export type Member = {
   lastActive: string;
 };
 
-export type DeliveryCustomField = { 
-  name: string;
+export type DeliveryCustomField = {
   label: string; 
   defaultValue: string;
   createdAt: string;
