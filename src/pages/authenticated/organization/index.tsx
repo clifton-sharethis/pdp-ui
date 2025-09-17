@@ -569,14 +569,6 @@ export function OrganizationsPage() {
       ]
     : undefined;
 
-  const deliveryCustomFieldActions = [
-    {
-      id: "delete-delivery-custom-field",
-      icon: <Trash />,
-      tooltip: "Delete custom field",
-    },
-  ];
-
   const s3ArchivedKeysColumns = [
     {
       label: "Access Key",
