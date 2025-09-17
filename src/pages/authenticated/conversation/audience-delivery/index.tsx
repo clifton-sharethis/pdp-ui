@@ -189,7 +189,14 @@ const CustomAudienceDelivery = () => {
       destinations: normalizedDestinations,
       name: form.name,
       ...fields,
-      audience_delivery_fields: deliveryCustomFields,
+      ...(Object.keys(deliveryCustomFields)?.length > 0 && {
+        audience_delivery_fields: Object.fromEntries(
+          Object.entries(deliveryCustomFields).map(([key, field]) => [
+            key,
+            field.value,
+          ])
+        ),
+      }),
     };
 
     if (
@@ -271,9 +278,13 @@ const CustomAudienceDelivery = () => {
       const key = field.label.toLowerCase().replace(/\s+/g, "_"); // convert label to snake_case
       updatedFields[key] = {
         label: field.label, // keep original label for display
-        value: audience?.audience_delivery_fields && typeof audience.audience_delivery_fields === "object"
-          ? (audience.audience_delivery_fields as Record<string, { value: string }>)[key]?.value
-          : field?.defaultValue, // set value from defaultValue
+        value:
+          audience?.audience_delivery_fields &&
+          typeof audience.audience_delivery_fields === "object"
+            ? (audience.audience_delivery_fields as Record<string, string>)?.[
+                key
+              ]
+            : field?.defaultValue, // set value from defaultValue
       };
     });
 
