@@ -214,7 +214,7 @@ const columns: Column<Audience>[] = [
     },
   },
   {
-    key: "apa.tags",
+    key: "apa",
     label: "Tags",
     headClassName: "w-48",
     cellClassName: "w-48",
