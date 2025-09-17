@@ -41,7 +41,8 @@ const csvConfig = [
     label: "Segment Ids",
     explode: true,
     render: (row: Audience) =>
-      row.destinations?.map((d) => `${d.name || ""}: ${d.external_id || ""}`) ?? "-",
+      row.destinations?.map((d) => `${d.name || ""}: ${d.external_id || ""}`) ??
+      "-",
   },
   {
     key: "destination_sizes",
@@ -284,62 +285,29 @@ export function Deliveries() {
     direction: "desc",
   });
 
-  const handleDownloadAsCSV = async () => {
-    try {
-      const apiParams = {
-        ...Object.entries(deliveryFilters || []).reduce(
-          (result, [key, value]) => ({ ...result, [decamelize(key)]: value }),
-          {}
-        ),
-        fields: columns
-          .map((col) => decamelize(col.key))
-          .filter((field) => field !== "apa.taxonomy._id"),
-        q: deliverySearch,
-        sort: deliverySortBy?.key
-          ? decamelize(
-              `${deliverySortBy.key},${deliverySortBy.direction === "desc" ? -1 : 1}`
-            )
-          : undefined,
-      };
-      const response = await API.getCrud<Audience>(
-        "organizations/audiences",
-        apiParams,
-        false
-      );
-      exportToCSV(
-        response?.items || [],
-        csvConfig,
-        `${currentOrganization?.name}-${dayjs().format("MM-D-YYYY")}-deliveries.csv`
-      );
-    } catch (error) {
-      toast.error("Error while downloading deliveries as CSV");
-      console.error("Error while downloading deliveries as CSV:", error);
-    }
-  };
-
   const columnsWithCustomDeliveryFields = useMemo(
     () =>
       organizationData?.organization?.audienceDeliveryFields?.map((field) => ({
         label: field.label,
         key: "pdp_audience_delivery_fields",
         render: (_value: unknown, _formatted: string, row: Audience) => {
-          const fieldName = field.label
-            .toLowerCase()
-            .replace(/\s+/g, "_");
+          const fieldName = field.label.toLowerCase().replace(/\s+/g, "_");
           const value =
-            (row.pdp_audience_delivery_fields && (row.pdp_audience_delivery_fields as Record<string, unknown>)[fieldName]);
+            row.pdp_audience_delivery_fields &&
+            (row.pdp_audience_delivery_fields as Record<string, unknown>)[
+              fieldName
+            ];
           return <span>{String(value) || "-"}</span>;
-        }
+        },
       })) || [],
     [organizationData?.organization?.audienceDeliveryFields]
   );
 
-  
   const allColumns = useMemo(
     () => [...columns, ...columnsWithCustomDeliveryFields],
     [columnsWithCustomDeliveryFields]
   );
- 
+
   const {
     query: audiences,
     sortBy,
@@ -400,6 +368,63 @@ export function Deliveries() {
   ];
 
   const totalPages = audiences.data?.numPages || 1;
+
+  const handleDownloadAsCSV = async () => {
+    try {
+      const apiParams = {
+        ...Object.entries(deliveryFilters || []).reduce(
+          (result, [key, value]) => ({ ...result, [decamelize(key)]: value }),
+          {}
+        ),
+        fields: allColumns
+          .map((col) => decamelize(col.key))
+          .filter((field) => field !== "apa.taxonomy._id"),
+        q: deliverySearch,
+        sort: deliverySortBy?.key
+          ? decamelize(
+              `${deliverySortBy.key},${deliverySortBy.direction === "desc" ? -1 : 1}`
+            )
+          : undefined,
+      };
+      const response = await API.getCrud<Audience>(
+        "organizations/audiences",
+        apiParams,
+        false
+      );
+
+      // Dynamically create CSV config for custom delivery fields
+      const csvConfigsWithCustomDeliveryFields =
+        organizationData?.organization?.audienceDeliveryFields?.map(
+          (field) => ({
+            label: field.label,
+            key: "pdp_audience_delivery_fields",
+            render: (row: Audience) => {
+              const fieldName = field.label.toLowerCase().replace(/\s+/g, "_");
+              const value =
+                row.pdp_audience_delivery_fields &&
+                (row.pdp_audience_delivery_fields as Record<string, unknown>)[
+                  fieldName
+                ];
+              return value ? String(value) : "";
+            },
+          })
+        ) || [];
+
+      const allCSVConfig = [
+        ...csvConfig,
+        ...csvConfigsWithCustomDeliveryFields,
+      ];
+
+      exportToCSV(
+        response?.items || [],
+        allCSVConfig,
+        `${currentOrganization?.name}-${dayjs().format("MM-D-YYYY")}-deliveries.csv`
+      );
+    } catch (error) {
+      toast.error("Error while downloading deliveries as CSV");
+      console.error("Error while downloading deliveries as CSV:", error);
+    }
+  };
 
   function handleSortByChange(sortBy: SortBy) {
     setSortBy(sortBy);
@@ -609,7 +634,9 @@ export function Deliveries() {
                             `pdp_audience_delivery_fields.${fieldName}`
                           ] || ""
                         }
-                        onChange={(e) => handleCustomFieldChange(fieldName, e.target.value)}
+                        onChange={(e) =>
+                          handleCustomFieldChange(fieldName, e.target.value)
+                        }
                         onClear={() => handleCustomFieldsClear(fieldName)}
                       />
                     </div>
