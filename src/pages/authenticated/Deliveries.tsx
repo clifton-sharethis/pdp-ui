@@ -420,6 +420,11 @@ export function Deliveries() {
       delete newFilters[`pdp_audience_delivery_fields.${fieldName}`];
       return newFilters;
     });
+    setDeliveryFilters((filters) => {
+      const newFilters = { ...filters };
+      delete newFilters[`pdp_audience_delivery_fields.${fieldName}`];
+      return newFilters;
+    });
   }
 
   function handleCustomFieldChange(fieldName: string, value: string) {
@@ -429,9 +434,18 @@ export function Deliveries() {
         delete newFilters[`pdp_audience_delivery_fields.${fieldName}`];
         return newFilters;
       });
+      setDeliveryFilters((filters) => {
+        const newFilters = { ...filters };
+        delete newFilters[`pdp_audience_delivery_fields.${fieldName}`];
+        return newFilters;
+      });
       return;
     }
     setFilters((filters) => ({
+      ...filters,
+      [`pdp_audience_delivery_fields.${fieldName}`]: value,
+    }));
+    setDeliveryFilters((filters) => ({
       ...filters,
       [`pdp_audience_delivery_fields.${fieldName}`]: value,
     }));
