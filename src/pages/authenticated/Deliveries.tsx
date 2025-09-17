@@ -327,8 +327,8 @@ export function Deliveries() {
             .toLowerCase()
             .replace(/\s+/g, "_");
           const value =
-            (row.pdp_audience_delivery_fields && (row.pdp_audience_delivery_fields as Record<string, unknown>)[fieldName])
-          return value || "-";
+            (row.pdp_audience_delivery_fields && (row.pdp_audience_delivery_fields as Record<string, unknown>)[fieldName]);
+          return <span>{String(value) || "-"}</span>;
         }
       })) || [],
     [organizationData?.organization?.audienceDeliveryFields]
