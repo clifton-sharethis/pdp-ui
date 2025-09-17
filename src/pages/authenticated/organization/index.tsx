@@ -99,7 +99,7 @@ export function OrganizationsPage() {
     useState(false);
   const [orgDeliveryCustomFields, setOrgDeliveryCustomFields] = useState<
     DeliveryCustomField[]
-  >([emptyDeliveryCustomField]);
+  >([]);
 
   const organizations = useQuery({
     queryKey: ["organizations", userId],
@@ -898,7 +898,7 @@ export function OrganizationsPage() {
               <Button preset="green" onClick={addNewDeliveryCustomField}>
                 Add New Field
               </Button>
-              <Button preset="royal" onClick={updateDeliveryCustomFields}>
+              <Button disabled={!orgDeliveryCustomFields?.length} preset="royal" onClick={updateDeliveryCustomFields}>
                 Save Changes
               </Button>
             </div>
