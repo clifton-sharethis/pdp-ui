@@ -317,6 +317,29 @@ export function Deliveries() {
     }
   };
 
+  const columnsWithCustomDeliveryFields = useMemo(
+    () =>
+      organizationData?.organization?.audienceDeliveryFields?.map((field) => ({
+        label: field.label,
+        key: "pdp_audience_delivery_fields",
+        render: (_value: unknown, _formatted: string, row: Audience) => {
+          const fieldName = field.label
+            .toLowerCase()
+            .replace(/\s+/g, "_");
+          const value =
+            (row.pdp_audience_delivery_fields && (row.pdp_audience_delivery_fields as Record<string, unknown>)[fieldName])
+          return value || "-";
+        }
+      })) || [],
+    [organizationData?.organization?.audienceDeliveryFields]
+  );
+
+  
+  const allColumns = useMemo(
+    () => [...columns, ...columnsWithCustomDeliveryFields],
+    [columnsWithCustomDeliveryFields]
+  );
+ 
   const {
     query: audiences,
     sortBy,
@@ -335,7 +358,7 @@ export function Deliveries() {
         direction: "desc",
       },
       fields: [
-        ...columns
+        ...allColumns
           .map((col) => decamelize(col.key))
           .filter((field) => field !== "apa.taxonomy._id"),
       ],
@@ -676,7 +699,7 @@ export function Deliveries() {
         }
         data={audiences.data?.items}
         sortedBy={sortBy}
-        columns={columns}
+        columns={allColumns}
         actions={actions}
         onActionTrigger={handleRowAction}
         onRowClick={handleRowClick}

@@ -46,6 +46,7 @@ export const AudienceSchema = z
       .optional(),
     predictors: z.array(z.string()).optional(),
     updated_at: z.string().optional(),
+    pdp_audience_delivery_fields: z.record(z.string()).optional(),
   })
   .passthrough();
 
