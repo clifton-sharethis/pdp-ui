@@ -54,7 +54,7 @@ const csvConfig = [
             ? `${dest.name}: ${formatHumanReadableNumber(size)}`
             : null;
         })
-        .filter((dest): dest is string => dest !== null) ?? "-"
+        .filter((dest): dest is string => dest !== null) ?? "-",
   },
   {
     key: "status",
@@ -276,21 +276,23 @@ export function Deliveries() {
   const [deliveryFilters, setDeliveryFilters] = useState<
     Record<string, string> | undefined
   >({});
-  const [deliverySearch, setDEliverySearch] = useState<string>("");
+  const [deliverySearch, setDeliverySearch] = useState<string>("");
 
   const [deliverySortBy, setDeliverySortBy] = useState<SortBy | undefined>({
     key: "updatedAt",
     direction: "desc",
   });
 
-  const handledDownloadAsCSV = async () => {
+  const handleDownloadAsCSV = async () => {
     try {
       const apiParams = {
         ...Object.entries(deliveryFilters || []).reduce(
           (result, [key, value]) => ({ ...result, [decamelize(key)]: value }),
           {}
         ),
-        fields: columns.map((col) => decamelize(col.key)),
+        fields: columns
+          .map((col) => decamelize(col.key))
+          .filter((field) => field !== "apa.taxonomy._id"),
         q: deliverySearch,
         sort: deliverySortBy?.key
           ? decamelize(
@@ -385,7 +387,7 @@ export function Deliveries() {
 
   function handleSearchClear() {
     setSearch("");
-    setDEliverySearch("");
+    setDeliverySearch("");
   }
 
   function handleTaxonomyFilterChange(value: string) {
@@ -520,7 +522,7 @@ export function Deliveries() {
             value={search || ""}
             onChange={(e) => {
               setSearch(e.target.value);
-              setDEliverySearch(e.target.value);
+              setDeliverySearch(e.target.value);
             }}
             onClear={handleSearchClear}
           />
@@ -602,21 +604,12 @@ export function Deliveries() {
               autosize={true}
             />
           </div>
-          {/* <div className="flex flex-col gap-1 items-center">
-            <label className="text-xs font-medium text-gray-600 invisible">
-              Actions
-            </label>
-            <Button onClick={handleDownloadCSV} variant="outline">
-              <Download size={16} className="mr-2" />
-              CSV
-            </Button>
-          </div> */}
           <Button
             type="submit"
             className="self-end py-2"
-            onClick={handledDownloadAsCSV}
+            onClick={handleDownloadAsCSV}
           >
-            Download As CSV
+            Download as CSV
           </Button>
         </div>
       </div>
