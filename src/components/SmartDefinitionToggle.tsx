@@ -1,7 +1,6 @@
 import { SparklesIcon } from "lucide-react";
 import React from "react";
 
-import Card from "./Card";
 import Toggle from "./Toggle";
 
 interface SmartDefinitionToggleProps {
@@ -16,17 +15,14 @@ const SmartDefinitionToggle: React.FC<SmartDefinitionToggleProps> = ({
   disabled = false,
 }) => {
   return (
-    <Card
-      className="py-2 border-transparent"
-      contentClassName="px-0 flex flex-row gap-3"
-    >
+    <div className="flex flex-row gap-3 border-transparent">
       <SparklesIcon className={disabled ? "text-gray-400" : "text-royal"} />
       <Toggle
         checked={checked}
         onChange={(e) => onCheckedChange?.(e.target.checked)}
         disabled={disabled}
       />
-    </Card>
+    </div>
   );
 };
 

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import { decamelize } from "humps";
-import { Edit2, PackageCheck, ChevronRight } from "lucide-react";
+import { Edit2, PackageCheck } from "lucide-react";
 import { useMemo } from "react";
 import { useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
@@ -45,7 +45,6 @@ const columns: Column<Audience>[] = [
           <div className={isClickable ? "group-hover/row:underline" : ""}>
             {row.name}
           </div>
-          {isClickable && <ChevronRight size={18} className="text-gray-900" />}
         </div>
       );
     },
@@ -263,7 +262,6 @@ export function Deliveries() {
 
   const statusOptions = [
     { label: "All", value: "" },
-    { label: "Draft", value: "draft" },
     { label: "Approved", value: "approved" },
     { label: "Processed", value: "processed" },
     { label: "Archived", value: "archived" },
