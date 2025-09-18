@@ -134,8 +134,11 @@ export function TaxonomyDetailPage() {
     setPage(1);
   }, [search]);
 
-  const { publicTaxonomy, isPublicTaxonomy, isLoading: isPublicTaxonomyLoading } =
-    usePublicTaxonomy(id);
+  const {
+    publicTaxonomy,
+    isPublicTaxonomy,
+    isLoading: isPublicTaxonomyLoading,
+  } = usePublicTaxonomy(id);
 
   const taxonomyQuery = useQuery({
     queryKey: ["taxonomy", id],
@@ -245,9 +248,6 @@ export function TaxonomyDetailPage() {
             <div className={isClickable ? "group-hover/row:underline" : ""}>
               {hierarchyPath}
             </div>
-            {isClickable && (
-              <ChevronRight size={18} className="text-gray-900" />
-            )}
           </div>
         );
       },
@@ -587,7 +587,6 @@ export function TaxonomyDetailPage() {
                     <span className="group-hover:underline">
                       {taxonomy?.name}
                     </span>
-                    <ChevronRight size={18} className="text-gray-900" />
                   </button>
                   {buildBreadcrumbPath.map((folder, index) => (
                     <div key={folder.id} className="flex items-center">
