@@ -44,7 +44,7 @@ export const AudienceSchema = z
         tags: z.array(z.string()).optional(),
         taxonomy: z
           .object({
-            _id: z.string(),
+            _id: z.string().optional(),
             name: z.string().optional(),
             node_id: z.number().optional(),
           })
