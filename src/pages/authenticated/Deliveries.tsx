@@ -368,7 +368,6 @@ export function Deliveries() {
 
   const statusOptions = [
     { label: "All", value: "" },
-    { label: "Draft", value: "draft" },
     { label: "Approved", value: "approved" },
     { label: "Processed", value: "processed" },
     { label: "Archived", value: "archived" },
