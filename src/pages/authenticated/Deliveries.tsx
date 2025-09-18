@@ -308,7 +308,11 @@ export function Deliveries() {
             (row.pdp_audience_delivery_fields as Record<string, unknown>)[
               fieldName
             ];
-          return <span>{String(value) || "-"}</span>;
+          return value ? (
+            <span>{String(value)}</span>
+          ) : (
+            <span className="text-sm text-neutral-300 italic">—</span>
+          );
         },
       })) || [],
     [organizationData?.organization?.audienceDeliveryFields]
