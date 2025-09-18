@@ -899,6 +899,15 @@ export function OrganizationsPage() {
           <SimpleTable
             columns={deliveryCustomFields}
             data={orgDeliveryCustomFields || []}
+            actions={
+              [
+                {
+                  id: "delete-delivery-custom-field",
+                  icon: <Trash />,
+                  tooltip: "Delete delivery custom field"
+                }
+              ]
+            }
             loading={!orgDeliveryCustomFields}
             error={
               members.isError
