@@ -73,6 +73,17 @@ const csvConfig = [
     },
   },
   {
+    key: "apa.taxonomy._id",
+    label: "Type",
+    render: (row: Audience) => {
+      const taxonomyId = row?.apa?.taxonomy?._id;
+      if (taxonomyId) {
+        return "Taxonomy";
+      }
+      return "Custom";
+    },
+  },
+  {
     key: "apa.tags",
     label: "Tags",
     render: (row: Audience) =>
@@ -452,97 +463,25 @@ export function Deliveries() {
     });
   }
 
-  function handleCustomFieldChange(fieldName: string, value: string) {
-    if (!value) {
-      setFilters((filters) => {
-        const newFilters = { ...filters };
-        delete newFilters[`pdp_audience_delivery_fields.${fieldName}`];
-        return newFilters;
-      });
-      setDeliveryFilters((filters) => {
-        const newFilters = { ...filters };
-        delete newFilters[`pdp_audience_delivery_fields.${fieldName}`];
-        return newFilters;
-      });
-      return;
-    }
-    setFilters((filters) => ({
-      ...filters,
-      [`pdp_audience_delivery_fields.${fieldName}`]: value,
-    }));
-    setDeliveryFilters((filters) => ({
-      ...filters,
-      [`pdp_audience_delivery_fields.${fieldName}`]: value,
-    }));
-  }
-
-  function handleTaxonomyFilterChange(value: string) {
-    if (value) {
+  const updateFilters = (value: string, field: string) => {
+    if(value) {
       setFilters((filters) => ({
         ...filters,
-        "apa.taxonomy._id": value,
+        [field]: value,
       }));
       setDeliveryFilters({
         ...deliveryFilters,
-        "apa.taxonomy._id": value,
+        [field]: value,
       });
     } else {
       setFilters((filters) => {
         const newFilters = { ...filters };
-        delete newFilters["apa.taxonomy._id"];
+        delete newFilters[field];
         return newFilters;
       });
       setDeliveryFilters(() => {
         const newFilters = { ...deliveryFilters };
-        delete newFilters["apa.taxonomy._id"];
-        return newFilters;
-      });
-    }
-  }
-
-  function handleStatusFilterChange(value: string) {
-    if (value) {
-      setFilters((filters) => ({
-        ...filters,
-        status: value,
-      }));
-      setDeliveryFilters({
-        ...deliveryFilters,
-        status: value,
-      });
-    } else {
-      setFilters((filters) => {
-        const newFilters = { ...filters };
-        delete newFilters["status"];
-        return newFilters;
-      });
-      setDeliveryFilters(() => {
-        const newFilters = { ...deliveryFilters };
-        delete newFilters["status"];
-        return newFilters;
-      });
-    }
-  }
-
-  function handleCreatedByFilterChange(value: string) {
-    if (value) {
-      setFilters((filters) => ({
-        ...filters,
-        "createdBy.email": value,
-      }));
-      setDeliveryFilters({
-        ...deliveryFilters,
-        "createdBy.email": value,
-      });
-    } else {
-      setFilters((filters) => {
-        const newFilters = { ...filters };
-        delete newFilters["createdBy.email"];
-        return newFilters;
-      });
-      setDeliveryFilters(() => {
-        const newFilters = { ...deliveryFilters };
-        delete newFilters["createdBy.email"];
+        delete newFilters[field];
         return newFilters;
       });
     }
@@ -634,7 +573,7 @@ export function Deliveries() {
                           ] || ""
                         }
                         onChange={(e) =>
-                          handleCustomFieldChange(fieldName, e.target.value)
+                          updateFilters(e.target.value, `pdp_audience_delivery_fields.${fieldName}`)
                         }
                         onClear={() => handleCustomFieldsClear(fieldName)}
                       />
@@ -661,7 +600,7 @@ export function Deliveries() {
                     : null
                 }
                 onChange={({ value }: { value: string }) =>
-                  handleTaxonomyFilterChange(value)
+                  updateFilters(value, "apa.taxonomy._id")
                 }
               />
             </div>
@@ -683,7 +622,7 @@ export function Deliveries() {
                   : null
               }
               onChange={({ value }: { value: string }) =>
-                handleStatusFilterChange(value)
+                updateFilters(value, "status")
               }
             />
           </div>
@@ -713,7 +652,7 @@ export function Deliveries() {
                   : null
               }
               onChange={({ value }: { value: string }) =>
-                handleCreatedByFilterChange(value)
+                updateFilters(value, "createdBy.email")
               }
               menu={{ width: "max-content", right: 0, left: "auto" }}
               autosize={true}
