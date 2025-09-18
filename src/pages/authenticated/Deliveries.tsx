@@ -465,7 +465,7 @@ export function Deliveries() {
   }
 
   const updateFilters = (value: string, field: string) => {
-    if(value) {
+    if (value) {
       setFilters((filters) => ({
         ...filters,
         [field]: value,
@@ -486,7 +486,7 @@ export function Deliveries() {
         return newFilters;
       });
     }
-  }
+  };
 
   const handleRowAction = (actionId: string, audience: Audience) => {
     if (actionId === "go-audience-delivery") {
@@ -501,9 +501,7 @@ export function Deliveries() {
 
     if (conversationId) {
       // Check if the delivery is linked to a taxonomy
-      // @ts-expect-error: taxonomy may exist depending on backend response
       const taxonomyId = audience.apa?.taxonomy?._id;
-      // @ts-expect-error: taxonomy.nodeId may exist depending on backend response
       const nodeId = audience.apa?.taxonomy?.node_id;
 
       if (taxonomyId && nodeId) {
@@ -574,7 +572,10 @@ export function Deliveries() {
                           ] || ""
                         }
                         onChange={(e) =>
-                          updateFilters(e.target.value, `pdp_audience_delivery_fields.${fieldName}`)
+                          updateFilters(
+                            e.target.value,
+                            `pdp_audience_delivery_fields.${fieldName}`
+                          )
                         }
                         onClear={() => handleCustomFieldsClear(fieldName)}
                       />
