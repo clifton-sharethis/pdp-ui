@@ -42,6 +42,13 @@ export const AudienceSchema = z
       .object({
         conversationId: z.string(),
         tags: z.array(z.string()).optional(),
+        taxonomy: z
+          .object({
+            _id: z.string(),
+            name: z.string().optional(),
+            node_id: z.number().optional(),
+          })
+          .optional(),
       })
       .optional(),
     predictors: z.array(z.string()).optional(),
