@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import dayjs from "dayjs";
+import isEqual from "lodash.isequal";
 import { Copy, Download, Loader2, Pencil, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -99,6 +100,10 @@ export function OrganizationsPage() {
     DeliveryCustomField[]
   >([]);
 
+  const [orgOriginalDeliveryCustomFields, setOrgOriginalDeliveryCustomFields] = useState<
+  DeliveryCustomField[]
+>([]);
+
   const organizations = useQuery({
     queryKey: ["organizations", userId],
     queryFn: () => API.getOrganizations(),
@@ -120,6 +125,7 @@ export function OrganizationsPage() {
   useEffect(() => {
     if (currentOrganization?.audienceDeliveryFields) {
       setOrgDeliveryCustomFields(currentOrganization.audienceDeliveryFields);
+      setOrgOriginalDeliveryCustomFields(currentOrganization.audienceDeliveryFields);
     }
   }, [currentOrganization?.audienceDeliveryFields]);
 
@@ -906,7 +912,7 @@ export function OrganizationsPage() {
                 Add New Field
               </Button>
               <Button
-                disabled={!orgDeliveryCustomFields?.length}
+                disabled={isEqual(orgDeliveryCustomFields, orgOriginalDeliveryCustomFields)}
                 preset="royal"
                 onClick={updateDeliveryCustomFields}
               >
