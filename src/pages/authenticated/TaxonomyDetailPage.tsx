@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { SearchInput } from "@/components/SearchInput";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
+  RowAction,
   type Column,
   type SortBy,
 } from "@/components/SimpleTable";
@@ -487,7 +488,9 @@ export function TaxonomyDetailPage() {
     };
 
     if (isPublicTaxonomy) {
-      return [cloneAction, deliveryAction, bulkArchiveAction];
+      return [cloneAction, deliveryAction, bulkArchiveAction].filter(
+        Boolean
+      ) as RowAction<TaxonomyNode>[];
     }
 
     return [
@@ -496,7 +499,7 @@ export function TaxonomyDetailPage() {
       cloneAction,
       deliveryAction,
       bulkArchiveAction,
-    ];
+    ].filter(Boolean) as RowAction<TaxonomyNode>[];
   }, [
     isAdmin,
     isMember,
