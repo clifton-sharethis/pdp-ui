@@ -70,10 +70,8 @@ const emptyDeliveryCustomField: EditableDeliveryCustomField = {
   createdBy: "",
   updatedAt: "",
   updatedBy: "",
-  new : true
+  new: true,
 };
-
-
 
 const copyToClipboard = (text: string) => {
   navigator.clipboard.writeText(text).then(
@@ -247,7 +245,7 @@ export function OrganizationsPage() {
       const firstMissingLabel = orgDeliveryCustomFields.find(
         (field) => !field.label?.trim()
       );
-      
+
       if (firstMissingLabel) {
         toast.error("All custom fields must have a label.");
         return;
@@ -269,7 +267,8 @@ export function OrganizationsPage() {
     } catch (error) {
       console.error("Error updating delivery custom fields:", error);
       toast.error(
-        "Failed to update delivery custom fields, please try again. " + (error instanceof Error ? error.message : "")
+        "Failed to update delivery custom fields, please try again. " +
+          (error instanceof Error ? error.message : "")
       );
     }
   };
@@ -412,9 +411,17 @@ export function OrganizationsPage() {
     deliveryCustomField: DeliveryCustomField
   ) => {
     if (actionId === "delete-delivery-custom-field") {
+      if (!deliveryCustomField?.label) {
+        setOrgDeliveryCustomFields((prev) =>
+          prev.filter(
+            (_, i) => i !== orgDeliveryCustomFields.indexOf(deliveryCustomField)
+          )
+        );
+        return;
+      }
       confirm({
         title: "Confirm Delete Action",
-        description: `You are about to delete the field "${deliveryCustomField?.label ? deliveryCustomField?.label : "Empty"}".
+        description: `You are about to delete the field ${ deliveryCustomField?.label},
                       Are you sure you want to proceed?`,
         onConfirm: () => {
           setOrgDeliveryCustomFields((prev) =>
@@ -698,27 +705,34 @@ export function OrganizationsPage() {
       key: "label",
       headClassName: "w-full",
       cellClassName: "w-full",
-      render: (value: string, _formatted: string, row: EditableDeliveryCustomField) => {
-        if (row.new){
+      render: (
+        value: string,
+        _formatted: string,
+        row: EditableDeliveryCustomField
+      ) => {
+        if (row.new) {
           return (
             <div>
               <Input
+                placeholder="Type here"
                 value={value}
                 onChange={(e) => {
                   const newValue = e.target.value;
                   const newRow = { ...row, label: newValue };
-                  const updatedFields = orgDeliveryCustomFields.map((field, i) =>
-                    i === orgDeliveryCustomFields.indexOf(row) ? newRow : field
+                  const updatedFields = orgDeliveryCustomFields.map(
+                    (field, i) =>
+                      i === orgDeliveryCustomFields.indexOf(row)
+                        ? newRow
+                        : field
                   );
                   setOrgDeliveryCustomFields(updatedFields);
                 }}
               />
             </div>
           );
-        }else{
-            return <div>{value}</div>;
-        } 
-        
+        } else {
+          return <div>{value}</div>;
+        }
       },
     },
     {
@@ -728,6 +742,7 @@ export function OrganizationsPage() {
         return (
           <div>
             <Input
+              placeholder="Type here"
               value={value}
               onChange={(e) => {
                 const newValue = e.target.value;
@@ -743,7 +758,7 @@ export function OrganizationsPage() {
       },
     },
     {
-      label: "Added By",
+      label: "Created By",
       key: "createdBy",
       headClassName: "w-full",
       cellClassName: "w-full",
@@ -890,7 +905,11 @@ export function OrganizationsPage() {
               <Button preset="green" onClick={addNewDeliveryCustomField}>
                 Add New Field
               </Button>
-              <Button disabled={!orgDeliveryCustomFields?.length} preset="royal" onClick={updateDeliveryCustomFields}>
+              <Button
+                disabled={!orgDeliveryCustomFields?.length}
+                preset="royal"
+                onClick={updateDeliveryCustomFields}
+              >
                 Save Changes
               </Button>
             </div>
@@ -899,15 +918,13 @@ export function OrganizationsPage() {
           <SimpleTable
             columns={deliveryCustomFields}
             data={orgDeliveryCustomFields || []}
-            actions={
-              [
-                {
-                  id: "delete-delivery-custom-field",
-                  icon: <Trash />,
-                  tooltip: "Delete delivery custom field"
-                }
-              ]
-            }
+            actions={[
+              {
+                id: "delete-delivery-custom-field",
+                icon: <Trash />,
+                tooltip: "Delete delivery custom field",
+              },
+            ]}
             loading={!orgDeliveryCustomFields}
             error={
               members.isError

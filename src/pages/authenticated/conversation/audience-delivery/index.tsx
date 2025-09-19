@@ -343,6 +343,7 @@ const CustomAudienceDelivery = () => {
               >
                 <span className="text-small sb">{field.label}</span>
                 <Input
+                  placeholder="Type here"
                   type="text"
                   name={key} // use the snake_case key
                   value={field.value || ""} // use the value property
