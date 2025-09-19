@@ -32,7 +32,7 @@ import Button from "@/components/ui/ShadcnButton";
 import { usePublicTaxonomy } from "@/hooks/usePublicTaxonomy";
 import { API } from "@/lib/services/api";
 import { buildHierarchyPath, flattenTreeToNodes } from "@/lib/taxonomyUtils";
-import { ROLE_ADMIN } from "@/models/Organization";
+import { ROLE_ADMIN, ROLE_MEMBER } from "@/models/Organization";
 import { TaxonomyNode, TreeNode } from "@/models/Taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -71,6 +71,7 @@ export function TaxonomyDetailPage() {
   const { currentOrganization } = useUserStore();
 
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
+  const isMember = currentOrganization?.role === ROLE_MEMBER;
 
   const generateSlug = (name: string): string => {
     return slugify(name, {
@@ -425,9 +426,19 @@ export function TaxonomyDetailPage() {
   }, []);
 
   const nodeActions = useMemo(() => {
-    if (!isAdmin) return undefined;
+    const editAction = isAdmin && {
+      id: "edit",
+      icon: <Edit2 />,
+      tooltip: "Edit",
+    };
 
-    const cloneAction = {
+    const deleteAction = isAdmin && {
+      id: "delete",
+      icon: <Trash />,
+      tooltip: "Delete",
+    };
+
+    const cloneAction = isAdmin && {
       id: "clone",
       icon: <CopyPlus />,
       tooltip: "Clone",
@@ -443,7 +454,7 @@ export function TaxonomyDetailPage() {
       },
     };
 
-    const deliveryAction = {
+    const deliveryAction = (isAdmin || isMember) && {
       id: "delivery",
       icon: <PackageCheck />,
       tooltip: "Delivery",
@@ -459,7 +470,7 @@ export function TaxonomyDetailPage() {
       },
     };
 
-    const bulkArchiveAction = {
+    const bulkArchiveAction = (isAdmin || isMember) && {
       id: "bulk-archive",
       icon: <Archive />,
       tooltip: "Archive Delivery",
@@ -480,21 +491,19 @@ export function TaxonomyDetailPage() {
     }
 
     return [
-      {
-        id: "edit",
-        icon: <Edit2 />,
-        tooltip: "Edit",
-      },
-      {
-        id: "delete",
-        icon: <Trash />,
-        tooltip: "Delete",
-      },
+      editAction,
+      deleteAction,
       cloneAction,
       deliveryAction,
       bulkArchiveAction,
     ];
-  }, [isAdmin, isPublicTaxonomy, taxonomyTree, hasConversationDescendants]);
+  }, [
+    isAdmin,
+    isMember,
+    isPublicTaxonomy,
+    taxonomyTree,
+    hasConversationDescendants,
+  ]);
 
   const handleNodeActions = async (actionId: string, node: TaxonomyNode) => {
     if (actionId === "edit") {
