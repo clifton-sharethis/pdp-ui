@@ -9,16 +9,16 @@ import {
   Edit2,
   Search,
   CopyPlus,
-  ChevronRight,
   Folder,
   PackageCheck,
   Archive,
 } from "lucide-react";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router";
 import slugify from "slugify";
 import { toast } from "sonner";
 
+import { Breadcrumb, type BreadcrumbItem } from "@/components/Breadcrumb";
 import { SearchInput } from "@/components/SearchInput";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
@@ -30,6 +30,7 @@ import { StatusMessage } from "@/components/StatusMessage";
 import TaxonomyNodeCloneModal from "@/components/TaxonomyNodeCloneModal";
 import TaxonomyNodeDeliveryDialog from "@/components/TaxonomyNodeDeliveryDialog";
 import Button from "@/components/ui/ShadcnButton";
+import { usePaginationRoute } from "@/hooks/usePaginationRoute";
 import { usePublicTaxonomy } from "@/hooks/usePublicTaxonomy";
 import { API } from "@/lib/services/api";
 import { buildHierarchyPath, flattenTreeToNodes } from "@/lib/taxonomyUtils";
@@ -62,7 +63,7 @@ export function TaxonomyDetailPage() {
   const [nodeToArchive, setNodeToArchive] = useState<TaxonomyNode | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isBulkArchiveDialogOpen, setIsBulkArchiveDialogOpen] = useState(false);
-  const [page, setPage] = useState(1);
+  const { page, setPage, resetPage } = usePaginationRoute();
   const [search, setSearch] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortBy>({
     key: "name",
@@ -74,15 +75,15 @@ export function TaxonomyDetailPage() {
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
   const isMember = currentOrganization?.role === ROLE_MEMBER;
 
-  const generateSlug = (name: string): string => {
+  const generateSlug = useCallback((name: string): string => {
     return slugify(name, {
       lower: true,
       strict: true,
       trim: true,
     });
-  };
+  }, []);
 
-  const generateUniqueSlug = (
+  const generateUniqueSlug = useCallback((
     node: TaxonomyNode,
     siblings: TaxonomyNode[]
   ): string => {
@@ -103,9 +104,9 @@ export function TaxonomyDetailPage() {
 
     const nodeIndex = folderSiblings.findIndex((s) => s.id === node.id);
     return nodeIndex > 0 ? `${baseSlug}-${nodeIndex + 1}` : baseSlug;
-  };
+  }, [generateSlug]);
 
-  const buildSlugPath = (
+  const buildSlugPath = useCallback((
     nodeId: number,
     nodes: Record<string, TaxonomyNode>
   ): string[] => {
@@ -130,11 +131,13 @@ export function TaxonomyDetailPage() {
     }
 
     return path;
-  };
+  }, [generateUniqueSlug]);
 
   useEffect(() => {
-    setPage(1);
-  }, [search]);
+    if (search) {
+      resetPage();
+    }
+  }, [search, resetPage]);
 
   const {
     publicTaxonomy,
@@ -198,8 +201,7 @@ export function TaxonomyDetailPage() {
     }
   }, [folderPath, currentFolderId, taxonomyTree, id, navigate]);
 
-  // Helper function to build breadcrumb path
-  const buildBreadcrumbPath = useMemo(() => {
+  const breadcrumbItems = useMemo((): BreadcrumbItem[] => {
     if (!taxonomyTree || currentFolderId === null) return [];
 
     const { nodes: flatNodes } = flattenTreeToNodes(taxonomyTree);
@@ -220,8 +222,20 @@ export function TaxonomyDetailPage() {
       path.unshift(current);
     }
 
-    return path;
-  }, [taxonomyTree, currentFolderId]);
+    return path.map((folder, index) => ({
+      id: folder.id,
+      name: folder.name,
+      onClick:
+        index < path.length - 1
+          ? () => {
+              setSearch("");
+              const { nodes } = flattenTreeToNodes(taxonomyTree!);
+              const slugPath = buildSlugPath(folder.id, nodes);
+              navigate(`/taxonomy-management/${id}/${slugPath.join("/")}`);
+            }
+          : undefined,
+    }));
+  }, [taxonomyTree, currentFolderId, navigate, id, buildSlugPath]);
 
   const columns: Column<TaxonomyNode>[] = [
     {
@@ -260,7 +274,12 @@ export function TaxonomyDetailPage() {
       sortable: false,
       headClassName: "w-48",
       cellClassName: "w-48",
-      render: (value: any) => value?.email || "—",
+      render: (value) => {
+        if (!value) return "—";
+        if (typeof value === "string") return value;
+        if (typeof value === "object" && "email" in value) return value.email || "—";
+        return "—";
+      },
     },
     {
       key: "updatedAt",
@@ -268,8 +287,8 @@ export function TaxonomyDetailPage() {
       sortable: false,
       headClassName: "w-48",
       cellClassName: "w-48",
-      format: (value: any) => {
-        if (!value) return "—";
+      format: (value) => {
+        if (!value || typeof value !== "string") return "—";
         return dayjs(value).format("YYYY-MM-DD");
       },
     },
@@ -535,8 +554,8 @@ export function TaxonomyDetailPage() {
     setSortBy(newSortBy);
   }
 
-  function handlePageChange(page: number) {
-    setPage(page);
+  function handlePageChange(newPage: number) {
+    setPage(newPage);
   }
 
   if (!id) {
@@ -587,58 +606,17 @@ export function TaxonomyDetailPage() {
         header={
           <div className="flex flex-row items-center justify-between gap-4 w-full">
             <div className="flex flex-col gap-1">
-              {buildBreadcrumbPath.length > 0 ? (
-                <nav className="flex items-center text-sm text-gray-900">
-                  <button
-                    onClick={() => {
-                      setSearch("");
-                      navigate(`/taxonomy-management/${id}`);
-                    }}
-                    className="flex items-center gap-1 transition-colors duration-150 group"
-                  >
-                    <span className="group-hover:underline">
-                      {taxonomy?.name}
-                    </span>
-                  </button>
-                  {buildBreadcrumbPath.map((folder, index) => (
-                    <div key={folder.id} className="flex items-center">
-                      <button
-                        onClick={() => {
-                          if (index < buildBreadcrumbPath.length - 1) {
-                            setSearch("");
-                            const { nodes } = flattenTreeToNodes(taxonomyTree!);
-                            const slugPath = buildSlugPath(folder.id, nodes);
-                            navigate(
-                              `/taxonomy-management/${id}/${slugPath.join("/")}`
-                            );
-                          }
-                        }}
-                        className={`flex items-center gap-1 transition-colors duration-150 ${
-                          index === buildBreadcrumbPath.length - 1
-                            ? "font-medium text-gray-900 cursor-default"
-                            : "group"
-                        }`}
-                        disabled={index === buildBreadcrumbPath.length - 1}
-                      >
-                        <span
-                          className={
-                            index === buildBreadcrumbPath.length - 1
-                              ? ""
-                              : "group-hover:underline"
-                          }
-                        >
-                          {folder.name}
-                        </span>
-                        {index < buildBreadcrumbPath.length - 1 && (
-                          <ChevronRight size={18} className="text-gray-900" />
-                        )}
-                      </button>
-                    </div>
-                  ))}
-                </nav>
-              ) : (
-                <span className="text-sm text-gray-900">{taxonomy?.name}</span>
-              )}
+              <Breadcrumb
+                rootItem={{
+                  id: "root",
+                  name: taxonomy?.name || "",
+                  onClick: () => {
+                    setSearch("");
+                    navigate(`/taxonomy-management/${id}`);
+                  },
+                }}
+                items={breadcrumbItems}
+              />
             </div>
             <div className="flex flex-row items-center gap-4">
               <SearchInput
@@ -729,8 +707,6 @@ export function TaxonomyDetailPage() {
                 );
               } else if (isFolderClickable) {
                 setSearch("");
-                setPage(1);
-
                 const { nodes } = flattenTreeToNodes(taxonomyTree!);
                 const slugPath = buildSlugPath(row.id, nodes);
                 navigate(`/taxonomy-management/${id}/${slugPath.join("/")}`);
