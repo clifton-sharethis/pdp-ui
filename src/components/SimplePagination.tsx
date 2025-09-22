@@ -73,7 +73,8 @@ export default function SimplePagination({
         <PaginationItem>
           <PaginationPrevious
             aria-disabled={currentPage === 1}
-            onClick={() => {
+            onClick={(e) => {
+              e.preventDefault();
               if (currentPage === 1) return;
               onPageChange?.(currentPage - 1);
             }}
@@ -85,9 +86,11 @@ export default function SimplePagination({
               <PaginationEllipsis />
             ) : (
               <PaginationLink
-                href="#"
                 isActive={currentPage === page}
-                onClick={() => onPageChange?.(page as number)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onPageChange?.(page as number);
+                }}
               >
                 {page}
               </PaginationLink>
@@ -97,7 +100,8 @@ export default function SimplePagination({
         <PaginationItem>
           <PaginationNext
             aria-disabled={currentPage === totalPages}
-            onClick={() => {
+            onClick={(e) => {
+              e.preventDefault();
               if (currentPage === totalPages) return;
               onPageChange?.(currentPage + 1);
             }}
