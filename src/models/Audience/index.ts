@@ -42,10 +42,18 @@ export const AudienceSchema = z
       .object({
         conversationId: z.string(),
         tags: z.array(z.string()).optional(),
+        taxonomy: z
+          .object({
+            _id: z.string().optional(),
+            name: z.string().optional(),
+            node_id: z.number().optional(),
+          })
+          .optional(),
       })
       .optional(),
     predictors: z.array(z.string()).optional(),
     updated_at: z.string().optional(),
+    pdp_audience_delivery_fields: z.record(z.string()).optional(),
   })
   .passthrough();
 

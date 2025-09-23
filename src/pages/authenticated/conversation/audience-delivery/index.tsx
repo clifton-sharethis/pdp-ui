@@ -10,18 +10,21 @@ import ErrorMessage from "@/components/ErrorMessage";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import useOrganizationDestinations from "@/hooks/useOrganizationDestinations";
 import { API } from "@/lib/services/api";
 import { uppercaseFirstLetter } from "@/lib/valueFormatters";
 import { Audience } from "@/models/Audience";
 import { Conversation } from "@/models/Conversation";
 import { Destination } from "@/models/Destination";
-import {
-  getConversationQueryKey,
-} from "@/queries/conversation";
+import { getConversationQueryKey } from "@/queries/conversation";
 
 import { TaxonomyAudienceDelivery } from "../taxonomy-audience-delivery";
 
+type DeliveryField = {
+  label: string;
+  value: string;
+};
 interface Form {
   name: string;
   tags: {
@@ -40,6 +43,7 @@ const CustomAudienceDelivery = () => {
   const params = useParams();
   const conversationId = params.id as string;
   const { data: conversation } = useCurrentConversation();
+  const { data: currentOrganization } = useCurrentOrganization();
   const audience = conversation?.audience;
   const destinations = useOrganizationDestinations();
 
@@ -69,6 +73,10 @@ const CustomAudienceDelivery = () => {
 
   // fields depending on selected destination
   const [fields, setFields] = useState<Record<string, string>>({});
+
+  const [deliveryCustomFields, setOrgDeliveryCustomFields] = useState<
+    Record<string, DeliveryField>
+  >({});
 
   const [errors, setErrors] = useState<Record<string, string | null>>({
     name: null,
@@ -100,6 +108,20 @@ const CustomAudienceDelivery = () => {
     setFields((prev) => ({
       ...prev,
       [event.target.name]: event.target.value,
+    }));
+  };
+
+  const handleDeliveryCustomFieldFieldChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const { name, value } = event.target;
+
+    setOrgDeliveryCustomFields((prev) => ({
+      ...prev,
+      [name]: {
+        ...prev[name], // keep the existing label
+        value: value, // update only the value
+      },
     }));
   };
 
@@ -167,6 +189,14 @@ const CustomAudienceDelivery = () => {
       destinations: normalizedDestinations,
       name: form.name,
       ...fields,
+      ...(Object.keys(deliveryCustomFields)?.length > 0 && {
+        audience_delivery_fields: Object.fromEntries(
+          Object.entries(deliveryCustomFields).map(([key, field]) => [
+            key,
+            field.value,
+          ])
+        ),
+      }),
     };
 
     if (
@@ -238,6 +268,29 @@ const CustomAudienceDelivery = () => {
     }));
   }, [audience, destinationFields]);
 
+  useEffect(() => {
+    const fields =
+      currentOrganization?.organization?.audienceDeliveryFields || [];
+
+    const updatedFields: Record<string, { label: string; value: string }> = {};
+
+    fields.forEach((field) => {
+      const key = field.label.toLowerCase().replace(/\s+/g, "_"); // convert label to snake_case
+      updatedFields[key] = {
+        label: field.label, // keep original label for display
+        value:
+          audience?.audience_delivery_fields &&
+          typeof audience.audience_delivery_fields === "object"
+            ? (audience.audience_delivery_fields as Record<string, string>)?.[
+                key
+              ]
+            : field?.defaultValue, // set value from defaultValue
+      };
+    });
+
+    setOrgDeliveryCustomFields(updatedFields);
+  }, [audience, currentOrganization?.organization?.audienceDeliveryFields]);
+
   if (!audience) {
     return null;
   }
@@ -280,6 +333,26 @@ const CustomAudienceDelivery = () => {
 
           {errors.name !== null && <ErrorMessage>{errors.name}</ErrorMessage>}
         </label>
+
+        {Object.entries(deliveryCustomFields).length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(deliveryCustomFields).map(([key, field]) => (
+              <label
+                key={key}
+                className="flex flex-col flex-1 gap-2 min-w-[100px] relative"
+              >
+                <span className="text-small sb">{field.label}</span>
+                <Input
+                  placeholder="Type here"
+                  type="text"
+                  name={key} // use the snake_case key
+                  value={field.value || ""} // use the value property
+                  onChange={handleDeliveryCustomFieldFieldChange}
+                />
+              </label>
+            ))}
+          </div>
+        )}
 
         <label className="flex flex-col gap-2">
           <span className="text-small sb">Tags</span>
