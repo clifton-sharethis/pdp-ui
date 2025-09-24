@@ -160,6 +160,7 @@ export const API = {
       "audience_features",
       "taxonomy_features",
       "audience_delivery_fields",
+      "default_data_source",
     ];
 
     const queryParams = new URLSearchParams({

@@ -10,7 +10,6 @@ import TaxonomyAudienceMergeDialog from "@/components/TaxonomyAudienceMergeDialo
 import TaxonomyNodePicker, {
   SelectedTaxonomyNode,
 } from "@/components/TaxonomyNodePicker";
-import { useAuth } from "@/contexts/Auth";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
@@ -31,13 +30,12 @@ const AudienceDefinition = ({
   conversation,
   onUpdateAudience,
 }: AudienceDefinitionProps) => {
-  const { data: tokenData } = useAuth();
+  const { data: organizationData } = useCurrentOrganization();
   const featureFlags = useOrganizationFeatureFlags();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
-    tokenData?.current_organization?._id
+    organizationData?.organization?._id
   );
-  const { data: organizationData } = useCurrentOrganization();
 
   const { mutate } = useConversationMutation(
     conversation?._id,
@@ -74,7 +72,7 @@ const AudienceDefinition = ({
 
   const hasDataSources = !!(
     featureFlags.data_source_config &&
-    tokenData?.current_organization &&
+    organizationData?.organization &&
     orgDataSources &&
     orgDataSources.length > 0
   );
@@ -85,9 +83,8 @@ const AudienceDefinition = ({
       (!conversation.dataSource._id && hasDataSources)
     ) {
       let defaultDataSource = null;
-      if (tokenData?.current_organization?.default_data_source) {
-        defaultDataSource =
-          tokenData?.current_organization?.default_data_source;
+      if (organizationData?.organization?.defaultDataSource) {
+        defaultDataSource = organizationData?.organization?.defaultDataSource;
       } else {
         defaultDataSource = orgDataSources?.[0];
       }
@@ -96,7 +93,7 @@ const AudienceDefinition = ({
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversation.dataSource, tokenData, hasDataSources]);
+  }, [conversation.dataSource, organizationData, hasDataSources]);
 
   function handleTaxonomySelection(value: SelectedTaxonomyNode | null) {
     if (!value || !value.taxonomyId || !value.nodeId) return;
