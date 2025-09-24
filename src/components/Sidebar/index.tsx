@@ -74,7 +74,7 @@ const Sidebar = ({ logoSrc = "" }) => {
   const mouseInside = useRef(false);
 
   const { currentOrganization } = useUserStore();
-  const { data: tokenData, logout } = useAuth();
+  const { logout } = useAuth();
   const {
     mode,
     isOpen,
@@ -112,7 +112,7 @@ const Sidebar = ({ logoSrc = "" }) => {
   const { data: organizationData } = useCurrentOrganization();
   const featureFlags = useOrganizationFeatureFlags();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
-    tokenData?.current_organization?._id
+    organizationData?.organization?._id
   );
 
   const windowSize = useWindowSize();
@@ -142,8 +142,8 @@ const Sidebar = ({ logoSrc = "" }) => {
 
     let dataSource = null;
 
-    if (tokenData?.current_organization?.default_data_source) {
-      dataSource = tokenData?.current_organization?.default_data_source;
+    if (organizationData?.organization?.defaultDataSource) {
+      dataSource = organizationData.organization.defaultDataSource;
     } else {
       dataSource = orgDataSources?.[0];
     }
