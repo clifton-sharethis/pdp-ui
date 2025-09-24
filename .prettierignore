@@ -1,0 +1,14 @@
+/dist
+/node_modules
+/.vite
+
+# External help content submodule and copied images
+/pdp-ui-help-submodule
+/public/images/help
+
+# Generated files
+/src/lib/help-routes.generated.ts
+
+# Lockfiles and TS build info
+package-lock.json
+**/*.tsbuildinfo
