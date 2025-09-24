@@ -16,6 +16,18 @@ interface DatasetDescriptionFormProps {
   onDataChange?: (data: DatasetDescription) => void;
 }
 
+export enum Category {
+  AUDIENCE_DATA = "Audience Data",
+  MULTIPLE_SEED_DATA = "Multi Seed Data",
+  SINGLE_SEED_DATA = "Single Seed Data",
+}
+
+export const CATEGORY_OPTIONS = [
+  { value: Category.AUDIENCE_DATA, label: "Audience Data" },
+  { value: Category.MULTIPLE_SEED_DATA, label: "Multi Seed Data" },
+  { value: Category.SINGLE_SEED_DATA, label: "Single Seed Data" },
+];
+
 const DatasetDescriptionForm: React.FC<DatasetDescriptionFormProps> = ({
   data,
   onDataChange,
@@ -39,7 +51,7 @@ const DatasetDescriptionForm: React.FC<DatasetDescriptionFormProps> = ({
   return (
     <>
       <label className="flex flex-col gap-2">
-        <FieldLabel 
+        <FieldLabel
           label="Dataset Name"
           tooltip="Enter a unique name that identifies your dataset"
           required
@@ -54,7 +66,7 @@ const DatasetDescriptionForm: React.FC<DatasetDescriptionFormProps> = ({
         />
       </label>
       <label className="flex flex-col gap-2">
-        <FieldLabel 
+        <FieldLabel
           label="Category"
           tooltip="Choose the category that best describes your dataset type"
           required
@@ -62,7 +74,7 @@ const DatasetDescriptionForm: React.FC<DatasetDescriptionFormProps> = ({
         <Select
           className="border border-neutral-300 !rounded-md text-sm"
           placeholder="Select a category"
-          options={[{ value: "Audience Data", label: "Audience Data" }]}
+          options={CATEGORY_OPTIONS}
           value={
             data.category
               ? { label: data.category, value: data.category }
@@ -74,7 +86,7 @@ const DatasetDescriptionForm: React.FC<DatasetDescriptionFormProps> = ({
         />
       </label>
       <label className="flex flex-col gap-2">
-        <FieldLabel 
+        <FieldLabel
           label="Description"
           tooltip="Provide additional details about your dataset content and purpose"
         />

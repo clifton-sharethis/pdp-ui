@@ -24,6 +24,7 @@ import { SimpleTabs } from "@/components/SimpleTabs";
 import StorageUsageBadge from "@/components/StorageUsageBadge";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
+import Checkbox from "@/components/Checkbox";
 import Button from "@/components/ui/ShadcnButton";
 import UploadBox from "@/components/UploadBox";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
@@ -52,12 +53,17 @@ import {
   TAB_HISTORY,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
+import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
 
 const emptyDataset: Dataset = {
   _id: "",
   name: "",
   description: "",
   category: "",
+  scoringDataset: undefined,
+  customAttributeName: undefined,
+  customAttributeSize: undefined,
+  suppressSeed: true,
   columns: [],
   history: [],
   s3StorageLocation: "",
@@ -342,6 +348,20 @@ const DatasetDetailPage: React.FC = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
+  function handleInputChange(event: ChangeEvent<HTMLInputElement>): void {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function handleSelectChange(field: keyof Dataset, value: string | null) {
+    setForm((prev) => ({ ...prev, [field]: value || undefined }));
+  }
+
+  function handleCheckboxChange(event: ChangeEvent<HTMLInputElement>): void {
+    const { name, checked } = event.target;
+    setForm((prev) => ({ ...prev, [name]: checked }));
+  }
+
   function handleColumnDescriptionChange(
     event: ChangeEvent<HTMLInputElement>
   ): void {
@@ -449,33 +469,85 @@ const DatasetDetailPage: React.FC = () => {
                     className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-4"
                     onSubmit={handleSave}
                   >
-                    <label className="flex flex-col gap-2">
-                      <span className="text-small">Dataset Name</span>
-                      <Input
-                        type="text"
-                        placeholder="Enter dataset name..."
-                        name="name"
-                        value={form.name}
-                        required
-                        disabled={true}
-                      />
-                    </label>
-                    <label className="flex flex-col gap-2">
-                      <span className="text-small">Category</span>
-                      <Select
-                        className="border border-gray-300 !rounded-md text-sm"
-                        placeholder="Select a category"
-                        options={[
-                          { value: "Audience Data", label: "Audience Data" },
-                        ]}
-                        value={
-                          form.category
-                            ? { label: form.category, value: form.category }
-                            : null
-                        }
-                        isDisabled={true}
-                      />
-                    </label>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <label className="flex flex-col gap-2 md:col-span-2">
+                        <span className="text-small">Dataset Name</span>
+                        <Input
+                          type="text"
+                          placeholder="Enter dataset name..."
+                          name="name"
+                          value={form.name}
+                          required
+                          disabled={true}
+                        />
+                      </label>
+                      <label className="flex flex-col gap-2 md:col-span-1">
+                        <span className="text-small">Category</span>
+                        <Select
+                          className="border border-gray-300 !rounded-md text-sm"
+                          placeholder="Select a category"
+                          options={CATEGORY_OPTIONS}
+                          value={
+                            form.category
+                              ? { label: form.category, value: form.category }
+                              : null
+                          }
+                          isDisabled={true}
+                        />
+                      </label>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <label className="flex flex-col gap-2">
+                        <span className="text-small">Scoring Dataset</span>
+                        {/* view only */}
+                        <Select
+                          className="border border-gray-300 !rounded-md text-sm"
+                          placeholder="Select a dataset"
+                          options={[{ value: "Predactiv", label: "Predactiv" }]}
+                          value={{ value: "Predactiv", label: "Predactiv" }}
+                          isDisabled={true}
+                          onChange={({ value }: { value: string }) =>
+                            handleSelectChange("scoringDataset", value)
+                          }
+                        />
+                      </label>
+                      {form.category === Category.SINGLE_SEED_DATA && (
+                        <>
+                          <label className="flex flex-col gap-2">
+                            <span className="text-small">
+                              Custom Attribute Name
+                            </span>
+                            <Input
+                              type="text"
+                              placeholder="Enter custom attribute name..."
+                              name="customAttributeName"
+                              value={form.customAttributeName || ""}
+                              onChange={handleInputChange}
+                            />
+                          </label>
+                          <label className="flex flex-col gap-2">
+                            <span className="text-small">Expected Size</span>
+                            <Input
+                              type="text"
+                              placeholder="Enter expected size..."
+                              name="customAttributeSize"
+                              value={form.customAttributeSize || ""}
+                              onChange={handleInputChange}
+                            />
+                          </label>
+                        </>
+                      )}
+                      <div className="flex flex-col gap-2 justify-center">
+                        <Checkbox
+                          name="suppressSeed"
+                          checked={!!form.suppressSeed}
+                          onChange={handleCheckboxChange}
+                          label="Suppress ID from seeds"
+                        />
+                      </div>
+                    </div>
+
                     <label className="flex flex-col gap-2">
                       <span className="text-small">Description</span>
                       <Textarea
