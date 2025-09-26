@@ -21,6 +21,7 @@ import {
   Organization,
   OrganizationInvitation,
   OrganizationInvitationCreate,
+  OrganizationUntransformed,
 } from "@/models/Organization";
 import { OrgDataSources, orgDataSourceSchema } from "@/models/OrgDataSources";
 import { PredictorAttribute } from "@/models/PredictorAttribute";
@@ -161,6 +162,7 @@ export const API = {
       "taxonomy_features",
       "audience_delivery_fields",
       "default_data_source",
+      "custom_attributes",
     ];
 
     const queryParams = new URLSearchParams({
@@ -171,6 +173,31 @@ export const API = {
       `${baseUrl}/organizations?${queryParams.toString()}`,
       {
         method: "GET",
+      }
+    );
+  },
+
+  async getOrganizationsUntransformed() {
+    const fields = [
+      "_id",
+      "name",
+      "logo",
+      "features",
+      "destinations",
+      "audience_features",
+      "taxonomy_features",
+      "custom_attributes",
+    ];
+
+    const queryParams = new URLSearchParams({
+      fields: fields.join(","),
+    });
+
+    return request<QueryResult<OrganizationUntransformed>>(
+      `${baseUrl}/organizations?${queryParams.toString()}`,
+      {
+        method: "GET",
+        transformPayload: false,
       }
     );
   },
@@ -995,7 +1022,10 @@ export const API = {
       body: {
         destinations,
         ...(countries && countries.length > 0 && { countries }),
-        ...(api_integration_fields && Object.keys(api_integration_fields).length > 0 && { api_integration_fields }),
+        ...(api_integration_fields &&
+          Object.keys(api_integration_fields).length > 0 && {
+            api_integration_fields,
+          }),
       },
     });
   },
@@ -1081,14 +1111,14 @@ export const API = {
     orgId: string;
     deliveryCustomFields: DeliveryCustomField[];
   }) {
-    return request<any>(`${baseUrl}/organizations/audience_delivery_fields/${orgId}`, {
-      method: "PUT",
-      body: {
-        audience_delivery_fields: deliveryCustomFields,
-      },
-    });
-  }
-  
+    return request<any>(
+      `${baseUrl}/organizations/audience_delivery_fields/${orgId}`,
+      {
+        method: "PUT",
+        body: {
+          audience_delivery_fields: deliveryCustomFields,
+        },
+      }
+    );
+  },
 };
-
-
