@@ -216,8 +216,9 @@ export const API = {
   async uploadDatasetTaxonomyCsv(datasetId: string, csv: string) {
     return request<Dataset>(`${baseUrl}/datasets/${datasetId}/taxonomy.csv`, {
       method: "PUT",
-      body: csv,
+      body: JSON.stringify(csv),
       transformPayload: false,
+      headers: { "Content-Type": "application/json" },
     });
   },
 
