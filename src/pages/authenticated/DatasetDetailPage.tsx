@@ -342,19 +342,21 @@ const DatasetDetailPage: React.FC = () => {
     },
   });
 
-  // TODO: integrate with taxonomy api
   const uploadTaxonomyDatasetFile = useMutation({
-    // mutationFn: (file: File) => API.uploadDatasetFile(datasetId, file),
-    // mutationKey: ["datasets", datasetId, "file"],
-    // onSuccess: () => {
-    //   queryClient.invalidateQueries({
-    //     queryKey: ["dataset", datasetId],
-    //   });
-    //   toast.success("File uploaded successfully.");
-    // },
-    // onError: () => {
-    //   toast.error("Failed to upload file, please try again.");
-    // },
+    mutationFn: async (file: File) => {
+      const csv = await file.text();
+      return API.uploadDatasetTaxonomyCsv(datasetId, csv);
+    },
+    mutationKey: ["datasets", datasetId, "taxonomy.csv"],
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["dataset", datasetId],
+      });
+      toast.success("Taxonomy uploaded successfully.");
+    },
+    onError: (e) => {
+      toast.error((e as Error).message || "Failed to upload taxonomy CSV.");
+    },
   });
 
   const updateDataSetColumns = useMutation({
@@ -607,7 +609,7 @@ const DatasetDetailPage: React.FC = () => {
                       Save
                     </Button>
                   </form>
-                  {form.category === Category.SINGLE_SEED_DATA && (
+                  {form.category === Category.MULTIPLE_SEED_DATA && (
                     <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
                       <label className="flex flex-col gap-2">
                         <span className="text-small">Taxonomy File Upload</span>
@@ -642,12 +644,10 @@ const DatasetDetailPage: React.FC = () => {
                           ))}
                         </div>
                       </label>
-                      {/* TODO: integrate with taxonomy api */}
                       <UploadBox
                         supportedExtensions={["csv"]}
                         onSelect={(file) =>
-                          // uploadTaxonomyDatasetFile.mutate(file)
-                          console.log(file)
+                          uploadTaxonomyDatasetFile.mutate(file)
                         }
                       />
                     </div>
