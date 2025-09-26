@@ -77,6 +77,27 @@ const emptyDataset: Dataset = {
   roles: [],
 };
 
+const TAXONOMY_UPLOAD_FORMAT_EXAMPLE = [
+  {
+    taxonomy: "Taxonomy 1",
+    segmentName: "Predactiv > Org Name > Modeled Audiences > Sports Modeled",
+    segmentId: "10001",
+    size: "10M",
+  },
+  {
+    taxonomy: "Taxonomy 1",
+    segmentName: "Predactiv > Org Name > Modeled Audiences > Auto Modeled",
+    segmentId: "10002",
+    size: "10M",
+  },
+  {
+    taxonomy: "Taxonomy 1",
+    segmentName: "Predactiv > Org Name > Modeled Audiences > Health Modeled",
+    segmentId: "10003",
+    size: "10M",
+  },
+];
+
 const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
   {
     key: "timeStamp",
@@ -318,6 +339,23 @@ const DatasetDetailPage: React.FC = () => {
     },
     onError: () => {
       toast.error("Failed to upload file, please try again.");
+    },
+  });
+
+  const uploadTaxonomyDatasetFile = useMutation({
+    mutationFn: async (file: File) => {
+      const csv = await file.text();
+      return API.uploadDatasetTaxonomyCsv(datasetId, csv);
+    },
+    mutationKey: ["datasets", datasetId, "taxonomy.csv"],
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["dataset", datasetId],
+      });
+      toast.success("Taxonomy uploaded successfully.");
+    },
+    onError: (e) => {
+      toast.error((e as Error).message || "Failed to upload taxonomy CSV.");
     },
   });
 
@@ -571,6 +609,49 @@ const DatasetDetailPage: React.FC = () => {
                       Save
                     </Button>
                   </form>
+                  {form.category === Category.MULTIPLE_SEED_DATA && (
+                    <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
+                      <label className="flex flex-col gap-2">
+                        <span className="text-small">Taxonomy File Upload</span>
+                        <span className="text-small text-gray-500">
+                          Taxonomy File(Metadata) should contain the Custom
+                          Attribute Names and sizes
+                        </span>
+                        <div className="text-small space-y-4 mt-2 mb-2">
+                          <p className="text-purple-600 border-b border-neutral-400 pb-2">
+                            <strong>Format Example</strong>
+                          </p>
+                          <div className="grid grid-cols-6 gap-2">
+                            <div className="font-bold">Taxonomy</div>
+                            <div className="font-bold col-span-3">
+                              Segment Name
+                            </div>
+                            <div className="font-bold">Segment_ID</div>
+                            <div className="font-bold">Size</div>
+                          </div>
+                          {TAXONOMY_UPLOAD_FORMAT_EXAMPLE.map((item) => (
+                            <div
+                              key={item.segmentId}
+                              className="grid grid-cols-6 gap-2"
+                            >
+                              <div>{item.taxonomy}</div>
+                              <div className="col-span-3">
+                                {item.segmentName}
+                              </div>
+                              <div>{item.segmentId}</div>
+                              <div>{item.size}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </label>
+                      <UploadBox
+                        supportedExtensions={["csv"]}
+                        onSelect={(file) =>
+                          uploadTaxonomyDatasetFile.mutate(file)
+                        }
+                      />
+                    </div>
+                  )}
                   <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
                     <label className="flex flex-col gap-2">
                       <span className="text-small">Storage Location</span>
