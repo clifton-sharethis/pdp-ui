@@ -215,6 +215,7 @@ export const API = {
       method: "PUT",
       body: csv,
       transformPayload: false,
+      headers: { "Content-Type": "text/csv; charset=utf-8" },
     });
   },
 
