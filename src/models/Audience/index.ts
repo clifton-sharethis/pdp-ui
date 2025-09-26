@@ -11,13 +11,26 @@ const ActivationIdFieldsSchema = z.enum(activationIdFields);
 
 export type ActivationIdField = z.infer<typeof ActivationIdFieldsSchema>;
 
+const CustomAttributeFilterSchema = z.object({
+  org_id: z.string(),
+  dataset_id: z.string(),
+  name: z.string(),
+  key: z.string(),
+});
+
+const AudienceFiltersSchema = z
+  .object({
+    custom_attributes: z.array(CustomAttributeFilterSchema).optional(),
+  })
+  .catchall(z.array(z.string()));
+
 export const AudienceSchema = z
   .object({
     type: z.enum(types).optional(),
     keywords: z.array(z.string()).optional(),
     urls: z.array(z.string()).optional(),
     countries: z.array(z.string()).optional(),
-    filters: z.record(z.array(z.string())).optional(),
+    filters: AudienceFiltersSchema.optional(),
     name: z.string().optional().default(""),
     name_prefix: z.string().optional(),
     destinations: z
@@ -57,4 +70,6 @@ export const AudienceSchema = z
   })
   .passthrough();
 
+export type CustomAttributeFilter = z.infer<typeof CustomAttributeFilterSchema>;
+export type AudienceFilters = z.infer<typeof AudienceFiltersSchema>;
 export type Audience = z.infer<typeof AudienceSchema>;
