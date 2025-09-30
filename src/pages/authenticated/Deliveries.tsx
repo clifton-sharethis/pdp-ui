@@ -3,8 +3,9 @@ import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import { decamelize } from "humps";
 import { Edit2, PackageCheck } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
 import { Badge } from "@/components/Badge";
@@ -14,18 +15,94 @@ import Select from "@/components/Select";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, { Column, SortBy } from "@/components/SimpleTable";
 import SimpleTooltip from "@/components/SimpleTooltip";
+import Button from "@/components/ui/ShadcnButton";
 import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import { exportToCSV } from "@/lib/csv-export";
 import { API } from "@/lib/services/api";
 import { truncateArray } from "@/lib/utils/truncateArray";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Audience } from "@/models/Audience";
+import { DeliveryCustomField } from "@/models/Organization";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
 dayjs.extend(RelativeTime);
 
 type Tag = { label: string; value: string } | string;
+
+const csvConfig = [
+  {
+    key: "name",
+    label: "Name",
+  },
+  {
+    key: "destinations",
+    label: "Segment Ids",
+    explode: true,
+    render: (row: Audience) =>
+      row.destinations?.map((d) => `${d.name || ""}: ${d.external_id || ""}`) ??
+      "-",
+  },
+  {
+    key: "destination_sizes",
+    label: "Estimated Sizes",
+    explode: true,
+    render: (row: Audience) =>
+      row.destinations
+        ?.map((dest) => {
+          const size = row.destination_sizes?.[dest.slug];
+          return size
+            ? `${dest.name}: ${formatHumanReadableNumber(size)}`
+            : null;
+        })
+        .filter((dest): dest is string => dest !== null) ?? "-",
+  },
+  {
+    key: "status",
+    label: "Status",
+    render: (row: Audience) => {
+      const statusLabelMap: Record<string, string> = {
+        draft: "Draft",
+        approved: "Approved",
+        archived: "Archived",
+        processed: "Processed",
+        deleted: "Deleted",
+      };
+      return statusLabelMap[row.status ?? ""] || row.status;
+    },
+  },
+  {
+    key: "apa.taxonomy._id",
+    label: "Type",
+    render: (row: Audience) => {
+      const taxonomyId = row?.apa?.taxonomy?._id;
+      if (taxonomyId) {
+        return "Taxonomy";
+      }
+      return "Custom";
+    },
+  },
+  {
+    key: "apa.tags",
+    label: "Tags",
+    render: (row: Audience) =>
+      row.apa?.tags
+        ?.map((tag: Tag) =>
+          typeof tag === "string" ? tag : (tag.label ?? tag.value)
+        )
+        .join(", ") ?? "-",
+  },
+  {
+    key: "created_by.email",
+    label: "Created By",
+  },
+  {
+    key: "updated_at",
+    label: "Updated At",
+    render: (row: Audience) => dayjs(row.updated_at).format("YYYY-MM-DD"),
+  },
+];
 
 const columns: Column<Audience>[] = [
   {
@@ -209,6 +286,42 @@ export function Deliveries() {
   const navigate = useNavigate();
   const { data: organizationData } = useCurrentOrganization();
   const { _id: userId, currentOrganization } = useUserStore();
+  const [deliveryFilters, setDeliveryFilters] = useState<
+    Record<string, string> | undefined
+  >({});
+  const [deliverySearch, setDeliverySearch] = useState<string>("");
+
+  const [deliverySortBy, setDeliverySortBy] = useState<SortBy | undefined>({
+    key: "updatedAt",
+    direction: "desc",
+  });
+
+  const columnsWithCustomDeliveryFields = useMemo(
+    () =>
+      organizationData?.organization?.audienceDeliveryFields?.map((field) => ({
+        label: field.label,
+        key: "pdp_audience_delivery_fields",
+        render: (_value: unknown, _formatted: string, row: Audience) => {
+          const fieldName = field.label.toLowerCase().replace(/\s+/g, "_");
+          const value =
+            row.pdp_audience_delivery_fields &&
+            (row.pdp_audience_delivery_fields as Record<string, unknown>)[
+              fieldName
+            ];
+          return value ? (
+            <span>{String(value)}</span>
+          ) : (
+            <span className="text-sm text-neutral-300 italic">—</span>
+          );
+        },
+      })) || [],
+    [organizationData?.organization?.audienceDeliveryFields]
+  );
+
+  const allColumns = useMemo(
+    () => [...columns, ...columnsWithCustomDeliveryFields],
+    [columnsWithCustomDeliveryFields]
+  );
 
   const {
     query: audiences,
@@ -228,7 +341,7 @@ export function Deliveries() {
         direction: "desc",
       },
       fields: [
-        ...columns
+        ...allColumns
           .map((col) => decamelize(col.key))
           .filter((field) => field !== "apa.taxonomy._id"),
       ],
@@ -270,8 +383,66 @@ export function Deliveries() {
 
   const totalPages = audiences.data?.numPages || 1;
 
+  const handleDownloadAsCSV = async () => {
+    try {
+      const apiParams = {
+        ...Object.entries(deliveryFilters || []).reduce(
+          (result, [key, value]) => ({ ...result, [decamelize(key)]: value }),
+          {}
+        ),
+        fields: allColumns
+          .map((col) => decamelize(col.key))
+          .filter((field) => field !== "apa.taxonomy._id"),
+        q: deliverySearch,
+        sort: deliverySortBy?.key
+          ? decamelize(
+              `${deliverySortBy.key},${deliverySortBy.direction === "desc" ? -1 : 1}`
+            )
+          : undefined,
+      };
+      const response = await API.getCrud<Audience>(
+        "organizations/audiences",
+        apiParams,
+        false
+      );
+
+      // Dynamically create CSV config for custom delivery fields
+      const csvConfigsWithCustomDeliveryFields =
+        organizationData?.organization?.audienceDeliveryFields?.map(
+          (field) => ({
+            label: field.label,
+            key: "pdp_audience_delivery_fields",
+            render: (row: Audience) => {
+              const fieldName = field.label.toLowerCase().replace(/\s+/g, "_");
+              const value =
+                row.pdp_audience_delivery_fields &&
+                (row.pdp_audience_delivery_fields as Record<string, unknown>)[
+                  fieldName
+                ];
+              return value ? String(value) : "";
+            },
+          })
+        ) || [];
+
+      const allCSVConfig = [
+        ...csvConfig,
+        ...csvConfigsWithCustomDeliveryFields,
+      ];
+
+      exportToCSV(
+        response?.items || [],
+        allCSVConfig,
+        `${currentOrganization?.name}-${dayjs().format("MM-D-YYYY")}-deliveries.csv`
+      );
+    } catch (error) {
+      toast.error("Error while downloading deliveries as CSV");
+      console.error("Error while downloading deliveries as CSV:", error);
+    }
+  };
+
   function handleSortByChange(sortBy: SortBy) {
     setSortBy(sortBy);
+    setDeliverySortBy(sortBy);
   }
 
   function handlePageChange(page: number) {
@@ -280,52 +451,45 @@ export function Deliveries() {
 
   function handleSearchClear() {
     setSearch("");
+    setDeliverySearch("");
   }
 
-  function handleTaxonomyFilterChange(value: string) {
+  function handleCustomFieldsClear(fieldName: string) {
+    setFilters((filters) => {
+      const newFilters = { ...filters };
+      delete newFilters[`pdp_audience_delivery_fields.${fieldName}`];
+      return newFilters;
+    });
+    setDeliveryFilters((filters) => {
+      const newFilters = { ...filters };
+      delete newFilters[`pdp_audience_delivery_fields.${fieldName}`];
+      return newFilters;
+    });
+  }
+
+  const updateFilters = (value: string, field: string) => {
     if (value) {
       setFilters((filters) => ({
         ...filters,
-        "apa.taxonomy._id": value,
+        [field]: value,
       }));
+      setDeliveryFilters({
+        ...deliveryFilters,
+        [field]: value,
+      });
     } else {
       setFilters((filters) => {
         const newFilters = { ...filters };
-        delete newFilters["apa.taxonomy._id"];
+        delete newFilters[field];
+        return newFilters;
+      });
+      setDeliveryFilters(() => {
+        const newFilters = { ...deliveryFilters };
+        delete newFilters[field];
         return newFilters;
       });
     }
-  }
-
-  function handleStatusFilterChange(value: string) {
-    if (value) {
-      setFilters((filters) => ({
-        ...filters,
-        status: value,
-      }));
-    } else {
-      setFilters((filters) => {
-        const newFilters = { ...filters };
-        delete newFilters["status"];
-        return newFilters;
-      });
-    }
-  }
-
-  function handleCreatedByFilterChange(value: string) {
-    if (value) {
-      setFilters((filters) => ({
-        ...filters,
-        "createdBy.email": value,
-      }));
-    } else {
-      setFilters((filters) => {
-        const newFilters = { ...filters };
-        delete newFilters["createdBy.email"];
-        return newFilters;
-      });
-    }
-  }
+  };
 
   const handleRowAction = (actionId: string, audience: Audience) => {
     if (actionId === "go-audience-delivery") {
@@ -340,9 +504,7 @@ export function Deliveries() {
 
     if (conversationId) {
       // Check if the delivery is linked to a taxonomy
-      // @ts-expect-error: taxonomy may exist depending on backend response
       const taxonomyId = audience.apa?.taxonomy?._id;
-      // @ts-expect-error: taxonomy.nodeId may exist depending on backend response
       const nodeId = audience.apa?.taxonomy?.node_id;
 
       if (taxonomyId && nodeId) {
@@ -387,12 +549,45 @@ export function Deliveries() {
             value={search || ""}
             onChange={(e) => {
               setSearch(e.target.value);
+              setDeliverySearch(e.target.value);
             }}
             onClear={handleSearchClear}
           />
         </div>
 
         <div className="flex flex-row gap-2 sm:flex-nowrap flex-wrap">
+          {organizationData?.organization?.audienceDeliveryFields?.length
+            ? organizationData.organization.audienceDeliveryFields.map(
+                (field: DeliveryCustomField) => {
+                  const fieldName = field.label
+                    .toLowerCase()
+                    .replace(/\s+/g, "_");
+                  return (
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-medium text-gray-600">
+                        {field.label}
+                      </label>
+                      <SearchInput
+                        key={fieldName}
+                        value={
+                          filters?.[
+                            `pdp_audience_delivery_fields.${fieldName}`
+                          ] || ""
+                        }
+                        onChange={(e) =>
+                          updateFilters(
+                            e.target.value,
+                            `pdp_audience_delivery_fields.${fieldName}`
+                          )
+                        }
+                        onClear={() => handleCustomFieldsClear(fieldName)}
+                      />
+                    </div>
+                  );
+                }
+              )
+            : null}
+
           {organizationData?.organization?.taxonomyFeatures?.enabled && (
             <div className="flex flex-col gap-1">
               <label className="text-xs font-medium text-gray-600">
@@ -410,7 +605,7 @@ export function Deliveries() {
                     : null
                 }
                 onChange={({ value }: { value: string }) =>
-                  handleTaxonomyFilterChange(value)
+                  updateFilters(value, "apa.taxonomy._id")
                 }
               />
             </div>
@@ -432,7 +627,7 @@ export function Deliveries() {
                   : null
               }
               onChange={({ value }: { value: string }) =>
-                handleStatusFilterChange(value)
+                updateFilters(value, "status")
               }
             />
           </div>
@@ -462,28 +657,19 @@ export function Deliveries() {
                   : null
               }
               onChange={({ value }: { value: string }) =>
-                handleCreatedByFilterChange(value)
+                updateFilters(value, "createdBy.email")
               }
               menu={{ width: "max-content", right: 0, left: "auto" }}
               autosize={true}
             />
           </div>
-          {/* <div className="flex flex-col gap-1 items-center">
-            <label className="text-xs font-medium text-gray-600 invisible">
-              Actions
-            </label>
-            <Button onClick={handleDownloadCSV} variant="outline">
-              <Download size={16} className="mr-2" />
-              CSV
-            </Button>
-          </div> */}
-          {/* <Button
+          <Button
             type="submit"
             className="self-end py-2"
-            onClick={handledDownloadAsCSV}
+            onClick={handleDownloadAsCSV}
           >
-            Download As CSV
-          </Button> */}
+            Download as CSV
+          </Button>
         </div>
       </div>
 
@@ -498,7 +684,7 @@ export function Deliveries() {
         }
         data={audiences.data?.items}
         sortedBy={sortBy}
-        columns={columns}
+        columns={allColumns}
         actions={actions}
         onActionTrigger={handleRowAction}
         onRowClick={handleRowClick}
