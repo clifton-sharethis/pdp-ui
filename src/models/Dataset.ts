@@ -32,6 +32,17 @@ export const DatasetSchema = z.object({
       updatedBy: z.string(),
     })
   ),
+  taxonomyData: z
+    .array(
+      z.object({
+        taxonomy: z.string(),
+        segmentName: z.string(),
+        segmentId: z.string(),
+        size: z.string(),
+        attributeName: z.string(),
+      })
+    )
+    .optional(),
   roles: z
     .array(
       z.object({

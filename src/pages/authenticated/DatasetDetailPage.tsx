@@ -54,6 +54,7 @@ import {
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
 import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
+import Modal from "@/components/Modal";
 
 const emptyDataset: Dataset = {
   _id: "",
@@ -83,18 +84,21 @@ const TAXONOMY_UPLOAD_FORMAT_EXAMPLE = [
     segmentName: "Predactiv > Org Name > Modeled Audiences > Sports Modeled",
     segmentId: "10001",
     size: "10M",
+    attributeName: "Sports",
   },
   {
     taxonomy: "Taxonomy 1",
     segmentName: "Predactiv > Org Name > Modeled Audiences > Auto Modeled",
     segmentId: "10002",
     size: "10M",
+    attributeName: "Auto",
   },
   {
     taxonomy: "Taxonomy 1",
     segmentName: "Predactiv > Org Name > Modeled Audiences > Health Modeled",
     segmentId: "10003",
     size: "10M",
+    attributeName: "Health",
   },
 ];
 
@@ -177,6 +181,21 @@ const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
       );
     },
   },
+  // FIXME: figure out how to make the table call the render even that modelReports is not on the payload
+  // Or have it there
+  // {
+  //   key: "modelReports",
+  //   label: "Model Reports",
+  //   sortable: false,
+  //   render: (...args) => {
+  //     console.log("args", args);
+  //     return (
+  //       <div className="flex flex-row items-center gap-2">
+  //         TODO: show download buttons
+  //       </div>
+  //     );
+  //   },
+  // },
 ];
 
 const getDatasetTabSettings = (tabs: typeof TABS, dataset: Dataset) => {
@@ -199,6 +218,28 @@ const copyToClipboard = (text: string) => {
   );
 };
 
+const TaxonomyTable = ({ data }: { data: Dataset["taxonomyData"] }) => {
+  if (!data) return null;
+  return (
+    <>
+      <div className="grid grid-cols-6 gap-2">
+        <div className="font-bold">Taxonomy</div>
+        <div className="font-bold col-span-3">Segment Name</div>
+        <div className="font-bold">Segment_ID</div>
+        <div className="font-bold">Size</div>
+      </div>
+      {data.map((item) => (
+        <div key={item.segmentId} className="grid grid-cols-6 gap-2">
+          <div>{item.taxonomy}</div>
+          <div className="col-span-3">{item.segmentName}</div>
+          <div>{item.segmentId}</div>
+          <div>{item.size}</div>
+        </div>
+      ))}
+    </>
+  );
+};
+
 const DatasetDetailPage: React.FC = () => {
   const params = useParams();
   const queryClient = useQueryClient();
@@ -212,6 +253,7 @@ const DatasetDetailPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
   const [datasetColumns, setDatasetColumns] = useState<Dataset["columns"]>([]);
   const [form, setForm] = useState<Dataset>(emptyDataset);
+  const [taxonomyDataModalOpen, setTaxonomyDataModalOpen] = useState(false);
   const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
     useState(false);
 
@@ -611,39 +653,37 @@ const DatasetDetailPage: React.FC = () => {
                   </form>
                   {form.category === Category.MULTIPLE_SEED_DATA && (
                     <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
-                      <label className="flex flex-col gap-2">
-                        <span className="text-small">Taxonomy File Upload</span>
-                        <span className="text-small text-gray-500">
-                          Taxonomy File(Metadata) should contain the Custom
-                          Attribute Names and sizes
-                        </span>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex justify-between">
+                          <div className="flex flex-col gap-2">
+                            <span className="text-small">
+                              Taxonomy File Upload
+                            </span>
+                            <span className="text-small text-gray-500">
+                              Taxonomy File(Metadata) should contain the Custom
+                              Attribute Names and sizes
+                            </span>
+                          </div>
+                          {dataset?.taxonomyData && (
+                            <Button
+                              variant="outline"
+                              onClick={() => {
+                                setTaxonomyDataModalOpen(true);
+                              }}
+                            >
+                              View Uploaded Data
+                            </Button>
+                          )}
+                        </div>
                         <div className="text-small space-y-4 mt-2 mb-2">
                           <p className="text-purple-600 border-b border-neutral-400 pb-2">
                             <strong>Format Example</strong>
                           </p>
-                          <div className="grid grid-cols-6 gap-2">
-                            <div className="font-bold">Taxonomy</div>
-                            <div className="font-bold col-span-3">
-                              Segment Name
-                            </div>
-                            <div className="font-bold">Segment_ID</div>
-                            <div className="font-bold">Size</div>
-                          </div>
-                          {TAXONOMY_UPLOAD_FORMAT_EXAMPLE.map((item) => (
-                            <div
-                              key={item.segmentId}
-                              className="grid grid-cols-6 gap-2"
-                            >
-                              <div>{item.taxonomy}</div>
-                              <div className="col-span-3">
-                                {item.segmentName}
-                              </div>
-                              <div>{item.segmentId}</div>
-                              <div>{item.size}</div>
-                            </div>
-                          ))}
+                          <TaxonomyTable
+                            data={TAXONOMY_UPLOAD_FORMAT_EXAMPLE}
+                          />
                         </div>
-                      </label>
+                      </div>
                       <UploadBox
                         supportedExtensions={["csv"]}
                         onSelect={(file) =>
@@ -786,6 +826,18 @@ const DatasetDetailPage: React.FC = () => {
                 title="Delete Dataset"
                 description="Dataset is currently in use. Please remove associated conversations and deliveries before deletion."
               />
+              {taxonomyDataModalOpen && (
+                <Modal
+                  open={taxonomyDataModalOpen}
+                  onOpenChange={setTaxonomyDataModalOpen}
+                  title="Uploaded Taxonomy Data"
+                  description="This is your last uploaded taxonomy data, new uploads will overwrite this data."
+                >
+                  <div className="flex flex-col gap-2">
+                    <TaxonomyTable data={dataset?.taxonomyData || []} />
+                  </div>
+                </Modal>
+              )}
             </div>
           </>
         )}
