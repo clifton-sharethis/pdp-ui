@@ -8,7 +8,7 @@ import PopoverMenuPanel, {
 import SearchableContainer from "@/components/SearchableContainer";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
-import { CustomAttributeFilter } from "@/models/Audience";
+import { AudienceFilters, CustomAttributeFilter } from "@/models/Audience";
 
 interface FilterEnumValue {
   value: string;
@@ -28,10 +28,8 @@ interface FiltersEditorPopoverProps
     "value" | "onChange" | "options" | "children"
   > {
   schema: FilterSchemaItem[];
-  value?: Record<string, string[] | CustomAttributeFilter[]>;
-  onChange?: (
-    value?: Record<string, string[] | CustomAttributeFilter[]>
-  ) => void;
+  value?: AudienceFilters;
+  onChange?: (value?: AudienceFilters) => void;
 }
 
 /**
@@ -158,15 +156,19 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
 
             const rawFilterValue = value?.[filterKey!];
 
-            const filterValue: string[] | undefined =
+            let filterValue: string[] | undefined;
+            if (
               filterKey === "custom_attributes" &&
               Array.isArray(rawFilterValue) &&
               rawFilterValue.length > 0 &&
               typeof rawFilterValue[0] === "object"
-                ? (rawFilterValue as CustomAttributeFilter[]).map(
-                    (attr) => attr.key
-                  )
-                : (rawFilterValue as string[] | undefined);
+            ) {
+              filterValue = (
+                rawFilterValue as unknown as CustomAttributeFilter[]
+              ).map((attr) => attr.key);
+            } else {
+              filterValue = rawFilterValue as string[] | undefined;
+            }
 
             return (
               <SearchableContainer
