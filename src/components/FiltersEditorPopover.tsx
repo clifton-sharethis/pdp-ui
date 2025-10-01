@@ -7,6 +7,8 @@ import PopoverMenuPanel, {
 } from "@/components/PopoverMenuPanel";
 import SearchableContainer from "@/components/SearchableContainer";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
+import { CustomAttributeFilter } from "@/models/Audience";
 
 interface FilterEnumValue {
   value: string;
@@ -26,8 +28,10 @@ interface FiltersEditorPopoverProps
     "value" | "onChange" | "options" | "children"
   > {
   schema: FilterSchemaItem[];
-  value?: Record<string, string[]>;
-  onChange?: (value?: Record<string, string[]>) => void;
+  value?: Record<string, string[] | CustomAttributeFilter[]>;
+  onChange?: (
+    value?: Record<string, string[] | CustomAttributeFilter[]>
+  ) => void;
 }
 
 /**
@@ -49,6 +53,9 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
   const [filterTypeSearch, setFilterTypeSearch] = useState<string>("");
   const [filterValueSearch, setFilterValueSearch] = useState<string>("");
   const [value, setValue] = useState(initialValue);
+
+  const { data: { organization: currentOrganization } = {} } =
+    useCurrentOrganizationUntransformed();
 
   const confirm = useConfirmDialog();
   const [open, setOpen] = useState(false);
@@ -149,7 +156,19 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
               (f) => f.key === filterKey
             )?.options;
 
-            const filterValue = value?.[filterKey!];
+            let filterValue = value?.[filterKey!];
+
+            if (
+              filterKey === "custom_attributes" &&
+              filterValue &&
+              Array.isArray(filterValue) &&
+              filterValue.length > 0 &&
+              typeof filterValue[0] === "object"
+            ) {
+              filterValue = (
+                filterValue as unknown as CustomAttributeFilter[]
+              ).map((attr) => attr.key);
+            }
 
             return (
               <SearchableContainer
@@ -169,8 +188,47 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
                       options={filteredOptions}
                       onChange={(newEnumValue) => {
                         const newValue = { ...value };
+
                         if (newEnumValue?.length) {
-                          newValue[filterKey!] = newEnumValue;
+                          let toSetValue:
+                            | string[]
+                            | CustomAttributeFilter[]
+                            | undefined;
+
+                          if (
+                            filterKey === "custom_attributes" &&
+                            currentOrganization?.custom_attributes
+                          ) {
+                            const customAttributeValues = Object.values(
+                              currentOrganization.custom_attributes
+                            );
+                            toSetValue = newEnumValue
+                              .map((key) => {
+                                const attr = customAttributeValues.find(
+                                  (ca) => ca.key === key
+                                );
+                                if (!attr) {
+                                  return null;
+                                }
+                                return {
+                                  org_id: attr.org_id,
+                                  dataset_id: attr.dataset_id,
+                                  name: attr.name,
+                                  key: attr.key,
+                                  expected_size: attr.expected_size,
+                                  org_name: attr.org_name,
+                                  seed_id: attr.seed_id,
+                                };
+                              })
+                              .filter(
+                                (attr): attr is CustomAttributeFilter =>
+                                  attr !== null
+                              );
+                          } else {
+                            toSetValue = newEnumValue;
+                          }
+
+                          newValue[filterKey!] = toSetValue as string[];
                         } else {
                           delete newValue[filterKey!];
                         }

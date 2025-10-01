@@ -5,6 +5,7 @@ import React, { useMemo } from "react";
 import Card, { CardProps } from "@/components/Card";
 import FiltersEditorPopover from "@/components/FiltersEditorPopover";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
@@ -36,6 +37,7 @@ const FilterCard: React.FC<FilterCardProps> = ({
 }) => {
   const featureFlags = useOrganizationFeatureFlags();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
+  const conversationQuery = useCurrentConversation();
 
   function isFilterEnabled(filterKey: string) {
     const result = Object.entries(filtersFeatureFlagMap).some(
@@ -87,7 +89,12 @@ const FilterCard: React.FC<FilterCardProps> = ({
   });
 
   const customAttributesFilter = useMemo(() => {
-    if (!currentOrganization?.custom_attributes) return null;
+    if (!currentOrganization?.custom_attributes || !conversationQuery.data)
+      return null;
+
+    if (conversationQuery.data.dataSource?.name !== "Predactiv") {
+      return null;
+    }
 
     const customAttributeValues = Object.values(
       currentOrganization.custom_attributes
@@ -104,7 +111,7 @@ const FilterCard: React.FC<FilterCardProps> = ({
       })),
       disabled: false,
     };
-  }, [currentOrganization?.custom_attributes]);
+  }, [currentOrganization?.custom_attributes, conversationQuery]);
 
   const allFiltersSchema = useMemo(() => {
     const filters = [...(audienceFiltersSchema || [])];
@@ -195,6 +202,9 @@ const FilterCard: React.FC<FilterCardProps> = ({
                           dataset_id: attr.dataset_id,
                           name: attr.name,
                           key: attr.key,
+                          expected_size: attr.expected_size,
+                          org_name: attr.org_name,
+                          seed_id: attr.seed_id,
                         };
                       })
                       .filter(
