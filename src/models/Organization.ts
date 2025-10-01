@@ -55,9 +55,11 @@ export const OrganizationSchema = z.object({
     .optional(),
   dataSources: z.array(datasourceSchema),
   defaultDataSource: datasourceSchema,
-  taxonomyFeatures: z.object({
-    enabled: z.boolean(),
-  }).optional(),
+  taxonomyFeatures: z
+    .object({
+      enabled: z.boolean(),
+    })
+    .optional(),
   audienceDeliveryFields: z.array(
     z.object({
       label: z.string(),
@@ -67,7 +69,21 @@ export const OrganizationSchema = z.object({
       updatedAt: z.string(),
       updatedBy: z.string(),
     })
-  ).optional(),
+  ),
+  customAttributes: z
+    .record(
+      z.string(),
+      z.object({
+        datasetId: z.string(),
+        expectedSize: z.number(),
+        key: z.string(),
+        name: z.string(),
+        orgId: z.string(),
+        orgName: z.string(),
+        seedId: z.string(),
+      })
+    )
+    .optional(),
 });
 
 export const OrganizationRoleSchema = z.object({
@@ -106,6 +122,34 @@ export type OrganizationInvitation = z.infer<
 
 export type OrganizationRole = z.infer<typeof OrganizationRoleSchema>;
 
+export interface OrganizationUntransformed {
+  _id: string;
+  name: string;
+  logo?: string;
+  features?: Array<{ name: string; toggle: boolean }>;
+  destinations?: Array<Record<string, unknown>>;
+  audience_features?: {
+    has_country_restrictions?: boolean;
+    default_countries?: string[];
+    allowed_countries?: string[];
+  };
+  taxonomy_features?: {
+    enabled?: boolean;
+  };
+  custom_attributes?: Record<
+    string,
+    {
+      dataset_id: string;
+      expected_size: number;
+      key: string;
+      name: string;
+      org_id: string;
+      org_name: string;
+      seed_id: string;
+    }
+  >;
+}
+
 export interface OrganizationInvitationCreate {
   invitedUser: string;
   organization: OrganizationRole;
@@ -120,13 +164,13 @@ export type Member = {
 };
 
 export type DeliveryCustomField = {
-  label: string; 
+  label: string;
   defaultValue: string;
   createdAt: string;
   createdBy: string;
   updatedAt: string;
   updatedBy: string;
-}
+};
 
 export const PendingInvitationSchema = z.object({
   _id: z.string(),

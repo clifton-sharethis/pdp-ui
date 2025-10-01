@@ -15,7 +15,7 @@ import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
-import { Audience } from "@/models/Audience";
+import { Audience, AudienceFilters } from "@/models/Audience";
 import { Conversation } from "@/models/Conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 
@@ -145,13 +145,13 @@ const AudienceDefinition = ({
     mutate(newConversation);
   };
 
-  function handleFilterChange(newFilter?: Record<string, string[]>) {
+  function handleFilterChange(newFilter?: AudienceFilters) {
     const newConversation = {
       ...conversation,
       audience: { ...conversation.audience, filters: newFilter },
     };
     if (newFilter?.countries) {
-      newConversation.audience.countries = newFilter.countries;
+      newConversation.audience.countries = newFilter.countries as string[];
     } else {
       newConversation.audience.countries = [];
     }

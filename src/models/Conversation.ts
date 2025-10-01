@@ -69,12 +69,15 @@ export const ConversationSchema = z.object({
   updatedAt: z.string(),
   autogenerateName: z.boolean().optional().default(false),
   audience: AudienceSchema,
-  taxonomy: z
-    .object({
-      _id: z.string().nullable(),
-      nodeId: z.number().nullable(),
-    })
-    .optional(),
+  taxonomy: z.preprocess(
+    (val) => (val === "" ? undefined : val),
+    z
+      .object({
+        _id: z.string().nullable(),
+        nodeId: z.number().nullable(),
+      })
+      .optional()
+  ),
   history: z.array(HistoryItemSchema).optional().default([]),
   stages: z.array(StageSchema).optional(),
   userCookie: z.string().optional().default(""),

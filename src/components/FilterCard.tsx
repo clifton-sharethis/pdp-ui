@@ -1,20 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { Filter, ListFilterPlus } from "lucide-react";
-import React from "react";
+import React, { useMemo } from "react";
 
 import Card, { CardProps } from "@/components/Card";
 import FiltersEditorPopover from "@/components/FiltersEditorPopover";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
-import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { createFilterOptions, getFilterLabel } from "@/lib/filterUtils";
 import { API } from "@/lib/services/api";
 import filtersFeatureFlagMap from "@/lib/services/filters-feature-flag-map";
+import { AudienceFilters, CustomAttributeFilter } from "@/models/Audience";
 
 interface FilterCardProps extends Omit<CardProps, "children" | "label"> {
-  value?: Record<string, string[]>;
-  onChange?: (newValue?: Record<string, string[]>) => void;
+  value?: AudienceFilters;
+  onChange?: (newValue?: AudienceFilters) => void;
 }
 
 /**
@@ -35,6 +37,7 @@ const FilterCard: React.FC<FilterCardProps> = ({
 }) => {
   const featureFlags = useOrganizationFeatureFlags();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
+  const conversationQuery = useCurrentConversation();
 
   function isFilterEnabled(filterKey: string) {
     const result = Object.entries(filtersFeatureFlagMap).some(
@@ -45,14 +48,14 @@ const FilterCard: React.FC<FilterCardProps> = ({
   }
 
   const { data: { organization: currentOrganization } = {} } =
-    useCurrentOrganization();
+    useCurrentOrganizationUntransformed();
 
   function restrictFilterValues(key: string, values: string[]) {
     if (
       key === "countries" &&
-      currentOrganization?.audienceFeatures?.hasCountryRestrictions
+      currentOrganization?.audience_features?.has_country_restrictions
     ) {
-      return currentOrganization.audienceFeatures.allowedCountries;
+      return currentOrganization.audience_features.allowed_countries || [];
     }
     return values;
   }
@@ -85,6 +88,39 @@ const FilterCard: React.FC<FilterCardProps> = ({
         }),
   });
 
+  const customAttributesFilter = useMemo(() => {
+    if (!currentOrganization?.custom_attributes || !conversationQuery.data)
+      return null;
+
+    if (conversationQuery.data.dataSource?.name !== "Predactiv") {
+      return null;
+    }
+
+    const customAttributeValues = Object.values(
+      currentOrganization.custom_attributes
+    );
+    if (customAttributeValues.length === 0) return null;
+
+    return {
+      key: "custom_attributes",
+      label: "Custom Attributes",
+      options: customAttributeValues.map((attr) => ({
+        value: attr.key,
+        label: attr.name,
+        disabled: false,
+      })),
+      disabled: false,
+    };
+  }, [currentOrganization?.custom_attributes, conversationQuery]);
+
+  const allFiltersSchema = useMemo(() => {
+    const filters = [...(audienceFiltersSchema || [])];
+    if (customAttributesFilter) {
+      filters.push(customAttributesFilter);
+    }
+    return filters;
+  }, [audienceFiltersSchema, customAttributesFilter]);
+
   if (!audienceFiltersSchema) return null;
 
   return (
@@ -106,7 +142,7 @@ const FilterCard: React.FC<FilterCardProps> = ({
                     trigger={button}
                     value={value}
                     onChange={onChange}
-                    schema={audienceFiltersSchema}
+                    schema={allFiltersSchema}
                   />
                 ),
               },
@@ -117,22 +153,72 @@ const FilterCard: React.FC<FilterCardProps> = ({
       {Object.entries(value || {}).length > 0 ? (
         <div className="flex flex-row gap-2 flex-wrap">
           {Object.entries(value || {}).map(([filterKey, filterValue]) => {
-            const schema = audienceFiltersSchema.find(
+            const schema = allFiltersSchema.find(
               (filter) => filter.key === filterKey
             );
+
+            let singleFilterValue: string[];
+            if (
+              filterKey === "custom_attributes" &&
+              Array.isArray(filterValue)
+            ) {
+              singleFilterValue = (filterValue as CustomAttributeFilter[]).map(
+                (attr) => attr.key
+              );
+            } else {
+              singleFilterValue = filterValue as string[];
+            }
 
             return (
               <SingleFilterEditor
                 key={filterKey}
                 schema={schema}
-                value={filterValue}
+                value={singleFilterValue}
                 disabled={isPublicTaxonomy}
                 onChange={(newFilterValue) => {
+                  let toSetValue:
+                    | string[]
+                    | CustomAttributeFilter[]
+                    | undefined;
+
+                  if (
+                    filterKey === "custom_attributes" &&
+                    newFilterValue &&
+                    currentOrganization?.custom_attributes
+                  ) {
+                    const customAttributeValues = Object.values(
+                      currentOrganization.custom_attributes
+                    );
+                    toSetValue = newFilterValue
+                      .map((key) => {
+                        const attr = customAttributeValues.find(
+                          (ca) => ca.key === key
+                        );
+                        if (!attr) {
+                          return null;
+                        }
+                        return {
+                          org_id: attr.org_id,
+                          dataset_id: attr.dataset_id,
+                          name: attr.name,
+                          key: attr.key,
+                          expected_size: attr.expected_size,
+                          org_name: attr.org_name,
+                          seed_id: attr.seed_id,
+                        };
+                      })
+                      .filter(
+                        (attr): attr is CustomAttributeFilter => attr !== null
+                      );
+                  } else {
+                    toSetValue = newFilterValue;
+                  }
+
                   const newValue = {
                     ...value,
-                    [filterKey]: newFilterValue!,
-                  };
-                  if (!newFilterValue?.length) {
+                    [filterKey]: toSetValue,
+                  } as AudienceFilters;
+                  if (!toSetValue?.length) {
                     delete newValue?.[filterKey];
                   }
                   onChange?.(newValue);

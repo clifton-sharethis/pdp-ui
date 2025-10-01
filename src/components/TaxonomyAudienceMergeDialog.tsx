@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 
 import { createFilterOptions, getFilterLabel } from "@/lib/filterUtils";
-import { Audience } from "@/models/Audience";
+import { Audience, AudienceFilters, CustomAttributeFilter } from "@/models/Audience";
 
 import ActionBadge from "./ActionBadge";
 import Modal, { ModalProps } from "./Modal";
@@ -16,14 +16,14 @@ interface TaxonomyAudienceMergeDialogProps
   taxonomyAudience: Audience;
   onSubmit: (
     selectedKeywords: string[],
-    selectedFilters: Record<string, string[]>
+    selectedFilters: AudienceFilters
   ) => void;
   isLoading?: boolean;
 }
 
 interface MergePreview {
   newKeywords: string[];
-  newFilters: Record<string, string[]>;
+  newFilters: AudienceFilters;
 }
 
 const TaxonomyAudienceMergeDialog: React.FC<
@@ -37,9 +37,7 @@ const TaxonomyAudienceMergeDialog: React.FC<
   ...props
 }) => {
   const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
-  const [selectedFilters, setSelectedFilters] = useState<
-    Record<string, string[]>
-  >({});
+  const [selectedFilters, setSelectedFilters] = useState<AudienceFilters>({});
 
   const mergePreview = useMemo((): MergePreview => {
     const currentKeywords = new Set(currentAudience.keywords || []);
@@ -51,16 +49,32 @@ const TaxonomyAudienceMergeDialog: React.FC<
     const currentFilters = currentAudience.filters || {};
     const taxonomyFilters = taxonomyAudience.filters || {};
 
-    const newFilters: Record<string, string[]> = {};
+    const newFilters: AudienceFilters = {};
 
     Object.entries(taxonomyFilters).forEach(([filterKey, filterValues]) => {
-      const currentValues = new Set(currentFilters[filterKey] || []);
-      const newValues = filterValues.filter(
-        (value) => !currentValues.has(value)
-      );
-
-      if (newValues.length > 0) {
-        newFilters[filterKey] = newValues;
+      if (filterKey === "custom_attributes") {
+        const currentCustomAttrs = (currentFilters.custom_attributes ||
+          []) as CustomAttributeFilter[];
+        const taxonomyCustomAttrs = filterValues as CustomAttributeFilter[];
+        const currentKeys = new Set(
+          currentCustomAttrs.map((attr) => attr.key)
+        );
+        const newCustomAttrs = taxonomyCustomAttrs.filter(
+          (attr) => !currentKeys.has(attr.key)
+        );
+        if (newCustomAttrs.length > 0) {
+          newFilters.custom_attributes = newCustomAttrs;
+        }
+      } else {
+        const currentValues = new Set(
+          (currentFilters[filterKey] || []) as string[]
+        );
+        const newValues = (filterValues as string[]).filter(
+          (value) => !currentValues.has(value)
+        );
+        if (newValues.length > 0) {
+          newFilters[filterKey] = newValues;
+        }
       }
     });
 
@@ -180,29 +194,72 @@ const TaxonomyAudienceMergeDialog: React.FC<
                 />
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(mergePreview.newFilters).map(
-                    ([filterKey, values]) => (
-                      <SingleFilterEditor
-                        key={filterKey}
-                        schema={{
-                          key: filterKey,
-                          label: getFilterLabel(filterKey),
-                          options: createFilterOptions(filterKey, values),
-                        }}
-                        value={
-                          selectedFilters[filterKey] !== undefined
-                            ? selectedFilters[filterKey]
-                            : values
-                        }
-                        onChange={(newValues) =>
-                          setSelectedFilters((prev) => ({
-                            ...prev,
-                            [filterKey]: newValues || [],
-                          }))
-                        }
-                        emptyText="No filters"
-                        skipConfirmation
-                      />
-                    )
+                    ([filterKey, values]) => {
+                      const isCustomAttributes = filterKey === "custom_attributes";
+                      const displayValues = isCustomAttributes
+                        ? (values as CustomAttributeFilter[]).map(
+                            (attr) => attr.key
+                          )
+                        : (values as string[]);
+                      const selectedDisplayValues =
+                        selectedFilters[filterKey] !== undefined
+                          ? isCustomAttributes
+                            ? (
+                                selectedFilters[
+                                  filterKey
+                                ] as CustomAttributeFilter[]
+                              ).map((attr) => attr.key)
+                            : (selectedFilters[filterKey] as string[])
+                          : displayValues;
+
+                      return (
+                        <SingleFilterEditor
+                          key={filterKey}
+                          schema={{
+                            key: filterKey,
+                            label: getFilterLabel(filterKey),
+                            options: createFilterOptions(
+                              filterKey,
+                              displayValues
+                            ),
+                          }}
+                          value={selectedDisplayValues}
+                          onChange={(newValues) => {
+                            let valueToSet:
+                              | string[]
+                              | CustomAttributeFilter[]
+                              | undefined;
+
+                            if (isCustomAttributes && newValues) {
+                              const allCustomAttrs =
+                                values as CustomAttributeFilter[];
+                              valueToSet = allCustomAttrs.filter((attr) =>
+                                newValues.includes(attr.key)
+                              );
+                            } else {
+                              valueToSet = newValues;
+                            }
+
+                            setSelectedFilters((prev) => {
+                              const updated: AudienceFilters = { ...prev };
+                              if (valueToSet && valueToSet.length > 0) {
+                                if (isCustomAttributes) {
+                                  updated.custom_attributes =
+                                    valueToSet as CustomAttributeFilter[];
+                                } else {
+                                  updated[filterKey] = valueToSet as string[];
+                                }
+                              } else {
+                                delete updated[filterKey];
+                              }
+                              return updated;
+                            });
+                          }}
+                          emptyText="No filters"
+                          skipConfirmation
+                        />
+                      );
+                    }
                   )}
                 </div>
               </div>
