@@ -16,7 +16,7 @@ const CustomAttributeFilterSchema = z.object({
   dataset_id: z.string(),
   name: z.string(),
   key: z.string(),
-  expected_size: z.number(),
+  expected_size: z.coerce.number(),
   org_name: z.string(),
   seed_id: z.string(),
 });
@@ -59,17 +59,30 @@ export const AudienceSchema = z
         conversationId: z.string(),
         tags: z.array(z.string()).optional(),
         taxonomy: z
-          .object({
-            _id: z.string().optional(),
-            name: z.string().optional(),
-            node_id: z.number().optional(),
-          })
+          .union([
+            z.string(),
+            z.object({
+              _id: z.string().optional(),
+              name: z.string().optional(),
+              node_id: z.number().optional(),
+            }),
+          ])
           .optional(),
       })
       .optional(),
     predictors: z.array(z.string()).optional(),
     updated_at: z.string().optional(),
     pdp_audience_delivery_fields: z.record(z.string()).optional(),
+    taxonomy: z
+      .union([
+        z.string(),
+        z.object({
+          _id: z.string().optional(),
+          name: z.string().optional(),
+          node_id: z.number().optional(),
+        }),
+      ])
+      .optional(),
   })
   .passthrough();
 
