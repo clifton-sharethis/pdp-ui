@@ -16,6 +16,9 @@ const CustomAttributeFilterSchema = z.object({
   dataset_id: z.string(),
   name: z.string(),
   key: z.string(),
+  expected_size: z.number(),
+  org_name: z.string(),
+  seed_id: z.string(),
 });
 
 const AudienceFiltersSchema = z
