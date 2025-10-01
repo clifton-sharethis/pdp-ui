@@ -153,6 +153,14 @@ const FilterCard: React.FC<FilterCardProps> = ({
       {Object.entries(value || {}).length > 0 ? (
         <div className="flex flex-row gap-2 flex-wrap">
           {Object.entries(value || {}).map(([filterKey, filterValue]) => {
+            if (
+              filterKey === "custom_attributes" &&
+              Array.isArray(filterValue) &&
+              filterValue.length === 0
+            ) {
+              return null;
+            }
+
             const schema = allFiltersSchema.find(
               (filter) => filter.key === filterKey
             );
