@@ -156,19 +156,17 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
               (f) => f.key === filterKey
             )?.options;
 
-            let filterValue = value?.[filterKey!];
+            const rawFilterValue = value?.[filterKey!];
 
-            if (
+            const filterValue: string[] | undefined =
               filterKey === "custom_attributes" &&
-              filterValue &&
-              Array.isArray(filterValue) &&
-              filterValue.length > 0 &&
-              typeof filterValue[0] === "object"
-            ) {
-              filterValue = (
-                filterValue as unknown as CustomAttributeFilter[]
-              ).map((attr) => attr.key);
-            }
+              Array.isArray(rawFilterValue) &&
+              rawFilterValue.length > 0 &&
+              typeof rawFilterValue[0] === "object"
+                ? (rawFilterValue as CustomAttributeFilter[]).map(
+                    (attr) => attr.key
+                  )
+                : (rawFilterValue as string[] | undefined);
 
             return (
               <SearchableContainer
