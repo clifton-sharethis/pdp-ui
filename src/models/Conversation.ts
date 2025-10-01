@@ -70,7 +70,7 @@ export const ConversationSchema = z.object({
   autogenerateName: z.boolean().optional().default(false),
   audience: AudienceSchema,
   taxonomy: z.preprocess(
-    (val) => (val === "" ? undefined : val),
+    (val) => (val === "" || val === null ? undefined : val),
     z
       .object({
         _id: z.string().nullable(),

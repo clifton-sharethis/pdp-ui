@@ -59,7 +59,7 @@ export const AudienceSchema = z
         conversationId: z.string(),
         tags: z.array(z.string()).optional(),
         taxonomy: z.preprocess(
-          (val) => (val === "" ? undefined : val),
+          (val) => (val === "" || val === null ? undefined : val),
           z
             .object({
               _id: z.string().optional(),
@@ -74,7 +74,7 @@ export const AudienceSchema = z
     updated_at: z.string().optional(),
     pdp_audience_delivery_fields: z.record(z.string()).optional(),
     taxonomy: z.preprocess(
-      (val) => (val === "" ? undefined : val),
+      (val) => (val === "" || val === null ? undefined : val),
       z
         .object({
           _id: z.string().optional(),
