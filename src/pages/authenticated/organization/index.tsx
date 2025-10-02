@@ -905,7 +905,7 @@ export function OrganizationsPage() {
         )}
         <div className="border border-neutral-400 rounded-lg p-6 space-y-4">
           <div className="flex flex-row gap-8 items-center">
-            <h2 className="text-h5 sb">Delivery Custom fields</h2>
+            <h2 className="text-h5 sb">Delivery Custom Fields</h2>
             <div className="flex-1" />
             <div className="flex flex-row items-center gap-2">
               <Button preset="green" onClick={addNewDeliveryCustomField}>
