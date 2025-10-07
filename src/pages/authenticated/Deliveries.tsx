@@ -302,7 +302,7 @@ export function Deliveries() {
     () =>
       organizationData?.organization?.audienceDeliveryFields?.map((field) => ({
         label: field.label,
-        key: `pdp_audience_delivery_fields_${field.label}`,
+        key: `pdp_audience_delivery_fields`,
         render: (_value: unknown, _formatted: string, row: Audience) => {
           const fieldName = field.label.toLowerCase().replace(/\s+/g, "_");
           const value =
