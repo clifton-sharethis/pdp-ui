@@ -15,6 +15,7 @@ import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import useOrganizationDestinations from "@/hooks/useOrganizationDestinations";
 import { API } from "@/lib/services/api";
+import { cn } from "@/lib/utils";
 import { uppercaseFirstLetter } from "@/lib/valueFormatters";
 import { Audience } from "@/models/Audience";
 import { Conversation } from "@/models/Conversation";
@@ -439,6 +440,18 @@ const CustomAudienceDelivery = () => {
               trigger={
                 <Button variant="outline">
                   Custom Fields
+                  <div
+                    className={cn(
+                      "ml-2 rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center"
+                    )}
+                  >
+                    {
+                      Object.entries(deliveryCustomFields).filter(
+                        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                        ([_, field]) => field.value && field.value.length > 0
+                      ).length
+                    }
+                  </div>
                   <span className="ml-2">
                     {" "}
                     <ListFilterPlus size={16} />
