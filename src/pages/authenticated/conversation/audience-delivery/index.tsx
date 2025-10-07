@@ -1,14 +1,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ListFilterPlus } from "lucide-react";
 import { FormEventHandler, useState, useEffect, useMemo } from "react";
 import { useParams } from "react-router";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
 import { Badge } from "@/components/Badge";
-import Button from "@/components/Button";
+import CustomFieldsSearchPopover from "@/components/CustomFieldsSearchPopover";
 import ErrorMessage from "@/components/ErrorMessage";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
+import Button from "@/components/ui/ShadcnButton";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import useOrganizationDestinations from "@/hooks/useOrganizationDestinations";
@@ -110,12 +112,11 @@ const CustomAudienceDelivery = () => {
       [event.target.name]: event.target.value,
     }));
   };
-
+  
   const handleDeliveryCustomFieldFieldChange = (
-    event: React.ChangeEvent<HTMLInputElement>
+    name: string,
+    value: string
   ) => {
-    const { name, value } = event.target;
-
     setOrgDeliveryCustomFields((prev) => ({
       ...prev,
       [name]: {
@@ -276,15 +277,24 @@ const CustomAudienceDelivery = () => {
 
     fields.forEach((field) => {
       const key = field.label.toLowerCase().replace(/\s+/g, "_"); // convert label to snake_case
+
+      const hasAudienceFields =
+        audience?.audience_delivery_fields &&
+        typeof audience.audience_delivery_fields === "object";
+
+      // get value from audience if available
+      const audienceValue = hasAudienceFields
+        ? (audience.audience_delivery_fields as Record<string, string>)[key]
+        : undefined;
+
       updatedFields[key] = {
         label: field.label, // keep original label for display
         value:
-          audience?.audience_delivery_fields &&
-          typeof audience.audience_delivery_fields === "object"
-            ? (audience.audience_delivery_fields as Record<string, string>)?.[
-                key
-              ]
-            : field?.defaultValue, // set value from defaultValue
+          audienceValue !== undefined &&
+          audienceValue !== null &&
+          audienceValue !== ""
+            ? audienceValue
+            : field?.defaultValue, // fallback if key missing or value empty
       };
     });
 
@@ -333,26 +343,6 @@ const CustomAudienceDelivery = () => {
 
           {errors.name !== null && <ErrorMessage>{errors.name}</ErrorMessage>}
         </label>
-
-        {Object.entries(deliveryCustomFields).length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {Object.entries(deliveryCustomFields).map(([key, field]) => (
-              <label
-                key={key}
-                className="flex flex-col flex-1 gap-2 min-w-[100px] relative"
-              >
-                <span className="text-small sb">{field.label}</span>
-                <Input
-                  placeholder="Type here"
-                  type="text"
-                  name={key} // use the snake_case key
-                  value={field.value || ""} // use the value property
-                  onChange={handleDeliveryCustomFieldFieldChange}
-                />
-              </label>
-            ))}
-          </div>
-        )}
 
         <label className="flex flex-col gap-2">
           <span className="text-small sb">Tags</span>
@@ -442,6 +432,34 @@ const CustomAudienceDelivery = () => {
           </div>
         )}
 
+        {Object.entries(deliveryCustomFields)?.length > 0 ? (
+          <div className="">
+            <CustomFieldsSearchPopover
+              className="max-h-[250px] rounded-sm"
+              trigger={
+                <Button variant="outline">
+                  Custom Fields
+                  <span className="ml-2">
+                    {" "}
+                    <ListFilterPlus size={16} />
+                  </span>
+                </Button>
+              }
+              schema={Object.entries(deliveryCustomFields).map(
+                ([key, field]) => {
+                  return {
+                    label: field.label,
+                    value: field.value || "",
+                    onchange: (inputValue: string) => {
+                      handleDeliveryCustomFieldFieldChange(key, inputValue);
+                    },
+                  };
+                }
+              )}
+            />
+          </div>
+        ) : null}
+
         <div className="flex justify-end gap-2 items-center">
           {!!audience.status &&
             audience.status !== "draft" &&
@@ -449,7 +467,6 @@ const CustomAudienceDelivery = () => {
               <Button
                 type="button"
                 onClick={handleArchive}
-                preset="error"
                 className="bg-white text-red-600 border-red-600 border hover:bg-red-50"
                 loading={isArchiveLoading}
               >
