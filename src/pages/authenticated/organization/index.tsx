@@ -280,6 +280,10 @@ export function OrganizationsPage() {
   };
 
   const addNewDeliveryCustomField = () => {
+    if (orgDeliveryCustomFields.length >= 10) {
+      toast.warning("Organizations can only have up to 10 custom fields.");
+      return
+    } 
     setOrgDeliveryCustomFields((prev) => [
       ...prev,
       { ...emptyDeliveryCustomField },
