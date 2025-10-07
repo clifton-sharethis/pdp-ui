@@ -21,6 +21,7 @@ import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { exportToCSV } from "@/lib/csv-export";
 import { API } from "@/lib/services/api";
+import { cn } from "@/lib/utils";
 import { truncateArray } from "@/lib/utils/truncateArray";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Audience } from "@/models/Audience";
@@ -301,7 +302,7 @@ export function Deliveries() {
     () =>
       organizationData?.organization?.audienceDeliveryFields?.map((field) => ({
         label: field.label,
-        key: "pdp_audience_delivery_fields",
+        key: `pdp_audience_delivery_fields_${field.label}`,
         render: (_value: unknown, _formatted: string, row: Audience) => {
           const fieldName = field.label.toLowerCase().replace(/\s+/g, "_");
           const value =
@@ -625,8 +626,30 @@ export function Deliveries() {
               trigger={
                 <Button className="mt-5" variant="outline">
                   Custom Fields Filter
-                  <span className="ml-2"> <ListFilterPlus size={16} /></span>
-                  
+                  <div
+                    className={cn(
+                      "ml-2 rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center"
+                    )}
+                  >
+                    {
+                      organizationData.organization.audienceDeliveryFields.filter(
+                        (field: DeliveryCustomField) => {
+                          const fieldName = field.label
+                            .toLowerCase()
+                            .replace(/\s+/g, "_");
+                          const value =
+                            filters?.[
+                              `pdp_audience_delivery_fields.${fieldName}`
+                            ];
+                          return value && value.length > 0;
+                        }
+                      ).length
+                    }
+                  </div>
+                  <span className="ml-2">
+                    {" "}
+                    <ListFilterPlus size={16} />
+                  </span>
                 </Button>
               }
               schema={organizationData.organization.audienceDeliveryFields.map(
