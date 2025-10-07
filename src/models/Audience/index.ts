@@ -11,13 +11,29 @@ const ActivationIdFieldsSchema = z.enum(activationIdFields);
 
 export type ActivationIdField = z.infer<typeof ActivationIdFieldsSchema>;
 
+const CustomAttributeFilterSchema = z.object({
+  org_id: z.string(),
+  dataset_id: z.string(),
+  name: z.string(),
+  key: z.string(),
+  expected_size: z.coerce.number(),
+  org_name: z.string(),
+  seed_id: z.string(),
+});
+
+const AudienceFiltersSchema = z
+  .object({
+    custom_attributes: z.array(CustomAttributeFilterSchema).optional(),
+  })
+  .catchall(z.array(z.string()));
+
 export const AudienceSchema = z
   .object({
     type: z.enum(types).optional(),
     keywords: z.array(z.string()).optional(),
     urls: z.array(z.string()).optional(),
     countries: z.array(z.string()).optional(),
-    filters: z.record(z.array(z.string())).optional(),
+    filters: AudienceFiltersSchema.optional(),
     name: z.string().optional().default(""),
     name_prefix: z.string().optional(),
     destinations: z
@@ -42,19 +58,34 @@ export const AudienceSchema = z
       .object({
         conversationId: z.string(),
         tags: z.array(z.string()).optional(),
-        taxonomy: z
-          .object({
-            _id: z.string().optional(),
-            name: z.string().optional(),
-            node_id: z.number().optional(),
-          })
-          .optional(),
+        taxonomy: z.preprocess(
+          (val) => (val === "" || val === null ? undefined : val),
+          z
+            .object({
+              _id: z.string().optional(),
+              name: z.string().optional(),
+              node_id: z.number().optional(),
+            })
+            .optional()
+        ),
       })
       .optional(),
     predictors: z.array(z.string()).optional(),
     updated_at: z.string().optional(),
     pdp_audience_delivery_fields: z.record(z.string()).optional(),
+    taxonomy: z.preprocess(
+      (val) => (val === "" || val === null ? undefined : val),
+      z
+        .object({
+          _id: z.string().optional(),
+          name: z.string().optional(),
+          node_id: z.number().optional(),
+        })
+        .optional()
+    ),
   })
   .passthrough();
 
+export type CustomAttributeFilter = z.infer<typeof CustomAttributeFilterSchema>;
+export type AudienceFilters = z.infer<typeof AudienceFiltersSchema>;
 export type Audience = z.infer<typeof AudienceSchema>;

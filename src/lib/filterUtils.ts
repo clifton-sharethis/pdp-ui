@@ -13,6 +13,7 @@ export const filterLabels = {
   net_worths: "Net Worth",
   occupation_categories: "Occupation",
   political_parties: "Political Party",
+  custom_attributes: "Custom Attributes",
 };
 
 export type FilterLabelKey = keyof typeof filterLabels;
