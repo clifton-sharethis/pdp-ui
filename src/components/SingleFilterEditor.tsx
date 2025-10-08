@@ -39,7 +39,7 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
   schema,
   value,
   onChange,
-  emptyText,
+  emptyText = "Unknown filter",
   skipConfirmation,
   disabled,
 }) => {
@@ -79,15 +79,13 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
         </>
       ) : (
         <>
-          {emptyText && schema?.label ? (
+          {schema?.label ? (
             <>
               <span className="font-semibold">{schema.label}:</span>
               <span className="font-semibold">{emptyText}</span>
             </>
           ) : (
-            <span className="font-semibold">
-              {emptyText || "Unknown filter"}
-            </span>
+            <span className="font-semibold">{emptyText}</span>
           )}
         </>
       )}
