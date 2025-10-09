@@ -1,8 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import { ClipboardPaste, Copy } from "lucide-react";
 import React, { useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
@@ -20,6 +23,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
 
   const { mutate } = useCurrentConversationMutation();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
+  const confirm = useConfirmDialog();
 
   const { data: similarKeywords, isLoading: similarKeywordsLoading } = useQuery(
     {
@@ -176,6 +180,82 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     setAutoscaleModalOpen(true);
   };
 
+  const handleCopy = async () => {
+    if (!appliedKeywords?.length) {
+      toast.info("No keywords to copy");
+      return;
+    }
+
+    try {
+      const keywordsText = appliedKeywords.map((item) => item.value).join(", ");
+      await navigator.clipboard.writeText(keywordsText);
+      toast.success("Keywords copied to clipboard");
+    } catch (error) {
+      toast.error("Failed to copy keywords");
+      console.error("Copy failed:", error);
+    }
+  };
+
+  const handlePaste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text.trim()) {
+        toast.info("Clipboard is empty");
+        return;
+      }
+
+      const pastedKeywords = text
+        .split(",")
+        .map((keyword) => keyword.trim())
+        .filter((keyword) => keyword.length > 0);
+
+      if (pastedKeywords.length === 0) {
+        toast.info("No valid keywords found in clipboard");
+        return;
+      }
+
+      const currentKeywords = conversation?.audience.keywords || [];
+      const newKeywords = [...currentKeywords];
+      let addedCount = 0;
+
+      pastedKeywords.forEach((keyword) => {
+        if (!newKeywords.includes(keyword)) {
+          newKeywords.push(keyword);
+          addedCount++;
+        }
+      });
+
+      if (addedCount > 0) {
+        handleEdit("keywords", newKeywords);
+        toast.success(
+          `Added ${addedCount} keyword${addedCount > 1 ? "s" : ""}`
+        );
+      } else {
+        toast.info("All keywords already exist");
+      }
+    } catch (error) {
+      toast.error("Failed to paste keywords");
+      console.error("Paste failed:", error);
+    }
+  };
+
+  const handleClearAll = () => {
+    if (!appliedKeywords?.length) {
+      toast.info("No keywords to clear");
+      return;
+    }
+
+    confirm({
+      title: "Clear all keywords",
+      description:
+        "Are you sure you want to clear all keywords? This action cannot be undone.",
+      onConfirm: () => {
+        handleEdit("keywords", []);
+        toast.success("All keywords cleared");
+      },
+    });
+  };
+
   return (
     <>
       <Card
@@ -185,12 +265,28 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         tooltip="Quickly explain what are Keywords"
         data-cy="keywords-container"
         actions={
-          featureFlags?.["keyword_autoscale"] === true && !isPublicTaxonomy
+          !isPublicTaxonomy
             ? [
+                ...(featureFlags?.["keyword_autoscale"] === true
+                  ? [
+                      {
+                        id: "autoscale",
+                        label: "Autoscale Topics",
+                        onClick: handleAutoscale,
+                      },
+                    ]
+                  : []),
                 {
-                  id: "add",
-                  label: "Autoscale Topics",
-                  onClick: handleAutoscale,
+                  id: "copy",
+                  icon: <Copy size={16} />,
+                  onClick: handleCopy,
+                  tooltip: "Copy",
+                },
+                {
+                  id: "paste",
+                  icon: <ClipboardPaste size={16} />,
+                  onClick: handlePaste,
+                  tooltip: "Paste",
                 },
               ]
             : []
@@ -212,6 +308,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
               items?.map((item) => String(item.value)) || []
             );
           }}
+          onClearAll={handleClearAll}
         />
         <AutoscaleTopicsModal
           open={autoscaleModalOpen}

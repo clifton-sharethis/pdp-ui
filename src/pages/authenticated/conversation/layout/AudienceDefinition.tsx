@@ -1,5 +1,5 @@
 import { Database, SlidersHorizontal } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import AudienceSize from "@/components/AudienceSize";
 import Card from "@/components/Card";
@@ -49,6 +49,8 @@ const AudienceDefinition = ({
     isOpen: false,
     taxonomyAudience: null,
   });
+
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const handleEditAudience = async (
     key: string,
@@ -158,6 +160,18 @@ const AudienceDefinition = ({
     mutate(newConversation);
   }
 
+  useEffect(
+    function autoscrollToBottomWhenFiltersChange() {
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTo({
+          top: scrollContainerRef.current.scrollHeight,
+          behavior: "smooth",
+        });
+      }
+    },
+    [conversation.audience.filters]
+  );
+
   return (
     <>
       <TaxonomyAudienceMergeDialog
@@ -176,8 +190,11 @@ const AudienceDefinition = ({
         data-cy="audience-definition"
         className="flex flex-col h-full md:border-r border-neutral-400 bg-gray-50"
       >
-        <div className="relative top-0 mb-12 bg-neutral-500">
-          <div className="flex justify-between items-center gap-2 w-[calc(100%-1rem)] ml-4 mt-2 md:mt-4 pb-12 bg-neutral-500">
+        {/*
+        MARK: Header
+        */}
+        <div className="relative flex-shrink-0 bg-neutral-500 pl-4 pt-2 md:pt-4 pb-10 mb-8">
+          <div className="flex justify-between items-center gap-2">
             <h2 className="text-h5 sb flex items-center gap-2 select-none">
               <SlidersHorizontal />
               Audience Definition
@@ -203,46 +220,55 @@ const AudienceDefinition = ({
               )}
             </div>
           </div>
+
+          {/* 
+          MARK: Datasource
+          */}
+          <div className="absolute left-4 right-3 top-16 mt-1 flex flex-row items-center gap-2 h-14">
+            {hasDataSources && (
+              <Card
+                className="p-2 flex-1 min-w-0"
+                contentClassName="pl-2 pr-0 flex flex-row items-center gap-1"
+              >
+                <Database size={24} className="text-royal" />
+                <Select
+                  name="dataSource"
+                  menu={{ width: "495px" }}
+                  value={
+                    conversation.dataSource?._id
+                      ? conversation.dataSource
+                      : undefined
+                  }
+                  onChange={handleEditDataSource}
+                  options={orgDataSources}
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  getOptionLabel={(data: any) => {
+                    return data.name;
+                  }}
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  getOptionValue={(data: any) => {
+                    return data._id;
+                  }}
+                  isSearchable
+                  isDisabled={isPublicTaxonomy}
+                />
+              </Card>
+            )}
+            {!conversation?.taxonomy?._id &&
+              organizationData?.organization?.taxonomyFeatures?.enabled && (
+                <TaxonomyNodePicker onPick={handleTaxonomySelection} />
+              )}
+          </div>
         </div>
 
+        {/*
+        MARK: Scrollable 
+        */}
         <div className="flex-1 min-h-0">
-          <div className="relative space-y-2 -translate-y-20 h-[calc(100%+6rem)] overflow-y-scroll custom-scrollbar px-4 pr-2 pb-4 scrollbar-none sm:custom-scrollbar">
-            <div className="flex flex-row items-center gap-2 h-14">
-              {hasDataSources && (
-                <Card
-                  className="p-2 flex-1 min-w-0"
-                  contentClassName="pl-2 pr-0 flex flex-row items-center gap-1"
-                >
-                  <Database size={24} className="text-royal" />
-                  <Select
-                    name="dataSource"
-                    menu={{ width: "495px" }}
-                    value={
-                      conversation.dataSource?._id
-                        ? conversation.dataSource
-                        : undefined
-                    }
-                    onChange={handleEditDataSource}
-                    options={orgDataSources}
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    getOptionLabel={(data: any) => {
-                      return data.name;
-                    }}
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    getOptionValue={(data: any) => {
-                      return data._id;
-                    }}
-                    isSearchable
-                    isDisabled={isPublicTaxonomy}
-                  />
-                </Card>
-              )}
-              {!conversation?.taxonomy?._id &&
-                organizationData?.organization?.taxonomyFeatures?.enabled && (
-                  <TaxonomyNodePicker onPick={handleTaxonomySelection} />
-                )}
-            </div>
-
+          <div
+            ref={scrollContainerRef}
+            className="h-full overflow-y-auto custom-scrollbar px-4 pr-2 pb-12 scrollbar-none sm:custom-scrollbar space-y-2 pt-2"
+          >
             <SignalsCard />
 
             <FilterCard
