@@ -24,7 +24,7 @@ const PopoverMenuInputItem = ({
         value={value}
         placeholder="Enter value..."
         onChange={(e) => { onChange?.(e.target.value); }}
-        className="ml-2 px-2 py-1 rounded border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-royal-100 disabled:opacity-50"
+        className="ml-2 px-2 py-1 rounded border border-neutral-300 text-sm focus:outline-none focus:border-[1px]  focus:border-royal-100 disabled:opacity-50"
       />
     </div>
   );
