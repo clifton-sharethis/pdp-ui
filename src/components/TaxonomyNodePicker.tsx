@@ -75,7 +75,7 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
             return (
               <SearchableContainer
                 contentClassName="p-3 overflow-auto"
-                inputClassName="py-8 sm:py-6"
+                inputClassName="py-4 sm:py-3"
                 search={nodeSearch}
                 onSearchChange={setNodeSearch}
                 searchPlaceholder="Search audiences..."

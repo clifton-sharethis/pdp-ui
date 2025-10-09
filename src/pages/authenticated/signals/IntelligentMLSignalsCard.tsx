@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
 import PredictorAttributesModal from "@/components/MLIntelligentFieldContainer/PredictorAttributesModal";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
@@ -21,6 +23,7 @@ const IntelligentMLSignalsCard: React.FC<
 
   const { mutate } = useCurrentConversationMutation();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
+  const confirm = useConfirmDialog();
   const { data: predictorOptions } = useQuery({
     queryKey: ["predictors"],
     queryFn: () => API.getPredictorAttributes(""),
@@ -107,10 +110,27 @@ const IntelligentMLSignalsCard: React.FC<
     mutate(newConversation);
   };
 
+  const handleClearAll = () => {
+    if (!appliedPredictors?.length) {
+      toast.info("No predictors to clear");
+      return;
+    }
+
+    confirm({
+      title: "Clear all predictors",
+      description:
+        "Are you sure you want to clear all predictors? This action cannot be undone.",
+      onConfirm: () => {
+        handleEdit("predictors", []);
+        toast.success("All predictors cleared");
+      },
+    });
+  };
+
   return (
     <>
       <Card
-        label="Intelligent ML Signals"
+        label="Predictors by Predactiv"
         tooltip="Intelligent Behavioral Signals Powered by Machine Learning"
         data-cy="intelligent-ml-signals-container"
         actions={
@@ -146,6 +166,7 @@ const IntelligentMLSignalsCard: React.FC<
               items?.map((item) => String(item.value)) || []
             )
           }
+          onClearAll={handleClearAll}
         />
       </Card>
       {isPredictorsModalOpen && (
