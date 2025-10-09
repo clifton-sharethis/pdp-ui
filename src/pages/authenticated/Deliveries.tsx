@@ -621,57 +621,63 @@ export function Deliveries() {
             />
           </div>
           {organizationData?.organization?.audienceDeliveryFields?.length ? (
-            <CustomFieldsSearchPopover
-              className="max-h-[250px] rounded-md"
-              trigger={
-                <Button className="mt-5" variant="outline">
-                  Custom Fields Filter
-                  <div
-                    className={cn(
-                      "ml-2 rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center"
-                    )}
-                  >
-                    {
-                      organizationData.organization.audienceDeliveryFields.filter(
-                        (field: DeliveryCustomField) => {
-                          const fieldName = field.label
-                            .toLowerCase()
-                            .replace(/\s+/g, "_");
-                          const value =
-                            filters?.[
-                              `pdp_audience_delivery_fields.${fieldName}`
-                            ];
-                          return value && value.length > 0;
-                        }
-                      ).length
-                    }
-                  </div>
-                  <span className="ml-2">
-                    {" "}
-                    <ListFilterPlus size={16} />
-                  </span>
-                </Button>
-              }
-              schema={organizationData.organization.audienceDeliveryFields.map(
-                (field: DeliveryCustomField) => {
-                  const fieldName = field.label
-                    .toLowerCase()
-                    .replace(/\s+/g, "_");
-                  return {
-                    label: field.label,
-                    value:
-                      filters?.[`pdp_audience_delivery_fields.${fieldName}`] ||
-                      "",
-                    onchange: (inputValue: string) => {
-                      updateFilters(
-                        inputValue,
-                        `pdp_audience_delivery_fields.${fieldName}`
-                      );
-                    },
-                  };
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-medium text-gray-600">
+                Filter by Custom Fields
+              </label>
+              <CustomFieldsSearchPopover
+                className="max-h-[250px] rounded-md"
+                trigger={
+                  <Button className="border-[1px] rounded-[6px]" variant="outline">
+                    Enter Custom Fields
+                    <div
+                      className={cn(
+                        "ml-2 rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center"
+                      )}
+                    >
+                      {
+                        organizationData.organization.audienceDeliveryFields.filter(
+                          (field: DeliveryCustomField) => {
+                            const fieldName = field.label
+                              .toLowerCase()
+                              .replace(/\s+/g, "_");
+                            const value =
+                              filters?.[
+                                `pdp_audience_delivery_fields.${fieldName}`
+                              ];
+                            return value && value.length > 0;
+                          }
+                        ).length
+                      }
+                    </div>
+                    <span className="ml-2">
+                      {" "}
+                      <ListFilterPlus size={16} />
+                    </span>
+                  </Button>
                 }
-              )}
-            />
+                schema={organizationData.organization.audienceDeliveryFields.map(
+                  (field: DeliveryCustomField) => {
+                    const fieldName = field.label
+                      .toLowerCase()
+                      .replace(/\s+/g, "_");
+                    return {
+                      label: field.label,
+                      value:
+                        filters?.[
+                          `pdp_audience_delivery_fields.${fieldName}`
+                        ] || "",
+                      onchange: (inputValue: string) => {
+                        updateFilters(
+                          inputValue,
+                          `pdp_audience_delivery_fields.${fieldName}`
+                        );
+                      },
+                    };
+                  }
+                )}
+              />
+            </div>
           ) : null}
           <Button
             type="submit"
