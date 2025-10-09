@@ -113,7 +113,7 @@ const CustomAudienceDelivery = () => {
       [event.target.name]: event.target.value,
     }));
   };
-  
+
   const handleDeliveryCustomFieldFieldChange = (
     name: string,
     value: string
@@ -345,19 +345,61 @@ const CustomAudienceDelivery = () => {
           {errors.name !== null && <ErrorMessage>{errors.name}</ErrorMessage>}
         </label>
 
-        <label className="flex flex-col gap-2">
-          <span className="text-small sb">Tags</span>
-          <div className="input p-0 h-auto min-h-10">
-            <Select
-              name="tags"
-              freeform
-              isMulti
-              value={form.tags}
-              onChange={handleSelectChange("tags")}
-            />
-          </div>
-          {errors.tags !== null && <ErrorMessage>{errors.tags}</ErrorMessage>}
-        </label>
+        <div className="flex  gap-4 items-center">
+          {Object.entries(deliveryCustomFields)?.length > 0 ? (
+            <div className="">
+              <CustomFieldsSearchPopover
+                className="max-h-[250px] rounded-sm"
+                trigger={
+                  <Button className="mt-5" variant="outline">
+                    Custom Fields
+                    <div
+                      className={cn(
+                        "ml-2 rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center"
+                      )}
+                    >
+                      {
+                        Object.entries(deliveryCustomFields).filter(
+                          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                          ([_, field]) => field.value && field.value.length > 0
+                        ).length
+                      }
+                    </div>
+                    <span className="ml-2">
+                      {" "}
+                      <ListFilterPlus size={16} />
+                    </span>
+                  </Button>
+                }
+                schema={Object.entries(deliveryCustomFields).map(
+                  ([key, field]) => {
+                    return {
+                      label: field.label,
+                      value: field.value || "",
+                      onchange: (inputValue: string) => {
+                        handleDeliveryCustomFieldFieldChange(key, inputValue);
+                      },
+                    };
+                  }
+                )}
+              />
+            </div>
+          ) : null}
+
+          <label className="flex flex-col gap-2 w-full">
+            <span className="text-small sb">Tags</span>
+            <div className="input p-0 h-auto min-h-10">
+              <Select
+                name="tags"
+                freeform
+                isMulti
+                value={form.tags}
+                onChange={handleSelectChange("tags")}
+              />
+            </div>
+            {errors.tags !== null && <ErrorMessage>{errors.tags}</ErrorMessage>}
+          </label>
+        </div>
 
         <label
           className={twMerge(
@@ -432,46 +474,6 @@ const CustomAudienceDelivery = () => {
             ))}
           </div>
         )}
-
-        {Object.entries(deliveryCustomFields)?.length > 0 ? (
-          <div className="">
-            <CustomFieldsSearchPopover
-              className="max-h-[250px] rounded-sm"
-              trigger={
-                <Button variant="outline">
-                  Custom Fields
-                  <div
-                    className={cn(
-                      "ml-2 rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center"
-                    )}
-                  >
-                    {
-                      Object.entries(deliveryCustomFields).filter(
-                        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                        ([_, field]) => field.value && field.value.length > 0
-                      ).length
-                    }
-                  </div>
-                  <span className="ml-2">
-                    {" "}
-                    <ListFilterPlus size={16} />
-                  </span>
-                </Button>
-              }
-              schema={Object.entries(deliveryCustomFields).map(
-                ([key, field]) => {
-                  return {
-                    label: field.label,
-                    value: field.value || "",
-                    onchange: (inputValue: string) => {
-                      handleDeliveryCustomFieldFieldChange(key, inputValue);
-                    },
-                  };
-                }
-              )}
-            />
-          </div>
-        ) : null}
 
         <div className="flex justify-end gap-2 items-center">
           {!!audience.status &&
