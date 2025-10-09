@@ -20,6 +20,7 @@ interface FilterSchemaItem {
   label: string;
   options: FilterEnumValue[];
   disabled?: boolean;
+  sortOptions?: boolean;
 }
 
 interface FiltersEditorPopoverProps
@@ -150,9 +151,9 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
           count: value?.[schemaItem.key!]?.length ?? undefined,
           disabled: schemaItem.disabled || schemaItem?.options?.length === 0,
           render: ({ value: filterKey }) => {
-            const filterOptions = schema.find(
-              (f) => f.key === filterKey
-            )?.options;
+            const schemaItem = schema.find((f) => f.key === filterKey);
+            const filterOptions = schemaItem?.options;
+            const sortOptions = schemaItem?.sortOptions;
 
             const rawFilterValue = value?.[filterKey!];
 
@@ -186,6 +187,7 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
                     <EnumCheckboxesEditor
                       value={filterValue}
                       options={filteredOptions}
+                      sortOptions={sortOptions}
                       onChange={(newEnumValue) => {
                         const newValue = { ...value };
 

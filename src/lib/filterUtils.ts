@@ -18,6 +18,14 @@ export const filterLabels = {
 
 export type FilterLabelKey = keyof typeof filterLabels;
 
+export const unsortedFilters = new Set<string>([
+  "ages",
+  "household_incomes",
+  "incomes",
+  "net_worths",
+  "education",
+]);
+
 /**
  * Get the display label for a filter key
  * @param key - The filter key (e.g., "countries", "dwelling_types")
