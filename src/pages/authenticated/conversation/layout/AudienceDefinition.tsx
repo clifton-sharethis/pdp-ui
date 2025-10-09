@@ -15,6 +15,7 @@ import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
+import { cn } from "@/lib/utils";
 import { Audience, AudienceFilters } from "@/models/Audience";
 import { Conversation } from "@/models/Conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
@@ -78,6 +79,10 @@ const AudienceDefinition = ({
     orgDataSources &&
     orgDataSources.length > 0
   );
+
+  const showTaxonomyPicker =
+    !conversation?.taxonomy?._id &&
+    !!organizationData?.organization?.taxonomyFeatures?.enabled;
 
   useEffect(() => {
     if (
@@ -193,7 +198,12 @@ const AudienceDefinition = ({
         {/*
         MARK: Header
         */}
-        <div className="relative flex-shrink-0 bg-neutral-500 pl-4 pt-2 md:pt-4 pb-10 mb-8">
+        <div
+          className={cn(
+            "relative flex-shrink-0 bg-neutral-500 pl-4 pt-2 md:pt-4 pb-4",
+            { "pb-10 mb-8": hasDataSources || showTaxonomyPicker }
+          )}
+        >
           <div className="flex justify-between items-center gap-2">
             <h2 className="text-h5 sb flex items-center gap-2 select-none">
               <SlidersHorizontal />
@@ -254,10 +264,9 @@ const AudienceDefinition = ({
                 />
               </Card>
             )}
-            {!conversation?.taxonomy?._id &&
-              organizationData?.organization?.taxonomyFeatures?.enabled && (
-                <TaxonomyNodePicker onPick={handleTaxonomySelection} />
-              )}
+            {showTaxonomyPicker && (
+              <TaxonomyNodePicker onPick={handleTaxonomySelection} />
+            )}
           </div>
         </div>
 
