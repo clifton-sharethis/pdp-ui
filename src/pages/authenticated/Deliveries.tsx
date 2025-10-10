@@ -2,13 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import { decamelize } from "humps";
-import { Edit2, PackageCheck } from "lucide-react";
+import { Edit2, ListFilterPlus, PackageCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
 import { Badge } from "@/components/Badge";
+import CustomFieldsSearchPopover from "@/components/CustomFieldsSearchPopover";
 import ListViewPageLayout from "@/components/ListViewPageLayout";
 import { SearchInput } from "@/components/SearchInput";
 import Select from "@/components/Select";
@@ -20,6 +21,7 @@ import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { exportToCSV } from "@/lib/csv-export";
 import { API } from "@/lib/services/api";
+import { cn } from "@/lib/utils";
 import { truncateArray } from "@/lib/utils/truncateArray";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Audience } from "@/models/Audience";
@@ -300,7 +302,7 @@ export function Deliveries() {
     () =>
       organizationData?.organization?.audienceDeliveryFields?.map((field) => ({
         label: field.label,
-        key: "pdp_audience_delivery_fields",
+        key: `pdp_audience_delivery_fields`,
         render: (_value: unknown, _formatted: string, row: Audience) => {
           const fieldName = field.label.toLowerCase().replace(/\s+/g, "_");
           const value =
@@ -454,19 +456,6 @@ export function Deliveries() {
     setDeliverySearch("");
   }
 
-  function handleCustomFieldsClear(fieldName: string) {
-    setFilters((filters) => {
-      const newFilters = { ...filters };
-      delete newFilters[`pdp_audience_delivery_fields.${fieldName}`];
-      return newFilters;
-    });
-    setDeliveryFilters((filters) => {
-      const newFilters = { ...filters };
-      delete newFilters[`pdp_audience_delivery_fields.${fieldName}`];
-      return newFilters;
-    });
-  }
-
   const updateFilters = (value: string, field: string) => {
     if (value) {
       setFilters((filters) => ({
@@ -556,38 +545,6 @@ export function Deliveries() {
         </div>
 
         <div className="flex flex-row gap-2 sm:flex-nowrap flex-wrap">
-          {organizationData?.organization?.audienceDeliveryFields?.length
-            ? organizationData.organization.audienceDeliveryFields.map(
-                (field: DeliveryCustomField) => {
-                  const fieldName = field.label
-                    .toLowerCase()
-                    .replace(/\s+/g, "_");
-                  return (
-                    <div className="flex flex-col gap-1">
-                      <label className="text-xs font-medium text-gray-600">
-                        {field.label}
-                      </label>
-                      <SearchInput
-                        key={fieldName}
-                        value={
-                          filters?.[
-                            `pdp_audience_delivery_fields.${fieldName}`
-                          ] || ""
-                        }
-                        onChange={(e) =>
-                          updateFilters(
-                            e.target.value,
-                            `pdp_audience_delivery_fields.${fieldName}`
-                          )
-                        }
-                        onClear={() => handleCustomFieldsClear(fieldName)}
-                      />
-                    </div>
-                  );
-                }
-              )
-            : null}
-
           {organizationData?.organization?.taxonomyFeatures?.enabled && (
             <div className="flex flex-col gap-1">
               <label className="text-xs font-medium text-gray-600">
@@ -663,6 +620,65 @@ export function Deliveries() {
               autosize={true}
             />
           </div>
+          {organizationData?.organization?.audienceDeliveryFields?.length ? (
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-medium text-gray-600">
+                Filter by Custom Fields
+              </label>
+              <CustomFieldsSearchPopover
+                className="max-h-[250px] rounded-md"
+                trigger={
+                  <Button className="border-[1px] rounded-[6px]" variant="outline">
+                    Enter Custom Fields
+                    <div
+                      className={cn(
+                        "ml-2 rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center"
+                      )}
+                    >
+                      {
+                        organizationData.organization.audienceDeliveryFields.filter(
+                          (field: DeliveryCustomField) => {
+                            const fieldName = field.label
+                              .toLowerCase()
+                              .replace(/\s+/g, "_");
+                            const value =
+                              filters?.[
+                                `pdp_audience_delivery_fields.${fieldName}`
+                              ];
+                            return value && value.length > 0;
+                          }
+                        ).length
+                      }
+                    </div>
+                    <span className="ml-2">
+                      {" "}
+                      <ListFilterPlus size={16} />
+                    </span>
+                  </Button>
+                }
+                schema={organizationData.organization.audienceDeliveryFields.map(
+                  (field: DeliveryCustomField) => {
+                    const fieldName = field.label
+                      .toLowerCase()
+                      .replace(/\s+/g, "_");
+                    return {
+                      label: field.label,
+                      value:
+                        filters?.[
+                          `pdp_audience_delivery_fields.${fieldName}`
+                        ] || "",
+                      onchange: (inputValue: string) => {
+                        updateFilters(
+                          inputValue,
+                          `pdp_audience_delivery_fields.${fieldName}`
+                        );
+                      },
+                    };
+                  }
+                )}
+              />
+            </div>
+          ) : null}
           <Button
             type="submit"
             className="self-end py-2"
