@@ -16,6 +16,7 @@ interface QueryParams {
   page?: number;
   fields?: string[];
   filters?: Record<string, string>;
+  limit?: number;
 }
 
 export type PaginatedResponse<T> = {
@@ -83,6 +84,7 @@ export default function useCrudQuery<T, TResult = T>(
         sortBy,
         page,
         fields: defaultValues?.fields,
+        limit: defaultValues?.limit,
       },
       options: crudOptions,
     }),
@@ -91,14 +93,16 @@ export default function useCrudQuery<T, TResult = T>(
         ? decamelize(`${sortBy.key},${sortBy.direction === "desc" ? -1 : 1}`)
         : undefined;
 
+      const limit = defaultValues?.limit ?? ROWS_PER_PAGE;
+
       const apiParams = {
         ...Object.entries(filters || []).reduce(
           (result, [key, value]) => ({ ...result, [decamelize(key)]: value }),
           {}
         ),
-        limit: ROWS_PER_PAGE,
+        limit,
         fields: defaultValues?.fields,
-        skip: (page - 1) * ROWS_PER_PAGE,
+        skip: (page - 1) * limit,
         sort,
         q: search,
       };
@@ -111,7 +115,7 @@ export default function useCrudQuery<T, TResult = T>(
 
       return {
         ...response,
-        numPages: Math.ceil(response.count / ROWS_PER_PAGE),
+        numPages: Math.ceil(response.count / limit),
       };
     },
     ...queryOptions,
