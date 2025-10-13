@@ -11,10 +11,16 @@ import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
-import { createFilterOptions, getFilterLabel, unsortedFilters } from "@/lib/filterUtils";
+import {
+  createFilterOptions,
+  getFilterLabel,
+  unsortedFilters,
+} from "@/lib/filterUtils";
 import { API } from "@/lib/services/api";
 import filtersFeatureFlagMap from "@/lib/services/filters-feature-flag-map";
 import { AudienceFilters, CustomAttributeFilter } from "@/models/Audience";
+
+import { SectionHeaderAction } from "./SectionHeader";
 
 interface FilterCardProps extends Omit<CardProps, "children" | "label"> {
   value?: AudienceFilters;
@@ -157,13 +163,14 @@ const FilterCard: React.FC<FilterCardProps> = ({
         !isPublicTaxonomy
           ? [
               ...(hasFilters
-                ? [
+                ? ([
                     {
                       id: "clear-all",
-                      label: "Clear",
+                      label: "Clear All",
                       onClick: handleClearAll,
+                      variant: "link-royal",
                     },
-                  ]
+                  ] as SectionHeaderAction[])
                 : []),
               {
                 id: "add-filter",

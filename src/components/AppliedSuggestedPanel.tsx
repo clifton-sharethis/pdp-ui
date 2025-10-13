@@ -332,7 +332,7 @@ const AppliedSection = ({
               size="sm"
               onClick={onClearAll}
             >
-              Clear
+              Clear All
             </Button>
           )}
           {(hasPendingChanges || inputValue) && (

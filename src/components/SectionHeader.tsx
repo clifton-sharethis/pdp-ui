@@ -10,7 +10,7 @@ export interface SectionHeaderAction {
   id: string;
   icon?: React.ReactNode;
   label?: string;
-  variant?: "default" | "outline" | "ghost";
+  variant?: "default" | "outline" | "ghost" | "link" | "link-royal";
   wrapper?: (children: React.ReactNode) => React.ReactNode;
   onClick?: (e?: React.MouseEvent) => void;
   disabled?: boolean;
