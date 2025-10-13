@@ -157,34 +157,52 @@ export const CustomInsights: React.FC = () => {
     });
   };
 
-  const checkIsEmptyConversation = () => {
-    let isKeywordEmpty = false;
-    let isPredictorEmpty = false;
+  const checkIsKeywordsEmpty = () => {
     if (
       !conversation.audience.keywords ||
       conversation.audience.keywords.length === 0
     ) {
-      isKeywordEmpty = true;
+      return true;
     }
 
-    // If feature flag is enabled, check if predictors are empty
-    // If feature flag is disabled, consider predictors empty
-    // to maintain backward compatibility
+    return false;
+  };
+
+  const checkIsPredictorsEmpty = () => {
     if (featureFlags?.predictors === true) {
       if (
         !conversation.audience.predictors ||
         conversation.audience.predictors.length === 0
       ) {
-        isPredictorEmpty = true;
+        return true;
       }
-    } else {
-      isPredictorEmpty = true;
     }
-
-    return isKeywordEmpty && isPredictorEmpty;
+    return false;
   };
 
-  const isEmptyConversation = checkIsEmptyConversation();
+  const isOnlyCountryFilters = () => {
+    // check if filters have more thant one key
+    if (
+      conversation?.audience?.filters &&
+      Object.keys(conversation?.audience?.filters).length > 1
+    ) {
+      return false;
+    }
+    // check if filters has country key
+    if (
+      conversation?.audience?.filters &&
+      !conversation?.audience?.filters?.countries
+    ) {
+      return false;
+    }
+
+    return true;
+  };
+
+  const isEmptyConversation =
+    checkIsKeywordsEmpty() &&
+    checkIsPredictorsEmpty() &&
+    isOnlyCountryFilters();
 
   const graphsToDisplay =
     conversation?.dataSource?.refreshType === ONE_TIME_INDEX
