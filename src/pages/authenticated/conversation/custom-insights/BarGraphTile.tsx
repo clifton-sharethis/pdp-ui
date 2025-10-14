@@ -1,8 +1,13 @@
+import { Plus } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { HorizontalBarChart } from "@/components/charts/HorizontalBarChart";
 import TableData from "@/components/charts/TableData";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { formatCategories } from "@/lib/categories";
+import { createLabelFormatter } from "@/lib/chartUtils";
 import formatMetric from "@/lib/formatMetric";
 import { BarGraph } from "@/models/HistoryItem/Graph";
 
@@ -31,6 +36,9 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   metric,
   disabled = false,
 }) => {
+  const { data: conversation } = useCurrentConversation();
+  const { mutate } = useCurrentConversationMutation();
+
   const shouldFormatLabels = !(field === "domain" || field === "url");
   const tableHeaders = [
     {
@@ -57,6 +65,26 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
       format: (value: number) => formatMetric(value, "percentage"),
     },
   ];
+
+  const addTopicAsKeyword = (topic: string) => {
+    if (conversation) {
+      const existingKeywords = conversation?.audience?.keywords || [];
+
+      if (!existingKeywords.includes(topic)) {
+        const newConversation = {
+          ...conversation,
+          audience: {
+            ...conversation.audience,
+            keywords: [...existingKeywords, topic],
+          },
+        };
+        mutate(newConversation);
+        toast.success(`Topic "${topic}" added as a keyword.`);
+      } else {
+        toast.warning(`Topic "${topic}" is already a keyword.`);
+      }
+    }
+  };
 
   const {
     chartData,
@@ -99,6 +127,19 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
     setNewTitle(title);
     setNewDescription(description);
   }, [title, description]);
+
+  const createTopicLabelFormatter = (width: number) =>
+    createLabelFormatter<Datum>({
+      width,
+      formatLabel: (name) => (shouldFormatLabels ? formatCategories(name) : name),
+      actions: [
+        {
+          icon: <Plus className="text-purple-700" size={18} />,
+          onClick: (name) => addTopicAsKeyword(name),
+          className: "p-0 remove-from-png",
+        },
+      ],
+    });
 
   return (
     <Graph>
@@ -147,6 +188,9 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
               height={height}
               metric={selectedMetric}
               shouldFormatLabels={shouldFormatLabels}
+              labelFormatter={
+                field === "concepts" ? createTopicLabelFormatter(width) : undefined
+              }
             />
           )
         }
