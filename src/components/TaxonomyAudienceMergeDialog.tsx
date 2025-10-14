@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 
 import { createFilterOptions, getFilterLabel } from "@/lib/filterUtils";
+import { prettifyKeyword } from "@/lib/keywordUtils";
 import { Audience, AudienceFilters, CustomAttributeFilter } from "@/models/Audience";
 
 import ActionBadge from "./ActionBadge";
@@ -173,7 +174,7 @@ const TaxonomyAudienceMergeDialog: React.FC<
                       className="h-6"
                       onClick={() => handleKeywordToggle(keyword)}
                     >
-                      {keyword}
+                      {prettifyKeyword(keyword)}
                     </ActionBadge>
                   )}
                 />

@@ -1,18 +1,26 @@
 import { useQuery } from "@tanstack/react-query";
 import { Filter, ListFilterPlus } from "lucide-react";
 import React, { useMemo } from "react";
+import { toast } from "sonner";
 
 import Card, { CardProps } from "@/components/Card";
 import FiltersEditorPopover from "@/components/FiltersEditorPopover";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
-import { createFilterOptions, getFilterLabel } from "@/lib/filterUtils";
+import {
+  createFilterOptions,
+  getFilterLabel,
+  unsortedFilters,
+} from "@/lib/filterUtils";
 import { API } from "@/lib/services/api";
 import filtersFeatureFlagMap from "@/lib/services/filters-feature-flag-map";
 import { AudienceFilters, CustomAttributeFilter } from "@/models/Audience";
+
+import { SectionHeaderAction } from "./SectionHeader";
 
 interface FilterCardProps extends Omit<CardProps, "children" | "label"> {
   value?: AudienceFilters;
@@ -38,6 +46,7 @@ const FilterCard: React.FC<FilterCardProps> = ({
   const featureFlags = useOrganizationFeatureFlags();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const conversationQuery = useCurrentConversation();
+  const confirm = useConfirmDialog();
 
   function isFilterEnabled(filterKey: string) {
     const result = Object.entries(filtersFeatureFlagMap).some(
@@ -84,6 +93,7 @@ const FilterCard: React.FC<FilterCardProps> = ({
               !isFilterEnabled(key)
             ),
             disabled: !isFilterEnabled(key),
+            sortOptions: !unsortedFilters.has(key),
           };
         }),
   });
@@ -110,6 +120,7 @@ const FilterCard: React.FC<FilterCardProps> = ({
         disabled: false,
       })),
       disabled: false,
+      sortOptions: true,
     };
   }, [currentOrganization?.custom_attributes, conversationQuery]);
 
@@ -120,6 +131,25 @@ const FilterCard: React.FC<FilterCardProps> = ({
     }
     return filters;
   }, [audienceFiltersSchema, customAttributesFilter]);
+
+  const handleClearAll = () => {
+    if (!value || Object.keys(value).length === 0) {
+      toast.info("No filters to clear");
+      return;
+    }
+
+    confirm({
+      title: "Clear all filters",
+      description:
+        "Are you sure you want to clear all filters? This action cannot be undone.",
+      onConfirm: () => {
+        onChange?.(undefined);
+        toast.success("All filters cleared");
+      },
+    });
+  };
+
+  const hasFilters = value && Object.keys(value).length > 0;
 
   if (!audienceFiltersSchema) return null;
 
@@ -132,6 +162,16 @@ const FilterCard: React.FC<FilterCardProps> = ({
       actions={
         !isPublicTaxonomy
           ? [
+              ...(hasFilters
+                ? ([
+                    {
+                      id: "clear-all",
+                      label: "Clear All",
+                      onClick: handleClearAll,
+                      variant: "link-royal",
+                    },
+                  ] as SectionHeaderAction[])
+                : []),
               {
                 id: "add-filter",
                 label: "Add Filter",

@@ -14,6 +14,7 @@ const datasetsListQueryConfig: CrudQuery = {
     },
     fields: ["_id", "name", "category", "description"],
     filters: { status: "created" },
+    limit: 5,
   },
   options: {
     keyPrefix: ["datasets", "list"],

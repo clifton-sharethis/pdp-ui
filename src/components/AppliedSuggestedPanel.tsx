@@ -33,6 +33,7 @@ export interface AppliedSuggestedPanelProps {
   // callbacks
   onAppliedChange?: (applied?: Item[]) => void;
   onSuggestedChange?: (suggested?: Item[]) => void;
+  onClearAll?: () => void;
 }
 
 interface Item {
@@ -54,6 +55,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
   suggestedLoading,
   suggestedDisabled,
   onAppliedChange,
+  onClearAll,
 }) => {
   const handleSuggestedAdd = (selectedItems: Item[] | undefined) => {
     if (!selectedItems?.length) return;
@@ -84,6 +86,7 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
         appliedOptions={appliedOptions}
         appliedDisabled={appliedDisabled}
         onChange={onAppliedChange}
+        onClearAll={onClearAll}
       />
       {!suggestedDisabled && (
         <>
@@ -112,6 +115,7 @@ const AppliedSection = ({
   appliedOptions,
   appliedDisabled,
   onChange,
+  onClearAll,
 }: {
   className?: string;
   controlClassName?: string;
@@ -121,6 +125,7 @@ const AppliedSection = ({
   appliedOptions?: Item[];
   appliedDisabled?: boolean;
   onChange?: (values: Item[] | undefined) => void;
+  onClearAll?: () => void;
 }) => {
   const [inputValue, setInputValue] = useState("");
   const [values, setValues] = useState<Item[]>();
@@ -170,7 +175,22 @@ const AppliedSection = ({
   );
 
   const hasPendingChanges = useMemo(() => {
-    return JSON.stringify(values) !== JSON.stringify(initialValues);
+    const currentValues = new Set(values?.map((item) => item.value) || []);
+    const initialValuesSet = new Set(
+      initialValues?.map((item) => item.value) || []
+    );
+
+    if (currentValues.size !== initialValuesSet.size) {
+      return true;
+    }
+
+    for (const value of currentValues) {
+      if (!initialValuesSet.has(value)) {
+        return true;
+      }
+    }
+
+    return false;
   }, [values, initialValues]);
 
   const checkDuplicate = (
@@ -248,6 +268,41 @@ const AppliedSection = ({
     }
   };
 
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pastedText = e.clipboardData.getData("text");
+
+    if (pastedText.includes(",")) {
+      e.preventDefault();
+
+      const pastedKeywords = pastedText
+        .split(",")
+        .map((keyword) => keyword.trim())
+        .filter((keyword) => keyword.length > 0);
+
+      if (pastedKeywords.length > 0) {
+        const newValues = [...(values || [])];
+        let addedCount = 0;
+
+        pastedKeywords.forEach((keyword) => {
+          const isDuplicate = checkDuplicate(keyword, newValues);
+          if (!isDuplicate) {
+            newValues.push({
+              value: keyword,
+              label: keyword,
+            });
+            addedCount++;
+          }
+        });
+
+        if (addedCount > 0) {
+          setValues(newValues);
+          onChange?.(newValues);
+          setInputValue("");
+        }
+      }
+    }
+  };
+
   const availableOptions = useMemo(() => {
     if (!appliedOptions) return undefined;
 
@@ -266,19 +321,31 @@ const AppliedSection = ({
   }, [initialValues, values]);
 
   return (
-    <div className="flex flex-col gap-2 select-none">
-      <div className="flex flex-row items-center justify-between">
+    <div className="flex flex-col gap-2 select-none pr-1">
+      <div className="flex flex-row items-start justify-between gap-2">
         <h3 className="text-p">Applied{sufix && ` ${sufix}`}</h3>
-        <Button
-          className={cn("text-royal", {
-            "opacity-0": !hasPendingChanges && !inputValue,
-          })}
-          variant="link"
-          size="sm"
-          onClick={() => handleAdd(true)}
-        >
-          Apply
-        </Button>
+        <div className="flex flex-row items-center gap-3">
+          {(onClearAll || allDisplayedItems.length) && (
+            <Button
+              className="text-royal p-0"
+              variant="link"
+              size="sm"
+              onClick={onClearAll}
+            >
+              Clear All
+            </Button>
+          )}
+          {(hasPendingChanges || inputValue) && (
+            <Button
+              className="text-royal p-0"
+              variant="link"
+              size="sm"
+              onClick={() => handleAdd(true)}
+            >
+              Apply
+            </Button>
+          )}
+        </div>
       </div>
       {appliedDisabled && !allDisplayedItems.length ? (
         <p className="text-sm text-gray-400">
@@ -336,6 +403,7 @@ const AppliedSection = ({
                 placeholder="Add new..."
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
+                onPaste={handlePaste}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();

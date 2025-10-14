@@ -3,16 +3,18 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 import InfoTooltip from "./InfoTooltip";
+import SimpleTooltip from "./SimpleTooltip";
 import Button from "./ui/ShadcnButton";
 
 export interface SectionHeaderAction {
   id: string;
   icon?: React.ReactNode;
   label?: string;
-  variant?: "default" | "outline" | "ghost";
+  variant?: "default" | "outline" | "ghost" | "link" | "link-royal";
   wrapper?: (children: React.ReactNode) => React.ReactNode;
   onClick?: (e?: React.MouseEvent) => void;
   disabled?: boolean;
+  tooltip?: string;
 }
 
 interface SectionHeaderProps {
@@ -63,7 +65,9 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
   return (
     <div
       className={cn(
-        actionsFloating ? "relative" : "flex justify-between items-center gap-2 select-none",
+        actionsFloating
+          ? "relative"
+          : "flex justify-between items-center gap-2 select-none",
         className
       )}
     >
@@ -91,14 +95,18 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
       </div>
 
       {actions && !hideActions && (
-        <div className={cn(
-          "flex items-center gap-2",
-          actionsFloating && "absolute top-0 right-0"
-        )}>
+        <div
+          className={cn(
+            "flex items-center gap-2",
+            actionsFloating && "absolute top-0 right-0"
+          )}
+        >
           {actions.map((action) => {
             const getButtonVariant = () => {
               if (action.variant) {
-                return action.variant === "default" ? undefined : action.variant;
+                return action.variant === "default"
+                  ? undefined
+                  : action.variant;
               }
               return variant === "primary" ? undefined : "outline";
             };
@@ -109,9 +117,9 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
               <Button
                 variant={isIconOnly ? "icon" : getButtonVariant()}
                 className={cn(
-                  isIconOnly ? "w-8 h-8 p-1.5" : "gap-1.5",
-                  { 
-                    "pr-3": action.icon && action.label
+                  isIconOnly ? "w-8 h-8 p-1.5 text-royal" : "gap-1.5",
+                  {
+                    "pr-3": action.icon && action.label,
                   }
                 )}
                 size={isIconOnly ? "icon" : "sm"}
@@ -126,16 +134,23 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
               </Button>
             );
 
+            let render = buttonRender;
+            if (action.tooltip) {
+              render = (
+                <SimpleTooltip value={action.tooltip} side="bottom">
+                  {buttonRender}
+                </SimpleTooltip>
+              );
+            }
+
             if (action.wrapper) {
               return (
                 <React.Fragment key={action.id}>
-                  {action.wrapper(buttonRender)}
+                  {action.wrapper(render)}
                 </React.Fragment>
               );
             }
-            return (
-              <React.Fragment key={action.id}>{buttonRender}</React.Fragment>
-            );
+            return <React.Fragment key={action.id}>{render}</React.Fragment>;
           })}
         </div>
       )}
