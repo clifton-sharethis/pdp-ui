@@ -169,7 +169,7 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
       }}
       trigger={
         <div>
-          <SimpleTooltip value="Apply Taxonomy" side="bottom">
+          <SimpleTooltip value="Apply Taxonomy" side="bottom" asChild>
             <Button variant="default" size="icon" className="h-11 w-11">
               <Network size={18} />
             </Button>
