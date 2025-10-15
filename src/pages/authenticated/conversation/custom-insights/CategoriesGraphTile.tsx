@@ -60,7 +60,8 @@ const CategoryGraphTile = ({
     },
   ];
 
-  const { view, levels, Actions, labelFormatter } = useCategoryGraphActions();
+  const { view, levels, Actions, createLabelFormatter } =
+    useCategoryGraphActions();
 
   const {
     dataIterator,
@@ -187,7 +188,7 @@ const CategoryGraphTile = ({
               height={chartData.length * 40 + 80}
               data={chartData}
               metric={selectedMetric}
-              labelFormatter={labelFormatter(width)}
+              labelFormatter={createLabelFormatter(width)}
             />
           )
         }

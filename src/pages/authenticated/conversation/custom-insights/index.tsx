@@ -27,16 +27,6 @@ const MOCKED_GRAPHS: {
   description: string;
 }[] = [
   {
-    question: "What are the top interest categories for this audience?",
-    field: "categories",
-    metric: "overindex",
-    type: "bar",
-    title: "Top Categories for this audience",
-    description:
-      "Categories this audience is more likely to be interested in than the average person",
-    id: "1-dashboard",
-  },
-  {
     question: "What are the topics of interest for this audience?",
     field: "concepts",
     metric: "overindex",
@@ -45,6 +35,16 @@ const MOCKED_GRAPHS: {
     description:
       "The top topics including keywords and concepts included in the online content consumed by this audience",
     id: "5-dashboard",
+  },
+  {
+    question: "What are the top interest categories for this audience?",
+    field: "categories",
+    metric: "overindex",
+    type: "bar",
+    title: "Top Categories for this audience",
+    description:
+      "Categories this audience is more likely to be interested in than the average person",
+    id: "1-dashboard",
   },
   {
     question: "What are the top channels for this audience?",
@@ -86,16 +86,6 @@ const MOCKED_GRAPHS_NO_TRENDS: {
   description: string;
 }[] = [
   {
-    question: "What are the top interest categories for this audience?",
-    field: "categories",
-    metric: "overindex",
-    type: "bar",
-    title: "Top Categories for this audience",
-    description:
-      "Categories this audience is more likely to be interested in than the average person",
-    id: "1-dashboard",
-  },
-  {
     question: "What are the topics of interest for this audience?",
     field: "concepts",
     metric: "overindex",
@@ -104,6 +94,16 @@ const MOCKED_GRAPHS_NO_TRENDS: {
     description:
       "The top topics including keywords and concepts included in the online content consumed by this audience",
     id: "5-dashboard",
+  },
+  {
+    question: "What are the top interest categories for this audience?",
+    field: "categories",
+    metric: "overindex",
+    type: "bar",
+    title: "Top Categories for this audience",
+    description:
+      "Categories this audience is more likely to be interested in than the average person",
+    id: "1-dashboard",
   },
   {
     question: "What are the top channels for this audience?",
