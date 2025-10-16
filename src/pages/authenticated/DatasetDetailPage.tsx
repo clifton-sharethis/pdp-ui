@@ -55,6 +55,14 @@ import {
 import DatasetsLayout from "./DatasetsLayout";
 import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
 import Modal from "@/components/Modal";
+import SingleHandleSlider from "@/components/SingleHandleSlider";
+
+// Base used to translate propensity (0-100%) into an absolute expected size
+const PROPENSITY_BASE = 250000000;
+
+function clamp01(n: number) {
+  return Math.max(0, Math.min(1, n));
+}
 
 const emptyDataset: Dataset = {
   _id: "",
@@ -261,6 +269,8 @@ const DatasetDetailPage: React.FC = () => {
   const { currentOrganization } = useUserStore();
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
+  const [range, setRange] = useState(0);
+
   const confirm = useConfirmDialog();
 
   useEffect(() => {
@@ -283,6 +293,13 @@ const DatasetDetailPage: React.FC = () => {
       setActiveTab(TABS[0].value);
     }
   }, [activeTab, dataset, form]);
+
+  // Keep slider in sync with the saved expected size
+  useEffect(() => {
+    const size = form.customAttributeSize ?? 0;
+    const ratio = size <= 0 ? 0 : clamp01(size / PROPENSITY_BASE);
+    setRange(ratio);
+  }, [form.customAttributeSize]);
 
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
@@ -430,6 +447,21 @@ const DatasetDetailPage: React.FC = () => {
 
   function handleInputChange(event: ChangeEvent<HTMLInputElement>): void {
     const { name, value } = event.target;
+    // Special handling for numeric expected size to ensure integer and keep slider synced
+    if (name === "customAttributeSize") {
+      const digitsOnly = value.replace(/[^0-9]/g, "");
+      const parsed =
+        digitsOnly === ""
+          ? undefined
+          : Math.min(PROPENSITY_BASE, Math.max(0, parseInt(digitsOnly, 10)));
+      setForm((prev) => ({ ...prev, customAttributeSize: parsed }));
+      const ratio =
+        parsed === undefined
+          ? 0
+          : clamp01((parsed as number) / PROPENSITY_BASE);
+      setRange(ratio);
+      return;
+    }
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
@@ -467,6 +499,16 @@ const DatasetDetailPage: React.FC = () => {
   function handleEditDescriptionsCancel(): void {
     setDatasetColumns(dataset?.columns || []);
     setIsEditingDescription(false);
+  }
+
+  function handleSliderChange(ratio: number) {
+    const clamped = clamp01(ratio);
+    setRange(clamped);
+    const nextSize = Math.round(clamped * PROPENSITY_BASE);
+    setForm((prev) => ({
+      ...prev,
+      customAttributeSize: nextSize,
+    }));
   }
 
   const datasetColumnsPropertyColumns = [
@@ -606,16 +648,6 @@ const DatasetDetailPage: React.FC = () => {
                               onChange={handleInputChange}
                             />
                           </label>
-                          <label className="flex flex-col gap-2">
-                            <span className="text-small">Expected Size</span>
-                            <Input
-                              type="text"
-                              placeholder="Enter expected size..."
-                              name="customAttributeSize"
-                              value={form.customAttributeSize || ""}
-                              onChange={handleInputChange}
-                            />
-                          </label>
                         </>
                       )}
                       <div className="flex flex-col gap-2 justify-center">
@@ -690,6 +722,33 @@ const DatasetDetailPage: React.FC = () => {
                           uploadTaxonomyDatasetFile.mutate(file)
                         }
                       />
+                    </div>
+                  )}
+                  {form.category === Category.SINGLE_SEED_DATA && (
+                    <div className="border border-neutral-400 rounded-md flex p-6 flex-row gap-4 items-end">
+                      <label className="flex flex-col gap-2">
+                        <div className="flex items-center gap-2">
+                          <img src="/icons/growing-bars.svg" alt="Icon" />
+                          <span className="">Expected Size</span>
+                        </div>
+                        <Input
+                          type="text"
+                          placeholder="Enter expected size..."
+                          name="customAttributeSize"
+                          value={form.customAttributeSize ?? ""}
+                          onChange={handleInputChange}
+                        />
+                      </label>
+                      <div className="flex-1 flex-col">
+                        <p className="text-small text-neutral-200 mb-2">
+                          High Propensity
+                        </p>
+                        <SingleHandleSlider
+                          value={range}
+                          onChange={handleSliderChange}
+                          className="flex-1"
+                        />
+                      </div>
                     </div>
                   )}
                   <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
