@@ -17,15 +17,17 @@ import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
 import { Badge, BadgeProps } from "@/components/Badge";
+import Checkbox from "@/components/Checkbox";
 import { Input } from "@/components/Input";
+import Modal from "@/components/Modal";
 import Select from "@/components/Select";
 import SimpleDialog from "@/components/SimpleDialog";
 import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
+import SingleHandleSlider from "@/components/SingleHandleSlider";
 import StorageUsageBadge from "@/components/StorageUsageBadge";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
-import Checkbox from "@/components/Checkbox";
 import Button from "@/components/ui/ShadcnButton";
 import UploadBox from "@/components/UploadBox";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
@@ -46,6 +48,7 @@ import {
 } from "@/queries/dataset";
 import { useUserStore } from "@/stores/use-user-store";
 
+import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
 import {
   TabItem,
   TABS,
@@ -54,9 +57,6 @@ import {
   TAB_HISTORY,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
-import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
-import Modal from "@/components/Modal";
-import SingleHandleSlider from "@/components/SingleHandleSlider";
 
 // Base used to translate propensity (0-100%) into an absolute expected size
 const PROPENSITY_BASE = 250000000;
@@ -283,6 +283,10 @@ const DatasetDetailPage: React.FC = () => {
       setActiveTab(TABS[0].value);
     }
   }, [activeTab, dataset, form]);
+
+  const isSourcePartnerAvailable = () => {
+    return !!dataset?.sourcePartner;
+  };
 
   // Keep slider in sync with the saved expected size
   useEffect(() => {
@@ -608,11 +612,22 @@ const DatasetDetailPage: React.FC = () => {
                         />
                       </label>
                     </div>
+                     {isSourcePartnerAvailable() && (
+                      <div className="flex flex-col">
+                        <label className="flex flex-col gap-2 mb-2">
+                          <span className="text-small">Source Partner</span>
+                          {/* view only */}
+                        </label>
+                        <div className="px-3 py-2 rounded-md border border-gray-300 opacity text-gray-500 cursor-not-allowed opacity-90 text-sm w-[66%]">
+                          {dataset.sourcePartner}
+                        </div>
+                      </div>
+                    )}
 
                     {[
                       Category.MULTIPLE_SEED_DATA,
                       Category.SINGLE_SEED_DATA,
-                    ].includes(form.category as Category) && (
+                    ].includes(form.category as Category) && !isSourcePartnerAvailable() && (
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <label className="flex flex-col gap-2">
                           <span className="text-small">Scoring Dataset</span>
@@ -680,119 +695,125 @@ const DatasetDetailPage: React.FC = () => {
                       Save
                     </Button>
                   </form>
-                  {form.category === Category.MULTIPLE_SEED_DATA && (
-                    <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
-                      <div className="flex flex-col gap-2">
-                        <div className="flex justify-between">
+                  {!isSourcePartnerAvailable() && (
+                    <>
+                      {form.category === Category.MULTIPLE_SEED_DATA && (
+                        <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
                           <div className="flex flex-col gap-2">
-                            <span className="text-small">
-                              Taxonomy File Upload
-                            </span>
-                            <span className="text-small text-gray-500">
-                              Taxonomy File(Metadata) should contain the Custom
-                              Attribute Names and sizes
-                            </span>
+                            <div className="flex justify-between">
+                              <div className="flex flex-col gap-2">
+                                <span className="text-small">
+                                  Taxonomy File Upload
+                                </span>
+                                <span className="text-small text-gray-500">
+                                  Taxonomy File(Metadata) should contain the
+                                  Custom Attribute Names and sizes
+                                </span>
+                              </div>
+                              {dataset?.taxonomyData && (
+                                <Button
+                                  variant="outline"
+                                  onClick={() => {
+                                    setTaxonomyDataModalOpen(true);
+                                  }}
+                                >
+                                  View Uploaded Data
+                                </Button>
+                              )}
+                            </div>
+                            <div className="text-small space-y-4 mt-2 mb-2">
+                              <p className="text-purple-600 border-b border-neutral-400 pb-2">
+                                <strong>Format Example</strong>
+                              </p>
+                              <TaxonomyTable
+                                data={TAXONOMY_UPLOAD_FORMAT_EXAMPLE}
+                              />
+                            </div>
                           </div>
-                          {dataset?.taxonomyData && (
-                            <Button
-                              variant="outline"
-                              onClick={() => {
-                                setTaxonomyDataModalOpen(true);
-                              }}
-                            >
-                              View Uploaded Data
-                            </Button>
-                          )}
-                        </div>
-                        <div className="text-small space-y-4 mt-2 mb-2">
-                          <p className="text-purple-600 border-b border-neutral-400 pb-2">
-                            <strong>Format Example</strong>
-                          </p>
-                          <TaxonomyTable
-                            data={TAXONOMY_UPLOAD_FORMAT_EXAMPLE}
+                          <UploadBox
+                            supportedExtensions={["csv"]}
+                            onSelect={(file) =>
+                              uploadTaxonomyDatasetFile.mutate(file)
+                            }
                           />
                         </div>
-                      </div>
-                      <UploadBox
-                        supportedExtensions={["csv"]}
-                        onSelect={(file) =>
-                          uploadTaxonomyDatasetFile.mutate(file)
-                        }
-                      />
-                    </div>
-                  )}
-                  {form.category === Category.SINGLE_SEED_DATA && (
-                    <div className="border border-neutral-400 rounded-md flex p-6 flex-row gap-4 items-end">
-                      <label className="flex flex-col gap-2">
-                        <div className="flex items-center gap-2">
-                          <ChartNoAxesColumnIncreasing size={18} />
-                          <span className="">Expected Size</span>
+                      )}
+                      {form.category === Category.SINGLE_SEED_DATA && (
+                        <div className="border border-neutral-400 rounded-md flex p-6 flex-row gap-4 items-end">
+                          <label className="flex flex-col gap-2">
+                            <div className="flex items-center gap-2">
+                              <ChartNoAxesColumnIncreasing size={18} />
+                              <span className="">Expected Size</span>
+                            </div>
+                            <Input
+                              type="text"
+                              placeholder="Enter expected size..."
+                              name="customAttributeSize"
+                              value={form.customAttributeSize ?? ""}
+                              onChange={handleInputChange}
+                            />
+                          </label>
+                          <div className="flex-1 flex-col">
+                            <p className="text-small text-neutral-200 mb-2">
+                              High Propensity
+                            </p>
+                            <SingleHandleSlider
+                              value={range}
+                              onChange={handleSliderChange}
+                              className="flex-1"
+                            />
+                          </div>
                         </div>
-                        <Input
-                          type="text"
-                          placeholder="Enter expected size..."
-                          name="customAttributeSize"
-                          value={form.customAttributeSize ?? ""}
-                          onChange={handleInputChange}
-                        />
-                      </label>
-                      <div className="flex-1 flex-col">
-                        <p className="text-small text-neutral-200 mb-2">
-                          High Propensity
-                        </p>
-                        <SingleHandleSlider
-                          value={range}
-                          onChange={handleSliderChange}
-                          className="flex-1"
-                        />
+                      )}
+                      <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
+                        <label className="flex flex-col gap-2">
+                          <span className="text-small">Storage Location</span>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              name="description"
+                              value={dataset.s3StorageLocation || ""}
+                              disabled={true}
+                              className="flex-1"
+                            />
+                            <Copy
+                              className="cursor-pointer"
+                              onClick={() => {
+                                copyToClipboard(dataset.s3StorageLocation);
+                              }}
+                            />{" "}
+                          </div>
+                          <div>
+                            <span className="text-sm text-gray-500">
+                              AWS S3 path and credential will be generated after
+                              first time configuration. <br />
+                              <span className="font-bold">
+                                To ensure proper recognition and placement into
+                                the designated location, please upload your file
+                                with the suffix “dt=YYYYMMDD”
+                              </span>
+                            </span>
+                          </div>
+                          <Button
+                            className="self-end py-2 bg-mint text-white hover:bg-mint-50"
+                            onClick={() => navigate(`/organization`)}
+                          >
+                            {" "}
+                            Manage Keys
+                          </Button>
+                        </label>
                       </div>
-                    </div>
-                  )}
-                  <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
-                    <label className="flex flex-col gap-2">
-                      <span className="text-small">Storage Location</span>
-                      <div className="flex items-center gap-2">
-                        <Input
-                          name="description"
-                          value={dataset.s3StorageLocation || ""}
-                          disabled={true}
-                          className="flex-1"
-                        />
-                        <Copy
-                          className="cursor-pointer"
-                          onClick={() => {
-                            copyToClipboard(dataset.s3StorageLocation);
-                          }}
-                        />{" "}
-                      </div>
-                      <div>
-                        <span className="text-sm text-gray-500">
-                          AWS S3 path and credential will be generated after
-                          first time configuration. <br />
-                          <span className="font-bold">
-                            To ensure proper recognition and placement into the
-                            designated location, please upload your file with
-                            the suffix “dt=YYYYMMDD”
+                      <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
+                        <label className="flex flex-col gap-2">
+                          <span className="text-small">
+                            One-time File Upload
                           </span>
-                        </span>
+                          <UploadBox
+                            onSelect={(file) => uploadDatasetFile.mutate(file)}
+                          />
+                        </label>
                       </div>
-                      <Button
-                        className="self-end py-2 bg-mint text-white hover:bg-mint-50"
-                        onClick={() => navigate(`/organization`)}
-                      >
-                        {" "}
-                        Manage Keys
-                      </Button>
-                    </label>
-                  </div>
-                  <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
-                    <label className="flex flex-col gap-2">
-                      <span className="text-small">One-time File Upload</span>
-                      <UploadBox
-                        onSelect={(file) => uploadDatasetFile.mutate(file)}
-                      />
-                    </label>
-                  </div>
+                    </>
+                  )}
                 </div>
               )}
               {activeTab === TAB_COLUMNS && (
