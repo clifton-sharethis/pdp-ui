@@ -9,6 +9,7 @@ import {
   Pen,
   Trash,
   User,
+  ChartNoAxesColumnIncreasing,
 } from "lucide-react";
 import prettyBytes from "pretty-bytes";
 import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
@@ -228,24 +229,13 @@ const copyToClipboard = (text: string) => {
 
 const TaxonomyTable = ({ data }: { data: Dataset["taxonomyData"] }) => {
   if (!data) return null;
-  return (
-    <>
-      <div className="grid grid-cols-6 gap-2">
-        <div className="font-bold">Taxonomy</div>
-        <div className="font-bold col-span-3">Segment Name</div>
-        <div className="font-bold">Segment_ID</div>
-        <div className="font-bold">Size</div>
-      </div>
-      {data.map((item) => (
-        <div key={item.segmentId} className="grid grid-cols-6 gap-2">
-          <div>{item.taxonomy}</div>
-          <div className="col-span-3">{item.segmentName}</div>
-          <div>{item.segmentId}</div>
-          <div>{item.size}</div>
-        </div>
-      ))}
-    </>
-  );
+  const columns: Column<NonNullable<Dataset["taxonomyData"]>[number]>[] = [
+    { key: "taxonomy", label: "Taxonomy" },
+    { key: "segmentName", label: "Segment Name", headClassName: "col-span-3" },
+    { key: "segmentId", label: "Segment_ID" },
+    { key: "size", label: "Size" },
+  ];
+  return <SimpleTable columns={columns} data={data} />;
 };
 
 const DatasetDetailPage: React.FC = () => {
@@ -728,7 +718,7 @@ const DatasetDetailPage: React.FC = () => {
                     <div className="border border-neutral-400 rounded-md flex p-6 flex-row gap-4 items-end">
                       <label className="flex flex-col gap-2">
                         <div className="flex items-center gap-2">
-                          <img src="/icons/growing-bars.svg" alt="Icon" />
+                          <ChartNoAxesColumnIncreasing size={18} />
                           <span className="">Expected Size</span>
                         </div>
                         <Input
