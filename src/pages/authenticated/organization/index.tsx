@@ -831,7 +831,7 @@ export function OrganizationsPage() {
                 />
                 <span>Organization Id:</span>
                 <span>
-                  {currentOrganization?._id?.replace(/./g, "X").slice(0, 10)}
+                  {currentOrganization?._id}
                 </span>
               </div>
             </div>
