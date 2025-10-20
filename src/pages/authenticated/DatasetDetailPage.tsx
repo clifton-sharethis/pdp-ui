@@ -9,6 +9,7 @@ import {
   Pen,
   Trash,
   User,
+  ChartNoAxesColumnIncreasing,
 } from "lucide-react";
 import prettyBytes from "pretty-bytes";
 import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
@@ -24,6 +25,7 @@ import { SimpleTabs } from "@/components/SimpleTabs";
 import StorageUsageBadge from "@/components/StorageUsageBadge";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
+import Checkbox from "@/components/Checkbox";
 import Button from "@/components/ui/ShadcnButton";
 import UploadBox from "@/components/UploadBox";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
@@ -52,12 +54,26 @@ import {
   TAB_HISTORY,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
+import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
+import Modal from "@/components/Modal";
+import SingleHandleSlider from "@/components/SingleHandleSlider";
+
+// Base used to translate propensity (0-100%) into an absolute expected size
+const PROPENSITY_BASE = 250000000;
+
+function clamp01(n: number) {
+  return Math.max(0, Math.min(1, n));
+}
 
 const emptyDataset: Dataset = {
   _id: "",
   name: "",
   description: "",
   category: "",
+  scoringDataset: undefined,
+  customAttributeName: undefined,
+  customAttributeSize: undefined,
+  suppressSeed: true,
   columns: [],
   history: [],
   s3StorageLocation: "",
@@ -70,6 +86,30 @@ const emptyDataset: Dataset = {
   updatedAt: "",
   roles: [],
 };
+
+const TAXONOMY_UPLOAD_FORMAT_EXAMPLE = [
+  {
+    taxonomy: "Taxonomy 1",
+    segmentName: "Predactiv > Org Name > Modeled Audiences > Sports Modeled",
+    segmentId: "10001",
+    size: "10000000",
+    attributeName: "Sports",
+  },
+  {
+    taxonomy: "Taxonomy 1",
+    segmentName: "Predactiv > Org Name > Modeled Audiences > Auto Modeled",
+    segmentId: "10002",
+    size: "10000000",
+    attributeName: "Auto",
+  },
+  {
+    taxonomy: "Taxonomy 1",
+    segmentName: "Predactiv > Org Name > Modeled Audiences > Health Modeled",
+    segmentId: "10003",
+    size: "10000000",
+    attributeName: "Health",
+  },
+];
 
 const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
   {
@@ -150,6 +190,21 @@ const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
       );
     },
   },
+  // FIXME: figure out how to make the table call the render even that modelReports is not on the payload
+  // Or have it there
+  // {
+  //   key: "modelReports",
+  //   label: "Model Reports",
+  //   sortable: false,
+  //   render: (...args) => {
+  //     console.log("args", args);
+  //     return (
+  //       <div className="flex flex-row items-center gap-2">
+  //         TODO: show download buttons
+  //       </div>
+  //     );
+  //   },
+  // },
 ];
 
 const getDatasetTabSettings = (tabs: typeof TABS, dataset: Dataset) => {
@@ -172,6 +227,17 @@ const copyToClipboard = (text: string) => {
   );
 };
 
+const TaxonomyTable = ({ data }: { data: Dataset["taxonomyData"] }) => {
+  if (!data) return null;
+  const columns: Column<NonNullable<Dataset["taxonomyData"]>[number]>[] = [
+    { key: "taxonomy", label: "Taxonomy" },
+    { key: "segmentName", label: "Segment Name", headClassName: "col-span-3" },
+    { key: "segmentId", label: "Segment_ID" },
+    { key: "size", label: "Size" },
+  ];
+  return <SimpleTable columns={columns} data={data} />;
+};
+
 const DatasetDetailPage: React.FC = () => {
   const params = useParams();
   const queryClient = useQueryClient();
@@ -185,12 +251,15 @@ const DatasetDetailPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
   const [datasetColumns, setDatasetColumns] = useState<Dataset["columns"]>([]);
   const [form, setForm] = useState<Dataset>(emptyDataset);
+  const [taxonomyDataModalOpen, setTaxonomyDataModalOpen] = useState(false);
   const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
     useState(false);
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
   const { currentOrganization } = useUserStore();
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
+
+  const [range, setRange] = useState(0);
 
   const confirm = useConfirmDialog();
 
@@ -214,6 +283,13 @@ const DatasetDetailPage: React.FC = () => {
       setActiveTab(TABS[0].value);
     }
   }, [activeTab, dataset, form]);
+
+  // Keep slider in sync with the saved expected size
+  useEffect(() => {
+    const size = form.customAttributeSize ?? 0;
+    const ratio = size <= 0 ? 0 : clamp01(size / PROPENSITY_BASE);
+    setRange(ratio);
+  }, [form.customAttributeSize]);
 
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
@@ -315,6 +391,23 @@ const DatasetDetailPage: React.FC = () => {
     },
   });
 
+  const uploadTaxonomyDatasetFile = useMutation({
+    mutationFn: async (file: File) => {
+      const csv = await file.text();
+      return API.uploadDatasetTaxonomyCsv(datasetId, csv);
+    },
+    mutationKey: ["datasets", datasetId, "taxonomy.csv"],
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["dataset", datasetId],
+      });
+      toast.success("Taxonomy uploaded successfully.");
+    },
+    onError: (e) => {
+      toast.error((e as Error).message || "Failed to upload taxonomy CSV.");
+    },
+  });
+
   const updateDataSetColumns = useMutation({
     mutationFn: (columns: Dataset["columns"]) =>
       API.updateDatasetColumns(datasetId, columns),
@@ -342,6 +435,35 @@ const DatasetDetailPage: React.FC = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
+  function handleInputChange(event: ChangeEvent<HTMLInputElement>): void {
+    const { name, value } = event.target;
+    // Special handling for numeric expected size to ensure integer and keep slider synced
+    if (name === "customAttributeSize") {
+      const digitsOnly = value.replace(/[^0-9]/g, "");
+      const parsed =
+        digitsOnly === ""
+          ? undefined
+          : Math.min(PROPENSITY_BASE, Math.max(0, parseInt(digitsOnly, 10)));
+      setForm((prev) => ({ ...prev, customAttributeSize: parsed }));
+      const ratio =
+        parsed === undefined
+          ? 0
+          : clamp01((parsed as number) / PROPENSITY_BASE);
+      setRange(ratio);
+      return;
+    }
+    setForm((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function handleSelectChange(field: keyof Dataset, value: string | null) {
+    setForm((prev) => ({ ...prev, [field]: value || undefined }));
+  }
+
+  function handleCheckboxChange(event: ChangeEvent<HTMLInputElement>): void {
+    const { name, checked } = event.target;
+    setForm((prev) => ({ ...prev, [name]: checked }));
+  }
+
   function handleColumnDescriptionChange(
     event: ChangeEvent<HTMLInputElement>
   ): void {
@@ -367,6 +489,16 @@ const DatasetDetailPage: React.FC = () => {
   function handleEditDescriptionsCancel(): void {
     setDatasetColumns(dataset?.columns || []);
     setIsEditingDescription(false);
+  }
+
+  function handleSliderChange(ratio: number) {
+    const clamped = clamp01(ratio);
+    setRange(clamped);
+    const nextSize = Math.round(clamped * PROPENSITY_BASE);
+    setForm((prev) => ({
+      ...prev,
+      customAttributeSize: nextSize,
+    }));
   }
 
   const datasetColumnsPropertyColumns = [
@@ -449,33 +581,75 @@ const DatasetDetailPage: React.FC = () => {
                     className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-4"
                     onSubmit={handleSave}
                   >
-                    <label className="flex flex-col gap-2">
-                      <span className="text-small">Dataset Name</span>
-                      <Input
-                        type="text"
-                        placeholder="Enter dataset name..."
-                        name="name"
-                        value={form.name}
-                        required
-                        disabled={true}
-                      />
-                    </label>
-                    <label className="flex flex-col gap-2">
-                      <span className="text-small">Category</span>
-                      <Select
-                        className="border border-gray-300 !rounded-md text-sm"
-                        placeholder="Select a category"
-                        options={[
-                          { value: "Audience Data", label: "Audience Data" },
-                        ]}
-                        value={
-                          form.category
-                            ? { label: form.category, value: form.category }
-                            : null
-                        }
-                        isDisabled={true}
-                      />
-                    </label>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <label className="flex flex-col gap-2 md:col-span-2">
+                        <span className="text-small">Dataset Name</span>
+                        <Input
+                          type="text"
+                          placeholder="Enter dataset name..."
+                          name="name"
+                          value={form.name}
+                          required
+                          disabled={true}
+                        />
+                      </label>
+                      <label className="flex flex-col gap-2 md:col-span-1">
+                        <span className="text-small">Category</span>
+                        <Select
+                          className="border border-gray-300 !rounded-md text-sm"
+                          placeholder="Select a category"
+                          options={CATEGORY_OPTIONS}
+                          value={
+                            form.category
+                              ? { label: form.category, value: form.category }
+                              : null
+                          }
+                          isDisabled={true}
+                        />
+                      </label>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <label className="flex flex-col gap-2">
+                        <span className="text-small">Scoring Dataset</span>
+                        {/* view only */}
+                        <Select
+                          className="border border-gray-300 !rounded-md text-sm"
+                          placeholder="Select a dataset"
+                          options={[{ value: "Predactiv", label: "Predactiv" }]}
+                          value={{ value: "Predactiv", label: "Predactiv" }}
+                          isDisabled={true}
+                          onChange={({ value }: { value: string }) =>
+                            handleSelectChange("scoringDataset", value)
+                          }
+                        />
+                      </label>
+                      {form.category === Category.SINGLE_SEED_DATA && (
+                        <>
+                          <label className="flex flex-col gap-2">
+                            <span className="text-small">
+                              Custom Attribute Name
+                            </span>
+                            <Input
+                              type="text"
+                              placeholder="Enter custom attribute name..."
+                              name="customAttributeName"
+                              value={form.customAttributeName || ""}
+                              onChange={handleInputChange}
+                            />
+                          </label>
+                        </>
+                      )}
+                      <div className="flex flex-col gap-2 justify-center">
+                        <Checkbox
+                          name="suppressSeed"
+                          checked={!!form.suppressSeed}
+                          onChange={handleCheckboxChange}
+                          label="Suppress ID from seeds"
+                        />
+                      </div>
+                    </div>
+
                     <label className="flex flex-col gap-2">
                       <span className="text-small">Description</span>
                       <Textarea
@@ -499,6 +673,74 @@ const DatasetDetailPage: React.FC = () => {
                       Save
                     </Button>
                   </form>
+                  {form.category === Category.MULTIPLE_SEED_DATA && (
+                    <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
+                      <div className="flex flex-col gap-2">
+                        <div className="flex justify-between">
+                          <div className="flex flex-col gap-2">
+                            <span className="text-small">
+                              Taxonomy File Upload
+                            </span>
+                            <span className="text-small text-gray-500">
+                              Taxonomy File(Metadata) should contain the Custom
+                              Attribute Names and sizes
+                            </span>
+                          </div>
+                          {dataset?.taxonomyData && (
+                            <Button
+                              variant="outline"
+                              onClick={() => {
+                                setTaxonomyDataModalOpen(true);
+                              }}
+                            >
+                              View Uploaded Data
+                            </Button>
+                          )}
+                        </div>
+                        <div className="text-small space-y-4 mt-2 mb-2">
+                          <p className="text-purple-600 border-b border-neutral-400 pb-2">
+                            <strong>Format Example</strong>
+                          </p>
+                          <TaxonomyTable
+                            data={TAXONOMY_UPLOAD_FORMAT_EXAMPLE}
+                          />
+                        </div>
+                      </div>
+                      <UploadBox
+                        supportedExtensions={["csv"]}
+                        onSelect={(file) =>
+                          uploadTaxonomyDatasetFile.mutate(file)
+                        }
+                      />
+                    </div>
+                  )}
+                  {form.category === Category.SINGLE_SEED_DATA && (
+                    <div className="border border-neutral-400 rounded-md flex p-6 flex-row gap-4 items-end">
+                      <label className="flex flex-col gap-2">
+                        <div className="flex items-center gap-2">
+                          <ChartNoAxesColumnIncreasing size={18} />
+                          <span className="">Expected Size</span>
+                        </div>
+                        <Input
+                          type="text"
+                          placeholder="Enter expected size..."
+                          name="customAttributeSize"
+                          value={form.customAttributeSize ?? ""}
+                          onChange={handleInputChange}
+                        />
+                      </label>
+                      <div className="flex-1 flex-col">
+                        <p className="text-small text-neutral-200 mb-2">
+                          High Propensity
+                        </p>
+                        <SingleHandleSlider
+                          value={range}
+                          onChange={handleSliderChange}
+                          className="flex-1"
+                        />
+                      </div>
+                    </div>
+                  )}
                   <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
                     <label className="flex flex-col gap-2">
                       <span className="text-small">Storage Location</span>
@@ -633,6 +875,18 @@ const DatasetDetailPage: React.FC = () => {
                 title="Delete Dataset"
                 description="Dataset is currently in use. Please remove associated conversations and deliveries before deletion."
               />
+              {taxonomyDataModalOpen && (
+                <Modal
+                  open={taxonomyDataModalOpen}
+                  onOpenChange={setTaxonomyDataModalOpen}
+                  title="Uploaded Taxonomy Data"
+                  description="This is your last uploaded taxonomy data, new uploads will overwrite this data."
+                >
+                  <div className="flex flex-col gap-2">
+                    <TaxonomyTable data={dataset?.taxonomyData || []} />
+                  </div>
+                </Modal>
+              )}
             </div>
           </>
         )}

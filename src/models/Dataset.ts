@@ -5,6 +5,10 @@ export const DatasetSchema = z.object({
   name: z.string(),
   description: z.string().optional(),
   category: z.string(),
+  scoringDataset: z.string().optional(),
+  customAttributeName: z.string().optional(),
+  suppressSeed: z.boolean().optional(),
+  customAttributeSize: z.number().optional(),
   columns: z.array(
     z.object({
       name: z.string(),
@@ -28,6 +32,17 @@ export const DatasetSchema = z.object({
       updatedBy: z.string(),
     })
   ),
+  taxonomyData: z
+    .array(
+      z.object({
+        taxonomy: z.string(),
+        segmentName: z.string(),
+        segmentId: z.string(),
+        size: z.string(),
+        attributeName: z.string(),
+      })
+    )
+    .optional(),
   roles: z
     .array(
       z.object({

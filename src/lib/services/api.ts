@@ -240,6 +240,15 @@ export const API = {
     });
   },
 
+  async uploadDatasetTaxonomyCsv(datasetId: string, csv: string) {
+    return request<Dataset>(`${baseUrl}/datasets/${datasetId}/taxonomy.csv`, {
+      method: "PUT",
+      body: JSON.stringify(csv),
+      transformPayload: false,
+      headers: { "Content-Type": "application/json" },
+    });
+  },
+
   async updateOrganization(id: string, organization: Partial<Organization>) {
     return request<Organization>(`${baseUrl}/organizations/${id}`, {
       method: "PUT",
