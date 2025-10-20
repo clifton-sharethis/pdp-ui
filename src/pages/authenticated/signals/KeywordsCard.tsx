@@ -182,7 +182,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         contentClassName="gap-0"
         headerClassName="pr-2"
         label="Keywords"
-        tooltip="Quickly explain what are Keywords"
+        tooltip="Keywords are interest-based terms that reflect what users have searched, viewed, or engaged with."
         data-cy="keywords-container"
         actions={
           !isPublicTaxonomy
