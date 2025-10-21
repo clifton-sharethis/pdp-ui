@@ -243,6 +243,7 @@ const ConversationPrompt: React.FC<ConversationPrompt> = ({
       <UploadModal
         open={uploadModalOpen}
         onOpenChange={setUploadModalOpen}
+        supportedExtensions={["csv", "json", "tsv"]}
         onSelect={handleSelectFile}
       />
     </Fragment>
