@@ -429,9 +429,6 @@ const Sidebar = ({ logoSrc = "" }) => {
           </SidebarItem>
         )}
       </div>
-
-      <div className={twMerge("flex flex-col pb-4 px-2 gap-2")}></div>
-
       <div
         className={twMerge("flex flex-col pb-4 px-2 gap-2")}
         data-state={isOpen ? "open" : "closed"}
