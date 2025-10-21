@@ -1,15 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardPaste, Copy } from "lucide-react";
+import { ClipboardPaste, Copy, Upload } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
+import UploadModal from "@/components/UploadModal";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import { parseLines } from "@/lib/csvParser";
 import { prettifyKeyword } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 
@@ -36,6 +38,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   );
 
   const [autoscaleModalOpen, setAutoscaleModalOpen] = useState(false);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
 
   const appliedKeywords = useMemo(
     () =>
@@ -176,6 +179,42 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     });
   };
 
+  const handleUploadFile = async (file: File) => {
+    setUploadModalOpen(false);
+
+    try {
+      const uploadedKeywords = await parseLines(file);
+
+      if (uploadedKeywords.length === 0) {
+        toast.info("No valid keywords found in file");
+        return;
+      }
+
+      const currentKeywords = conversation?.audience.keywords || [];
+      const newKeywords = [...currentKeywords];
+      let addedCount = 0;
+
+      uploadedKeywords.forEach((keyword) => {
+        if (!newKeywords.includes(keyword)) {
+          newKeywords.push(keyword);
+          addedCount++;
+        }
+      });
+
+      if (addedCount > 0) {
+        handleEdit("keywords", newKeywords);
+        toast.success(
+          `Added ${addedCount} keyword${addedCount > 1 ? "s" : ""} from file`
+        );
+      } else {
+        toast.info("All keywords from file already exist");
+      }
+    } catch (error) {
+      toast.error("Failed to parse keywords from file");
+      console.error("Upload failed:", error);
+    }
+  };
+
   return (
     <>
       <Card
@@ -190,24 +229,30 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
                 ...(featureFlags?.["keyword_autoscale"] === true
                   ? [
                       {
+                        id: "upload",
+                        icon: <Upload size={16} />,
+                        onClick: () => setUploadModalOpen(true),
+                        tooltip: "Import keywords from CSV file",
+                      },
+                      {
+                        id: "copy",
+                        icon: <Copy size={16} />,
+                        onClick: handleCopy,
+                        tooltip: "Copy",
+                      },
+                      {
+                        id: "paste",
+                        icon: <ClipboardPaste size={16} />,
+                        onClick: handlePaste,
+                        tooltip: "Paste",
+                      },
+                      {
                         id: "autoscale",
                         label: "Autoscale Topics",
                         onClick: handleAutoscale,
                       },
                     ]
                   : []),
-                {
-                  id: "copy",
-                  icon: <Copy size={16} />,
-                  onClick: handleCopy,
-                  tooltip: "Copy",
-                },
-                {
-                  id: "paste",
-                  icon: <ClipboardPaste size={16} />,
-                  onClick: handlePaste,
-                  tooltip: "Paste",
-                },
               ]
             : []
         }
@@ -242,6 +287,12 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
           }}
         />
       </Card>
+      <UploadModal
+        open={uploadModalOpen}
+        onOpenChange={setUploadModalOpen}
+        supportedExtensions={["csv"]}
+        onSelect={handleUploadFile}
+      />
     </>
   );
 };
