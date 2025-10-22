@@ -226,26 +226,26 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         actions={
           !isPublicTaxonomy
             ? [
+                {
+                  id: "upload",
+                  icon: <Upload size={16} />,
+                  onClick: () => setUploadModalOpen(true),
+                  tooltip: "Import keywords from CSV file",
+                },
+                {
+                  id: "copy",
+                  icon: <Copy size={16} />,
+                  onClick: handleCopy,
+                  tooltip: "Copy",
+                },
+                {
+                  id: "paste",
+                  icon: <ClipboardPaste size={16} />,
+                  onClick: handlePaste,
+                  tooltip: "Paste",
+                },
                 ...(featureFlags?.["keyword_autoscale"] === true
                   ? [
-                      {
-                        id: "upload",
-                        icon: <Upload size={16} />,
-                        onClick: () => setUploadModalOpen(true),
-                        tooltip: "Import keywords from CSV file",
-                      },
-                      {
-                        id: "copy",
-                        icon: <Copy size={16} />,
-                        onClick: handleCopy,
-                        tooltip: "Copy",
-                      },
-                      {
-                        id: "paste",
-                        icon: <ClipboardPaste size={16} />,
-                        onClick: handlePaste,
-                        tooltip: "Paste",
-                      },
                       {
                         id: "autoscale",
                         label: "Autoscale Topics",
