@@ -21,11 +21,8 @@ interface Datum {
   name: string;
   id: string;
   size: number;
-  days: number;
-  per_capita_score: number;
   percent: number;
-  population: number;
-  region: string;
+  region?: string;
   key: string;
 }
 
@@ -40,23 +37,9 @@ const tableHeaders = [
     format: (value: number) => formatMetric(value, "total"),
   },
   {
-    key: "days" as const,
-    label: "Days",
-  },
-  {
-    key: "per_capita_score" as const,
-    label: "Per Capita",
-    format: (value: number) => formatMetric(value, "overindex"),
-  },
-  {
     key: "percent" as const,
     label: "Percentage",
     format: (value: number) => formatMetric(value, "percentage"),
-  },
-  {
-    key: "population" as const,
-    label: "Total",
-    format: (value: number) => formatMetric(value, "total"),
   },
   {
     key: "region" as const,
@@ -95,6 +78,7 @@ const GeoMapGraphAtom = ({
         ...country,
         name: countryIsoA2ToName(name),
         key: name,
+        region: country.region || "",
       }));
     },
     csvHeaders: tableHeaders,
