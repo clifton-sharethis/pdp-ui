@@ -93,9 +93,6 @@ const ignoredStates = [
 interface StatesData {
   id: string;
   name: string;
-  total: number;
-  days: number;
-  per_capita_score: number;
   size: number;
   index_score: number;
   percent: number;
@@ -111,18 +108,9 @@ const tableHeaders = [
     label: "State",
   },
   {
-    key: "days" as const,
-    label: "Days",
-  },
-  {
-    key: "per_capita_score" as const,
-    label: "Per Capita",
-    format: (value: number) => formatMetric(value, "overindex"),
-  },
-  {
-    key: "total" as const,
-    label: "Total",
-    format: (value: number) => formatMetric(value, "total"),
+    key: "size" as const,
+    label: "Size",
+    format: (value: number) => formatMetric(value, "size"),
   },
   {
     key: "index_score" as const,
