@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 export const USStatesDataSchema = z.object({
-  total_events: z.number(),
   states: z.any(),
   // states: z.record(
   //   z.string(),
