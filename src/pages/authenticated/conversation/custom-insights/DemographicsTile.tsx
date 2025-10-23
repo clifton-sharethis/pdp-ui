@@ -62,6 +62,11 @@ const DemographicsTile = ({
     useState<DemographicChartType>("ages");
   const [viewMode, setViewMode] = useState<DemographicsMetric>("percentage");
 
+  const { data: audienceFiltersSchema } = useQuery({
+    queryKey: ["conversations", "audience", "filters", "schema"],
+    queryFn: () => API.getAudienceFiltersSchema(),
+  });
+
   const { data, isLoading, isError } = useQuery({
     queryKey: [
       "dashboardData",
@@ -85,6 +90,21 @@ const DemographicsTile = ({
     if (!data) return {};
     return data[selectedChartType] || {};
   }, [data, selectedChartType]);
+
+  const chartOrder = useMemo(() => {
+    if (!data || !chartData) return undefined;
+
+    const chartDataKeys = Object.keys(chartData);
+
+    if (audienceFiltersSchema && audienceFiltersSchema[selectedChartType]) {
+      const schemaOrder = audienceFiltersSchema[selectedChartType];
+
+      return schemaOrder.filter((key) => chartDataKeys.includes(key));
+    }
+
+    // Fallback: return keys in the order they appear in chartData
+    return chartDataKeys;
+  }, [chartData, selectedChartType, data, audienceFiltersSchema]);
 
   const chartTitle = useMemo(() => {
     const chartLabel = CHART_TYPE_LABELS[selectedChartType];
@@ -180,6 +200,7 @@ const DemographicsTile = ({
                       data={chartData}
                       metric={viewMode}
                       xAxisLabel={CHART_TYPE_LABELS[selectedChartType]}
+                      order={chartOrder}
                     />
                   </div>
                 )}
