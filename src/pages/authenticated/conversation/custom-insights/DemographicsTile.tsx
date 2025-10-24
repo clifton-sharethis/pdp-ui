@@ -3,7 +3,10 @@ import { CircleOff, Loader2 } from "lucide-react";
 import { useState, useMemo } from "react";
 
 import BarChartComponent from "@/components/charts/BarChart";
+import TableData from "@/components/charts/TableData";
 import Select from "@/components/Select";
+import downloadCSV from "@/lib/downloadCSV";
+import formatMetric from "@/lib/formatMetric";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
@@ -61,6 +64,8 @@ const DemographicsTile = ({
   const [selectedChartType, setSelectedChartType] =
     useState<DemographicChartType>("ages");
   const [viewMode, setViewMode] = useState<DemographicsMetric>("percentage");
+  const [showTable, setShowTable] = useState(false);
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
 
   const { data: audienceFiltersSchema } = useQuery({
     queryKey: ["conversations", "audience", "filters", "schema"],
@@ -106,6 +111,21 @@ const DemographicsTile = ({
     return chartDataKeys;
   }, [chartData, selectedChartType, data, audienceFiltersSchema]);
 
+  const filteredChartData = useMemo(() => {
+    if (!chartData || isEmpty(chartData)) return {};
+
+    if (selectedKeys.length === 0) {
+      return chartData;
+    }
+
+    // If items are selected, show only selected items
+    return Object.fromEntries(
+      selectedKeys
+        .filter((key) => chartData[key])
+        .map((key) => [key, chartData[key]])
+    );
+  }, [chartData, selectedKeys]);
+
   const chartTitle = useMemo(() => {
     const chartLabel = CHART_TYPE_LABELS[selectedChartType];
     return `${chartLabel} Distribution for ${conversation.name}`;
@@ -116,12 +136,66 @@ const DemographicsTile = ({
     return `This chart shows the distribution of ${chartLabel} among people interested in ${conversation.name}.`;
   }, [selectedChartType, conversation.name]);
 
+  const tableData = useMemo(() => {
+    if (!chartData || isEmpty(chartData)) return [];
+
+    const orderedKeys = chartOrder || Object.keys(chartData);
+    return orderedKeys.map((key) => ({
+      key,
+      name: key,
+      value: chartData[key].value,
+      percentage: chartData[key].percentage,
+    }));
+  }, [chartData, chartOrder]);
+
+  const tableHeaders = [
+    {
+      label: "Name",
+      key: "name" as const,
+    },
+    {
+      label: "Value",
+      key: "value" as const,
+      format: (value: number) => formatMetric(value, "total"),
+    },
+    {
+      label: "Percentage",
+      key: "percentage" as const,
+      format: (value: number) => formatMetric(value, "percentage"),
+    },
+  ];
+
   const handleViewChange = (metric: DemographicsMetric) => {
     setViewMode(metric as DemographicsMetric);
   };
 
   const handleChartTypeChange = (value: DemographicChartType) => {
     setSelectedChartType(value);
+    setSelectedKeys([]);
+  };
+
+  const handleSelectKeys = (keys: string[]) => {
+    setSelectedKeys(keys);
+  };
+
+  const handleClearFilters = () => {
+    setSelectedKeys([]);
+  };
+
+  const handleDownloadCSV = () => {
+    if (isEmpty(chartData)) return;
+
+    const csvHeaders = ["Name", "Total", "Percentage"];
+
+    const orderedKeys = chartOrder || Object.keys(chartData);
+    const csvData = orderedKeys.map((key) => [
+      key,
+      chartData[key].value,
+      chartData[key].percentage,
+    ]);
+
+    const chartLabel = CHART_TYPE_LABELS[selectedChartType];
+    downloadCSV(csvHeaders, csvData, `${chartLabel} - ${conversation.name}`);
   };
 
   if (isLoading) {
@@ -168,46 +242,68 @@ const DemographicsTile = ({
         </div>
         <div className="flex gap-2 items-center">
           <Graph.CapturePNG />
-          <Graph.SelectMetric
-            metric={viewMode}
-            metrics={["percentage", "total"]}
-            onChange={(metric) =>
-              handleViewChange(metric as DemographicsMetric)
-            }
+          <Graph.DownloadCSV onClick={handleDownloadCSV} />
+          {selectedKeys.length > 0 && (
+            <Graph.ClearFilters onClick={handleClearFilters} />
+          )}
+          {!showTable && (
+            <Graph.SelectMetric
+              metric={viewMode}
+              metrics={["percentage", "total"]}
+              onChange={(metric) =>
+                handleViewChange(metric as DemographicsMetric)
+              }
+            />
+          )}
+          <Graph.ToggleTable
+            show={showTable}
+            onToggle={() => setShowTable(!showTable)}
           />
         </div>
       </Graph.Actions>
       <Graph.Content>
-        {() => (
-          <div className="flex flex-col py-6 px-4 min-h-[400px] gap-4">
-            <div className="flex-1">
-              <div className="bg-neutral-600 rounded-2xl py-4 px-4 h-[400px]">
-                {isEmpty(chartData) ? (
-                  <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
-                    <CircleOff size={60} className="text-gray-300" />
-                    <p className="text-p text-center">
-                      No data available for{" "}
-                      {(
-                        CHART_TYPE_LABELS[selectedChartType] ||
-                        selectedChartType
-                      ).toLowerCase()}{" "}
-                      in this audience, try changing your keywords.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="h-full">
-                    <BarChartComponent
-                      data={chartData}
-                      metric={viewMode}
-                      xAxisLabel={CHART_TYPE_LABELS[selectedChartType]}
-                      order={chartOrder}
-                    />
-                  </div>
-                )}
+        {({ width }) =>
+          showTable ? (
+            <TableData
+              width={width}
+              height={10 * 40 + 80}
+              isLoading={false}
+              data={tableData}
+              headers={tableHeaders}
+              selectedKeys={selectedKeys}
+              onSelectKeys={handleSelectKeys}
+            />
+          ) : (
+            <div className="flex flex-col py-6 px-4 min-h-[400px] gap-4">
+              <div className="flex-1">
+                <div className="bg-neutral-600 rounded-2xl py-4 px-4 h-[400px]">
+                  {isEmpty(chartData) ? (
+                    <div className="w-full h-full grid place-items-center max-w-[340px] mx-auto gap-2 py-16">
+                      <CircleOff size={60} className="text-gray-300" />
+                      <p className="text-p text-center">
+                        No data available for{" "}
+                        {(
+                          CHART_TYPE_LABELS[selectedChartType] ||
+                          selectedChartType
+                        ).toLowerCase()}{" "}
+                        in this audience, try changing your keywords.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="h-full">
+                      <BarChartComponent
+                        data={filteredChartData}
+                        metric={viewMode}
+                        xAxisLabel={CHART_TYPE_LABELS[selectedChartType]}
+                        order={chartOrder}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )
+        }
       </Graph.Content>
     </Graph>
   );
