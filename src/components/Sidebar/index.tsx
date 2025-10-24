@@ -1,3 +1,4 @@
+import cookies from "js-cookie";
 import {
   Clock,
   Crown,
@@ -12,6 +13,7 @@ import {
   FolderTree,
   PackageCheck,
   MessageSquareQuote,
+  AppWindow,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -39,6 +41,15 @@ import { SidebarGroup, SidebarGroupContent } from "./SidebarGroup";
 import SidebarOrganization from "./SidebarOrganization";
 import IconButton from "../IconButton";
 import SidebarItem, { SidebarItemProps } from "./SidebarItem";
+
+const openIdpApplications = () => {
+  const token = cookies.get("apa_token") || "";
+  if (token) {
+    const urlEncodedToken = encodeURIComponent(token);
+    const url = `https://idp.predactiv.com/login?token=${urlEncodedToken}`;
+    window.open(url, "_blank");
+  }
+};
 
 const settingsConfig = [
   {
@@ -406,8 +417,17 @@ const Sidebar = ({ logoSrc = "" }) => {
               </>
             )}
         </CollapsibleSidebarItem>
-      </div>
 
+        {featureFlags?.idp_applications && (
+          <SidebarItem
+            onClick={openIdpApplications}
+            className="cursor-pointer"
+            icon={<AppWindow size={24} />}
+          >
+            Applications
+          </SidebarItem>
+        )}
+      </div>
       <div
         className={twMerge("flex flex-col pb-4 px-2 gap-2")}
         data-state={isOpen ? "open" : "closed"}

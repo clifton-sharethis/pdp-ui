@@ -5,7 +5,7 @@ const formatMetric = (value: number, metric: string) => {
     return formatHumanReadableNumber(value);
   }
   if (metric === "overindex") {
-    return value.toFixed(3).replace(/\.?0*$/, "");
+    return Math.round(value * 100).toString();
   }
 
   if (metric === "percentage") {

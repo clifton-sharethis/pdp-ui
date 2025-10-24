@@ -76,8 +76,8 @@ const emptyDeliveryCustomField: EditableDeliveryCustomField = {
 
 const copyToClipboard = (text: string) => {
   navigator.clipboard.writeText(text).then(
-    () => toast.success("Successfully copied secret access key."), // Simple success message
-    () => toast.error("Error while copying secret access key.") // Handle any errors
+    () => toast.success("Successfully copied the value."), // Simple success message
+    () => toast.error("Error while copying the value.") // Handle any errors
   );
 };
 
@@ -100,9 +100,8 @@ export function OrganizationsPage() {
     DeliveryCustomField[]
   >([]);
 
-  const [orgOriginalDeliveryCustomFields, setOrgOriginalDeliveryCustomFields] = useState<
-  DeliveryCustomField[]
->([]);
+  const [orgOriginalDeliveryCustomFields, setOrgOriginalDeliveryCustomFields] =
+    useState<DeliveryCustomField[]>([]);
 
   const organizations = useQuery({
     queryKey: ["organizations", userId],
@@ -125,7 +124,9 @@ export function OrganizationsPage() {
   useEffect(() => {
     if (currentOrganization?.audienceDeliveryFields) {
       setOrgDeliveryCustomFields(currentOrganization.audienceDeliveryFields);
-      setOrgOriginalDeliveryCustomFields(currentOrganization.audienceDeliveryFields);
+      setOrgOriginalDeliveryCustomFields(
+        currentOrganization.audienceDeliveryFields
+      );
     }
   }, [currentOrganization?.audienceDeliveryFields]);
 
@@ -282,8 +283,8 @@ export function OrganizationsPage() {
   const addNewDeliveryCustomField = () => {
     if (orgDeliveryCustomFields.length >= 10) {
       toast.warning("Organizations can only have up to 10 custom fields.");
-      return
-    } 
+      return;
+    }
     setOrgDeliveryCustomFields((prev) => [
       ...prev,
       { ...emptyDeliveryCustomField },
@@ -431,7 +432,7 @@ export function OrganizationsPage() {
       }
       confirm({
         title: "Confirm Delete Action",
-        description: `You are about to delete the field ${ deliveryCustomField?.label},
+        description: `You are about to delete the field ${deliveryCustomField?.label},
                       Are you sure you want to proceed?`,
         onConfirm: () => {
           setOrgDeliveryCustomFields((prev) =>
@@ -809,17 +810,33 @@ export function OrganizationsPage() {
                 className="object-contain object-center"
               />
             </div>
-            {isAdmin ? (
-              <OrganizationNameEditor
-                value={currentOrganization.name}
-                onChange={handleOrganizationRename}
-              />
-            ) : (
-              <div className="h-[32px] !text-lg font-semibold text-neutral-white">
-                {currentOrganization.name}
+            <div>
+              {isAdmin ? (
+                <OrganizationNameEditor
+                  value={currentOrganization.name}
+                  onChange={handleOrganizationRename}
+                />
+              ) : (
+                <div className="h-[32px] !text-lg font-semibold text-neutral-white">
+                  {currentOrganization.name}
+                </div>
+              )}
+              <div className="flex items-center justify-center gap-1 text-neutral-500 text-sm font-thin">
+                <Copy
+                 className="cursor-pointer"
+                  onClick={() => {
+                    copyToClipboard(currentOrganization?._id);
+                  }}
+                  size={20}
+                />
+                <span>Organization Id:</span>
+                <span>
+                  {currentOrganization?._id}
+                </span>
               </div>
-            )}
+            </div>
           </div>
+
           <div className="relative">
             {organizations.data.length > 1 && (
               <SelectSwitch
@@ -848,6 +865,7 @@ export function OrganizationsPage() {
             )}
           </div>
         </div>
+
         {featureFlags.data_onboarding === true && (
           <div className="border border-neutral-400 rounded-lg p-6 space-y-4">
             <div className="flex flex-row gap-8 items-center">
@@ -916,7 +934,10 @@ export function OrganizationsPage() {
                 Add New Field
               </Button>
               <Button
-                disabled={isEqual(orgDeliveryCustomFields, orgOriginalDeliveryCustomFields)}
+                disabled={isEqual(
+                  orgDeliveryCustomFields,
+                  orgOriginalDeliveryCustomFields
+                )}
                 preset="royal"
                 onClick={updateDeliveryCustomFields}
               >

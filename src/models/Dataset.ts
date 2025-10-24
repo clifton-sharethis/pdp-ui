@@ -60,6 +60,7 @@ export const DatasetSchema = z.object({
   }),
   createdAt: z.string(),
   updatedAt: z.string(),
+  sourcePartner: z.string().optional(),
 });
 
 export type Dataset = z.infer<typeof DatasetSchema>;
