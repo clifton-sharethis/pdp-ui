@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 
 import BarChartComponent from "@/components/charts/BarChart";
 import Select from "@/components/Select";
+import downloadCSV from "@/lib/downloadCSV";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
@@ -124,6 +125,22 @@ const DemographicsTile = ({
     setSelectedChartType(value);
   };
 
+  const handleDownloadCSV = () => {
+    if (isEmpty(chartData)) return;
+
+    const csvHeaders = ["Name", "Total", "Percentage"];
+
+    const orderedKeys = chartOrder || Object.keys(chartData);
+    const csvData = orderedKeys.map((key) => [
+      key,
+      chartData[key].value,
+      chartData[key].percentage,
+    ]);
+
+    const chartLabel = CHART_TYPE_LABELS[selectedChartType];
+    downloadCSV(csvHeaders, csvData, `${chartLabel} - ${conversation.name}`);
+  };
+
   if (isLoading) {
     return (
       <div className="p-4 text-p border border-neutral-400 rounded-md w-full text-center grid place-items-center min-h-[640px]">
@@ -168,6 +185,7 @@ const DemographicsTile = ({
         </div>
         <div className="flex gap-2 items-center">
           <Graph.CapturePNG />
+          <Graph.DownloadCSV onClick={handleDownloadCSV} />
           <Graph.SelectMetric
             metric={viewMode}
             metrics={["percentage", "total"]}
