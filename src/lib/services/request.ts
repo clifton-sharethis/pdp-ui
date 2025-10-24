@@ -45,7 +45,7 @@ async function refreshToken(): Promise<void> {
         const response = await SSO.getRefreshToken({
           jwt: cookies.get("apa_token")!,
         });
-        cookies.set("apa_token", response.apa_token, {secure: true});
+        cookies.set("apa_token", response.apa_token, { secure: true });
 
         await getUserToken();
 
@@ -74,7 +74,8 @@ export async function getUserToken() {
   return userToken;
 }
 
-interface ConfigInit extends Pick<RequestInit, "method" | "credentials"> {
+export interface ConfigInit
+  extends Pick<RequestInit, "method" | "credentials"> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   body?: any;
   transformPayload?: boolean;
@@ -173,9 +174,40 @@ export async function request<T>(
 
   const data = await response.json();
   const transformedData =
-    options.transformPayload === false ? data : customCamelizeKeys(data, options.skipTransformPaths || []);
+    options.transformPayload === false
+      ? data
+      : customCamelizeKeys(data, options.skipTransformPaths || []);
 
   return transformedData as Promise<T>;
+}
+
+export async function requestBlob(
+  path: string,
+  options: ConfigInit
+): Promise<{
+  blob: Blob;
+  filename?: string | null;
+  contentType?: string | null;
+}> {
+  const config = getConfig(options);
+  const response = await fetch(`${path}`, config);
+
+  if (!response.ok) {
+    const errorHandled = await handleError<void>(response, config, request);
+    if (errorHandled) {
+      // If handleError performed a retry, we cannot reuse the same response.
+      // Call recursively once more to fetch the blob with refreshed credentials.
+      return requestBlob(path, options);
+    }
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get("Content-Disposition");
+  const match = disposition && /filename="?([^";]+)"?/i.exec(disposition);
+  const filename = match ? match[1] : null;
+  const contentType = response.headers.get("Content-Type");
+
+  return { blob, filename, contentType };
 }
 
 export interface StreamCallbacks {
@@ -226,7 +258,9 @@ export async function streamRequest(
       if (chunk) {
         try {
           const parsedChunk = JSON.parse(chunk);
-          onData(customCamelizeKeys(parsedChunk, options.skipTransformPaths || []));
+          onData(
+            customCamelizeKeys(parsedChunk, options.skipTransformPaths || [])
+          );
         } catch {
           throw new Error("Something went wrong, please try again later.");
         }

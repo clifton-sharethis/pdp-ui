@@ -40,7 +40,13 @@ import { User } from "@/models/User";
 
 import deleteUndefinedProps from "../deleteUndefinedProps";
 import { validate } from "../validate";
-import { StreamCallbacks, getApiUrl, request, streamRequest } from "./request";
+import {
+  StreamCallbacks,
+  getApiUrl,
+  request,
+  requestBlob,
+  streamRequest,
+} from "./request";
 
 const baseUrl = getApiUrl();
 // const baseUrl = "http://localhost:7010";
@@ -200,6 +206,21 @@ export const API = {
         transformPayload: false,
       }
     );
+  },
+
+  // Dataset model reports downloads
+  async downloadModelGainCsv(datasetId: string, seedId: string) {
+    const url = `${baseUrl}/datasets/${datasetId}/${seedId}/gain.csv`;
+    return requestBlob(url, { method: "GET" });
+  },
+
+  async downloadModelPlotsPdf(
+    datasetId: string,
+    seedId: string,
+    mode: "inline" | "attachment" = "attachment"
+  ) {
+    const url = `${baseUrl}/datasets/${datasetId}/${seedId}/plots.pdf?mode=${mode}`;
+    return requestBlob(url, { method: "GET" });
   },
 
   async getOrganization(orgId: string) {
