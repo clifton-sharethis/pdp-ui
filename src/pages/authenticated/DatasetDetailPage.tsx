@@ -10,9 +10,16 @@ import {
   Trash,
   User,
   ChartNoAxesColumnIncreasing,
+  Download,
 } from "lucide-react";
 import prettyBytes from "pretty-bytes";
-import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import React, {
+  ChangeEvent,
+  FormEvent,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
@@ -36,7 +43,7 @@ import {
 import { API } from "@/lib/services/api";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Dataset } from "@/models/Dataset";
-import { ROLE_ADMIN } from "@/models/Organization";
+import { ROLE_ADMIN, type Organization } from "@/models/Organization";
 import {
   getDatasetQueryKey,
   getDatasetsListQueryKey,
@@ -52,14 +59,24 @@ import {
   TAB_SETTINGS,
   TAB_COLUMNS,
   TAB_HISTORY,
+  TAB_MODEL_REPORT,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
 import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
 import Modal from "@/components/Modal";
 import SingleHandleSlider from "@/components/SingleHandleSlider";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import triggerDownload from "@/lib/utils/triggerDownload";
 
 // Base used to translate propensity (0-100%) into an absolute expected size
 const PROPENSITY_BASE = 250000000;
+
+type ModelReportRow = {
+  seedId: string;
+  customAttribute: string;
+  attributeKey: string;
+  actions: string;
+};
 
 function clamp01(n: number) {
   return Math.max(0, Math.min(1, n));
@@ -207,13 +224,20 @@ const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
   // },
 ];
 
-const getDatasetTabSettings = (tabs: typeof TABS, dataset: Dataset) => {
+const getDatasetTabSettings = (
+  tabs: typeof TABS,
+  dataset: Dataset,
+  hasModelReports: boolean
+) => {
   const tabsToCheck = structuredClone(tabs);
   for (const tab of tabsToCheck) {
     if (tab.value === TAB_COLUMNS && dataset?.columns.length === 0) {
       tab.disabled = true;
     }
     if (tab.value === TAB_HISTORY && dataset?.history.length === 0) {
+      tab.disabled = true;
+    }
+    if (tab.value === TAB_MODEL_REPORT && !hasModelReports) {
       tab.disabled = true;
     }
   }
@@ -257,6 +281,8 @@ const DatasetDetailPage: React.FC = () => {
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
   const { currentOrganization } = useUserStore();
+  const orgQuery = useCurrentOrganization();
+  const organization: Organization | undefined = orgQuery.data?.organization;
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
   const [range, setRange] = useState(0);
@@ -274,15 +300,36 @@ const DatasetDetailPage: React.FC = () => {
     }
   }, [dataset]);
 
+  // Model report rows derive from organization; compute once here so tabs can reference length
+  const modelReportRows: ModelReportRow[] = useMemo(() => {
+    const record = organization?.customAttributes || {};
+    const values = Object.values(record || {});
+    if (!dataset) return [];
+    return (values as NonNullable<Organization["customAttributes"]>[string][])
+      .filter((it) => it.datasetId === dataset._id)
+      .map((it) => ({
+        seedId: it.seedId,
+        customAttribute: it.name,
+        attributeKey: it.key,
+        actions: "",
+      }));
+  }, [organization?.customAttributes, dataset]);
+
   useEffect(() => {
     if (!dataset) return;
 
-    const tabs = getDatasetTabSettings(TABS, dataset);
+    const tabs = getDatasetTabSettings(
+      TABS,
+      dataset,
+      modelReportRows.length > 0
+    );
     const activeTabState = tabs.find((tab) => tab.value === activeTab);
     if (activeTabState?.disabled) {
       setActiveTab(TABS[0].value);
     }
-  }, [activeTab, dataset, form]);
+    // We deliberately depend on modelReportRows.length only to recompute when rows availability changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, dataset, form, modelReportRows.length]);
 
   const isSourcePartnerAvailable = () => {
     return !!dataset?.sourcePartner;
@@ -538,6 +585,70 @@ const DatasetDetailPage: React.FC = () => {
     },
   ];
 
+  async function handleDownloadGain(seedId: string) {
+    if (!dataset) return;
+    const toastId = `gain-${seedId}`;
+    try {
+      toast.loading("Generating gain.csv…", { id: toastId });
+      const { blob, filename } = await API.downloadModelGainCsv(
+        dataset._id,
+        seedId
+      );
+      triggerDownload(blob, filename || "gain.csv");
+      toast.success("Download started", { id: toastId });
+    } catch (e) {
+      toast.error((e as Error).message || "Failed to download gain.csv", {
+        id: toastId,
+      });
+    }
+  }
+
+  async function handleDownloadPlots(seedId: string) {
+    if (!dataset) return;
+    const toastId = `plots-${seedId}`;
+    try {
+      toast.loading("Preparing plots.pdf…", { id: toastId });
+      const { blob, filename } = await API.downloadModelPlotsPdf(
+        dataset._id,
+        seedId,
+        "attachment"
+      );
+      triggerDownload(blob, filename || "plots.pdf");
+      toast.success("Download started", { id: toastId });
+    } catch (e) {
+      toast.error((e as Error).message || "Failed to download plots.pdf", {
+        id: toastId,
+      });
+    }
+  }
+
+  const modelReportColumns: Column<ModelReportRow>[] = [
+    { key: "seedId", label: "Seed ID" },
+    { key: "customAttribute", label: "Custom Attribute" },
+    {
+      key: "actions",
+      label: "Model Report",
+      render: (_value, _formatted, row) => (
+        <div className="flex flex-row items-center gap-4">
+          <Button
+            variant="ghost"
+            className="h-7 px-2 py-1 text-sm"
+            onClick={() => handleDownloadGain(row.seedId)}
+          >
+            <Download size={14} className="mr-1" /> Gain Chart
+          </Button>
+          <Button
+            variant="ghost"
+            className="h-7 px-2 py-1 text-sm"
+            onClick={() => handleDownloadPlots(row.seedId)}
+          >
+            <Download size={14} className="mr-1" /> Plot Chart
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
   const header = !isLoading && dataset && (
     <>
       <div className="flex flex-row items-center justify-start gap-4 w-full overflow-x-auto scrollbar-none">
@@ -574,7 +685,11 @@ const DatasetDetailPage: React.FC = () => {
             {header}
             <SimpleTabs<TabItem>
               className="mt-2"
-              options={getDatasetTabSettings(TABS, dataset)}
+              options={getDatasetTabSettings(
+                TABS,
+                dataset,
+                modelReportRows.length > 0
+              )}
               active={activeTab}
               onClick={setActiveTab}
             />
@@ -612,18 +727,11 @@ const DatasetDetailPage: React.FC = () => {
                         />
                       </label>
                     </div>
-                    {isSourcePartnerAvailable() && (
-                      <div className="flex flex-col">
-                        <label className="flex flex-col gap-2 mb-2">
-                          <span className="text-small">Source Partner</span>
-                          {/* view only */}
-                        </label>
-                        <div className="px-3 py-2 rounded-md border border-gray-300 opacity text-gray-500 cursor-not-allowed opacity-90 text-sm w-[66%]">
-                          {dataset.sourcePartner}
-                        </div>
-                      </div>
-                    )}
-                    {!isSourcePartnerAvailable() && (
+
+                    {[
+                      Category.MULTIPLE_SEED_DATA,
+                      Category.SINGLE_SEED_DATA,
+                    ].includes(form.category as Category) && (
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <label className="flex flex-col gap-2">
                           <span className="text-small">Scoring Dataset</span>
@@ -891,6 +999,12 @@ const DatasetDetailPage: React.FC = () => {
                   )}
                   rowDetailsOpen={historyDetailOpen}
                   onRowDetailsOpenChange={setHistoryDetailOpen}
+                />
+              )}
+              {activeTab === TAB_MODEL_REPORT && (
+                <SimpleTable<ModelReportRow>
+                  columns={modelReportColumns}
+                  data={modelReportRows}
                 />
               )}
               <SimpleDialog
