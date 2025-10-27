@@ -1,7 +1,6 @@
 import { ArrowLeft, Cloudy, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { twMerge } from "tailwind-merge";
 
 import CategoryWorldCloud from "@/components/CategoryWordCloud";
 import {
@@ -15,6 +14,7 @@ import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { formatCategories } from "@/lib/categories";
+import { createLabelFormatter } from "@/lib/chartUtils";
 import formatMetric from "@/lib/formatMetric";
 import { CategoryBarGraph } from "@/models/HistoryItem/Graph";
 
@@ -167,81 +167,34 @@ export function useCategoryGraphActions() {
     [levels, view]
   );
 
-  const labelFormatter = (width: number) =>
-    function FormattedLabel(
-      datum: ChartDatum,
-      {
-        x,
-        y,
-        dy,
-        fill,
-        className,
-      }: {
-        x: number;
-        y: number;
-        dy: string;
-        fill: string;
-        className: string;
-      }
-    ) {
-      return (
-        <>
-          <text
-            x={x}
-            y={y}
-            dy={dy}
-            fill={fill}
-            className={twMerge(
-              className,
-              datum.level !== "L3" && "cursor-pointer hover:underline"
-            )}
-            onClick={
-              datum.level !== "L3"
-                ? () => handleOpenCategory(datum.name)
-                : undefined
-            }
-          >
-            {formatCategories(datum.name)}
-          </text>
-          <foreignObject
-            x={
-              x + getTextWidth(formatCategories(datum.name), "12px Poppins") + 6
-            }
-            y={y - 21}
-            width={width}
-            height="40"
-          >
-            <div style={{ display: "flex", alignItems: "center" }}>
-              <IconButton
-                onClick={() => handleOpenWordCloud(datum.name)}
-                className="p-0 remove-from-png"
-                style={{
-                  color: fill,
-                }}
-              >
-                <Cloudy size={18} />
-              </IconButton>
-              {featureFlags?.predictors && (
-                <>
-                  <IconButton
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      addCategoryAsPredictor(datum.name);
-                    }}
-                    className="p-0 remove-from-png ml-2"
-                    style={{
-                      color: fill,
-                    }}
-                  >
-                    <Plus className="text-purple-700" size={18} />
-                  </IconButton>
-                </>
-              )}
-            </div>
-          </foreignObject>
-        </>
-      );
-    };
+  const createCategoryLabelFormatter = (width: number) =>
+    createLabelFormatter<ChartDatum>({
+      width,
+      formatLabel: (name) => formatCategories(name),
+      textClassName: (datum) =>
+        datum.level !== "L3" ? "cursor-pointer hover:underline" : "",
+      onTextClick: (name: string, datum: ChartDatum) => {
+        if (datum.level !== "L3") {
+          handleOpenCategory(name);
+        }
+      },
+      actions: [
+        {
+          icon: <Cloudy size={18} />,
+          onClick: (name) => handleOpenWordCloud(name),
+          className: "p-0 remove-from-png",
+        },
+        ...(featureFlags?.predictors
+          ? [
+              {
+                icon: <Plus className="text-purple-700" size={18} />,
+                onClick: (name: string) => addCategoryAsPredictor(name),
+                className: "p-0 remove-from-png ml-2",
+              },
+            ]
+          : []),
+      ],
+    });
 
   return {
     view,
@@ -251,7 +204,7 @@ export function useCategoryGraphActions() {
     setView,
     onOpenWordcloud: handleOpenWordCloud,
     onOpenCategory: handleOpenCategory,
-    labelFormatter,
+    createLabelFormatter: createCategoryLabelFormatter,
   };
 }
 
@@ -263,7 +216,8 @@ const CategoryBarGraphAtom = ({
   metric,
   historyIndex,
 }: CategoryBarGraphAtom) => {
-  const { view, levels, Actions, labelFormatter } = useCategoryGraphActions();
+  const { view, levels, Actions, createLabelFormatter } =
+    useCategoryGraphActions();
 
   const tableHeaders = [
     {
@@ -293,16 +247,21 @@ const CategoryBarGraphAtom = ({
     if (!data) return [];
     if (typeof data === "string") return [];
 
-    const flatData = Object.values(data)
-      .filter((datum) =>
+    const flatData = Object.entries(data)
+      .filter(([, datum]) =>
         levels.find((selectedLevel) => datum.level === selectedLevel)
       )
-      .reduce((acc, datum) => {
+      .reduce((acc, [key, datum]) => {
         const colorIndex = ["L1", "L2", "L3"].indexOf(datum.level as Levels);
 
         return [
           ...acc,
-          { name: datum.key, ...datum, backgroundColor: colors[colorIndex] },
+          {
+            name: datum.key || key,
+            key: datum.key || key,
+            ...datum,
+            backgroundColor: colors[colorIndex]
+          },
         ];
       }, [] as ChartDatum[]);
 
@@ -406,7 +365,7 @@ const CategoryBarGraphAtom = ({
               height={chartData.length * 40 + 80}
               data={chartData}
               metric={metric || "total"}
-              labelFormatter={labelFormatter(width)}
+              labelFormatter={createLabelFormatter(width)}
             />
           )
         }
@@ -414,18 +373,5 @@ const CategoryBarGraphAtom = ({
     </Graph>
   );
 };
-
-export function getTextWidth(text: string, font: string) {
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d");
-
-  if (!context) {
-    return 0;
-  }
-
-  context.font = font;
-  const metrics = context.measureText(text);
-  return metrics.width;
-}
 
 export default CategoryBarGraphAtom;
