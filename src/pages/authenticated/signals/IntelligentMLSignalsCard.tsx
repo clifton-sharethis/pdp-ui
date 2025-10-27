@@ -130,7 +130,7 @@ const IntelligentMLSignalsCard: React.FC<
   return (
     <>
       <Card
-        label="Predictors by Predactiv"
+        label="Predictors"
         tooltip="Intelligent Behavioral Signals Powered by Machine Learning"
         data-cy="intelligent-ml-signals-container"
         actions={
