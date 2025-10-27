@@ -247,16 +247,21 @@ const CategoryBarGraphAtom = ({
     if (!data) return [];
     if (typeof data === "string") return [];
 
-    const flatData = Object.values(data)
-      .filter((datum) =>
+    const flatData = Object.entries(data)
+      .filter(([, datum]) =>
         levels.find((selectedLevel) => datum.level === selectedLevel)
       )
-      .reduce((acc, datum) => {
+      .reduce((acc, [key, datum]) => {
         const colorIndex = ["L1", "L2", "L3"].indexOf(datum.level as Levels);
 
         return [
           ...acc,
-          { name: datum.key, ...datum, backgroundColor: colors[colorIndex] },
+          {
+            name: datum.key || key,
+            key: datum.key || key,
+            ...datum,
+            backgroundColor: colors[colorIndex]
+          },
         ];
       }, [] as ChartDatum[]);
 

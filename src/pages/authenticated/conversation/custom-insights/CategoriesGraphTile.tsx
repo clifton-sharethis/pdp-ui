@@ -80,18 +80,18 @@ const CategoryGraphTile = ({
       if (!data) return [];
       if (typeof data === "string") return [];
 
-      const flatData = Object.values(data)
-        .filter((datum) =>
+      const flatData = Object.entries(data)
+        .filter(([, datum]) =>
           levels.find((selectedLevel) => datum.level === selectedLevel)
         )
-
-        .reduce((acc, datum) => {
+        .reduce((acc, [key, datum]) => {
           const colorIndex = ["L1", "L2", "L3"].indexOf(datum.level);
 
           return [
             ...acc,
             {
-              name: datum.key,
+              name: datum.key || key,
+              key: datum.key || key,
               ...datum,
               backgroundColor: categoryColors[colorIndex],
               group: LEVEL_LABELS[datum.level as keyof typeof LEVEL_LABELS],
