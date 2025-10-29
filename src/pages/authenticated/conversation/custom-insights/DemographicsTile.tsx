@@ -34,6 +34,26 @@ const CHART_TYPE_LABELS: Record<DemographicChartType, string> = {
   political_parties: "Political Party",
 };
 
+const HORIZONTAL_CHART_TYPES: DemographicChartType[] = [
+  "dwelling_types",
+  "education",
+  "home_owner",
+  "incomes",
+  "net_worths",
+  "occupation_categories",
+];
+
+const HORIZONTAL_CHART_MARGINS: Partial<
+  Record<DemographicChartType, { left: number }>
+> = {
+  dwelling_types: { left: 220 },
+  education: { left: 220 },
+  home_owner: { left: 170 },
+  incomes: { left: 150 },
+  net_worths: { left: 150 },
+  occupation_categories: { left: 160 },
+};
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isEmpty(obj: any) {
   if (!obj) return true;
@@ -296,6 +316,10 @@ const DemographicsTile = ({
                         metric={viewMode}
                         xAxisLabel={CHART_TYPE_LABELS[selectedChartType]}
                         order={chartOrder}
+                        horizontal={HORIZONTAL_CHART_TYPES.includes(
+                          selectedChartType
+                        )}
+                        margin={HORIZONTAL_CHART_MARGINS[selectedChartType]}
                       />
                     </div>
                   )}
