@@ -18,7 +18,7 @@ interface DemographicsTileProps {
   disabled?: boolean;
 }
 
-type DemographicsMetric = "percentage" | "total";
+type DemographicsMetric = "percentage" | "total" | "overindex";
 
 const CHART_TYPE_LABELS: Record<DemographicChartType, string> = {
   ages: "Age",
@@ -165,6 +165,7 @@ const DemographicsTile = ({
       name: key,
       value: chartData[key].value,
       percentage: chartData[key].percentage,
+      overindex: chartData[key].overindex,
     }));
   }, [chartData, chartOrder]);
 
@@ -182,6 +183,11 @@ const DemographicsTile = ({
       label: "Percentage",
       key: "percentage" as const,
       format: (value: number) => formatMetric(value, "percentage"),
+    },
+    {
+      label: "Overindex",
+      key: "overindex" as const,
+      format: (value: number) => formatMetric(value, "overindex"),
     },
   ];
 
@@ -205,13 +211,14 @@ const DemographicsTile = ({
   const handleDownloadCSV = () => {
     if (isEmpty(chartData)) return;
 
-    const csvHeaders = ["Name", "Total", "Percentage"];
+    const csvHeaders = ["Name", "Total", "Percentage", "Index"];
 
     const orderedKeys = chartOrder || Object.keys(chartData);
     const csvData = orderedKeys.map((key) => [
       key,
       chartData[key].value,
       chartData[key].percentage,
+      chartData[key].overindex,
     ]);
 
     const chartLabel = CHART_TYPE_LABELS[selectedChartType];
@@ -269,7 +276,7 @@ const DemographicsTile = ({
           {!showTable && (
             <Graph.SelectMetric
               metric={viewMode}
-              metrics={["percentage", "total"]}
+              metrics={["percentage", "total", "overindex"]}
               onChange={(metric) =>
                 handleViewChange(metric as DemographicsMetric)
               }
