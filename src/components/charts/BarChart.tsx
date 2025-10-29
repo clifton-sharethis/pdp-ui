@@ -10,6 +10,7 @@ import defaultsDeep from "lodash.defaultsdeep";
 import { useMemo } from "react";
 
 import { getTextWidth } from "@/lib/chartUtils";
+import formatMetric from "@/lib/formatMetric";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 
 const verticalMarginDefault = { top: 20, bottom: 80, left: 70, right: 20 };
@@ -22,13 +23,14 @@ interface BarChartComponentProps {
     [x: string]: {
       percentage?: number;
       value: number;
+      overindex?: number;
     };
   };
   labelMapping?: {
     [x: string]: string;
   };
   order?: string[];
-  metric?: "percentage" | "total";
+  metric?: "percentage" | "total" | "overindex";
   xAxisLabel?: string;
   horizontal?: boolean;
   margin?: {
@@ -43,6 +45,7 @@ interface TooltipData {
   label: string;
   percentage: number;
   value: number;
+  overindex?: number;
 }
 
 const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
@@ -67,8 +70,10 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
           label: labelMapping?.[key] || key,
           value:
             metric === "percentage"
-              ? (value.percentage || 0) * 100
-              : value.value,
+              ? value.percentage || 0
+              : metric === "overindex"
+                ? value.overindex || 0
+                : value.value,
           originalLabel: key,
         }))
         .sort((a, b) => {
@@ -248,6 +253,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                                 label: d.label,
                                 percentage: originalData?.percentage || 0,
                                 value: originalData?.value || 0,
+                                overindex: originalData?.overindex,
                               },
                               tooltipTop,
                               tooltipLeft,
@@ -286,6 +292,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                                 label: d.label,
                                 percentage: originalData?.percentage || 0,
                                 value: originalData?.value || 0,
+                                overindex: originalData?.overindex,
                               },
                               tooltipTop,
                               tooltipLeft,
@@ -308,9 +315,14 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                       stroke="#A1A1A1"
                       tickStroke="#A1A1A1"
                       tickFormat={(value) =>
-                        metric === "percentage"
-                          ? `${Math.round(value as number)}%`
-                          : formatHumanReadableNumber(value as number)
+                        formatMetric(
+                          value as number,
+                          metric === "percentage"
+                            ? "percentage"
+                            : metric === "overindex"
+                              ? "overindex"
+                              : "total"
+                        )
                       }
                       tickLabelProps={() => ({
                         fill: "#666",
@@ -352,7 +364,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                       fontWeight="bold"
                       textAnchor="middle"
                     >
-                      {metric === "percentage" ? "Percentage %" : "Total"}
+                      {metric === "percentage" ? "Percentage %" : metric === "overindex" ? "Overindex" : "Total"}
                     </text>
                   </>
                 ) : (
@@ -383,9 +395,14 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                       stroke="#A1A1A1"
                       tickStroke="#A1A1A1"
                       tickFormat={(value) =>
-                        metric === "percentage"
-                          ? `${Math.round(value as number)}%`
-                          : formatHumanReadableNumber(value as number)
+                        formatMetric(
+                          value as number,
+                          metric === "percentage"
+                            ? "percentage"
+                            : metric === "overindex"
+                              ? "overindex"
+                              : "total"
+                        )
                       }
                       tickLabelProps={() => ({
                         fill: "#666",
@@ -402,7 +419,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                       fontWeight="bold"
                       textAnchor="middle"
                     >
-                      {metric === "percentage" ? "Percentage %" : "Total"}
+                      {metric === "percentage" ? "Percentage %" : metric === "overindex" ? "Overindex" : "Total"}
                     </text>
                     {xAxisLabel && (
                       <text
@@ -438,11 +455,16 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                     <strong>{tooltipData.label}</strong>
                   </div>
                   <div>
-                    Total: {formatHumanReadableNumber(tooltipData.value)}
+                    Total: {formatMetric(tooltipData.value, "total")}
                   </div>
                   <div>
-                    Percentage: {Math.round(tooltipData.percentage * 100)}%
+                    Percentage: {formatMetric(tooltipData.percentage, "percentage")}
                   </div>
+                  {tooltipData.overindex !== undefined && (
+                    <div>
+                      Overindex: {formatMetric(tooltipData.overindex, "overindex")}
+                    </div>
+                  )}
                 </TooltipWithBounds>
               )}
             </div>
