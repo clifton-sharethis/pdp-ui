@@ -35,12 +35,12 @@ const CHART_TYPE_LABELS: Record<DemographicChartType, string> = {
 };
 
 const HORIZONTAL_CHART_TYPES: DemographicChartType[] = [
-  "dwelling_types",
-  "education",
-  "home_owner",
-  "incomes",
-  "net_worths",
-  "occupation_categories",
+  // "dwelling_types",
+  // "education",
+  // "home_owner",
+  // "incomes",
+  // "net_worths",
+  // "occupation_categories",
 ];
 
 const HORIZONTAL_CHART_MARGINS: Partial<
