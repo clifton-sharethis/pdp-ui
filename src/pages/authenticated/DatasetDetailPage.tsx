@@ -624,10 +624,21 @@ const DatasetDetailPage: React.FC = () => {
                       </div>
                     )}
 
+                    {isSourcePartnerAvailable() && (
+                      <div className="flex flex-col">
+                        <label className="flex flex-col gap-2 mb-2">
+                          <span className="text-small">Source Partner</span>
+                        </label>
+                        <div className="px-3 py-2 rounded-md border border-gray-300 opacity text-gray-500 cursor-not-allowed opacity-90 text-sm w-[66%]">
+                          {dataset.sourcePartner}
+                        </div>
+                      </div>
+                    )}
+
                     {[
                       Category.MULTIPLE_SEED_DATA,
                       Category.SINGLE_SEED_DATA,
-                    ].includes(form.category as Category) && !isSourcePartnerAvailable() && (
+                    ].includes(form.category as Category) && !isSourcePartnerAvailable() &&(
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <label className="flex flex-col gap-2">
                           <span className="text-small">Scoring Dataset</span>
