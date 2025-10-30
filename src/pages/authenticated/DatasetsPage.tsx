@@ -108,6 +108,7 @@ export function DatasetsPage() {
     setSortBy,
     page,
     setPage,
+    setSearch,
   } = useDatasetsSearchQuery();
 
   const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
@@ -196,7 +197,7 @@ export function DatasetsPage() {
 
   return (
     <DatasetsLayout
-      header={<DataPageHeader />}
+      header={<DataPageHeader setSearch={setSearch} />}
       footer={
         totalPages > 1 && (
           <SimplePagination
@@ -245,15 +246,20 @@ export function DatasetsPage() {
     </DatasetsLayout>
   );
 }
+type DataPageHeaderProps = {
+  setSearch: (value: string) => void;
+};
 
-function DataPageHeader() {
+function DataPageHeader({ setSearch }: DataPageHeaderProps) {
   return (
     <div className="flex flex-row items-center justify-between gap-4 w-full">
       <h2 className="text-h5 sb flex flex-row items-center gap-2">
         <Database />
         Data
       </h2>
-      <Input className="max-w-xs flex-1" placeholder="Search..." disabled />
+      <Input className="max-w-xs flex-1" placeholder="Search..." onChange={(e) => {
+        setSearch(e.target.value)
+      }} />
     </div>
   );
 }
