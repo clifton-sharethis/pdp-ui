@@ -55,7 +55,7 @@ const SignalsCard: React.FC<Omit<CardProps, "children">> = (props) => {
       contentClassName="px-2 gap-1"
       label="Signals"
       icon={<Blend size={16} />}
-      tooltip="Quickly explain what are Signals"
+      tooltip="Signals are the behavioral or intent-based indicators used to define your target audience, such as keywords, predictors, or taxonomy segments."
       {...props}
     >
       <KeywordsCard
