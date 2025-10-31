@@ -24,23 +24,27 @@ import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
 import { Badge, BadgeProps } from "@/components/Badge";
+import Checkbox from "@/components/Checkbox";
 import { Input } from "@/components/Input";
+import Modal from "@/components/Modal";
 import Select from "@/components/Select";
 import SimpleDialog from "@/components/SimpleDialog";
 import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
+import SingleHandleSlider from "@/components/SingleHandleSlider";
 import StorageUsageBadge from "@/components/StorageUsageBadge";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
-import Checkbox from "@/components/Checkbox";
 import Button from "@/components/ui/ShadcnButton";
 import UploadBox from "@/components/UploadBox";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import {
   calcDatasetHistoryItemSize,
   calcDatasetSize,
 } from "@/lib/data-onboarding/calcDatasetSize";
 import { API } from "@/lib/services/api";
+import triggerDownload from "@/lib/utils/triggerDownload";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Dataset } from "@/models/Dataset";
 import { ROLE_ADMIN, type Organization } from "@/models/Organization";
@@ -53,6 +57,7 @@ import {
 } from "@/queries/dataset";
 import { useUserStore } from "@/stores/use-user-store";
 
+import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
 import {
   TabItem,
   TABS,
@@ -62,11 +67,6 @@ import {
   TAB_MODEL_REPORT,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
-import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
-import Modal from "@/components/Modal";
-import SingleHandleSlider from "@/components/SingleHandleSlider";
-import useCurrentOrganization from "@/hooks/useCurrentOrganization";
-import triggerDownload from "@/lib/utils/triggerDownload";
 
 // Base used to translate propensity (0-100%) into an absolute expected size
 const PROPENSITY_BASE = 250000000;
@@ -328,7 +328,7 @@ const DatasetDetailPage: React.FC = () => {
       setActiveTab(TABS[0].value);
     }
     // We deliberately depend on modelReportRows.length only to recompute when rows availability changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [activeTab, dataset, form, modelReportRows.length]);
 
   const isSourcePartnerAvailable = () => {
