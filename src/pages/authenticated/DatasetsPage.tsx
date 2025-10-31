@@ -199,7 +199,7 @@ export function DatasetsPage() {
     [datasetsQuery.data?.items]
   );
 
-  const updateFilters = (value: string, field: string) => {
+  const onFilterChange = (value: string, field: string) => {
     if (value) {
       setFilters((filters) => ({
         ...filters,
@@ -219,7 +219,7 @@ export function DatasetsPage() {
       header={
         <DataPageHeader
           setSearch={setSearch}
-          updateFilters={updateFilters}
+          onFilterChange={onFilterChange}
           filters={filters}
         />
       }
@@ -273,13 +273,13 @@ export function DatasetsPage() {
 }
 type DataPageHeaderProps = {
   setSearch: (value: string) => void;
-  updateFilters: (value: string, field: string) => void;
+  onFilterChange: (value: string, field: string) => void;
   filters?: Record<string, string>;
 };
 
 function DataPageHeader({
   setSearch,
-  updateFilters,
+  onFilterChange,
   filters,
 }: DataPageHeaderProps) {
   return (
@@ -313,7 +313,7 @@ function DataPageHeader({
               : null
           }
           onChange={({ value }: { value: string }) =>
-            updateFilters(value, "category")
+            onFilterChange(value, "category")
           }
         />
       </div>
