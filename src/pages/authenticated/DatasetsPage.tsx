@@ -7,6 +7,7 @@ import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { Input } from "@/components/Input";
+import Select from "@/components/Select";
 import SimpleDialog from "@/components/SimpleDialog";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
@@ -26,6 +27,7 @@ import {
 } from "@/queries/dataset";
 import { useUserStore } from "@/stores/use-user-store";
 
+import { CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
 import DatasetsLayout from "./DatasetsLayout";
 
 export const ROWS_PER_PAGE = 10;
@@ -109,6 +111,8 @@ export function DatasetsPage() {
     page,
     setPage,
     setSearch,
+    filters,
+    setFilters,
   } = useDatasetsSearchQuery();
 
   const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
@@ -195,9 +199,30 @@ export function DatasetsPage() {
     [datasetsQuery.data?.items]
   );
 
+  const updateFilters = (value: string, field: string) => {
+    if (value) {
+      setFilters((filters) => ({
+        ...filters,
+        [field]: value,
+      }));
+    } else {
+      setFilters((filters) => {
+        const newFilters = { ...filters };
+        delete newFilters[field];
+        return newFilters;
+      });
+    }
+  };
+
   return (
     <DatasetsLayout
-      header={<DataPageHeader setSearch={setSearch} />}
+      header={
+        <DataPageHeader
+          setSearch={setSearch}
+          updateFilters={updateFilters}
+          filters={filters}
+        />
+      }
       footer={
         totalPages > 1 && (
           <SimplePagination
@@ -248,18 +273,50 @@ export function DatasetsPage() {
 }
 type DataPageHeaderProps = {
   setSearch: (value: string) => void;
+  updateFilters: (value: string, field: string) => void;
+  filters?: Record<string, string>;
 };
 
-function DataPageHeader({ setSearch }: DataPageHeaderProps) {
+function DataPageHeader({
+  setSearch,
+  updateFilters,
+  filters,
+}: DataPageHeaderProps) {
   return (
-    <div className="flex flex-row items-center justify-between gap-4 w-full">
-      <h2 className="text-h5 sb flex flex-row items-center gap-2">
-        <Database />
-        Data
-      </h2>
-      <Input className="max-w-xs flex-1" placeholder="Search..." onChange={(e) => {
-        setSearch(e.target.value)
-      }} />
+    <div className="flex items-center w-full gap-8">
+      <div className="flex gap-4 w-full">
+        <h2 className="text-h5 sb flex flex-row items-center gap-2">
+          <Database />
+          Data
+        </h2>
+        <Input
+          className=""
+          placeholder="Search..."
+          onChange={(e) => {
+            setSearch(e.target.value);
+          }}
+        />
+      </div>
+      <div className="flex gap-3 w-full">
+        <label className="text-sm font-medium text-gray-600 mt-2">
+          Category
+        </label>
+        <Select
+          className="border border-gray-300 !rounded-md text-sm"
+          placeholder="Select a category"
+          options={[{ label: "All", value: "" }, ...CATEGORY_OPTIONS]}
+          value={
+            filters?.["category"]
+              ? [{ label: "All", value: "" }, ...CATEGORY_OPTIONS]?.find(
+                  (opt) => opt.value === filters?.["category"]
+                )
+              : null
+          }
+          onChange={({ value }: { value: string }) =>
+            updateFilters(value, "category")
+          }
+        />
+      </div>
     </div>
   );
 }
