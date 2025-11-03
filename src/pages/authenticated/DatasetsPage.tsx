@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { Database, FileDigit, Trash, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
@@ -124,6 +124,11 @@ export function DatasetsPage() {
   const { currentOrganization } = useUserStore();
   const confirm = useConfirmDialog();
 
+  const datasetsCreatedByOptionsQuery = useQuery({
+    queryKey: ["datasets", "createdByOptions", currentOrganization],
+    queryFn: () => API.getDatasetsCreatedByOptions(),
+  });
+
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
   const totalPages = datasetsQuery.data?.numPages || 1;
@@ -221,6 +226,7 @@ export function DatasetsPage() {
           setSearch={setSearch}
           onFilterChange={onFilterChange}
           filters={filters}
+          createdByOptions={datasetsCreatedByOptionsQuery?.data || []}
         />
       }
       footer={
@@ -275,12 +281,14 @@ type DataPageHeaderProps = {
   setSearch: (value: string) => void;
   onFilterChange: (value: string, field: string) => void;
   filters?: Record<string, string>;
+  createdByOptions: string[]
 };
 
 function DataPageHeader({
   setSearch,
   onFilterChange,
   filters,
+  createdByOptions,
 }: DataPageHeaderProps) {
   return (
     <div className="flex items-center w-full gap-8">
@@ -314,6 +322,36 @@ function DataPageHeader({
           }
           onChange={({ value }: { value: string }) =>
             onFilterChange(value, "category")
+          }
+        />
+      </div>
+      <div className="flex gap-3 w-full">
+        <label className="text-sm font-medium text-gray-600 mt-2 whitespace-nowrap">
+          Created By
+        </label>
+        <Select
+          className="border border-neutral-200 !rounded-md text-sm"
+          placeholder="Select..."
+          options={[
+            { label: "All", value: "" },
+            ...(createdByOptions || []).map((option) => ({
+              label: option,
+              value: option,
+            })),
+          ]}
+          value={
+            filters?.["createdBy.email"]
+              ? [
+                  { label: "All", value: "" },
+                  ...(createdByOptions || []).map((option) => ({
+                    label: option,
+                    value: option,
+                  })),
+                ]?.find((opt) => opt.value === filters?.["createdBy.email"])
+              : null
+          }
+          onChange={({ value }: { value: string }) =>
+            onFilterChange(value, "createdBy.email")
           }
         />
       </div>
