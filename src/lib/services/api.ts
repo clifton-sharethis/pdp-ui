@@ -301,6 +301,13 @@ export const API = {
     });
   },
 
+
+  async getDatasetsCreatedByOptions() {
+    return request<string[]>(`${baseUrl}/datasets/enum/created_by.email`, {
+      method: "GET",
+    });
+  },
+
   async getAudienceTagOptions() {
     return request<string[]>(
       `${baseUrl}/organizations/audiences/enum/apa.tags`,
