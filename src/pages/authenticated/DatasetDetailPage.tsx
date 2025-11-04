@@ -276,6 +276,8 @@ const DatasetDetailPage: React.FC = () => {
   const [datasetColumns, setDatasetColumns] = useState<Dataset["columns"]>([]);
   const [form, setForm] = useState<Dataset>(emptyDataset);
   const [taxonomyDataModalOpen, setTaxonomyDataModalOpen] = useState(false);
+  const [taxonomyExampleModalOpen, setTaxonomyExampleModalOpen] =
+    useState(false);
   const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
     useState(false);
 
@@ -824,24 +826,29 @@ const DatasetDetailPage: React.FC = () => {
                                   Custom Attribute Names and sizes
                                 </span>
                               </div>
-                              {dataset?.taxonomyData && (
+                              <div className="flex items-center gap-2">
                                 <Button
-                                  variant="outline"
+                                  disabled={!dataset?.taxonomyData?.length}
+                                  title={
+                                    !dataset?.taxonomyData?.length
+                                      ? "No Data Uploaded"
+                                      : undefined
+                                  }
                                   onClick={() => {
                                     setTaxonomyDataModalOpen(true);
                                   }}
                                 >
-                                  View Uploaded Data
+                                  Preview
                                 </Button>
-                              )}
-                            </div>
-                            <div className="text-small space-y-4 mt-2 mb-2">
-                              <p className="text-purple-600 border-b border-neutral-400 pb-2">
-                                <strong>Format Example</strong>
-                              </p>
-                              <TaxonomyTable
-                                data={TAXONOMY_UPLOAD_FORMAT_EXAMPLE}
-                              />
+                                <Button
+                                  variant="outline"
+                                  onClick={() =>
+                                    setTaxonomyExampleModalOpen(true)
+                                  }
+                                >
+                                  Example
+                                </Button>
+                              </div>
                             </div>
                           </div>
                           <UploadBox
@@ -853,29 +860,36 @@ const DatasetDetailPage: React.FC = () => {
                         </div>
                       )}
                       {form.category === Category.SINGLE_SEED_DATA && (
-                        <div className="border border-neutral-400 rounded-md flex p-6 flex-row gap-4 items-end">
-                          <label className="flex flex-col gap-2">
-                            <div className="flex items-center gap-2">
-                              <ChartNoAxesColumnIncreasing size={18} />
-                              <span className="">Expected Size</span>
+                        <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
+                          <div className="flex flex-row gap-4 items-end">
+                            <label className="flex flex-col gap-2">
+                              <div className="flex items-center gap-2">
+                                <ChartNoAxesColumnIncreasing size={18} />
+                                <span className="">Expected Size</span>
+                              </div>
+                              <Input
+                                type="text"
+                                placeholder="Enter expected size..."
+                                name="customAttributeSize"
+                                value={form.customAttributeSize ?? ""}
+                                onChange={handleInputChange}
+                              />
+                            </label>
+                            <div className="flex-1 flex-col">
+                              <p className="text-small text-neutral-200 mb-2">
+                                High Propensity
+                              </p>
+                              <SingleHandleSlider
+                                value={range}
+                                onChange={handleSliderChange}
+                                className="flex-1"
+                              />
                             </div>
-                            <Input
-                              type="text"
-                              placeholder="Enter expected size..."
-                              name="customAttributeSize"
-                              value={form.customAttributeSize ?? ""}
-                              onChange={handleInputChange}
-                            />
-                          </label>
-                          <div className="flex-1 flex-col">
-                            <p className="text-small text-neutral-200 mb-2">
-                              High Propensity
-                            </p>
-                            <SingleHandleSlider
-                              value={range}
-                              onChange={handleSliderChange}
-                              className="flex-1"
-                            />
+                          </div>
+                          <div className="w-full text-sm text-gray-500">
+                            What is your expected size of your modeled audience?
+                            Please use the slide bar to choose the top X percent
+                            of your audience.
                           </div>
                         </div>
                       )}
@@ -1032,6 +1046,18 @@ const DatasetDetailPage: React.FC = () => {
                 >
                   <div className="flex flex-col gap-2">
                     <TaxonomyTable data={dataset?.taxonomyData || []} />
+                  </div>
+                </Modal>
+              )}
+              {taxonomyExampleModalOpen && (
+                <Modal
+                  open={taxonomyExampleModalOpen}
+                  onOpenChange={setTaxonomyExampleModalOpen}
+                  title="Format Example"
+                  description="Example of the expected taxonomy metadata format."
+                >
+                  <div className="flex flex-col gap-2">
+                    <TaxonomyTable data={TAXONOMY_UPLOAD_FORMAT_EXAMPLE} />
                   </div>
                 </Modal>
               )}
