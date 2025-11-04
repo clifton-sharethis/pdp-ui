@@ -328,7 +328,6 @@ const DatasetDetailPage: React.FC = () => {
       setActiveTab(TABS[0].value);
     }
     // We deliberately depend on modelReportRows.length only to recompute when rows availability changes
-     
   }, [activeTab, dataset, form, modelReportRows.length]);
 
   const isSourcePartnerAvailable = () => {
@@ -727,65 +726,65 @@ const DatasetDetailPage: React.FC = () => {
                         />
                       </label>
                     </div>
-
                     {isSourcePartnerAvailable() && (
                       <div className="flex flex-col">
                         <label className="flex flex-col gap-2 mb-2">
                           <span className="text-small">Source Partner</span>
+                          {/* view only */}
                         </label>
                         <div className="px-3 py-2 rounded-md border border-gray-300 opacity text-gray-500 cursor-not-allowed opacity-90 text-sm w-[66%]">
                           {dataset.sourcePartner}
                         </div>
                       </div>
                     )}
-
                     {[
                       Category.MULTIPLE_SEED_DATA,
                       Category.SINGLE_SEED_DATA,
-                    ].includes(form.category as Category) && !isSourcePartnerAvailable() &&(
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <label className="flex flex-col gap-2">
-                          <span className="text-small">Scoring Dataset</span>
-                          {/* view only */}
-                          <Select
-                            className="border border-gray-300 !rounded-md text-sm"
-                            placeholder="Select a dataset"
-                            options={[
-                              { value: "Predactiv", label: "Predactiv" },
-                            ]}
-                            value={{ value: "Predactiv", label: "Predactiv" }}
-                            isDisabled={true}
-                            onChange={({ value }: { value: string }) =>
-                              handleSelectChange("scoringDataset", value)
-                            }
-                          />
-                        </label>
-                        {form.category === Category.SINGLE_SEED_DATA && (
-                          <>
-                            <label className="flex flex-col gap-2">
-                              <span className="text-small">
-                                Custom Attribute Name
-                              </span>
-                              <Input
-                                type="text"
-                                placeholder="Enter custom attribute name..."
-                                name="customAttributeName"
-                                value={form.customAttributeName || ""}
-                                onChange={handleInputChange}
-                              />
-                            </label>
-                          </>
-                        )}
-                        <div className="flex flex-col gap-2 justify-center">
-                          <Checkbox
-                            name="suppressSeed"
-                            checked={!!form.suppressSeed}
-                            onChange={handleCheckboxChange}
-                            label="Suppress ID from seeds"
-                          />
+                    ].includes(form.category as Category) &&
+                      !isSourcePartnerAvailable() && (
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <label className="flex flex-col gap-2">
+                            <span className="text-small">Scoring Dataset</span>
+                            {/* view only */}
+                            <Select
+                              className="border border-gray-300 !rounded-md text-sm"
+                              placeholder="Select a dataset"
+                              options={[
+                                { value: "Predactiv", label: "Predactiv" },
+                              ]}
+                              value={{ value: "Predactiv", label: "Predactiv" }}
+                              isDisabled={true}
+                              onChange={({ value }: { value: string }) =>
+                                handleSelectChange("scoringDataset", value)
+                              }
+                            />
+                          </label>
+                          {form.category === Category.SINGLE_SEED_DATA && (
+                            <>
+                              <label className="flex flex-col gap-2">
+                                <span className="text-small">
+                                  Custom Attribute Name
+                                </span>
+                                <Input
+                                  type="text"
+                                  placeholder="Enter custom attribute name..."
+                                  name="customAttributeName"
+                                  value={form.customAttributeName || ""}
+                                  onChange={handleInputChange}
+                                />
+                              </label>
+                            </>
+                          )}
+                          <div className="flex flex-col gap-2 justify-center">
+                            <Checkbox
+                              name="suppressSeed"
+                              checked={!!form.suppressSeed}
+                              onChange={handleCheckboxChange}
+                              label="Suppress ID from seeds"
+                            />
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
                     <label className="flex flex-col gap-2">
                       <span className="text-small">Description</span>
