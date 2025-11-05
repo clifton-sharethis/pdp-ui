@@ -176,8 +176,9 @@ export const CustomInsights: React.FC = () => {
       ) {
         return true;
       }
+      return false;
     }
-    return false;
+    return true;
   };
 
   const isOnlyCountryFilters = () => {
