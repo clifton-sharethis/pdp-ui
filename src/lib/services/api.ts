@@ -6,7 +6,7 @@ import {
   DatasetDeletionRequest,
   DatasetDeletionRequestSchema,
 } from "@/models/DatasetDeletionRequest";
-import { DemographicsData } from "@/models/DemographicsData";
+import { DemographicsInsightsData } from "@/models/DemographicsInsightsData";
 import { Destination } from "@/models/Destination";
 import { EnterpriseRequest } from "@/models/EnterpriseRequest";
 import { EntryData } from "@/models/EntryData";
@@ -520,10 +520,11 @@ export const API = {
   },
 
   async getDemographics(id: string) {
-    return request<DemographicsData>(
+    return request<DemographicsInsightsData>(
       `${baseUrl}/conversations/${id}/demographics`,
       {
         method: "GET",
+        transformPayload: false,
       }
     );
   },

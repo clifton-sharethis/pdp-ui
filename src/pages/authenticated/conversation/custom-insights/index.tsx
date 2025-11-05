@@ -14,6 +14,7 @@ import { GraphMetric, GraphType } from "@/models/HistoryItem/Graph";
 import { useUserStore } from "@/stores/use-user-store";
 
 import DashboardTile from "./DashboardTile";
+import DemographicsTile from "./DemographicsTile";
 
 const ONE_TIME_INDEX = "one_time";
 
@@ -74,6 +75,16 @@ const MOCKED_GRAPHS: {
     description: "The top domains visited by this audience",
     id: "4-dashboard",
   },
+  {
+    question: "What are the demographics for this audience?",
+    field: "demographics",
+    metric: "percentage",
+    type: "demographics",
+    title: "Demographics for this audience",
+    description:
+      "Demographic breakdown of this audience including age, gender, income, and more",
+    id: "6-dashboard",
+  },
 ];
 
 const MOCKED_GRAPHS_NO_TRENDS: {
@@ -122,6 +133,16 @@ const MOCKED_GRAPHS_NO_TRENDS: {
     title: "Top Domains for this audience",
     description: "The top domains visited by this audience",
     id: "4-dashboard",
+  },
+  {
+    question: "What are the demographics for this audience?",
+    field: "demographics",
+    metric: "percentage",
+    type: "demographics",
+    title: "Demographics for this audience",
+    description:
+      "Demographic breakdown of this audience including age, gender, income, and more",
+    id: "6-dashboard",
   },
 ];
 
@@ -249,16 +270,24 @@ export const CustomInsights: React.FC = () => {
             id={graph.id}
             key={graph.id}
           >
-            <DashboardTile
-              field={graph.field}
-              metric={graph.metric}
-              type={graph.type}
-              title={graph.title}
-              description={graph.description}
-              conversation={conversation}
-              isEmptyConversation={isEmptyConversation}
-              disabled={isPublicTaxonomy}
-            />
+            {/* Demographics uses a different API endpoint and data structure */}
+            {graph.type === "demographics" ? (
+              <DemographicsTile
+                conversation={conversation}
+                disabled={isPublicTaxonomy}
+              />
+            ) : (
+              <DashboardTile
+                field={graph.field}
+                metric={graph.metric}
+                type={graph.type}
+                title={graph.title}
+                description={graph.description}
+                conversation={conversation}
+                isEmptyConversation={isEmptyConversation}
+                disabled={isPublicTaxonomy}
+              />
+            )}
           </CollapsibleGraph>
         ))}
       </div>
