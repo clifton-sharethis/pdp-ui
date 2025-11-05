@@ -6,6 +6,7 @@ import createTypeGuard from "@/lib/createTypeGuard";
 const ActionNameSchema = z.enum([
   "set_keywords",
   "set_filters",
+  "set_predictors",
   "show_insights",
 ]);
 
@@ -14,12 +15,14 @@ export type ActionName = z.infer<typeof ActionNameSchema>;
 export const ActionNameLabels: Record<ActionName, string> = {
   set_keywords: "Apply Keywords",
   set_filters: "Apply Filters",
-  show_insights: "Apply Insights",
+  set_predictors: "Apply Predictors",
+  show_insights: "Show Insights",
 };
 
 export const ActionNameIcons: Record<ActionName, LucideIcon> = {
   set_keywords: Key,
   set_filters: Filter,
+  set_predictors: ChartPie,
   show_insights: ChartPie,
 };
 

@@ -1,3 +1,5 @@
+import { HelpCircle } from "lucide-react";
+
 import SimpleTooltip from "@/components/SimpleTooltip";
 import Button from "@/components/ui/ShadcnButton";
 import {
@@ -17,7 +19,8 @@ const ActionButtons = ({ actions, onActionClick }: ActionButtonsProps) => {
   return (
     <div className="flex flex-wrap gap-2 mt-3">
       {actions.map((action) => {
-        const Icon = ActionNameIcons[action.name];
+        const Icon = ActionNameIcons[action.name] || HelpCircle;
+        const label = ActionNameLabels[action.name] || "Unknown Action";
         return (
           <SimpleTooltip
             key={action.action_id}
@@ -32,7 +35,7 @@ const ActionButtons = ({ actions, onActionClick }: ActionButtonsProps) => {
               className="flex items-center gap-1.5 pr-3"
             >
               <Icon size={14} />
-              {ActionNameLabels[action.name]}
+              {label}
             </Button>
           </SimpleTooltip>
         );
