@@ -21,11 +21,15 @@ import useRecentConversations from "@/hooks/useRecentConversations";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
 import { CommonHistoryItem } from "@/models/HistoryItem/Common";
-import { getConversationQueryKey, getTaxonomyConversationQueryKey } from "@/queries/conversation";
+import {
+  getConversationQueryKey,
+  getTaxonomyConversationQueryKey,
+} from "@/queries/conversation";
 
 interface ConversationPrompt {
   className?: string;
   conversation: Conversation;
+  thread?: string;
 }
 
 const placeholders = [
@@ -42,12 +46,12 @@ export function useReplyMessage(conversation: Conversation) {
   const queryClient = useQueryClient();
   const params = useParams();
   const pathname = useLocation().pathname;
-  
+
   const taxonomyId = params.id as string;
   const audienceId = params.audienceId as string;
-  const isTaxonomyRoute = pathname.includes('/taxonomy-management/');
+  const isTaxonomyRoute = pathname.includes("/taxonomy-management/");
 
-  const handleReply = async (content: string) => {
+  const handleReply = async (content: string, thread: string = "main") => {
     if (!conversation) return;
 
     const gptVersion = localStorage.getItem("@apa/gpt-version");
@@ -74,22 +78,23 @@ export function useReplyMessage(conversation: Conversation) {
     try {
       await API.replyConversation(
         conversation._id,
-        {
-          reply: { content },
-          gptVersion: gptVersion || "3.5",
-        },
+        { content, thread, gpt_version: gptVersion || undefined },
+
         {
           onData: updateStreamedMessage,
           onEnd: async () => {
             try {
               const newConversation = isTaxonomyRoute
-                ? await API.getConversationFromTaxonomyNode(taxonomyId, audienceId)
+                ? await API.getConversationFromTaxonomyNode(
+                    taxonomyId,
+                    audienceId
+                  )
                 : await API.loadConversation(conversation._id);
-              
-              const queryKey = isTaxonomyRoute 
+
+              const queryKey = isTaxonomyRoute
                 ? getTaxonomyConversationQueryKey(taxonomyId, audienceId)
                 : getConversationQueryKey(conversation._id);
-                
+
               queryClient.setQueryData(queryKey, () => {
                 return newConversation;
               });
@@ -142,6 +147,7 @@ export function useReplyMessage(conversation: Conversation) {
 const ConversationPrompt: React.FC<ConversationPrompt> = ({
   className,
   conversation,
+  thread = "main",
 }) => {
   const promptInput = useRef<HTMLInputElement>(null);
   const [prompt, setPrompt] = useState<string>("");
@@ -151,7 +157,7 @@ const ConversationPrompt: React.FC<ConversationPrompt> = ({
   const { onReply } = useReplyMessage(conversation!);
 
   const handleSubmitReply = async () => {
-    onReply(prompt);
+    onReply(prompt, thread);
     setPrompt("");
   };
 

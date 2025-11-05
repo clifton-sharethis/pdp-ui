@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import SparklesCheckedIcon from "@/components/SparklesCheckedIcon";
 import { scaleOpacitySlow } from "@/lib/transitions";
 import { HistoryItem } from "@/models/HistoryItem";
-import { isCommon } from "@/models/HistoryItem/Common";
 import {
   isBarGraph,
   isCategoryBarGraph,
@@ -29,7 +28,7 @@ import USStatesGraphAtom from "./atoms/USStatesGraphAtom";
 
 export function Entry(entry: HistoryItem) {
   const MessageComponent = useMemo(
-    () => isCommon(entry) && <TextAtom {...entry} />,
+    () => !isShowGraph(entry) && <TextAtom {...entry} />,
     [entry]
   );
 
@@ -153,6 +152,11 @@ export function Entry(entry: HistoryItem) {
     }
     return null;
   }, [entry]);
+
+  // don't render hidden entries
+  if ("hidden" in entry && entry.hidden === true) {
+    return null;
+  }
 
   return (
     <Transition

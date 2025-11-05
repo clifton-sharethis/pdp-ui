@@ -8,6 +8,7 @@ import { CommonHistoryItem } from "@/models/HistoryItem/Common";
 import { useUserStore } from "@/stores/use-user-store";
 
 import MessageActions from "../MessageActions";
+import ActionButtons from "./ActionButtons";
 
 const TextAtom = ({
   content,
@@ -15,6 +16,7 @@ const TextAtom = ({
   feedback,
   historyIndex,
   failed,
+  actions,
 }: Partial<CommonHistoryItem>) => {
   const { name, currentOrganization } = useUserStore();
   const feedbackDisabled = currentOrganization?.name !== "Predactiv";
@@ -76,6 +78,9 @@ const TextAtom = ({
           </svg>
 
           <p className="text-p leading-5">{content}</p>
+          {actions && actions.length > 0 && (
+            <ActionButtons actions={actions} />
+          )}
           {feedbackDisabled === false && (
             <MessageActions
               className="bg-neutral-600 border border-neutral-400 rounded-lg absolute top-0 left-full translate-x-2 max-md:flex-col"

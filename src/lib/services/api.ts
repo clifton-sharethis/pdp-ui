@@ -1,6 +1,10 @@
 import { AccessKey } from "@/models/AccessKey";
 import { AudienceFiltersSchema } from "@/models/Audience/AudienceFiltersSchema";
-import { Conversation, ConversationSchema } from "@/models/Conversation";
+import {
+  Conversation,
+  ConversationReply,
+  ConversationSchema,
+} from "@/models/Conversation";
 import { Dataset, DatasetSchema } from "@/models/Dataset";
 import {
   DatasetDeletionRequest,
@@ -461,25 +465,14 @@ export const API = {
 
   async replyConversation(
     id: string,
-    {
-      reply,
-      gptVersion,
-    }: {
-      reply: { content: string };
-      gptVersion: string;
-    },
+    reply: ConversationReply,
     callbacks: StreamCallbacks
   ) {
-    const body = {
-      reply,
-      gpt_version: gptVersion,
-    };
-
     const stream = await streamRequest(
-      `${baseUrl}/conversations/stream/${id}`,
+      `${baseUrl}/conversations/${id}/chat/reply`,
       {
         method: "PUT",
-        body,
+        body: reply,
       },
       callbacks
     );
