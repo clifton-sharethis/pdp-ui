@@ -28,12 +28,11 @@ export default function SimpleTooltip({
   className,
   delayDuration = 200,
   side = "top",
-  asChild = false,
 }: Props) {
   return (
     <TooltipProvider delayDuration={delayDuration}>
       <Tooltip>
-        <TooltipTrigger asChild={asChild}>{children}</TooltipTrigger>
+        <TooltipTrigger asChild>{children}</TooltipTrigger>
         <TooltipContent
           side={side}
           className={cn(
