@@ -347,11 +347,12 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
       title={title}
       footer={footer}
       wrapperClassName="sm:h-screen sm:my-0"
+      contentClassName="p-0"
     >
       {/* Two Column Layout */}
-      <div className="flex flex-col sm:flex-row -m-4 h-full">
+      <div className="flex flex-col sm:flex-row h-full overflow-hidden">
         {/* Left Column - Preview/Context Area */}
-        <div className="flex-1 border-r p-4 overflow-y-auto">
+        <div className="flex-1 border-r p-4 overflow-y-auto overflow-x-hidden">
           {delta.additions &&
             !Array.isArray(delta.additions) &&
             Object.keys(delta.additions).length > 0 && (
@@ -466,14 +467,14 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
         </div>
 
         {/* Right Column - Chat UI */}
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col overflow-hidden">
           <ConversationUIStoreProvider>
             <ConversationEntries
-              className="flex-1 overflow-y-auto custom-scrollbar px-4 pt-4"
+              className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar px-4 pt-4"
               conversation={conversation}
               thread={action.thread}
             />
-            <div className="p-4 pt-0">
+            <div className="px-4 pb-3">
               <ConversationPrompt
                 conversation={conversation}
                 thread={action.thread}

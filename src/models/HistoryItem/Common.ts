@@ -69,11 +69,11 @@ const CommonSchema = z
       .optional(),
     // chatbot v2
     actions: z.array(ActionDefinitionSchema).optional(),
-    thread: z.string(),
-    suggestedAdditions: z.record(z.any()),
-    suggestedRemovals: z.record(z.any()),
+    thread: z.string().optional(),
+    suggestedAdditions: z.record(z.any()).optional(),
+    suggestedRemovals: z.record(z.any()).optional(),
     // Won't come from backend but will be used in the frontend
-    historyIndex: z.string().optional(),
+    historyIndex: z.coerce.string().optional(),
     pinned: z.boolean().optional(),
     failed: z.boolean().optional(),
   })
