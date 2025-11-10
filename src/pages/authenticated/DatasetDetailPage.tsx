@@ -207,21 +207,6 @@ const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
       );
     },
   },
-  // FIXME: figure out how to make the table call the render even that modelReports is not on the payload
-  // Or have it there
-  // {
-  //   key: "modelReports",
-  //   label: "Model Reports",
-  //   sortable: false,
-  //   render: (...args) => {
-  //     console.log("args", args);
-  //     return (
-  //       <div className="flex flex-row items-center gap-2">
-  //         TODO: show download buttons
-  //       </div>
-  //     );
-  //   },
-  // },
 ];
 
 const getDatasetTabSettings = (
@@ -315,21 +300,21 @@ const DatasetDetailPage: React.FC = () => {
       }));
   }, [organization?.customAttributes, dataset]);
 
+  const hasModelReports = useMemo(() => {
+    return (
+      (dataset as any)?.metadata?.model_reports_generated?.seed_id === true
+    );
+  }, [dataset]);
+
   useEffect(() => {
     if (!dataset) return;
 
-    const tabs = getDatasetTabSettings(
-      TABS,
-      dataset,
-      modelReportRows.length > 0
-    );
+    const tabs = getDatasetTabSettings(TABS, dataset, hasModelReports);
     const activeTabState = tabs.find((tab) => tab.value === activeTab);
     if (activeTabState?.disabled) {
       setActiveTab(TABS[0].value);
     }
-    // We deliberately depend on modelReportRows.length only to recompute when rows availability changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, dataset, form, modelReportRows.length]);
+  }, [activeTab, dataset, form, hasModelReports]);
 
   // Keep slider in sync with the saved expected size
   useEffect(() => {
@@ -631,14 +616,14 @@ const DatasetDetailPage: React.FC = () => {
             className="h-7 px-2 py-1 text-sm"
             onClick={() => handleDownloadGain(row.seedId)}
           >
-            <Download size={14} className="mr-1" /> Gain Chart
+            <Download size={14} className="mr-1" /> Gain Table
           </Button>
           <Button
             variant="ghost"
             className="h-7 px-2 py-1 text-sm"
             onClick={() => handleDownloadPlots(row.seedId)}
           >
-            <Download size={14} className="mr-1" /> Plot Chart
+            <Download size={14} className="mr-1" /> Plot
           </Button>
         </div>
       ),
@@ -681,11 +666,7 @@ const DatasetDetailPage: React.FC = () => {
             {header}
             <SimpleTabs<TabItem>
               className="mt-2"
-              options={getDatasetTabSettings(
-                TABS,
-                dataset,
-                modelReportRows.length > 0
-              )}
+              options={getDatasetTabSettings(TABS, dataset, hasModelReports)}
               active={activeTab}
               onClick={setActiveTab}
             />
