@@ -17,6 +17,7 @@ import { EntryData } from "@/models/EntryData";
 import { FreeTrialRequest } from "@/models/FreeTrialRequest";
 import { FreeTrialResponse } from "@/models/FreeTrialResponse";
 import { GeoMapData } from "@/models/GeoMapData";
+import { ActionDelta } from "@/models/HistoryItem/Common";
 import { DataTypes } from "@/models/HistoryItem/Graph";
 import { InterestOverTimeData } from "@/models/InterestOverTimeData";
 import {
@@ -478,6 +479,20 @@ export const API = {
     );
 
     return stream;
+  },
+
+  async applyConversationAction(
+    id: string,
+    payload: {
+      thread: string;
+      action_id: string;
+      delta?: ActionDelta;
+    }
+  ) {
+    return request<Conversation>(`${baseUrl}/conversations/${id}/chat/apply`, {
+      method: "PUT",
+      body: payload,
+    });
   },
 
   async getConversationTrainingArgumentsSchemaData() {

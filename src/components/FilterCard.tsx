@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { Filter, ListFilterPlus } from "lucide-react";
 import React, { useMemo } from "react";
 import { toast } from "sonner";
@@ -7,17 +6,10 @@ import Card, { CardProps } from "@/components/Card";
 import FiltersEditorPopover from "@/components/FiltersEditorPopover";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import { useAudienceFiltersSchema } from "@/hooks/useAudienceFiltersSchema";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
-import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
-import {
-  createFilterOptions,
-  getFilterLabel,
-  unsortedFilters,
-} from "@/lib/filterUtils";
-import { API } from "@/lib/services/api";
-import filtersFeatureFlagMap from "@/lib/services/filters-feature-flag-map";
 import { AudienceFilters, CustomAttributeFilter } from "@/models/Audience";
 
 import { SectionHeaderAction } from "./SectionHeader";
@@ -43,60 +35,14 @@ const FilterCard: React.FC<FilterCardProps> = ({
   onChange,
   ...editorCardProps
 }) => {
-  const featureFlags = useOrganizationFeatureFlags();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const conversationQuery = useCurrentConversation();
   const confirm = useConfirmDialog();
 
-  function isFilterEnabled(filterKey: string) {
-    const result = Object.entries(filtersFeatureFlagMap).some(
-      ([groupKey, groupFilterKeys]) =>
-        featureFlags[groupKey] === true && groupFilterKeys.includes(filterKey)
-    );
-    return result;
-  }
+  const { data: audienceFiltersSchema } = useAudienceFiltersSchema(value);
 
   const { data: { organization: currentOrganization } = {} } =
     useCurrentOrganizationUntransformed();
-
-  function restrictFilterValues(key: string, values: string[]) {
-    if (
-      key === "countries" &&
-      currentOrganization?.audience_features?.has_country_restrictions
-    ) {
-      return currentOrganization.audience_features.allowed_countries || [];
-    }
-    return values;
-  }
-
-  const { data: audienceFiltersSchema } = useQuery({
-    queryKey: ["conversations", "audience", "filters", "schema"],
-    queryFn: () => API.getAudienceFiltersSchema(),
-    enabled: Object.values(featureFlags).some((flag) => flag === true),
-    select: (data) =>
-      Object.entries(data)
-        .filter(
-          ([key]) =>
-            key !== "filters" && (isFilterEnabled(key) || value?.[key]?.length)
-        )
-        .map(([key, values]) => {
-          const restrictedValues = isFilterEnabled(key)
-            ? restrictFilterValues(key, values)
-            : (value?.[key] ?? []);
-
-          return {
-            key,
-            label: getFilterLabel(key),
-            options: createFilterOptions(
-              key,
-              restrictedValues,
-              !isFilterEnabled(key)
-            ),
-            disabled: !isFilterEnabled(key),
-            sortOptions: !unsortedFilters.has(key),
-          };
-        }),
-  });
 
   const customAttributesFilter = useMemo(() => {
     if (!currentOrganization?.custom_attributes || !conversationQuery.data)

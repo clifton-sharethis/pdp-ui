@@ -8,12 +8,17 @@ import {
   ActionNameLabels,
 } from "@/models/HistoryItem/Common";
 
-interface ActionButtonsProps {
+interface ConversationActionButtonsProps {
   actions: ActionDefinition[];
   onActionClick?: (action: ActionDefinition) => void;
+  loadingActionId?: string;
 }
 
-const ActionButtons = ({ actions, onActionClick }: ActionButtonsProps) => {
+const ConversationActionButtons = ({
+  actions,
+  onActionClick,
+  loadingActionId,
+}: ConversationActionButtonsProps) => {
   if (!actions || actions.length === 0) return null;
 
   return (
@@ -21,9 +26,11 @@ const ActionButtons = ({ actions, onActionClick }: ActionButtonsProps) => {
       {actions.map((action) => {
         const Icon = ActionNameIcons[action.name] || HelpCircle;
         const label = ActionNameLabels[action.name] || "Unknown Action";
+        const isLoading = loadingActionId === action.actionId;
+
         return (
           <SimpleTooltip
-            key={action.action_id}
+            key={action.actionId}
             value={action.description}
             side="bottom"
             delayDuration={500}
@@ -32,6 +39,8 @@ const ActionButtons = ({ actions, onActionClick }: ActionButtonsProps) => {
               variant="default"
               size="sm"
               onClick={() => onActionClick?.(action)}
+              loading={isLoading === true}
+              disabled={!isLoading && !!loadingActionId}
               className="flex items-center gap-1.5 pr-3"
             >
               <Icon size={14} />
@@ -44,4 +53,4 @@ const ActionButtons = ({ actions, onActionClick }: ActionButtonsProps) => {
   );
 };
 
-export default ActionButtons;
+export default ConversationActionButtons;

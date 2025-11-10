@@ -2,6 +2,7 @@ import { ChartPie, Filter, Key, LucideIcon } from "lucide-react";
 import { z } from "zod";
 
 import createTypeGuard from "@/lib/createTypeGuard";
+import { CustomAttributeFilter } from "@/models/Audience";
 
 const ActionNameSchema = z.enum([
   "set_keywords",
@@ -27,7 +28,7 @@ export const ActionNameIcons: Record<ActionName, LucideIcon> = {
 };
 
 const ActionDefinitionSchema = z.object({
-  action_id: z.string(),
+  actionId: z.string(),
   name: ActionNameSchema,
   description: z.string(),
   probability: z.coerce.number().min(0).max(1), // it's throwing a error related to being string if not coerced
@@ -37,6 +38,17 @@ const ActionDefinitionSchema = z.object({
 export type ActionDefinition = z.infer<typeof ActionDefinitionSchema>;
 
 export const isActionDefinition = createTypeGuard(ActionDefinitionSchema);
+
+// MARK: Delta types
+// A delta can represent either:
+// - Keyword changes: additions/removals are string[]
+// - Filter changes: additions/removals are Record<string, string[]>
+//   - custom_attributes can use string[] or CustomAttributeFilter[]
+
+export interface ActionDelta {
+  additions?: string[] | Record<string, string[] | CustomAttributeFilter[]>;
+  removals?: string[] | Record<string, string[] | CustomAttributeFilter[]>;
+}
 
 const CommonSchema = z
   .object({
@@ -55,7 +67,11 @@ const CommonSchema = z
         removed: z.array(z.string()),
       })
       .optional(),
+    // chatbot v2
     actions: z.array(ActionDefinitionSchema).optional(),
+    thread: z.string(),
+    suggestedAdditions: z.record(z.any()),
+    suggestedRemovals: z.record(z.any()),
     // Won't come from backend but will be used in the frontend
     historyIndex: z.string().optional(),
     pinned: z.boolean().optional(),

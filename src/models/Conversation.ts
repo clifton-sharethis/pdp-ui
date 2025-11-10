@@ -95,7 +95,6 @@ export const ConversationSchema = z.object({
 export const ConversationReplySchema = z.object({
   content: z.string(),
   thread: z.string().optional(),
-  gpt_version: z.string().optional(),
 });
 
 export type Conversation = z.infer<typeof ConversationSchema>;

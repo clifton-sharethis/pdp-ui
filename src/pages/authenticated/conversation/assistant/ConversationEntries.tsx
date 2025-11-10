@@ -21,6 +21,7 @@ import StreamedMessage from "./StreamedMessage";
 interface ConversationEntriesProps {
   className?: string;
   conversation: Conversation;
+  thread?: string;
 }
 
 const PAGE_SIZE = 6;
@@ -28,6 +29,7 @@ const PAGE_SIZE = 6;
 const ConversationEntries: React.FC<ConversationEntriesProps> = ({
   className,
   conversation,
+  thread,
 }) => {
   const [page, setPage] = useState(1);
   const [lastScrollHeight, setLastScrollHeight] = useState(0);
@@ -99,12 +101,22 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
   const paginatedEntries = useMemo(
     () =>
       conversation!.history
-        .filter((entry) => !(entry.displayArea === "RIGHT_PANEL"))
+        .filter((entry) => {
+          if (entry.displayArea === "RIGHT_PANEL") return false;
+
+          // If thread is specified, filter by thread
+          if (thread) {
+            return entry.thread === thread;
+          }
+
+          // If no thread specified, show
+          return true;
+        })
         .slice(
           Math.max(0, conversation!.history.length - PAGE_SIZE * page),
           conversation!.history.length
         ),
-    [conversation, page]
+    [conversation, page, thread]
   );
 
   return (
