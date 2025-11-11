@@ -1,3 +1,4 @@
+import ErrorBoundary from "@/components/ErrorBoundary";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useSchema from "@/hooks/useSchema";
 import { cn } from "@/lib/utils";
@@ -20,17 +21,27 @@ export const Assistant: React.FC = () => {
         <ConversationInitialState conversation={conversation} />
       )}
 
-      <ConversationEntries
-        className={cn(
-          "min-w-0 flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar",
-          { hidden: conversation.history.length < 2 }
-        )}
-        conversation={conversation}
-      />
+      <ErrorBoundary
+        onError={(error, errorInfo) => {
+          console.error("Error in conversation entries:", {
+            error,
+            errorInfo,
+            conversationId: conversation._id,
+          });
+        }}
+      >
+        <ConversationEntries
+          className={cn(
+            "min-w-0 flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar",
+            { hidden: conversation.history.length < 2 }
+          )}
+          conversation={conversation}
+        />
 
-      <div className="p-4 pt-0">
-        <ConversationPrompt conversation={conversation} />
-      </div>
+        <div className="p-4 pt-0">
+          <ConversationPrompt conversation={conversation} />
+        </div>
+      </ErrorBoundary>
     </div>
   );
 };

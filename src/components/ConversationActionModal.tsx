@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 
+import ErrorBoundary from "@/components/ErrorBoundary";
 import Modal from "@/components/Modal";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
 import Button from "@/components/ui/ShadcnButton";
@@ -92,7 +93,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     return filters;
   }, [audienceFiltersSchema, customAttributesFilter]);
 
-  const threadHistory = useMemo(() => {
+  const threadVisibleHistory = useMemo(() => {
     if (!conversation || !action) return [];
 
     return conversation?.history.filter((item) => {
@@ -100,30 +101,24 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
         return false;
       }
 
-      // if there's no thread, we assume it's "main"
-      if (action.thread === "main") {
-        return !!item.thread;
-      }
-
-      // for other threads, must match exactly
       return item.thread === action.thread;
     });
   }, [conversation, action]);
 
   const lastMessage = useMemo(() => {
-    return threadHistory[threadHistory.length - 1];
-  }, [threadHistory]);
+    return threadVisibleHistory[threadVisibleHistory.length - 1];
+  }, [threadVisibleHistory]);
 
   const allAssistantSuggestions = useMemo(() => {
-    return threadHistory.filter(
+    return threadVisibleHistory.filter(
       (msg) => msg.role === "assistant" && hasAnySuggestions(msg)
     );
-  }, [threadHistory]);
+  }, [threadVisibleHistory]);
 
   // MARK: effects
   useEffect(
     function initializeThreadOnActionOpen() {
-      if (!conversation || !action) return;
+      if (!conversation || !action) return; // we need the requirements to start reacting
 
       // if there's already suggestions with content, don't re-initialize
       if (lastMessage && hasAnySuggestions(lastMessage)) {
@@ -203,6 +198,8 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
 
         // Process additions
         Object.entries(suggestedAdditions).forEach(([key, values]) => {
+          if (!Array.isArray(values)) return;
+
           values.forEach((value: string) => {
             // Skip if already in prior state (no need to add)
             if (isInPrior(key, value)) {
@@ -244,6 +241,8 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
 
         // Process removals
         Object.entries(suggestedRemovals).forEach(([key, values]) => {
+          if (!Array.isArray(values)) return;
+
           values.forEach((value: string) => {
             const inPrior = isInPrior(key, value);
 
@@ -468,19 +467,31 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
 
         {/* Right Column - Chat UI */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <ConversationUIStoreProvider>
-            <ConversationEntries
-              className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar px-4 pt-4"
-              conversation={conversation}
-              thread={action.thread}
-            />
-            <div className="px-4 pb-3">
-              <ConversationPrompt
+          <ErrorBoundary
+            inline
+            onError={(error, errorInfo) => {
+              console.error("Error in ConversationActionModal chat UI:", {
+                error,
+                errorInfo,
+                actionId: action.actionId,
+                thread: action.thread,
+              });
+            }}
+          >
+            <ConversationUIStoreProvider>
+              <ConversationEntries
+                className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar px-4 pt-4"
                 conversation={conversation}
                 thread={action.thread}
               />
-            </div>
-          </ConversationUIStoreProvider>
+              <div className="px-4 pb-3">
+                <ConversationPrompt
+                  conversation={conversation}
+                  thread={action.thread}
+                />
+              </div>
+            </ConversationUIStoreProvider>
+          </ErrorBoundary>
         </div>
       </div>
     </Modal>
@@ -509,10 +520,11 @@ const normalizeFilterValue = (
   return filterValue as string[];
 };
 
-// Helper function to check if a message has any suggestions
+// if we have anything here let's consider it's a suggestion.
+// there are situations where it has no suggestions and an empty object is returned
 const hasAnySuggestions = (msg: CommonHistoryItem) => {
-  const hasAdditions = Object.keys(msg.suggestedAdditions || {}).length > 0;
-  const hasRemovals = Object.keys(msg.suggestedRemovals || {}).length > 0;
+  const hasAdditions = !!msg.suggestedAdditions;
+  const hasRemovals = !!msg.suggestedRemovals;
   return hasAdditions || hasRemovals;
 };
 

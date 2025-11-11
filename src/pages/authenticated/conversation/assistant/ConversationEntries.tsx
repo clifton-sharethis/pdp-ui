@@ -29,7 +29,7 @@ const PAGE_SIZE = 6;
 const ConversationEntries: React.FC<ConversationEntriesProps> = ({
   className,
   conversation,
-  thread,
+  thread = "main",
 }) => {
   const [page, setPage] = useState(1);
   const [lastScrollHeight, setLastScrollHeight] = useState(0);
@@ -103,14 +103,12 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
       conversation!.history
         .filter((entry) => {
           if (entry.displayArea === "RIGHT_PANEL") return false;
-
-          // If thread is specified, filter by thread
-          if (thread) {
-            return entry.thread === thread;
+          if (thread === "main" && !entry.thread) {
+            console.log({ entry1: entry.thread, thread });
+            return true;
           }
 
-          // If no thread specified, show
-          return true;
+          return entry.thread === thread;
         })
         .slice(
           Math.max(0, conversation!.history.length - PAGE_SIZE * page),
