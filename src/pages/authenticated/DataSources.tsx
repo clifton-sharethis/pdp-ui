@@ -80,14 +80,7 @@ export const DataSources = () => {
           </div>
         );
       },
-    },
-    {
-      label: "Created At",
-      key: "createdAt",
-      headClassName: "whitespace-nowrap w-[150px]",
-      cellClassName: "w-[150px]",
-      format: (value: unknown) => dayjs(`${value}`).format("YYYY-MM-DD"),
-    },
+    }
   ];
 
   return (
