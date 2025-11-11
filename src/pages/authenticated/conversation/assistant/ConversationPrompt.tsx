@@ -54,11 +54,11 @@ export function useReplyMessage(conversation: Conversation) {
   const handleReply = async (content: string, thread: string = "main") => {
     if (!conversation) return;
 
-    const gptVersion = localStorage.getItem("@apa/gpt-version");
     const newUserHistoryItem: CommonHistoryItem = {
       content,
       role: "user",
       historyIndex: `${conversation.history.length}`,
+      thread,
     };
 
     const optimisticUpdatedConversation = {
@@ -66,7 +66,11 @@ export function useReplyMessage(conversation: Conversation) {
       history: [...conversation.history, newUserHistoryItem],
     };
 
-    queryClient.setQueryData(getConversationQueryKey(conversation._id), () => {
+    const queryKey = isTaxonomyRoute
+      ? getTaxonomyConversationQueryKey(taxonomyId, audienceId)
+      : getConversationQueryKey(conversation._id);
+
+    queryClient.setQueryData(queryKey, () => {
       return optimisticUpdatedConversation;
     });
 
@@ -78,8 +82,7 @@ export function useReplyMessage(conversation: Conversation) {
     try {
       await API.replyConversation(
         conversation._id,
-        { content, thread, gpt_version: gptVersion || undefined },
-
+        { content, thread },
         {
           onData: updateStreamedMessage,
           onEnd: async () => {
@@ -109,17 +112,18 @@ export function useReplyMessage(conversation: Conversation) {
       toast.error(
         "There was an error sending your message, pelase try again later"
       );
-      queryClient.setQueryData(
-        getConversationQueryKey(conversation._id),
-        () => {
-          const lastEntry =
-            optimisticUpdatedConversation.history[
-              optimisticUpdatedConversation.history.length - 1
-            ];
-          lastEntry.failed = true;
-          return { ...optimisticUpdatedConversation };
-        }
-      );
+      queryClient.setQueryData(queryKey, () => {
+        const updatedHistory = [...optimisticUpdatedConversation.history];
+        const lastIndex = updatedHistory.length - 1;
+        updatedHistory[lastIndex] = {
+          ...updatedHistory[lastIndex],
+          failed: true,
+        };
+        return {
+          ...optimisticUpdatedConversation,
+          history: updatedHistory,
+        };
+      });
       resetStreamedMessage();
     }
   };
@@ -134,7 +138,11 @@ export function useReplyMessage(conversation: Conversation) {
       ),
     };
 
-    queryClient.setQueryData(getConversationQueryKey(conversation._id), () => {
+    const queryKey = isTaxonomyRoute
+      ? getTaxonomyConversationQueryKey(taxonomyId, audienceId)
+      : getConversationQueryKey(conversation._id);
+
+    queryClient.setQueryData(queryKey, () => {
       return optimisticUpdatedConversation;
     });
 
