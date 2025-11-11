@@ -44,6 +44,10 @@ const ShowMorePanel = <T,>({
     setVisibleCount(initialLimit);
   };
 
+  if (!displayedItems.length) {
+    return null;
+  }
+
   return (
     <div className={className}>
       {displayedItems.map(renderItem)}

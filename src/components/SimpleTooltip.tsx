@@ -26,17 +26,19 @@ export default function SimpleTooltip({
   children,
   value,
   className,
-  delayDuration = 0,
+  delayDuration = 200,
   side = "top",
-  asChild = false,
 }: Props) {
   return (
     <TooltipProvider delayDuration={delayDuration}>
       <Tooltip>
-        <TooltipTrigger asChild={asChild}>{children}</TooltipTrigger>
+        <TooltipTrigger asChild>{children}</TooltipTrigger>
         <TooltipContent
           side={side}
-          className={cn("bg-white font-medium", className)}
+          className={cn(
+            "bg-slate-800 text-white font-normal shadow-xl",
+            className
+          )}
         >
           <p>{value}</p>
         </TooltipContent>
