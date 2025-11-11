@@ -27,8 +27,19 @@ import {
 } from "@/queries/dataset";
 import { useUserStore } from "@/stores/use-user-store";
 
-import { CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
 import DatasetsLayout from "./DatasetsLayout";
+
+export enum Category {
+  AUDIENCE_DATA = "Audience Data",
+  MULTIPLE_SEED_DATA = "Multi Seed Data",
+  SINGLE_SEED_DATA = "Single Seed Data",
+}
+
+export const CATEGORY_OPTIONS = [
+  { value: Category.AUDIENCE_DATA, label: "Audience Data" },
+  { value: Category.MULTIPLE_SEED_DATA, label: "Multi Seed Data" },
+  { value: Category.SINGLE_SEED_DATA, label: "Single Seed Data" },
+];
 
 export const ROWS_PER_PAGE = 10;
 
