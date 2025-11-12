@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { Database, FileDigit, Trash, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
@@ -7,6 +7,7 @@ import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { Input } from "@/components/Input";
+import Select from "@/components/Select";
 import SimpleDialog from "@/components/SimpleDialog";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
@@ -27,6 +28,18 @@ import {
 import { useUserStore } from "@/stores/use-user-store";
 
 import DatasetsLayout from "./DatasetsLayout";
+
+export enum Category {
+  AUDIENCE_DATA = "Audience Data",
+  MULTIPLE_SEED_DATA = "Multi Seed Data",
+  SINGLE_SEED_DATA = "Single Seed Data",
+}
+
+export const CATEGORY_OPTIONS = [
+  { value: Category.AUDIENCE_DATA, label: "Audience Data" },
+  { value: Category.MULTIPLE_SEED_DATA, label: "Multi Seed Data" },
+  { value: Category.SINGLE_SEED_DATA, label: "Single Seed Data" },
+];
 
 export const ROWS_PER_PAGE = 10;
 
@@ -108,6 +121,9 @@ export function DatasetsPage() {
     setSortBy,
     page,
     setPage,
+    setSearch,
+    filters,
+    setFilters,
   } = useDatasetsSearchQuery();
 
   const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
@@ -118,6 +134,11 @@ export function DatasetsPage() {
 
   const { currentOrganization } = useUserStore();
   const confirm = useConfirmDialog();
+
+  const datasetsCreatedByOptionsQuery = useQuery({
+    queryKey: ["datasets", "createdByOptions", currentOrganization],
+    queryFn: () => API.getDatasetsCreatedByOptions(),
+  });
 
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
@@ -194,9 +215,31 @@ export function DatasetsPage() {
     [datasetsQuery.data?.items]
   );
 
+  const onFilterChange = (value: string, field: string) => {
+    if (value) {
+      setFilters((filters) => ({
+        ...filters,
+        [field]: value,
+      }));
+    } else {
+      setFilters((filters) => {
+        const newFilters = { ...filters };
+        delete newFilters[field];
+        return newFilters;
+      });
+    }
+  };
+
   return (
     <DatasetsLayout
-      header={<DataPageHeader />}
+      header={
+        <DataPageHeader
+          setSearch={setSearch}
+          onFilterChange={onFilterChange}
+          filters={filters}
+          createdByOptions={datasetsCreatedByOptionsQuery?.data || []}
+        />
+      }
       footer={
         totalPages > 1 && (
           <SimplePagination
@@ -245,15 +288,84 @@ export function DatasetsPage() {
     </DatasetsLayout>
   );
 }
+type DataPageHeaderProps = {
+  setSearch: (value: string) => void;
+  onFilterChange: (value: string, field: string) => void;
+  filters?: Record<string, string>;
+  createdByOptions: string[]
+};
 
-function DataPageHeader() {
+function DataPageHeader({
+  setSearch,
+  onFilterChange,
+  filters,
+  createdByOptions,
+}: DataPageHeaderProps) {
   return (
-    <div className="flex flex-row items-center justify-between gap-4 w-full">
-      <h2 className="text-h5 sb flex flex-row items-center gap-2">
-        <Database />
-        Data
-      </h2>
-      <Input className="max-w-xs flex-1" placeholder="Search..." disabled />
+    <div className="flex items-center w-full gap-8">
+      <div className="flex gap-4 w-full">
+        <h2 className="text-h5 sb flex flex-row items-center gap-2">
+          <Database />
+          Data
+        </h2>
+        <Input
+          className=""
+          placeholder="Search..."
+          onChange={(e) => {
+            setSearch(e.target.value);
+          }}
+        />
+      </div>
+      <div className="flex gap-3 w-full">
+        <label className="text-sm font-medium text-gray-600 mt-2">
+          Category
+        </label>
+        <Select
+          className="border border-gray-300 !rounded-md text-sm"
+          placeholder="Select a category"
+          options={[{ label: "All", value: "" }, ...CATEGORY_OPTIONS]}
+          value={
+            filters?.["category"]
+              ? [{ label: "All", value: "" }, ...CATEGORY_OPTIONS]?.find(
+                  (opt) => opt.value === filters?.["category"]
+                )
+              : null
+          }
+          onChange={({ value }: { value: string }) =>
+            onFilterChange(value, "category")
+          }
+        />
+      </div>
+      <div className="flex gap-3 w-full">
+        <label className="text-sm font-medium text-gray-600 mt-2 whitespace-nowrap">
+          Created By
+        </label>
+        <Select
+          className="border border-neutral-200 !rounded-md text-sm"
+          placeholder="Select..."
+          options={[
+            { label: "All", value: "" },
+            ...(createdByOptions || []).map((option) => ({
+              label: option,
+              value: option,
+            })),
+          ]}
+          value={
+            filters?.["createdBy.email"]
+              ? [
+                  { label: "All", value: "" },
+                  ...(createdByOptions || []).map((option) => ({
+                    label: option,
+                    value: option,
+                  })),
+                ]?.find((opt) => opt.value === filters?.["createdBy.email"])
+              : null
+          }
+          onChange={({ value }: { value: string }) =>
+            onFilterChange(value, "createdBy.email")
+          }
+        />
+      </div>
     </div>
   );
 }
