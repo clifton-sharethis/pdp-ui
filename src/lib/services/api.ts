@@ -498,8 +498,8 @@ export const API = {
   async updateConversationSuggestions(
     id: string,
     payload: {
-      additions?: Record<string, string[]>;
-      removals?: Record<string, string[]>;
+      additions?: ActionDelta["additions"];
+      removals?: ActionDelta["removals"];
       thread: string;
     }
   ) {

@@ -2,6 +2,7 @@ import { MessagesSquare } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
+import InstantKeywordsEditor from "@/components/InstantKeywordsEditor";
 import Modal from "@/components/Modal";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
 import Button from "@/components/ui/ShadcnButton";
@@ -9,9 +10,15 @@ import { ConversationUIStoreProvider } from "@/contexts/Conversation";
 import { useAudienceFiltersSchema } from "@/hooks/useAudienceFiltersSchema";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
+import { camelCaseToSnakeCase } from "@/lib/caseUtils";
+import { prettifyKeyword } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 import { CustomAttributeFilter } from "@/models/Audience";
-import { ActionDefinition, ActionDelta } from "@/models/HistoryItem/Common";
+import {
+  ActionDefinition,
+  ActionDelta,
+  ActionNameLabels,
+} from "@/models/HistoryItem/Common";
 import ConversationEntries from "@/pages/authenticated/conversation/assistant/ConversationEntries";
 import ConversationPrompt from "@/pages/authenticated/conversation/assistant/ConversationPrompt";
 
@@ -128,8 +135,8 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     }
   }
 
-  // Manual edit handlers
-  function handleAdditionsChange(filterKey: string, newValue?: string[]) {
+  // Filter edit handlers
+  function handleFilterAdditionsChange(filterKey: string, newValue?: string[]) {
     setDelta((prev) => {
       const additions = (prev.additions || {}) as Record<string, string[]>;
       const newAdditions = { ...additions };
@@ -160,7 +167,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     });
   }
 
-  function handleRemovalsChange(filterKey: string, newValue?: string[]) {
+  function handleFilterRemovalsChange(filterKey: string, newValue?: string[]) {
     setDelta((prev) => {
       const removals = (prev.removals || {}) as Record<string, string[]>;
       const newRemovals = { ...removals };
@@ -191,12 +198,54 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     });
   }
 
+  // Keyword handlers
+  function handleKeywordAdditionsChange(newKeywords: string[]) {
+    setDelta((prev) => {
+      const newDelta = {
+        ...prev,
+        additions: newKeywords,
+      };
+
+      // Send to server immediately
+      if (conversation?._id && action?.thread) {
+        API.updateConversationSuggestions(conversation._id, {
+          additions: newKeywords,
+          removals: undefined,
+          thread: action.thread,
+        }).catch((error) => {
+          console.error("Failed to send keyword additions to server:", error);
+        });
+      }
+
+      return newDelta;
+    });
+  }
+
+  function handleKeywordRemovalsChange(newKeywords: string[]) {
+    setDelta((prev) => {
+      const newDelta = {
+        ...prev,
+        removals: newKeywords,
+      };
+
+      // Send to server immediately
+      if (conversation?._id && action?.thread) {
+        API.updateConversationSuggestions(conversation._id, {
+          additions: undefined,
+          removals: newKeywords,
+          thread: action.thread,
+        }).catch((error) => {
+          console.error("Failed to send keyword removals to server:", error);
+        });
+      }
+
+      return newDelta;
+    });
+  }
+
   if (!action || !conversation) return null;
 
-  const title = action.name
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+  const title = ActionNameLabels[action.name];
 
   const footer = (
     <>
@@ -208,6 +257,28 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
       </Button>
     </>
   );
+
+  const isKeywords = action.name === "set_keywords";
+  const isFilters = action.name === "set_filters";
+
+  const hasKeywordAdditions =
+    isKeywords && Array.isArray(delta.additions) && delta.additions.length > 0;
+  const hasKeywordRemovals =
+    isKeywords && Array.isArray(delta.removals) && delta.removals.length > 0;
+  const hasFilterAdditions =
+    isFilters && delta.additions && Object.keys(delta.additions).length > 0;
+  const hasFilterRemovals =
+    isFilters && delta.removals && Object.keys(delta.removals).length > 0;
+
+  // Type-safe getters for filter data
+  const filterAdditions =
+    isFilters && delta.additions
+      ? (delta.additions as Record<string, string[] | CustomAttributeFilter[]>)
+      : {};
+  const filterRemovals =
+    isFilters && delta.removals
+      ? (delta.removals as Record<string, string[] | CustomAttributeFilter[]>)
+      : {};
 
   // MARK: render
   return (
@@ -223,124 +294,203 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
       <div className="flex flex-col sm:flex-row h-full overflow-hidden">
         {/* Left Column - Preview/Context Area */}
         <div className="flex-1 border-r p-4 overflow-y-auto overflow-x-hidden">
-          {delta.additions &&
-            !Array.isArray(delta.additions) &&
-            Object.keys(delta.additions).length > 0 && (
-              <div className="space-y-2 mb-4">
-                {/* MARK: Additions
-                 */}
-                <Card label="Additions">
-                  <div className="flex gap-2 flex-wrap">
-                    {Object.entries(delta.additions).map(
-                      ([filterKey, filterValues]) => {
-                        const normalizedKey = normalizeFilterKey(filterKey);
-                        const schema = allFiltersSchema.find(
-                          (filter) => filter.key === normalizedKey
-                        );
+          {/* MARK: Keywords rendering */}
+          {isKeywords && (
+            <>
+              {hasKeywordAdditions && (
+                <div className="space-y-2 mb-4">
+                  <Card label="Additions">
+                    <InstantKeywordsEditor
+                      keywords={delta.additions as string[]}
+                      onChange={handleKeywordAdditionsChange}
+                      prettifier={prettifyKeyword}
+                    />
+                  </Card>
+                </div>
+              )}
 
-                        let normalizedValues = normalizeFilterValue(
-                          filterKey,
-                          filterValues as string[] | CustomAttributeFilter[]
-                        );
+              {hasKeywordRemovals && (
+                <div className="space-y-2">
+                  <Card label="Removals">
+                    <InstantKeywordsEditor
+                      keywords={delta.removals as string[]}
+                      onChange={handleKeywordRemovalsChange}
+                      prettifier={prettifyKeyword}
+                    />
+                  </Card>
+                </div>
+              )}
 
-                        // For custom_attributes, convert labels to values
-                        if (
-                          normalizedKey === "custom_attributes" &&
-                          schema?.options
-                        ) {
-                          normalizedValues = normalizedValues
-                            .map((label) => {
-                              const option = schema.options?.find(
-                                (opt) => opt.label === label
-                              );
-                              return option?.value || label;
-                            })
-                            .filter(Boolean);
-                        }
+              {!hasKeywordAdditions && !hasKeywordRemovals && (
+                <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
+                  <MessagesSquare className="w-12 h-12 opacity-50" />
+                  <p className="text-sm text-center">
+                    No suggestions yet. Use the chat and be specific about what
+                    you'd like to do.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
 
-                        return (
-                          <SingleFilterEditor
-                            key={`add-${filterKey}`}
-                            schema={schema}
-                            value={normalizedValues}
-                            onChange={(newValue) =>
-                              handleAdditionsChange(normalizedKey, newValue)
+          {/* MARK: Filters rendering */}
+          {isFilters && (
+            <>
+              {hasFilterAdditions && (
+                <div className="space-y-2 mb-4">
+                  <Card label="Additions">
+                    <div className="flex gap-2 flex-wrap">
+                      {Object.entries(filterAdditions).map(
+                        ([filterKey, filterValues]) => {
+                          const normalizedKey = camelCaseToSnakeCase(filterKey);
+                          const schema = allFiltersSchema.find(
+                            (filter) => filter.key === normalizedKey
+                          );
+
+                          let normalizedValues: string[];
+                          if (
+                            normalizedKey === "custom_attributes" &&
+                            Array.isArray(filterValues)
+                          ) {
+                            // Check if it's an array of CustomAttributeFilter objects
+                            if (
+                              filterValues.length > 0 &&
+                              typeof filterValues[0] === "object"
+                            ) {
+                              normalizedValues = (
+                                filterValues as CustomAttributeFilter[]
+                              ).map((attr) => attr.key);
+                            } else {
+                              normalizedValues = filterValues as string[];
                             }
-                          />
-                        );
-                      }
-                    )}
-                  </div>
-                </Card>
-              </div>
-            )}
+                          } else {
+                            normalizedValues = filterValues as string[];
+                          }
 
-          {/* MARK: Removals
-           */}
-          {delta.removals &&
-            !Array.isArray(delta.removals) &&
-            Object.keys(delta.removals).length > 0 && (
-              <div className="space-y-2">
-                <Card label="Removals">
-                  <div className="flex gap-2 flex-wrap">
-                    {Object.entries(delta.removals).map(
-                      ([filterKey, filterValues]) => {
-                        const normalizedKey = normalizeFilterKey(filterKey);
-                        const schema = allFiltersSchema.find(
-                          (filter) => filter.key === normalizedKey
-                        );
+                          // For custom_attributes, convert labels to values
+                          if (
+                            normalizedKey === "custom_attributes" &&
+                            schema?.options
+                          ) {
+                            normalizedValues = normalizedValues
+                              .map((label) => {
+                                const option = schema.options?.find(
+                                  (opt) => opt.label === label
+                                );
+                                return option?.value || label;
+                              })
+                              .filter(Boolean);
+                          }
 
-                        let normalizedValues = normalizeFilterValue(
-                          filterKey,
-                          filterValues as string[] | CustomAttributeFilter[]
-                        );
-
-                        // For custom_attributes, convert labels to values
-                        if (
-                          normalizedKey === "custom_attributes" &&
-                          schema?.options
-                        ) {
-                          normalizedValues = normalizedValues
-                            .map((label) => {
-                              const option = schema.options?.find(
-                                (opt) => opt.label === label
-                              );
-                              return option?.value || label;
-                            })
-                            .filter(Boolean);
+                          return (
+                            <SingleFilterEditor
+                              key={`add-${filterKey}`}
+                              schema={schema}
+                              value={normalizedValues}
+                              onChange={(newValue) =>
+                                handleFilterAdditionsChange(
+                                  normalizedKey,
+                                  newValue
+                                )
+                              }
+                            />
+                          );
                         }
+                      )}
+                    </div>
+                  </Card>
+                </div>
+              )}
 
-                        return (
-                          <SingleFilterEditor
-                            key={`remove-${filterKey}`}
-                            schema={schema}
-                            value={normalizedValues}
-                            onChange={(newValue) =>
-                              handleRemovalsChange(normalizedKey, newValue)
+              {hasFilterRemovals && (
+                <div className="space-y-2">
+                  <Card label="Removals">
+                    <div className="flex gap-2 flex-wrap">
+                      {Object.entries(filterRemovals).map(
+                        ([filterKey, filterValues]) => {
+                          const normalizedKey = camelCaseToSnakeCase(filterKey);
+                          const schema = allFiltersSchema.find(
+                            (filter) => filter.key === normalizedKey
+                          );
+
+                          // Convert CustomAttributeFilter[] to string[] for display
+                          let normalizedValues: string[];
+                          if (
+                            normalizedKey === "custom_attributes" &&
+                            Array.isArray(filterValues)
+                          ) {
+                            // Check if it's an array of CustomAttributeFilter objects
+                            if (
+                              filterValues.length > 0 &&
+                              typeof filterValues[0] === "object"
+                            ) {
+                              normalizedValues = (
+                                filterValues as CustomAttributeFilter[]
+                              ).map((attr) => attr.key);
+                            } else {
+                              normalizedValues = filterValues as string[];
                             }
-                          />
-                        );
-                      }
-                    )}
-                  </div>
-                </Card>
-              </div>
-            )}
+                          } else {
+                            normalizedValues = filterValues as string[];
+                          }
 
-          {(!delta.additions ||
-            Array.isArray(delta.additions) ||
-            Object.keys(delta.additions).length === 0) &&
-            (!delta.removals ||
-              Array.isArray(delta.removals) ||
-              Object.keys(delta.removals).length === 0) && (
-              <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
-                <MessagesSquare className="w-12 h-12 opacity-50" />
-                <p className="text-sm text-center">
-                  No suggestions yet. Use the chat and be specific about what
-                  you'd like to do.
-                </p>
-              </div>
-            )}
+                          // For custom_attributes, convert labels to values
+                          if (
+                            normalizedKey === "custom_attributes" &&
+                            schema?.options
+                          ) {
+                            normalizedValues = normalizedValues
+                              .map((label) => {
+                                const option = schema.options?.find(
+                                  (opt) => opt.label === label
+                                );
+                                return option?.value || label;
+                              })
+                              .filter(Boolean);
+                          }
+
+                          return (
+                            <SingleFilterEditor
+                              key={`remove-${filterKey}`}
+                              schema={schema}
+                              value={normalizedValues}
+                              onChange={(newValue) =>
+                                handleFilterRemovalsChange(
+                                  normalizedKey,
+                                  newValue
+                                )
+                              }
+                            />
+                          );
+                        }
+                      )}
+                    </div>
+                  </Card>
+                </div>
+              )}
+
+              {!hasFilterAdditions && !hasFilterRemovals && (
+                <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
+                  <MessagesSquare className="w-12 h-12 opacity-50" />
+                  <p className="text-sm text-center">
+                    No suggestions yet. Use the chat and be specific about what
+                    you'd like to do.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* MARK: Other action types */}
+          {!isKeywords && !isFilters && (
+            <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
+              <MessagesSquare className="w-12 h-12 opacity-50" />
+              <p className="text-sm text-center">
+                No suggestions yet. Use the chat and be specific about what
+                you'd like to do.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Right Column - Chat UI */}
@@ -374,28 +524,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
       </div>
     </Modal>
   );
-};
-
-// Helper function to normalize filter key to snake_case
-const normalizeFilterKey = (key: string): string => {
-  // Convert camelCase to snake_case (e.g., customAttributes -> custom_attributes)
-  return key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
-};
-
-// Helper function to normalize filter values for display
-// Converts CustomAttributeFilter[] to string[] for rendering
-const normalizeFilterValue = (
-  filterKey: string,
-  filterValue: string[] | CustomAttributeFilter[]
-): string[] => {
-  const normalizedKey = normalizeFilterKey(filterKey);
-  if (normalizedKey === "custom_attributes" && Array.isArray(filterValue)) {
-    // Check if it's an array of CustomAttributeFilter objects
-    if (filterValue.length > 0 && typeof filterValue[0] === "object") {
-      return (filterValue as CustomAttributeFilter[]).map((attr) => attr.key);
-    }
-  }
-  return filterValue as string[];
 };
 
 export default ConversationActionModal;
