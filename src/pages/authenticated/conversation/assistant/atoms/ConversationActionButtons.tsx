@@ -11,13 +11,13 @@ import {
 interface ConversationActionButtonsProps {
   actions: ActionDefinition[];
   onActionClick?: (action: ActionDefinition) => void;
-  loadingActionId?: string;
+  loading?: boolean;
 }
 
 const ConversationActionButtons = ({
   actions,
   onActionClick,
-  loadingActionId,
+  loading = false,
 }: ConversationActionButtonsProps) => {
   if (!actions || actions.length === 0) return null;
 
@@ -26,7 +26,6 @@ const ConversationActionButtons = ({
       {actions.map((action) => {
         const Icon = ActionNameIcons[action.name] || HelpCircle;
         const label = ActionNameLabels[action.name] || "Unknown Action";
-        const isLoading = loadingActionId === action.actionId;
 
         return (
           <SimpleTooltip
@@ -39,8 +38,7 @@ const ConversationActionButtons = ({
               variant="default"
               size="sm"
               onClick={() => onActionClick?.(action)}
-              loading={isLoading === true}
-              disabled={!isLoading && !!loadingActionId}
+              disabled={loading}
               className="flex items-center gap-1.5 pr-3"
             >
               <Icon size={14} />

@@ -93,7 +93,7 @@ export const ConversationSchema = z.object({
 });
 
 export const ConversationReplySchema = z.object({
-  content: z.string(),
+  content: z.string().optional(),
   thread: z.string().optional(),
 });
 

@@ -6,10 +6,12 @@ import { twMerge } from "tailwind-merge";
 
 import ConversationActionModal from "@/components/ConversationActionModal";
 import IconButton from "@/components/IconButton";
+import { useConversationUIStore } from "@/contexts/Conversation";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { getInitials } from "@/lib/getInitials";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
+import { Conversation } from "@/models/Conversation";
 import {
   CommonHistoryItem,
   ActionDefinition,
@@ -35,6 +37,8 @@ const TextAtom = ({
 
   // MARK: stores
   const { name, currentOrganization } = useUserStore();
+  const { updateStreamedMessage, resetStreamedMessage } =
+    useConversationUIStore();
   const feedbackDisabled = currentOrganization?.name !== "Predactiv";
 
   // MARK: state
@@ -42,6 +46,7 @@ const TextAtom = ({
     null
   );
   const [modalOpen, setModalOpen] = useState(false);
+  const [isLoadingAction, setIsLoadingAction] = useState(false);
 
   if (!content) return null;
 
@@ -50,7 +55,44 @@ const TextAtom = ({
     if (!conversation) return;
 
     setSelectedAction(action);
-    setModalOpen(true);
+    setIsLoadingAction(true);
+
+    // Show streaming message while generating suggestions
+    updateStreamedMessage({
+      message: "Generating suggestions",
+      status: "success",
+    });
+
+    try {
+      // Initialize the thread and wait for suggestions
+      await API.replyConversation(
+        conversation._id,
+        {
+          thread: action.thread,
+        },
+        {
+          onData: updateStreamedMessage,
+          onEnd: async (updatedConversation: Conversation) => {
+            // Update conversation in cache
+            queryClient.setQueryData(
+              getConversationQueryKey(conversation._id),
+              () => updatedConversation
+            );
+
+            // Reset streaming message and loading state
+            resetStreamedMessage();
+            setIsLoadingAction(false);
+
+            setModalOpen(true);
+          },
+        }
+      );
+    } catch (error) {
+      console.warn("Failed to initialize thread:", error);
+      toast.error("Failed to generate suggestions. Please try again.");
+      resetStreamedMessage();
+      setIsLoadingAction(false);
+    }
   };
 
   const handleApply = async (actionId: string, delta: ActionDelta) => {
@@ -147,6 +189,7 @@ const TextAtom = ({
             <ConversationActionButtons
               actions={actions}
               onActionClick={handleActionClick}
+              loading={isLoadingAction}
             />
           )}
           {feedbackDisabled === false && (

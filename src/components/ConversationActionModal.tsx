@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { MessagesSquare } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -9,9 +9,7 @@ import { ConversationUIStoreProvider } from "@/contexts/Conversation";
 import { useAudienceFiltersSchema } from "@/hooks/useAudienceFiltersSchema";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
-import { API } from "@/lib/services/api";
 import { CustomAttributeFilter } from "@/models/Audience";
-import { Conversation } from "@/models/Conversation";
 import {
   ActionDefinition,
   ActionDelta,
@@ -19,7 +17,6 @@ import {
 } from "@/models/HistoryItem/Common";
 import ConversationEntries from "@/pages/authenticated/conversation/assistant/ConversationEntries";
 import ConversationPrompt from "@/pages/authenticated/conversation/assistant/ConversationPrompt";
-import { getConversationQueryKey } from "@/queries/conversation";
 
 import Card from "./Card";
 
@@ -44,7 +41,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   onApply = () => {},
 }) => {
   const { data: conversation } = useCurrentConversation();
-  const queryClient = useQueryClient();
   const conversationQuery = useCurrentConversation();
 
   // MARK: queries
@@ -105,10 +101,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     });
   }, [conversation, action]);
 
-  const lastMessage = useMemo(() => {
-    return threadVisibleHistory[threadVisibleHistory.length - 1];
-  }, [threadVisibleHistory]);
-
   const allAssistantSuggestions = useMemo(() => {
     return threadVisibleHistory.filter(
       (msg) => msg.role === "assistant" && hasAnySuggestions(msg)
@@ -116,43 +108,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   }, [threadVisibleHistory]);
 
   // MARK: effects
-  useEffect(
-    function initializeThreadOnActionOpen() {
-      if (!conversation || !action) return; // we need the requirements to start reacting
-
-      // if there's already suggestions with content, don't re-initialize
-      if (lastMessage && hasAnySuggestions(lastMessage)) {
-        return;
-      }
-
-      const initializeThread = async () => {
-        try {
-          // Send initial message to the thread to initialize it
-          await API.replyConversation(
-            conversation._id,
-            {
-              content: "",
-              thread: action.thread,
-            },
-            {
-              onData: () => {},
-              onEnd: async (updatedConversation: Conversation) => {
-                queryClient.setQueryData(
-                  getConversationQueryKey(conversation._id),
-                  () => updatedConversation
-                );
-              },
-            }
-          );
-        } catch (error) {
-          console.warn("Failed to initialize thread:", error);
-        }
-      };
-
-      initializeThread();
-    },
-    [conversation, action, queryClient, lastMessage]
-  );
 
   useEffect(
     function extractAndMergeDeltaFromAllAssistantSuggestions() {
@@ -456,10 +411,11 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
             (!delta.removals ||
               Array.isArray(delta.removals) ||
               Object.keys(delta.removals).length === 0) && (
-              <div className="h-full flex items-center justify-center text-neutral-300">
+              <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
+                <MessagesSquare className="w-12 h-12 opacity-50" />
                 <p className="text-sm text-center">
-                  No changes yet. Use the chat to specify what you'd like to add
-                  or remove.
+                  No suggestions yet. Use the chat and be specific about what
+                  you'd like to do.
                 </p>
               </div>
             )}
