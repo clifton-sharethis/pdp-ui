@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import dayjs from "dayjs";
 import { Database } from "lucide-react";
 
 import { Badge } from "@/components/Badge";
@@ -80,14 +79,7 @@ export const DataSources = () => {
           </div>
         );
       },
-    },
-    {
-      label: "Created At",
-      key: "createdAt",
-      headClassName: "whitespace-nowrap w-[150px]",
-      cellClassName: "w-[150px]",
-      format: (value: unknown) => dayjs(`${value}`).format("YYYY-MM-DD"),
-    },
+    }
   ];
 
   return (
