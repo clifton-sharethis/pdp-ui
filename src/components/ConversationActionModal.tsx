@@ -9,12 +9,9 @@ import { ConversationUIStoreProvider } from "@/contexts/Conversation";
 import { useAudienceFiltersSchema } from "@/hooks/useAudienceFiltersSchema";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
+import { API } from "@/lib/services/api";
 import { CustomAttributeFilter } from "@/models/Audience";
-import {
-  ActionDefinition,
-  ActionDelta,
-  CommonHistoryItem,
-} from "@/models/HistoryItem/Common";
+import { ActionDefinition, ActionDelta } from "@/models/HistoryItem/Common";
 import ConversationEntries from "@/pages/authenticated/conversation/assistant/ConversationEntries";
 import ConversationPrompt from "@/pages/authenticated/conversation/assistant/ConversationPrompt";
 
@@ -89,169 +86,25 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     return filters;
   }, [audienceFiltersSchema, customAttributesFilter]);
 
-  const threadVisibleHistory = useMemo(() => {
-    if (!conversation || !action) return [];
-
-    return conversation?.history.filter((item) => {
-      if (item.hidden) {
-        return false;
-      }
-
-      return item.thread === action.thread;
-    });
-  }, [conversation, action]);
-
-  const allAssistantSuggestions = useMemo(() => {
-    return threadVisibleHistory.filter(
-      (msg) => msg.role === "assistant" && hasAnySuggestions(msg)
-    );
-  }, [threadVisibleHistory]);
-
   // MARK: effects
 
   useEffect(
-    function extractAndMergeDeltaFromAllAssistantSuggestions() {
-      if (!action || !conversation || allAssistantSuggestions.length === 0)
-        return;
+    function loadSuggestionsFromConversation() {
+      if (!action || !conversation) return;
 
-      const priorFilters = conversation.audience?.filters || {};
+      // Use suggestions from conversation as source of truth
+      const threadSuggestions = conversation.suggestions?.[action.thread];
 
-      const isInPrior = (key: string, value: string): boolean => {
-        // Normalize the key to match backend format (snake_case)
-        const normalizedKey = normalizeFilterKey(key);
-        const priorValues = priorFilters[normalizedKey];
-        if (!priorValues || !Array.isArray(priorValues)) return false;
-
-        // Handle custom_attributes specially (compare by key/name)
-        if (normalizedKey === "custom_attributes") {
-          if (
-            priorValues.length > 0 &&
-            typeof priorValues[0] === "object" &&
-            "key" in priorValues[0]
-          ) {
-            const priorCustomAttributes =
-              priorValues as unknown as CustomAttributeFilter[];
-            return priorCustomAttributes.some(
-              (attr) => attr.key === value || attr.name === value
-            );
-          }
-          return false;
-        }
-
-        return priorValues.includes(value);
-      };
-
-      // Merge all suggestions chronologically, considering prior state
-      const mergedDelta: ActionDelta = {
-        additions: {},
-        removals: {},
-      };
-
-      allAssistantSuggestions.forEach((msg) => {
-        const suggestedAdditions = msg.suggestedAdditions || {};
-        const suggestedRemovals = msg.suggestedRemovals || {};
-
-        // Process additions
-        Object.entries(suggestedAdditions).forEach(([key, values]) => {
-          if (!Array.isArray(values)) return;
-
-          values.forEach((value: string) => {
-            // Skip if already in prior state (no need to add)
-            if (isInPrior(key, value)) {
-              return;
-            }
-
-            // Initialize additions as Record if needed
-            if (
-              !mergedDelta.additions ||
-              Array.isArray(mergedDelta.additions)
-            ) {
-              mergedDelta.additions = {};
-            }
-            if (!mergedDelta.additions[key]) {
-              mergedDelta.additions[key] = [];
-            }
-
-            const additionsArray = mergedDelta.additions[key] as string[];
-            const removalsRecord = mergedDelta.removals as
-              | Record<string, string[]>
-              | undefined;
-            const removalsArray = removalsRecord?.[key] as string[] | undefined;
-
-            // If it's in removals, remove it from there (we're undoing a removal)
-            if (removalsArray?.includes(value)) {
-              removalsRecord![key] = removalsArray.filter((v) => v !== value);
-              if (removalsRecord![key].length === 0) {
-                delete removalsRecord![key];
-              }
-              return;
-            }
-
-            // Add to additions if not already there
-            if (!additionsArray.includes(value)) {
-              additionsArray.push(value);
-            }
-          });
+      if (threadSuggestions) {
+        setDelta({
+          additions: threadSuggestions.additions || {},
+          removals: threadSuggestions.removals || {},
         });
-
-        // Process removals
-        Object.entries(suggestedRemovals).forEach(([key, values]) => {
-          if (!Array.isArray(values)) return;
-
-          values.forEach((value: string) => {
-            const inPrior = isInPrior(key, value);
-
-            // Initialize removals as Record if needed
-            if (!mergedDelta.removals || Array.isArray(mergedDelta.removals)) {
-              mergedDelta.removals = {};
-            }
-
-            const additionsRecord = mergedDelta.additions as
-              | Record<string, string[]>
-              | undefined;
-            const additionsArray = additionsRecord?.[key] as
-              | string[]
-              | undefined;
-
-            if (!inPrior) {
-              // Not in prior, so check if it's in additions and remove it (cancel out)
-              if (additionsArray?.includes(value)) {
-                additionsRecord![key] = additionsArray.filter(
-                  (v) => v !== value
-                );
-                if (additionsRecord![key].length === 0) {
-                  delete additionsRecord![key];
-                }
-              }
-            } else {
-              // In prior, so add to removals
-              if (!mergedDelta.removals[key]) {
-                mergedDelta.removals[key] = [];
-              }
-
-              const removalsArray = mergedDelta.removals[key] as string[];
-
-              if (!removalsArray.includes(value)) {
-                removalsArray.push(value);
-              }
-
-              // Also remove from additions if it's there
-              if (additionsArray?.includes(value)) {
-                additionsRecord![key] = additionsArray.filter(
-                  (v) => v !== value
-                );
-                if (additionsRecord![key].length === 0) {
-                  delete additionsRecord![key];
-                }
-              }
-            }
-          });
-        });
-      });
-
-      setDelta(mergedDelta);
+      } else {
+        setDelta({});
+      }
     },
-    [action, conversation, allAssistantSuggestions]
+    [action, conversation]
   );
 
   // MARK: handlers
@@ -273,6 +126,69 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
       onApply(action.actionId, delta);
       onOpenChange(false);
     }
+  }
+
+  // Manual edit handlers
+  function handleAdditionsChange(filterKey: string, newValue?: string[]) {
+    setDelta((prev) => {
+      const additions = (prev.additions || {}) as Record<string, string[]>;
+      const newAdditions = { ...additions };
+
+      if (!newValue || newValue.length === 0) {
+        delete newAdditions[filterKey];
+      } else {
+        newAdditions[filterKey] = newValue;
+      }
+
+      const newDelta = {
+        ...prev,
+        additions: newAdditions,
+      };
+
+      // Send to server immediately
+      if (conversation?._id && action?.thread) {
+        API.updateConversationSuggestions(conversation._id, {
+          additions: newAdditions,
+          removals: undefined,
+          thread: action.thread,
+        }).catch((error) => {
+          console.error("Failed to send additions to server:", error);
+        });
+      }
+
+      return newDelta;
+    });
+  }
+
+  function handleRemovalsChange(filterKey: string, newValue?: string[]) {
+    setDelta((prev) => {
+      const removals = (prev.removals || {}) as Record<string, string[]>;
+      const newRemovals = { ...removals };
+
+      if (!newValue || newValue.length === 0) {
+        delete newRemovals[filterKey];
+      } else {
+        newRemovals[filterKey] = newValue;
+      }
+
+      const newDelta = {
+        ...prev,
+        removals: newRemovals,
+      };
+
+      // Send to server immediately
+      if (conversation?._id && action?.thread) {
+        API.updateConversationSuggestions(conversation._id, {
+          additions: undefined,
+          removals: newRemovals,
+          thread: action.thread,
+        }).catch((error) => {
+          console.error("Failed to send removals to server:", error);
+        });
+      }
+
+      return newDelta;
+    });
   }
 
   if (!action || !conversation) return null;
@@ -347,6 +263,9 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
                             key={`add-${filterKey}`}
                             schema={schema}
                             value={normalizedValues}
+                            onChange={(newValue) =>
+                              handleAdditionsChange(normalizedKey, newValue)
+                            }
                           />
                         );
                       }
@@ -396,6 +315,9 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
                             key={`remove-${filterKey}`}
                             schema={schema}
                             value={normalizedValues}
+                            onChange={(newValue) =>
+                              handleRemovalsChange(normalizedKey, newValue)
+                            }
                           />
                         );
                       }
@@ -474,14 +396,6 @@ const normalizeFilterValue = (
     }
   }
   return filterValue as string[];
-};
-
-// if we have anything here let's consider it's a suggestion.
-// there are situations where it has no suggestions and an empty object is returned
-const hasAnySuggestions = (msg: CommonHistoryItem) => {
-  const hasAdditions = !!msg.suggestedAdditions;
-  const hasRemovals = !!msg.suggestedRemovals;
-  return hasAdditions || hasRemovals;
 };
 
 export default ConversationActionModal;

@@ -495,6 +495,23 @@ export const API = {
     });
   },
 
+  async updateConversationSuggestions(
+    id: string,
+    payload: {
+      additions?: Record<string, string[]>;
+      removals?: Record<string, string[]>;
+      thread: string;
+    }
+  ) {
+    return request<void>(
+      `${baseUrl}/conversations/${id}/chat/suggestions`,
+      {
+        method: "PUT",
+        body: payload,
+      }
+    );
+  },
+
   async getConversationTrainingArgumentsSchemaData() {
     return request<any>(
       `${baseUrl}/conversation_training_data/arguments-schema`,
