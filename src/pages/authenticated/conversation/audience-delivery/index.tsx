@@ -74,6 +74,12 @@ const CustomAudienceDelivery = () => {
     destinations: [],
   });
 
+  // tags options state
+  const [tagOptions, setTagOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [isTagsLoading, setIsTagsLoading] = useState(false);
+
   // fields depending on selected destination
   const [fields, setFields] = useState<Record<string, string>>({});
 
@@ -302,6 +308,25 @@ const CustomAudienceDelivery = () => {
     setOrgDeliveryCustomFields(updatedFields);
   }, [audience, currentOrganization?.organization?.audienceDeliveryFields]);
 
+  // fetch audience tag options
+  useEffect(() => {
+    const fetchTags = async () => {
+      setIsTagsLoading(true);
+      try {
+        const data = await API.getAudienceTagOptions();
+        const unique = [...new Set(data.flatMap((item) => item))];
+        const cleaned = unique.filter((t) => typeof t === "string");
+        const formatted = cleaned.map((t) => ({ label: t, value: t }));
+        setTagOptions(formatted);
+      } catch {
+        setTagOptions([]);
+      } finally {
+        setIsTagsLoading(false);
+      }
+    };
+    fetchTags();
+  }, []);
+
   if (!audience) {
     return null;
   }
@@ -353,7 +378,10 @@ const CustomAudienceDelivery = () => {
                 <CustomFieldsSearchPopover
                   className="max-h-[250px]"
                   trigger={
-                    <Button className="mt-2 border-[1px] rounded-[6px]" variant="outline">
+                    <Button
+                      className="mt-2 border-[1px] rounded-[6px]"
+                      variant="outline"
+                    >
                       Enter Custom Fields
                       <div
                         className={cn(
@@ -399,6 +427,8 @@ const CustomAudienceDelivery = () => {
                 isMulti
                 value={form.tags}
                 onChange={handleSelectChange("tags")}
+                options={tagOptions}
+                isLoading={isTagsLoading}
               />
             </div>
             {errors.tags !== null && <ErrorMessage>{errors.tags}</ErrorMessage>}
