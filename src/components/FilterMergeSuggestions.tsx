@@ -55,8 +55,8 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
   return (
     <div className="h-full flex flex-col gap-2">
       {hasAdditions && (
-        <div className="flex-1 min-h-0">
-          <Card label="Additions" className="h-full" contentClassName="overflow-y-auto">
+        <div className="min-h-0">
+          <Card label="Additions" contentClassName="overflow-y-auto">
             <div className="flex gap-2 flex-wrap">
               {Object.entries(additions).map(([filterKey, filterValues]) => {
                 const normalizedKey = camelCaseToSnakeCase(filterKey);
@@ -113,8 +113,8 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
       )}
 
       {hasRemovals && (
-        <div className="flex-1 min-h-0">
-          <Card label="Removals" className="h-full" contentClassName="overflow-y-auto">
+        <div className="min-h-0">
+          <Card label="Removals" contentClassName="overflow-y-auto">
             <div className="flex gap-2 flex-wrap">
               {Object.entries(removals).map(([filterKey, filterValues]) => {
                 const normalizedKey = camelCaseToSnakeCase(filterKey);

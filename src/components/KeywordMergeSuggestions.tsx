@@ -44,8 +44,8 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
   return (
     <div className="h-full flex flex-col gap-2">
       {hasAdditions && (
-        <div className="flex-1 min-h-0">
-          <Card label="Additions" className="h-full flex flex-col" contentClassName="flex-1 min-h-0">
+        <div className="min-h-0">
+          <Card label="Additions" className="flex flex-col" contentClassName="min-h-0">
             <InstantKeywordsEditor
               keywords={additions}
               onChange={onAdditionsChange}
@@ -56,12 +56,13 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
       )}
 
       {hasRemovals && (
-        <div className="flex-1 min-h-0">
-          <Card label="Removals" className="h-full flex flex-col" contentClassName="flex-1 min-h-0">
+        <div className="min-h-0">
+          <Card label="Removals" className="flex flex-col" contentClassName="min-h-0">
             <InstantKeywordsEditor
               keywords={removals}
               onChange={onRemovalsChange}
               prettifier={prettifier}
+              hideAddNew
             />
           </Card>
         </div>

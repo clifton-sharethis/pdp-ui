@@ -8,6 +8,7 @@ interface InstantKeywordsEditorProps {
   onChange?: (keywords: string[]) => void;
   prettifier?: (value: React.ReactNode) => React.ReactNode;
   disabled?: boolean;
+  hideAddNew?: boolean;
 }
 
 /**
@@ -19,6 +20,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   onChange,
   prettifier,
   disabled = false,
+  hideAddNew = false,
 }) => {
   const [inputValue, setInputValue] = useState("");
 
@@ -83,7 +85,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
           ))}
         </div>
       </div>
-      {!disabled && (
+      {!disabled && !hideAddNew && (
         <div className="flex-shrink-0 pt-2">
           <Input
             className="h-7"
