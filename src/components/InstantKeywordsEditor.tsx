@@ -5,8 +5,9 @@ import { Input } from "@/components/Input";
 
 interface InstantKeywordsEditorProps {
   keywords: string[];
-  onChange: (keywords: string[]) => void;
+  onChange?: (keywords: string[]) => void;
   prettifier?: (value: React.ReactNode) => React.ReactNode;
+  disabled?: boolean;
 }
 
 /**
@@ -17,18 +18,19 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   keywords,
   onChange,
   prettifier,
+  disabled = false,
 }) => {
   const [inputValue, setInputValue] = useState("");
 
   const handleRemove = (keywordToRemove: string) => {
     const newKeywords = keywords.filter((k) => k !== keywordToRemove);
-    onChange(newKeywords);
+    onChange?.(newKeywords);
   };
 
   const handleAdd = () => {
     const trimmedInput = inputValue.trim();
     if (trimmedInput && !keywords.includes(trimmedInput)) {
-      onChange([...keywords, trimmedInput]);
+      onChange?.([...keywords, trimmedInput]);
       setInputValue("");
     }
   };
@@ -58,34 +60,41 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
             newKeywords.push(keyword);
           }
         });
-        onChange(newKeywords);
+        onChange?.(newKeywords);
         setInputValue("");
       }
     }
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex gap-2 flex-wrap">
-        {keywords.map((keyword) => (
-          <ActionBadge
-            key={keyword}
-            variant="applied"
-            prettifier={prettifier}
-            onClick={() => handleRemove(keyword)}
-          >
-            {keyword}
-          </ActionBadge>
-        ))}
+    <div className="flex flex-col h-full">
+      <div className="flex-1 overflow-y-auto min-h-0">
+        <div className="flex gap-2 flex-wrap">
+          {keywords.map((keyword) => (
+            <ActionBadge
+              key={keyword}
+              variant="applied"
+              prettifier={prettifier}
+              onClick={disabled ? undefined : () => handleRemove(keyword)}
+              disabled={disabled}
+            >
+              {keyword}
+            </ActionBadge>
+          ))}
+        </div>
       </div>
-      <Input
-        className="border-none h-7"
-        placeholder="Add new..."
-        value={inputValue}
-        onChange={(e) => setInputValue(e.target.value)}
-        onKeyDown={handleKeyDown}
-        onPaste={handlePaste}
-      />
+      {!disabled && (
+        <div className="flex-shrink-0 pt-2">
+          <Input
+            className="h-7"
+            placeholder="Add new..."
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyDown={handleKeyDown}
+            onPaste={handlePaste}
+          />
+        </div>
+      )}
     </div>
   );
 };

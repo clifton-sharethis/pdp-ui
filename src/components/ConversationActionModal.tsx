@@ -2,9 +2,9 @@ import { MessagesSquare } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
-import InstantKeywordsEditor from "@/components/InstantKeywordsEditor";
+import FilterMergeSuggestions from "@/components/FilterMergeSuggestions";
+import KeywordMergeSuggestions from "@/components/KeywordMergeSuggestions";
 import Modal from "@/components/Modal";
-import SingleFilterEditor from "@/components/SingleFilterEditor";
 import Button from "@/components/ui/ShadcnButton";
 import { ConversationUIStoreProvider } from "@/contexts/Conversation";
 import { useAudienceFiltersSchema } from "@/hooks/useAudienceFiltersSchema";
@@ -21,8 +21,6 @@ import {
 } from "@/models/HistoryItem/Common";
 import ConversationEntries from "@/pages/authenticated/conversation/assistant/ConversationEntries";
 import ConversationPrompt from "@/pages/authenticated/conversation/assistant/ConversationPrompt";
-
-import Card from "./Card";
 
 export interface ConversationActionModalProps {
   className?: string;
@@ -44,10 +42,10 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   onOpenChange = () => {},
   onApply = () => {},
 }) => {
+  // MARK: queries
   const { data: conversation } = useCurrentConversation();
   const conversationQuery = useCurrentConversation();
 
-  // MARK: queries
   const { data: { organization: currentOrganization } = {} } =
     useCurrentOrganizationUntransformed();
 
@@ -59,6 +57,9 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   const [delta, setDelta] = useState<ActionDelta>({});
 
   // MARK: memos
+  const isKeywords = useMemo(() => action?.name === "set_keywords", [action?.name]);
+  const isFilters = useMemo(() => action?.name === "set_filters", [action?.name]);
+
   const customAttributesFilter = useMemo(() => {
     if (!currentOrganization?.custom_attributes || !conversationQuery.data)
       return null;
@@ -93,13 +94,113 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     return filters;
   }, [audienceFiltersSchema, customAttributesFilter]);
 
-  // MARK: effects
+  const filterAdditions = useMemo(
+    () =>
+      isFilters && delta.additions
+        ? (delta.additions as Record<
+            string,
+            string[] | CustomAttributeFilter[]
+          >)
+        : {},
+    [isFilters, delta.additions]
+  );
 
+  const filterRemovals = useMemo(
+    () =>
+      isFilters && delta.removals
+        ? (delta.removals as Record<string, string[] | CustomAttributeFilter[]>)
+        : {},
+    [isFilters, delta.removals]
+  );
+
+  const previewKeywords = useMemo(() => {
+    if (!isKeywords || !conversation?.audience?.keywords) return [];
+
+    const current = toStringArray(conversation.audience.keywords);
+    const additions = toStringArray(delta.additions);
+    const removals = toStringArray(delta.removals);
+
+    const afterRemovals = current.filter((kw) => !removals.includes(kw));
+    const uniqueAdditions = additions.filter((kw) => !afterRemovals.includes(kw));
+
+    return [...afterRemovals, ...uniqueAdditions];
+  }, [
+    isKeywords,
+    conversation?.audience?.keywords,
+    delta.additions,
+    delta.removals,
+  ]);
+
+  const previewFilters = useMemo(() => {
+    if (!isFilters || !conversation?.audience?.filters) return {};
+
+    const current = conversation.audience.filters || {};
+    const result: Record<string, string[]> = {};
+
+    // Start with all current filters
+    Object.entries(current).forEach(([key, values]) => {
+      if (Array.isArray(values)) {
+        result[key] = values.filter((v): v is string => typeof v === "string");
+      }
+    });
+
+    // Apply removals
+    Object.entries(filterRemovals).forEach(([key, valuesToRemove]) => {
+      if (result[key]) {
+        const removeSet = new Set(
+          Array.isArray(valuesToRemove) ? (valuesToRemove as string[]) : []
+        );
+        result[key] = result[key].filter((v) => !removeSet.has(v));
+
+        // Remove empty filters
+        if (result[key].length === 0) {
+          delete result[key];
+        }
+      }
+    });
+
+    // Apply additions
+    Object.entries(filterAdditions).forEach(([key, valuesToAdd]) => {
+      const normalizedKey = camelCaseToSnakeCase(key);
+      const values = Array.isArray(valuesToAdd) ? valuesToAdd : [];
+
+      let normalizedValues: string[];
+      if (
+        normalizedKey === "custom_attributes" &&
+        values.length > 0 &&
+        typeof values[0] === "object"
+      ) {
+        normalizedValues = (values as CustomAttributeFilter[]).map(
+          (attr) => attr.key
+        );
+      } else {
+        normalizedValues = values as string[];
+      }
+
+      if (!result[normalizedKey]) {
+        result[normalizedKey] = [];
+      }
+
+      normalizedValues.forEach((value) => {
+        if (!result[normalizedKey].includes(value)) {
+          result[normalizedKey].push(value);
+        }
+      });
+    });
+
+    return result;
+  }, [
+    isFilters,
+    conversation?.audience?.filters,
+    filterAdditions,
+    filterRemovals,
+  ]);
+
+  // MARK: effects
   useEffect(
     function loadSuggestionsFromConversation() {
       if (!action || !conversation) return;
 
-      // Use suggestions from conversation as source of truth
       const threadSuggestions = conversation.suggestions?.[action.thread];
 
       if (threadSuggestions) {
@@ -118,7 +219,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   function handleOpenChange(newOpen: boolean) {
     onOpenChange(newOpen);
 
-    // Reset state when closing
     if (!newOpen) {
       setDelta({});
     }
@@ -135,7 +235,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     }
   }
 
-  // Filter edit handlers
   function handleFilterAdditionsChange(filterKey: string, newValue?: string[]) {
     setDelta((prev) => {
       const additions = (prev.additions || {}) as Record<string, string[]>;
@@ -152,7 +251,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
         additions: newAdditions,
       };
 
-      // Send to server immediately
       if (conversation?._id && action?.thread) {
         API.updateConversationSuggestions(conversation._id, {
           additions: newAdditions,
@@ -183,7 +281,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
         removals: newRemovals,
       };
 
-      // Send to server immediately
       if (conversation?._id && action?.thread) {
         API.updateConversationSuggestions(conversation._id, {
           additions: undefined,
@@ -198,7 +295,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     });
   }
 
-  // Keyword handlers
   function handleKeywordAdditionsChange(newKeywords: string[]) {
     setDelta((prev) => {
       const newDelta = {
@@ -206,7 +302,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
         additions: newKeywords,
       };
 
-      // Send to server immediately
       if (conversation?._id && action?.thread) {
         API.updateConversationSuggestions(conversation._id, {
           additions: newKeywords,
@@ -228,7 +323,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
         removals: newKeywords,
       };
 
-      // Send to server immediately
       if (conversation?._id && action?.thread) {
         API.updateConversationSuggestions(conversation._id, {
           additions: undefined,
@@ -258,29 +352,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     </>
   );
 
-  const isKeywords = action.name === "set_keywords";
-  const isFilters = action.name === "set_filters";
-
-  const hasKeywordAdditions =
-    isKeywords && Array.isArray(delta.additions) && delta.additions.length > 0;
-  const hasKeywordRemovals =
-    isKeywords && Array.isArray(delta.removals) && delta.removals.length > 0;
-  const hasFilterAdditions =
-    isFilters && delta.additions && Object.keys(delta.additions).length > 0;
-  const hasFilterRemovals =
-    isFilters && delta.removals && Object.keys(delta.removals).length > 0;
-
-  // Type-safe getters for filter data
-  const filterAdditions =
-    isFilters && delta.additions
-      ? (delta.additions as Record<string, string[] | CustomAttributeFilter[]>)
-      : {};
-  const filterRemovals =
-    isFilters && delta.removals
-      ? (delta.removals as Record<string, string[] | CustomAttributeFilter[]>)
-      : {};
-
-  // MARK: render
   return (
     <Modal
       open={externalOpen}
@@ -290,198 +361,30 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
       wrapperClassName="sm:h-screen sm:my-0"
       contentClassName="p-0"
     >
-      {/* Two Column Layout */}
       <div className="flex flex-col sm:flex-row h-full overflow-hidden">
-        {/* Left Column - Preview/Context Area */}
         <div className="flex-1 border-r p-4 overflow-y-auto overflow-x-hidden">
-          {/* MARK: Keywords rendering */}
           {isKeywords && (
-            <>
-              {hasKeywordAdditions && (
-                <div className="space-y-2 mb-4">
-                  <Card label="Additions">
-                    <InstantKeywordsEditor
-                      keywords={delta.additions as string[]}
-                      onChange={handleKeywordAdditionsChange}
-                      prettifier={prettifyKeyword}
-                    />
-                  </Card>
-                </div>
-              )}
-
-              {hasKeywordRemovals && (
-                <div className="space-y-2">
-                  <Card label="Removals">
-                    <InstantKeywordsEditor
-                      keywords={delta.removals as string[]}
-                      onChange={handleKeywordRemovalsChange}
-                      prettifier={prettifyKeyword}
-                    />
-                  </Card>
-                </div>
-              )}
-
-              {!hasKeywordAdditions && !hasKeywordRemovals && (
-                <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
-                  <MessagesSquare className="w-12 h-12 opacity-50" />
-                  <p className="text-sm text-center">
-                    No suggestions yet. Use the chat and be specific about what
-                    you'd like to do.
-                  </p>
-                </div>
-              )}
-            </>
+            <KeywordMergeSuggestions
+              additions={Array.isArray(delta.additions) ? (delta.additions as string[]) : []}
+              removals={Array.isArray(delta.removals) ? (delta.removals as string[]) : []}
+              preview={previewKeywords}
+              onAdditionsChange={handleKeywordAdditionsChange}
+              onRemovalsChange={handleKeywordRemovalsChange}
+              prettifier={prettifyKeyword}
+            />
           )}
 
-          {/* MARK: Filters rendering */}
           {isFilters && (
-            <>
-              {hasFilterAdditions && (
-                <div className="space-y-2 mb-4">
-                  <Card label="Additions">
-                    <div className="flex gap-2 flex-wrap">
-                      {Object.entries(filterAdditions).map(
-                        ([filterKey, filterValues]) => {
-                          const normalizedKey = camelCaseToSnakeCase(filterKey);
-                          const schema = allFiltersSchema.find(
-                            (filter) => filter.key === normalizedKey
-                          );
-
-                          let normalizedValues: string[];
-                          if (
-                            normalizedKey === "custom_attributes" &&
-                            Array.isArray(filterValues)
-                          ) {
-                            // Check if it's an array of CustomAttributeFilter objects
-                            if (
-                              filterValues.length > 0 &&
-                              typeof filterValues[0] === "object"
-                            ) {
-                              normalizedValues = (
-                                filterValues as CustomAttributeFilter[]
-                              ).map((attr) => attr.key);
-                            } else {
-                              normalizedValues = filterValues as string[];
-                            }
-                          } else {
-                            normalizedValues = filterValues as string[];
-                          }
-
-                          // For custom_attributes, convert labels to values
-                          if (
-                            normalizedKey === "custom_attributes" &&
-                            schema?.options
-                          ) {
-                            normalizedValues = normalizedValues
-                              .map((label) => {
-                                const option = schema.options?.find(
-                                  (opt) => opt.label === label
-                                );
-                                return option?.value || label;
-                              })
-                              .filter(Boolean);
-                          }
-
-                          return (
-                            <SingleFilterEditor
-                              key={`add-${filterKey}`}
-                              schema={schema}
-                              value={normalizedValues}
-                              onChange={(newValue) =>
-                                handleFilterAdditionsChange(
-                                  normalizedKey,
-                                  newValue
-                                )
-                              }
-                            />
-                          );
-                        }
-                      )}
-                    </div>
-                  </Card>
-                </div>
-              )}
-
-              {hasFilterRemovals && (
-                <div className="space-y-2">
-                  <Card label="Removals">
-                    <div className="flex gap-2 flex-wrap">
-                      {Object.entries(filterRemovals).map(
-                        ([filterKey, filterValues]) => {
-                          const normalizedKey = camelCaseToSnakeCase(filterKey);
-                          const schema = allFiltersSchema.find(
-                            (filter) => filter.key === normalizedKey
-                          );
-
-                          // Convert CustomAttributeFilter[] to string[] for display
-                          let normalizedValues: string[];
-                          if (
-                            normalizedKey === "custom_attributes" &&
-                            Array.isArray(filterValues)
-                          ) {
-                            // Check if it's an array of CustomAttributeFilter objects
-                            if (
-                              filterValues.length > 0 &&
-                              typeof filterValues[0] === "object"
-                            ) {
-                              normalizedValues = (
-                                filterValues as CustomAttributeFilter[]
-                              ).map((attr) => attr.key);
-                            } else {
-                              normalizedValues = filterValues as string[];
-                            }
-                          } else {
-                            normalizedValues = filterValues as string[];
-                          }
-
-                          // For custom_attributes, convert labels to values
-                          if (
-                            normalizedKey === "custom_attributes" &&
-                            schema?.options
-                          ) {
-                            normalizedValues = normalizedValues
-                              .map((label) => {
-                                const option = schema.options?.find(
-                                  (opt) => opt.label === label
-                                );
-                                return option?.value || label;
-                              })
-                              .filter(Boolean);
-                          }
-
-                          return (
-                            <SingleFilterEditor
-                              key={`remove-${filterKey}`}
-                              schema={schema}
-                              value={normalizedValues}
-                              onChange={(newValue) =>
-                                handleFilterRemovalsChange(
-                                  normalizedKey,
-                                  newValue
-                                )
-                              }
-                            />
-                          );
-                        }
-                      )}
-                    </div>
-                  </Card>
-                </div>
-              )}
-
-              {!hasFilterAdditions && !hasFilterRemovals && (
-                <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
-                  <MessagesSquare className="w-12 h-12 opacity-50" />
-                  <p className="text-sm text-center">
-                    No suggestions yet. Use the chat and be specific about what
-                    you'd like to do.
-                  </p>
-                </div>
-              )}
-            </>
+            <FilterMergeSuggestions
+              additions={filterAdditions}
+              removals={filterRemovals}
+              preview={previewFilters}
+              filtersSchema={allFiltersSchema}
+              onAdditionsChange={handleFilterAdditionsChange}
+              onRemovalsChange={handleFilterRemovalsChange}
+            />
           )}
 
-          {/* MARK: Other action types */}
           {!isKeywords && !isFilters && (
             <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
               <MessagesSquare className="w-12 h-12 opacity-50" />
@@ -524,6 +427,11 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
       </div>
     </Modal>
   );
+};
+
+const toStringArray = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string");
 };
 
 export default ConversationActionModal;
