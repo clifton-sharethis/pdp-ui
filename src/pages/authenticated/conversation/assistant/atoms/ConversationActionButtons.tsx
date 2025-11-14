@@ -4,6 +4,7 @@ import SimpleTooltip from "@/components/SimpleTooltip";
 import Button from "@/components/ui/ShadcnButton";
 import {
   ActionDefinition,
+  ActionName,
   ActionNameIcons,
   ActionNameLabels,
 } from "@/models/HistoryItem/Common";
@@ -13,6 +14,9 @@ interface ConversationActionButtonsProps {
   onActionClick?: (action: ActionDefinition) => void;
   loading?: boolean;
 }
+
+// Actions that currently have handlers implemented
+const SUPPORTED_ACTIONS: ActionName[] = ["set_keywords", "set_filters"];
 
 const ConversationActionButtons = ({
   actions,
@@ -26,11 +30,15 @@ const ConversationActionButtons = ({
       {actions.map((action) => {
         const Icon = ActionNameIcons[action.name] || HelpCircle;
         const label = ActionNameLabels[action.name] || "Unknown Action";
+        const isSupported = SUPPORTED_ACTIONS.includes(action.name);
+        const tooltipValue = isSupported
+          ? action.description
+          : `${action.description} (Coming soon)`;
 
         return (
           <SimpleTooltip
             key={action.actionId}
-            value={action.description}
+            value={tooltipValue}
             side="bottom"
             delayDuration={500}
           >
@@ -38,7 +46,7 @@ const ConversationActionButtons = ({
               variant="default"
               size="sm"
               onClick={() => onActionClick?.(action)}
-              disabled={loading}
+              disabled={loading || !isSupported}
               className="flex items-center gap-1.5 pr-3"
             >
               <Icon size={14} />

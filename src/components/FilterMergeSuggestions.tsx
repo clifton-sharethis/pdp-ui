@@ -104,6 +104,7 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
                     onChange={(newValue) =>
                       onAdditionsChange?.(normalizedKey, newValue)
                     }
+                    skipConfirmation
                   />
                 );
               })}
@@ -163,6 +164,7 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
                     onChange={(newValue) =>
                       onRemovalsChange?.(normalizedKey, newValue)
                     }
+                    skipConfirmation
                   />
                 );
               })}
