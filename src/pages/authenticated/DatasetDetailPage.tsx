@@ -303,9 +303,8 @@ const DatasetDetailPage: React.FC = () => {
   }, [organization?.customAttributes, dataset]);
 
   const hasModelReports = useMemo(() => {
-    return (
-      (dataset as any)?.metadata?.model_reports_generated?.seed_id === true
-    );
+    const seedIds = (dataset as any)?.metadata?.model_reports_generated ?? {};
+    return Object.values(seedIds).includes(true);
   }, [dataset]);
 
   useEffect(() => {
@@ -621,6 +620,13 @@ const DatasetDetailPage: React.FC = () => {
             variant="ghost"
             className="h-7 px-2 py-1 text-sm"
             onClick={() => handleDownloadGain(row.seedId)}
+            disabled={
+              !Boolean(
+                (dataset as any)?.metadata?.model_reports_generated?.[
+                  row.seedId
+                ]
+              )
+            }
           >
             <Download size={14} className="mr-1" /> Gain Table
           </Button>
@@ -628,6 +634,13 @@ const DatasetDetailPage: React.FC = () => {
             variant="ghost"
             className="h-7 px-2 py-1 text-sm"
             onClick={() => handleDownloadPlots(row.seedId)}
+            disabled={
+              !Boolean(
+                (dataset as any)?.metadata?.model_reports_generated?.[
+                  row.seedId
+                ]
+              )
+            }
           >
             <Download size={14} className="mr-1" /> Plot
           </Button>
