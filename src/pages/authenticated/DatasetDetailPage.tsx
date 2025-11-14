@@ -912,13 +912,15 @@ const DatasetDetailPage: React.FC = () => {
                           </div>
                           <div>
                             <span className="text-sm text-gray-500">
-                              AWS S3 path and credential will be generated after
-                              first time configuration. <br />
-                              <span className="font-bold">
-                                To ensure proper recognition and placement into
-                                the designated location, please upload your file
-                                with the suffix “dt=YYYYMMDD”
-                              </span>
+                              Please upload your file to the S3 path above. If
+                              you file is named “my_ids.csv” and you’ re
+                              uploading on May 8, 2025, the full path would be:{" "}
+                              <code className="font-bold">
+                                s3://predactiv-data-in/predactiv-data-platform/[Org
+                                Name]-[Org ID]/[Dataset Name]-[Dataset
+                                ID]/dt=20250508/my_ids.csv
+                              </code>
+                              .
                             </span>
                           </div>
                           <Button
