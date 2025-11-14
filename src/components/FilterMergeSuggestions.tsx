@@ -44,8 +44,9 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
       <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
         <MessagesSquare className="w-12 h-12 opacity-50" />
         <p className="text-sm text-center">
-          No suggestions yet. Use the chat and be specific about what you'd like
-          to do.
+          No suggestions available.
+          <br />
+          Use the chat to ask for changes.
         </p>
       </div>
     );
