@@ -175,7 +175,11 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
 
       {hasPreview && (hasAdditions || hasRemovals) && (
         <div className="flex-1 min-h-0">
-          <Card label="Preview" className="h-full" contentClassName="overflow-y-auto">
+          <Card
+            className="h-full"
+            contentClassName="overflow-y-auto"
+            label="Preview"
+          >
             <div className="flex gap-2 flex-wrap">
               {Object.entries(preview).map(([filterKey, filterValues]) => {
                 const schema = filtersSchema.find(
@@ -188,7 +192,7 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
                     schema={schema}
                     value={filterValues}
                     onChange={() => {}}
-                    disabled
+                    readOnly
                   />
                 );
               })}
