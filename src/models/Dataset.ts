@@ -60,6 +60,12 @@ export const DatasetSchema = z.object({
   }),
   createdAt: z.string(),
   updatedAt: z.string(),
+  metadata: z
+    .object({
+      modelReportsGenerated: z.record(z.string(), z.boolean()).optional(),
+    })
+    .passthrough()
+    .optional(),
   sourcePartner: z.string().optional(),
 });
 
