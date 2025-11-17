@@ -38,11 +38,13 @@ import { Textarea } from "@/components/Textarea";
 import Button from "@/components/ui/ShadcnButton";
 import UploadBox from "@/components/UploadBox";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import {
   calcDatasetHistoryItemSize,
   calcDatasetSize,
 } from "@/lib/data-onboarding/calcDatasetSize";
 import { API } from "@/lib/services/api";
+import triggerDownload from "@/lib/utils/triggerDownload";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Dataset } from "@/models/Dataset";
 import { ROLE_ADMIN, type Organization } from "@/models/Organization";
@@ -65,8 +67,6 @@ import {
   TAB_MODEL_REPORT,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
-import useCurrentOrganization from "@/hooks/useCurrentOrganization";
-import triggerDownload from "@/lib/utils/triggerDownload";
 
 // Base used to translate propensity (0-100%) into an absolute expected size
 const PROPENSITY_BASE = 250000000;
@@ -895,13 +895,15 @@ const DatasetDetailPage: React.FC = () => {
                           </div>
                           <div>
                             <span className="text-sm text-gray-500">
-                              AWS S3 path and credential will be generated after
-                              first time configuration. <br />
-                              <span className="font-bold">
-                                To ensure proper recognition and placement into
-                                the designated location, please upload your file
-                                with the suffix “dt=YYYYMMDD”
-                              </span>
+                              Please upload your file to the S3 path above. If
+                              you file is named “my_ids.csv” and you’ re
+                              uploading on May 8, 2025, the full path would be:{" "}
+                              <code className="font-bold">
+                                s3://predactiv-data-in/predactiv-data-platform/[Org
+                                Name]-[Org ID]/[Dataset Name]-[Dataset
+                                ID]/dt=20250508/my_ids.csv
+                              </code>
+                              .
                             </span>
                           </div>
                           <Button
