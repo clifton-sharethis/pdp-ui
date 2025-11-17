@@ -23,9 +23,17 @@ export enum Category {
 }
 
 export const CATEGORY_OPTIONS = [
-  { value: Category.AUDIENCE_DATA, label: "Audience Data" },
-  { value: Category.MULTIPLE_SEED_DATA, label: "Multi Seed Data" },
-  { value: Category.SINGLE_SEED_DATA, label: "Single Seed Data" },
+  {
+    label: "Insights and Activation",
+    options: [{ value: Category.AUDIENCE_DATA, label: "Audience Data" }],
+  },
+  {
+    label: "Lookalike Models",
+    options: [
+      { value: Category.MULTIPLE_SEED_DATA, label: "Multi Seed Data" },
+      { value: Category.SINGLE_SEED_DATA, label: "Single Seed Data" },
+    ],
+  },
 ];
 
 const DatasetDescriptionForm: React.FC<DatasetDescriptionFormProps> = ({
