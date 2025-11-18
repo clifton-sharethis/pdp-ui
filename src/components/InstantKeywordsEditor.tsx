@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 
 import ActionBadge from "@/components/ActionBadge";
 import { Input } from "@/components/Input";
+import MinimalSelect, { Option } from "@/components/MinimalSelect";
 
 interface InstantKeywordsEditorProps {
   keywords: string[];
@@ -9,6 +10,7 @@ interface InstantKeywordsEditorProps {
   prettifier?: (value: React.ReactNode) => React.ReactNode;
   disabled?: boolean;
   hideAddNew?: boolean;
+  options?: Option[];
 }
 
 /**
@@ -21,8 +23,16 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   prettifier,
   disabled = false,
   hideAddNew = false,
+  options,
 }) => {
   const [inputValue, setInputValue] = useState("");
+
+  const availableOptions = useMemo(() => {
+    if (!options) return undefined;
+    return options.filter(
+      (option) => !keywords.includes(String(option.value))
+    );
+  }, [options, keywords]);
 
   const handleRemove = (keywordToRemove: string) => {
     const newKeywords = keywords.filter((k) => k !== keywordToRemove);
@@ -68,6 +78,13 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
     }
   };
 
+  const handleSelectOption = (option: Option) => {
+    const newValue = String(option.value);
+    if (!keywords.includes(newValue)) {
+      onChange?.([...keywords, newValue]);
+    }
+  };
+
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto min-h-0">
@@ -87,14 +104,22 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
       </div>
       {!disabled && !hideAddNew && (
         <div className="flex-shrink-0 pt-2">
-          <Input
-            className="h-7"
-            placeholder="Add new..."
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={handleKeyDown}
-            onPaste={handlePaste}
-          />
+          {availableOptions ? (
+            <MinimalSelect
+              placeholder="Add new..."
+              options={availableOptions}
+              onSelect={handleSelectOption}
+            />
+          ) : (
+            <Input
+              className="h-7"
+              placeholder="Add new..."
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={handleKeyDown}
+              onPaste={handlePaste}
+            />
+          )}
         </div>
       )}
     </div>

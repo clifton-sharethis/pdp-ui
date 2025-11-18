@@ -1,7 +1,9 @@
 import { HelpCircle } from "lucide-react";
+import { useMemo } from "react";
 
 import Button from "@/components/ui/ShadcnButton";
 import StyledTooltip from "@/components/ui/StyledTooltip";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import {
   ActionDefinition,
   ActionName,
@@ -15,14 +17,31 @@ export interface ConversationActionButtonProps {
   loading?: boolean;
 }
 
-// Actions that currently have handlers implemented
-const SUPPORTED_ACTIONS: ActionName[] = ["set_keywords", "set_filters"];
+// Base actions that are always supported
+const BASE_SUPPORTED_ACTIONS: ActionName[] = [
+  "set_keywords",
+  "set_filters",
+];
 
 const ConversationActionButton = ({
   action,
   onActionClick,
   loading = false,
 }: ConversationActionButtonProps) => {
+  const featureFlags = useOrganizationFeatureFlags();
+
+  // Actions that currently have handlers implemented
+  const SUPPORTED_ACTIONS: ActionName[] = useMemo(() => {
+    const actions = [...BASE_SUPPORTED_ACTIONS];
+
+    // Only add predictors if feature flag is enabled
+    if (featureFlags?.predictors === true) {
+      actions.push("set_predictors");
+    }
+
+    return actions;
+  }, [featureFlags?.predictors]);
+
   const Icon = ActionNameIcons[action.name] || HelpCircle;
   const label = ActionNameLabels[action.name] || "Unknown Action";
   const isSupported = SUPPORTED_ACTIONS.includes(action.name);

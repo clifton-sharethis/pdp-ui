@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { MessagesSquare } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -5,6 +6,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import FilterMergeSuggestions from "@/components/FilterMergeSuggestions";
 import KeywordMergeSuggestions from "@/components/KeywordMergeSuggestions";
 import Modal from "@/components/Modal";
+import PredictorMergeSuggestions from "@/components/PredictorMergeSuggestions";
 import Button from "@/components/ui/ShadcnButton";
 import { ConversationUIStoreProvider } from "@/contexts/Conversation";
 import { useAudienceFiltersSchema } from "@/hooks/useAudienceFiltersSchema";
@@ -12,6 +14,7 @@ import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
 import { camelCaseToSnakeCase } from "@/lib/caseUtils";
 import { prettifyKeyword } from "@/lib/keywordUtils";
+import { transformPredictorAttribute } from "@/lib/predictors";
 import { API } from "@/lib/services/api";
 import { CustomAttributeFilter } from "@/models/Audience";
 import {
@@ -53,12 +56,23 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     conversation?.audience?.filters
   );
 
+  const { data: predictorOptions } = useQuery({
+    queryKey: ["predictors"],
+    queryFn: () => API.getPredictorAttributes(""),
+    select: (data) =>
+      data?.map((item) => ({
+        label: item.transformed,
+        value: item.original,
+      })),
+  });
+
   // MARK: state
   const [delta, setDelta] = useState<ActionDelta>({});
 
   // MARK: memos
   const isKeywords = useMemo(() => action?.name === "set_keywords", [action?.name]);
   const isFilters = useMemo(() => action?.name === "set_filters", [action?.name]);
+  const isPredictors = useMemo(() => action?.name === "set_predictors", [action?.name]);
 
   const customAttributesFilter = useMemo(() => {
     if (!currentOrganization?.custom_attributes || !conversationQuery.data)
@@ -194,6 +208,24 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     conversation?.audience?.filters,
     filterAdditions,
     filterRemovals,
+  ]);
+
+  const previewPredictors = useMemo(() => {
+    if (!isPredictors) return [];
+
+    const current = toStringArray(conversation?.audience?.predictors);
+    const additions = toStringArray(delta.additions);
+    const removals = toStringArray(delta.removals);
+
+    const afterRemovals = current.filter((pred) => !removals.includes(pred));
+    const uniqueAdditions = additions.filter((pred) => !afterRemovals.includes(pred));
+
+    return [...afterRemovals, ...uniqueAdditions];
+  }, [
+    isPredictors,
+    conversation?.audience?.predictors,
+    delta.additions,
+    delta.removals,
   ]);
 
   // MARK: effects
@@ -337,6 +369,48 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     });
   }
 
+  function handlePredictorAdditionsChange(newPredictors: string[]) {
+    setDelta((prev) => {
+      const newDelta = {
+        ...prev,
+        additions: newPredictors,
+      };
+
+      if (conversation?._id && action?.thread) {
+        API.updateConversationSuggestions(conversation._id, {
+          additions: newPredictors,
+          removals: undefined,
+          thread: action.thread,
+        }).catch((error) => {
+          console.error("Failed to send predictor additions to server:", error);
+        });
+      }
+
+      return newDelta;
+    });
+  }
+
+  function handlePredictorRemovalsChange(newPredictors: string[]) {
+    setDelta((prev) => {
+      const newDelta = {
+        ...prev,
+        removals: newPredictors,
+      };
+
+      if (conversation?._id && action?.thread) {
+        API.updateConversationSuggestions(conversation._id, {
+          additions: undefined,
+          removals: newPredictors,
+          thread: action.thread,
+        }).catch((error) => {
+          console.error("Failed to send predictor removals to server:", error);
+        });
+      }
+
+      return newDelta;
+    });
+  }
+
   if (!action || !conversation) return null;
 
   const title = ActionNameLabels[action.name];
@@ -386,7 +460,21 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
             />
           )}
 
-          {!isKeywords && !isFilters && (
+          {isPredictors && (
+            <PredictorMergeSuggestions
+              additions={Array.isArray(delta.additions) ? (delta.additions as string[]) : []}
+              removals={Array.isArray(delta.removals) ? (delta.removals as string[]) : []}
+              preview={previewPredictors}
+              options={predictorOptions}
+              onAdditionsChange={handlePredictorAdditionsChange}
+              onRemovalsChange={handlePredictorRemovalsChange}
+              prettifier={(value) =>
+                typeof value === "string" ? transformPredictorAttribute(value) : value
+              }
+            />
+          )}
+
+          {!isKeywords && !isFilters && !isPredictors && (
             <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
               <MessagesSquare className="w-12 h-12 opacity-50" />
               <p className="text-sm text-center">
