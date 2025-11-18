@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { MessagesSquare } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
 import FilterMergeSuggestions from "@/components/FilterMergeSuggestions";
@@ -14,11 +14,13 @@ import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
 import { prettifyKeyword } from "@/lib/keywordUtils";
 import { transformPredictorAttribute } from "@/lib/predictors";
+import { API } from "@/lib/services/api";
 import {
   ActionDefinition,
   ActionDelta,
   ActionNameLabels,
 } from "@/models/HistoryItem/Common";
+import { PredictorAttribute } from "@/models/PredictorAttribute";
 import ConversationEntries from "@/pages/authenticated/conversation/assistant/ConversationEntries";
 import ConversationPrompt from "@/pages/authenticated/conversation/assistant/ConversationPrompt";
 
@@ -57,7 +59,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     queryKey: ["predictors"],
     queryFn: () => API.getPredictorAttributes(""),
     select: (data) =>
-      data?.map((item) => ({
+      data?.map((item: PredictorAttribute) => ({
         label: item.transformed,
         value: item.original,
       })),
@@ -67,9 +69,18 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   const [delta, setDelta] = useState<ActionDelta>({});
 
   // MARK: memos
-  const isKeywords = useMemo(() => action?.name === "set_keywords", [action?.name]);
-  const isFilters = useMemo(() => action?.name === "set_filters", [action?.name]);
-  const isPredictors = useMemo(() => action?.name === "set_predictors", [action?.name]);
+  const isKeywords = useMemo(
+    () => action?.name === "set_keywords",
+    [action?.name]
+  );
+  const isFilters = useMemo(
+    () => action?.name === "set_filters",
+    [action?.name]
+  );
+  const isPredictors = useMemo(
+    () => action?.name === "set_predictors",
+    [action?.name]
+  );
 
   const initialDelta = useMemo(() => {
     if (!action || !conversation) return {};
@@ -198,7 +209,9 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
               options={predictorOptions}
               onDeltaChange={handleDeltaChange}
               prettifier={(value) =>
-                typeof value === "string" ? transformPredictorAttribute(value) : value
+                typeof value === "string"
+                  ? transformPredictorAttribute(value)
+                  : value
               }
             />
           )}
