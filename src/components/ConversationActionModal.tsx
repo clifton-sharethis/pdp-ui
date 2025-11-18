@@ -12,11 +12,8 @@ import { ConversationUIStoreProvider } from "@/contexts/Conversation";
 import { useAudienceFiltersSchema } from "@/hooks/useAudienceFiltersSchema";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
-import { camelCaseToSnakeCase } from "@/lib/caseUtils";
 import { prettifyKeyword } from "@/lib/keywordUtils";
 import { transformPredictorAttribute } from "@/lib/predictors";
-import { API } from "@/lib/services/api";
-import { CustomAttributeFilter } from "@/models/Audience";
 import {
   ActionDefinition,
   ActionDelta,
@@ -74,6 +71,17 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   const isFilters = useMemo(() => action?.name === "set_filters", [action?.name]);
   const isPredictors = useMemo(() => action?.name === "set_predictors", [action?.name]);
 
+  const initialDelta = useMemo(() => {
+    if (!action || !conversation) return {};
+    const threadSuggestions = conversation.suggestions?.[action.thread];
+    return threadSuggestions
+      ? {
+          additions: threadSuggestions.additions || {},
+          removals: threadSuggestions.removals || {},
+        }
+      : {};
+  }, [action, conversation]);
+
   const customAttributesFilter = useMemo(() => {
     if (!currentOrganization?.custom_attributes || !conversationQuery.data)
       return null;
@@ -108,145 +116,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     return filters;
   }, [audienceFiltersSchema, customAttributesFilter]);
 
-  const filterAdditions = useMemo(
-    () =>
-      isFilters && delta.additions
-        ? (delta.additions as Record<
-            string,
-            string[] | CustomAttributeFilter[]
-          >)
-        : {},
-    [isFilters, delta.additions]
-  );
-
-  const filterRemovals = useMemo(
-    () =>
-      isFilters && delta.removals
-        ? (delta.removals as Record<string, string[] | CustomAttributeFilter[]>)
-        : {},
-    [isFilters, delta.removals]
-  );
-
-  const previewKeywords = useMemo(() => {
-    if (!isKeywords || !conversation?.audience?.keywords) return [];
-
-    const current = toStringArray(conversation.audience.keywords);
-    const additions = toStringArray(delta.additions);
-    const removals = toStringArray(delta.removals);
-
-    const afterRemovals = current.filter((kw) => !removals.includes(kw));
-    const uniqueAdditions = additions.filter((kw) => !afterRemovals.includes(kw));
-
-    return [...afterRemovals, ...uniqueAdditions];
-  }, [
-    isKeywords,
-    conversation?.audience?.keywords,
-    delta.additions,
-    delta.removals,
-  ]);
-
-  const previewFilters = useMemo(() => {
-    if (!isFilters || !conversation?.audience?.filters) return {};
-
-    const current = conversation.audience.filters || {};
-    const result: Record<string, string[]> = {};
-
-    // Start with all current filters
-    Object.entries(current).forEach(([key, values]) => {
-      if (Array.isArray(values)) {
-        result[key] = values.filter((v): v is string => typeof v === "string");
-      }
-    });
-
-    // Apply removals
-    Object.entries(filterRemovals).forEach(([key, valuesToRemove]) => {
-      if (result[key]) {
-        const removeSet = new Set(
-          Array.isArray(valuesToRemove) ? (valuesToRemove as string[]) : []
-        );
-        result[key] = result[key].filter((v) => !removeSet.has(v));
-
-        // Remove empty filters
-        if (result[key].length === 0) {
-          delete result[key];
-        }
-      }
-    });
-
-    // Apply additions
-    Object.entries(filterAdditions).forEach(([key, valuesToAdd]) => {
-      const normalizedKey = camelCaseToSnakeCase(key);
-      const values = Array.isArray(valuesToAdd) ? valuesToAdd : [];
-
-      let normalizedValues: string[];
-      if (
-        normalizedKey === "custom_attributes" &&
-        values.length > 0 &&
-        typeof values[0] === "object"
-      ) {
-        normalizedValues = (values as CustomAttributeFilter[]).map(
-          (attr) => attr.key
-        );
-      } else {
-        normalizedValues = values as string[];
-      }
-
-      if (!result[normalizedKey]) {
-        result[normalizedKey] = [];
-      }
-
-      normalizedValues.forEach((value) => {
-        if (!result[normalizedKey].includes(value)) {
-          result[normalizedKey].push(value);
-        }
-      });
-    });
-
-    return result;
-  }, [
-    isFilters,
-    conversation?.audience?.filters,
-    filterAdditions,
-    filterRemovals,
-  ]);
-
-  const previewPredictors = useMemo(() => {
-    if (!isPredictors) return [];
-
-    const current = toStringArray(conversation?.audience?.predictors);
-    const additions = toStringArray(delta.additions);
-    const removals = toStringArray(delta.removals);
-
-    const afterRemovals = current.filter((pred) => !removals.includes(pred));
-    const uniqueAdditions = additions.filter((pred) => !afterRemovals.includes(pred));
-
-    return [...afterRemovals, ...uniqueAdditions];
-  }, [
-    isPredictors,
-    conversation?.audience?.predictors,
-    delta.additions,
-    delta.removals,
-  ]);
-
-  // MARK: effects
-  useEffect(
-    function loadSuggestionsFromConversation() {
-      if (!action || !conversation) return;
-
-      const threadSuggestions = conversation.suggestions?.[action.thread];
-
-      if (threadSuggestions) {
-        setDelta({
-          additions: threadSuggestions.additions || {},
-          removals: threadSuggestions.removals || {},
-        });
-      } else {
-        setDelta({});
-      }
-    },
-    [action, conversation]
-  );
-
   // MARK: handlers
   function handleOpenChange(newOpen: boolean) {
     onOpenChange(newOpen);
@@ -267,148 +136,8 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     }
   }
 
-  function handleFilterAdditionsChange(filterKey: string, newValue?: string[]) {
-    setDelta((prev) => {
-      const additions = (prev.additions || {}) as Record<string, string[]>;
-      const newAdditions = { ...additions };
-
-      if (!newValue || newValue.length === 0) {
-        delete newAdditions[filterKey];
-      } else {
-        newAdditions[filterKey] = newValue;
-      }
-
-      const newDelta = {
-        ...prev,
-        additions: newAdditions,
-      };
-
-      if (conversation?._id && action?.thread) {
-        API.updateConversationSuggestions(conversation._id, {
-          additions: newAdditions,
-          removals: undefined,
-          thread: action.thread,
-        }).catch((error) => {
-          console.error("Failed to send additions to server:", error);
-        });
-      }
-
-      return newDelta;
-    });
-  }
-
-  function handleFilterRemovalsChange(filterKey: string, newValue?: string[]) {
-    setDelta((prev) => {
-      const removals = (prev.removals || {}) as Record<string, string[]>;
-      const newRemovals = { ...removals };
-
-      if (!newValue || newValue.length === 0) {
-        delete newRemovals[filterKey];
-      } else {
-        newRemovals[filterKey] = newValue;
-      }
-
-      const newDelta = {
-        ...prev,
-        removals: newRemovals,
-      };
-
-      if (conversation?._id && action?.thread) {
-        API.updateConversationSuggestions(conversation._id, {
-          additions: undefined,
-          removals: newRemovals,
-          thread: action.thread,
-        }).catch((error) => {
-          console.error("Failed to send removals to server:", error);
-        });
-      }
-
-      return newDelta;
-    });
-  }
-
-  function handleKeywordAdditionsChange(newKeywords: string[]) {
-    setDelta((prev) => {
-      const newDelta = {
-        ...prev,
-        additions: newKeywords,
-      };
-
-      if (conversation?._id && action?.thread) {
-        API.updateConversationSuggestions(conversation._id, {
-          additions: newKeywords,
-          removals: undefined,
-          thread: action.thread,
-        }).catch((error) => {
-          console.error("Failed to send keyword additions to server:", error);
-        });
-      }
-
-      return newDelta;
-    });
-  }
-
-  function handleKeywordRemovalsChange(newKeywords: string[]) {
-    setDelta((prev) => {
-      const newDelta = {
-        ...prev,
-        removals: newKeywords,
-      };
-
-      if (conversation?._id && action?.thread) {
-        API.updateConversationSuggestions(conversation._id, {
-          additions: undefined,
-          removals: newKeywords,
-          thread: action.thread,
-        }).catch((error) => {
-          console.error("Failed to send keyword removals to server:", error);
-        });
-      }
-
-      return newDelta;
-    });
-  }
-
-  function handlePredictorAdditionsChange(newPredictors: string[]) {
-    setDelta((prev) => {
-      const newDelta = {
-        ...prev,
-        additions: newPredictors,
-      };
-
-      if (conversation?._id && action?.thread) {
-        API.updateConversationSuggestions(conversation._id, {
-          additions: newPredictors,
-          removals: undefined,
-          thread: action.thread,
-        }).catch((error) => {
-          console.error("Failed to send predictor additions to server:", error);
-        });
-      }
-
-      return newDelta;
-    });
-  }
-
-  function handlePredictorRemovalsChange(newPredictors: string[]) {
-    setDelta((prev) => {
-      const newDelta = {
-        ...prev,
-        removals: newPredictors,
-      };
-
-      if (conversation?._id && action?.thread) {
-        API.updateConversationSuggestions(conversation._id, {
-          additions: undefined,
-          removals: newPredictors,
-          thread: action.thread,
-        }).catch((error) => {
-          console.error("Failed to send predictor removals to server:", error);
-        });
-      }
-
-      return newDelta;
-    });
+  function handleDeltaChange(newDelta: ActionDelta) {
+    setDelta(newDelta);
   }
 
   if (!action || !conversation) return null;
@@ -440,34 +169,34 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
         <div className="flex-1 border-r p-4 overflow-y-auto overflow-x-hidden">
           {isKeywords && (
             <KeywordMergeSuggestions
-              additions={Array.isArray(delta.additions) ? (delta.additions as string[]) : []}
-              removals={Array.isArray(delta.removals) ? (delta.removals as string[]) : []}
-              preview={previewKeywords}
-              onAdditionsChange={handleKeywordAdditionsChange}
-              onRemovalsChange={handleKeywordRemovalsChange}
+              conversationId={conversation._id}
+              thread={action.thread}
+              currentKeywords={conversation.audience?.keywords}
+              initialDelta={initialDelta}
+              onDeltaChange={handleDeltaChange}
               prettifier={prettifyKeyword}
             />
           )}
 
           {isFilters && (
             <FilterMergeSuggestions
-              additions={filterAdditions}
-              removals={filterRemovals}
-              preview={previewFilters}
+              conversationId={conversation._id}
+              thread={action.thread}
+              currentFilters={conversation.audience?.filters}
+              initialDelta={initialDelta}
               filtersSchema={allFiltersSchema}
-              onAdditionsChange={handleFilterAdditionsChange}
-              onRemovalsChange={handleFilterRemovalsChange}
+              onDeltaChange={handleDeltaChange}
             />
           )}
 
           {isPredictors && (
             <PredictorMergeSuggestions
-              additions={Array.isArray(delta.additions) ? (delta.additions as string[]) : []}
-              removals={Array.isArray(delta.removals) ? (delta.removals as string[]) : []}
-              preview={previewPredictors}
+              conversationId={conversation._id}
+              thread={action.thread}
+              currentPredictors={conversation.audience?.predictors}
+              initialDelta={initialDelta}
               options={predictorOptions}
-              onAdditionsChange={handlePredictorAdditionsChange}
-              onRemovalsChange={handlePredictorRemovalsChange}
+              onDeltaChange={handleDeltaChange}
               prettifier={(value) =>
                 typeof value === "string" ? transformPredictorAttribute(value) : value
               }
@@ -517,11 +246,6 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
       </div>
     </Modal>
   );
-};
-
-const toStringArray = (value: unknown): string[] => {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === "string");
 };
 
 export default ConversationActionModal;

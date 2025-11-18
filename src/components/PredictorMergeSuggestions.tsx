@@ -1,35 +1,107 @@
 import { MessagesSquare } from "lucide-react";
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import Card from "@/components/Card";
 import InstantKeywordsEditor from "@/components/InstantKeywordsEditor";
 import { Option } from "@/components/MinimalSelect";
+import { API } from "@/lib/services/api";
+import { ActionDelta } from "@/models/HistoryItem/Common";
 
 export interface PredictorMergeSuggestionsProps {
-  additions?: string[];
-  removals?: string[];
-  preview?: string[];
+  conversationId?: string;
+  thread?: string;
+  currentPredictors?: string[];
+  initialDelta?: ActionDelta;
   options?: Option[];
-  onAdditionsChange?: (predictors: string[]) => void;
-  onRemovalsChange?: (predictors: string[]) => void;
+  onDeltaChange?: (delta: ActionDelta) => void;
   prettifier?: (value: React.ReactNode) => React.ReactNode;
 }
+
+const toStringArray = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string");
+};
 
 /**
  * Displays predictor merge suggestions with additions, removals, and preview sections.
  */
 const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
-  additions = [],
-  removals = [],
-  preview = [],
+  conversationId,
+  thread,
+  currentPredictors = [],
+  initialDelta = {},
   options,
-  onAdditionsChange,
-  onRemovalsChange,
+  onDeltaChange,
   prettifier,
 }) => {
+  const [delta, setDelta] = useState<ActionDelta>(initialDelta);
+
+  // Sync delta changes to parent
+  useEffect(() => {
+    onDeltaChange?.(delta);
+  }, [delta, onDeltaChange]);
+
+  // Sync initial delta from parent
+  useEffect(() => {
+    setDelta(initialDelta);
+  }, [initialDelta]);
+
+  const additions = useMemo(
+    () => toStringArray(delta.additions),
+    [delta.additions]
+  );
+
+  const removals = useMemo(
+    () => toStringArray(delta.removals),
+    [delta.removals]
+  );
+
+  const preview = useMemo(() => {
+    const current = toStringArray(currentPredictors);
+    const afterRemovals = current.filter((pred) => !removals.includes(pred));
+    const uniqueAdditions = additions.filter((pred) => !afterRemovals.includes(pred));
+    return [...afterRemovals, ...uniqueAdditions];
+  }, [currentPredictors, additions, removals]);
+
   const hasAdditions = additions.length > 0;
   const hasRemovals = removals.length > 0;
   const hasPreview = preview.length > 0;
+
+  const handleAdditionsChange = (newPredictors: string[]) => {
+    const newDelta = {
+      ...delta,
+      additions: newPredictors,
+    };
+    setDelta(newDelta);
+
+    if (conversationId && thread) {
+      API.updateConversationSuggestions(conversationId, {
+        additions: newPredictors,
+        removals: undefined,
+        thread,
+      }).catch((error) => {
+        console.error("Failed to send predictor additions to server:", error);
+      });
+    }
+  };
+
+  const handleRemovalsChange = (newPredictors: string[]) => {
+    const newDelta = {
+      ...delta,
+      removals: newPredictors,
+    };
+    setDelta(newDelta);
+
+    if (conversationId && thread) {
+      API.updateConversationSuggestions(conversationId, {
+        additions: undefined,
+        removals: newPredictors,
+        thread,
+      }).catch((error) => {
+        console.error("Failed to send predictor removals to server:", error);
+      });
+    }
+  };
 
   if (!hasAdditions && !hasRemovals) {
     return (
@@ -51,7 +123,7 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
           <Card label="Additions" className="flex flex-col" contentClassName="min-h-0">
             <InstantKeywordsEditor
               keywords={additions}
-              onChange={onAdditionsChange}
+              onChange={handleAdditionsChange}
               prettifier={prettifier}
               options={options}
             />
@@ -64,7 +136,7 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
           <Card label="Removals" className="flex flex-col" contentClassName="min-h-0">
             <InstantKeywordsEditor
               keywords={removals}
-              onChange={onRemovalsChange}
+              onChange={handleRemovalsChange}
               prettifier={prettifier}
               options={options}
               hideAddNew

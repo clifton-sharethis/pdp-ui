@@ -1,10 +1,12 @@
 import { MessagesSquare } from "lucide-react";
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import Card from "@/components/Card";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
 import { camelCaseToSnakeCase } from "@/lib/caseUtils";
+import { API } from "@/lib/services/api";
 import { CustomAttributeFilter } from "@/models/Audience";
+import { ActionDelta } from "@/models/HistoryItem/Common";
 
 interface FilterSchema {
   key: string;
@@ -16,28 +18,173 @@ interface FilterSchema {
 }
 
 export interface FilterMergeSuggestionsProps {
-  additions?: Record<string, string[] | CustomAttributeFilter[]>;
-  removals?: Record<string, string[] | CustomAttributeFilter[]>;
-  preview?: Record<string, string[]>;
+  conversationId?: string;
+  thread?: string;
+  currentFilters?: Record<string, string[]>;
+  initialDelta?: ActionDelta;
   filtersSchema?: FilterSchema[];
-  onAdditionsChange?: (filterKey: string, newValue?: string[]) => void;
-  onRemovalsChange?: (filterKey: string, newValue?: string[]) => void;
+  onDeltaChange?: (delta: ActionDelta) => void;
 }
 
 /**
  * Displays filter merge suggestions with additions, removals, and preview sections.
  */
 const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
-  additions = {},
-  removals = {},
-  preview = {},
+  conversationId,
+  thread,
+  currentFilters = {},
+  initialDelta = {},
   filtersSchema = [],
-  onAdditionsChange,
-  onRemovalsChange,
+  onDeltaChange,
 }) => {
+  const [delta, setDelta] = useState<ActionDelta>(initialDelta);
+
+  // Sync delta changes to parent
+  useEffect(() => {
+    onDeltaChange?.(delta);
+  }, [delta, onDeltaChange]);
+
+  // Sync initial delta from parent
+  useEffect(() => {
+    setDelta(initialDelta);
+  }, [initialDelta]);
+
+  const additions = useMemo(
+    () =>
+      delta.additions
+        ? (delta.additions as Record<
+            string,
+            string[] | CustomAttributeFilter[]
+          >)
+        : {},
+    [delta.additions]
+  );
+
+  const removals = useMemo(
+    () =>
+      delta.removals
+        ? (delta.removals as Record<string, string[] | CustomAttributeFilter[]>)
+        : {},
+    [delta.removals]
+  );
+
+  const preview = useMemo(() => {
+    const result: Record<string, string[]> = {};
+
+    // Start with all current filters
+    Object.entries(currentFilters).forEach(([key, values]) => {
+      if (Array.isArray(values)) {
+        result[key] = values.filter((v): v is string => typeof v === "string");
+      }
+    });
+
+    // Apply removals
+    Object.entries(removals).forEach(([key, valuesToRemove]) => {
+      if (result[key]) {
+        const removeSet = new Set(
+          Array.isArray(valuesToRemove) ? (valuesToRemove as string[]) : []
+        );
+        result[key] = result[key].filter((v) => !removeSet.has(v));
+
+        // Remove empty filters
+        if (result[key].length === 0) {
+          delete result[key];
+        }
+      }
+    });
+
+    // Apply additions
+    Object.entries(additions).forEach(([key, valuesToAdd]) => {
+      const normalizedKey = camelCaseToSnakeCase(key);
+      const values = Array.isArray(valuesToAdd) ? valuesToAdd : [];
+
+      let normalizedValues: string[];
+      if (
+        normalizedKey === "custom_attributes" &&
+        values.length > 0 &&
+        typeof values[0] === "object"
+      ) {
+        normalizedValues = (values as CustomAttributeFilter[]).map(
+          (attr) => attr.key
+        );
+      } else {
+        normalizedValues = values as string[];
+      }
+
+      if (!result[normalizedKey]) {
+        result[normalizedKey] = [];
+      }
+
+      normalizedValues.forEach((value) => {
+        if (!result[normalizedKey].includes(value)) {
+          result[normalizedKey].push(value);
+        }
+      });
+    });
+
+    return result;
+  }, [currentFilters, additions, removals]);
+
   const hasAdditions = Object.keys(additions).length > 0;
   const hasRemovals = Object.keys(removals).length > 0;
   const hasPreview = Object.keys(preview).length > 0;
+
+  const handleAdditionsChange = (filterKey: string, newValue?: string[]) => {
+    const currentAdditions = (delta.additions || {}) as Record<
+      string,
+      string[]
+    >;
+    const newAdditions = { ...currentAdditions };
+
+    if (!newValue || newValue.length === 0) {
+      delete newAdditions[filterKey];
+    } else {
+      newAdditions[filterKey] = newValue;
+    }
+
+    const newDelta = {
+      ...delta,
+      additions: newAdditions,
+    };
+    setDelta(newDelta);
+
+    if (conversationId && thread) {
+      API.updateConversationSuggestions(conversationId, {
+        additions: newAdditions,
+        removals: undefined,
+        thread,
+      }).catch((error) => {
+        console.error("Failed to send additions to server:", error);
+      });
+    }
+  };
+
+  const handleRemovalsChange = (filterKey: string, newValue?: string[]) => {
+    const currentRemovals = (delta.removals || {}) as Record<string, string[]>;
+    const newRemovals = { ...currentRemovals };
+
+    if (!newValue || newValue.length === 0) {
+      delete newRemovals[filterKey];
+    } else {
+      newRemovals[filterKey] = newValue;
+    }
+
+    const newDelta = {
+      ...delta,
+      removals: newRemovals,
+    };
+    setDelta(newDelta);
+
+    if (conversationId && thread) {
+      API.updateConversationSuggestions(conversationId, {
+        additions: undefined,
+        removals: newRemovals,
+        thread,
+      }).catch((error) => {
+        console.error("Failed to send removals to server:", error);
+      });
+    }
+  };
 
   if (!hasAdditions && !hasRemovals) {
     return (
@@ -102,7 +249,7 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
                     schema={schema}
                     value={normalizedValues}
                     onChange={(newValue) =>
-                      onAdditionsChange?.(normalizedKey, newValue)
+                      handleAdditionsChange(normalizedKey, newValue)
                     }
                     skipConfirmation
                   />
@@ -162,7 +309,7 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
                     schema={schema}
                     value={normalizedValues}
                     onChange={(newValue) =>
-                      onRemovalsChange?.(normalizedKey, newValue)
+                      handleRemovalsChange(normalizedKey, newValue)
                     }
                     skipConfirmation
                   />

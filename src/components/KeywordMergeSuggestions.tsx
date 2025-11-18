@@ -1,32 +1,104 @@
 import { MessagesSquare } from "lucide-react";
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import Card from "@/components/Card";
 import InstantKeywordsEditor from "@/components/InstantKeywordsEditor";
+import { API } from "@/lib/services/api";
+import { ActionDelta } from "@/models/HistoryItem/Common";
 
 export interface KeywordMergeSuggestionsProps {
-  additions?: string[];
-  removals?: string[];
-  preview?: string[];
-  onAdditionsChange?: (keywords: string[]) => void;
-  onRemovalsChange?: (keywords: string[]) => void;
+  conversationId?: string;
+  thread?: string;
+  currentKeywords?: string[];
+  initialDelta?: ActionDelta;
+  onDeltaChange?: (delta: ActionDelta) => void;
   prettifier?: (value: React.ReactNode) => React.ReactNode;
 }
+
+const toStringArray = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string");
+};
 
 /**
  * Displays keyword merge suggestions with additions, removals, and preview sections.
  */
 const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
-  additions = [],
-  removals = [],
-  preview = [],
-  onAdditionsChange,
-  onRemovalsChange,
+  conversationId,
+  thread,
+  currentKeywords = [],
+  initialDelta = {},
+  onDeltaChange,
   prettifier,
 }) => {
+  const [delta, setDelta] = useState<ActionDelta>(initialDelta);
+
+  // Sync delta changes to parent
+  useEffect(() => {
+    onDeltaChange?.(delta);
+  }, [delta, onDeltaChange]);
+
+  // Sync initial delta from parent
+  useEffect(() => {
+    setDelta(initialDelta);
+  }, [initialDelta]);
+
+  const additions = useMemo(
+    () => toStringArray(delta.additions),
+    [delta.additions]
+  );
+
+  const removals = useMemo(
+    () => toStringArray(delta.removals),
+    [delta.removals]
+  );
+
+  const preview = useMemo(() => {
+    const current = toStringArray(currentKeywords);
+    const afterRemovals = current.filter((kw) => !removals.includes(kw));
+    const uniqueAdditions = additions.filter((kw) => !afterRemovals.includes(kw));
+    return [...afterRemovals, ...uniqueAdditions];
+  }, [currentKeywords, additions, removals]);
+
   const hasAdditions = additions.length > 0;
   const hasRemovals = removals.length > 0;
   const hasPreview = preview.length > 0;
+
+  const handleAdditionsChange = (newKeywords: string[]) => {
+    const newDelta = {
+      ...delta,
+      additions: newKeywords,
+    };
+    setDelta(newDelta);
+
+    if (conversationId && thread) {
+      API.updateConversationSuggestions(conversationId, {
+        additions: newKeywords,
+        removals: undefined,
+        thread,
+      }).catch((error) => {
+        console.error("Failed to send keyword additions to server:", error);
+      });
+    }
+  };
+
+  const handleRemovalsChange = (newKeywords: string[]) => {
+    const newDelta = {
+      ...delta,
+      removals: newKeywords,
+    };
+    setDelta(newDelta);
+
+    if (conversationId && thread) {
+      API.updateConversationSuggestions(conversationId, {
+        additions: undefined,
+        removals: newKeywords,
+        thread,
+      }).catch((error) => {
+        console.error("Failed to send keyword removals to server:", error);
+      });
+    }
+  };
 
   if (!hasAdditions && !hasRemovals) {
     return (
@@ -48,7 +120,7 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
           <Card label="Additions" className="flex flex-col" contentClassName="min-h-0">
             <InstantKeywordsEditor
               keywords={additions}
-              onChange={onAdditionsChange}
+              onChange={handleAdditionsChange}
               prettifier={prettifier}
             />
           </Card>
@@ -60,7 +132,7 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
           <Card label="Removals" className="flex flex-col" contentClassName="min-h-0">
             <InstantKeywordsEditor
               keywords={removals}
-              onChange={onRemovalsChange}
+              onChange={handleRemovalsChange}
               prettifier={prettifier}
               hideAddNew
             />
