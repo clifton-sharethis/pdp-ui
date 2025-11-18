@@ -155,29 +155,18 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
 
   const title = ActionNameLabels[action.name];
 
-  const footer = (
-    <>
-      <Button variant="outline" onClick={handleCancel}>
-        Cancel
-      </Button>
-      <Button variant="default" onClick={handleApply}>
-        Apply
-      </Button>
-    </>
-  );
-
   return (
     <Modal
       open={externalOpen}
       onOpenChange={handleOpenChange}
       title={title}
       description={action.description}
-      footer={footer}
       wrapperClassName="sm:h-screen sm:my-0"
       contentClassName="p-0"
     >
       <div className="flex flex-col sm:flex-row h-full overflow-hidden">
-        <div className="flex-1 border-r p-4 overflow-y-auto overflow-x-hidden">
+        <div className="flex-1 border-r flex flex-col overflow-hidden">
+          <div className="flex-1 p-4 overflow-y-auto overflow-x-hidden">
           {isKeywords && (
             <KeywordMergeSuggestions
               conversationId={conversation._id}
@@ -226,6 +215,17 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
               </p>
             </div>
           )}
+          </div>
+
+          {/* Footer buttons */}
+          <div className="p-4 border-t flex gap-2 justify-end">
+            <Button variant="outline" onClick={handleCancel}>
+              Cancel
+            </Button>
+            <Button variant="default" onClick={handleApply}>
+              Apply
+            </Button>
+          </div>
         </div>
 
         {/* Right Column - Chat UI */}
