@@ -1,7 +1,7 @@
 import { HelpCircle } from "lucide-react";
 
 import Button from "@/components/ui/ShadcnButton";
-import StyledPopover from "@/components/ui/StyledPopover";
+import StyledTooltip from "@/components/ui/StyledTooltip";
 import {
   ActionDefinition,
   ActionName,
@@ -32,7 +32,7 @@ const ConversationActionButton = ({
     : `${action.description} (Coming soon)`;
 
   return (
-    <StyledPopover
+    <StyledTooltip
       trigger={
         <Button
           className="flex items-center gap-1.5 pr-3 py-3.5 bg-royal-dark-200 disabled:hover:bg-royal-dark-200"
@@ -46,7 +46,7 @@ const ConversationActionButton = ({
       }
     >
       {description}
-    </StyledPopover>
+    </StyledTooltip>
   );
 };
 
