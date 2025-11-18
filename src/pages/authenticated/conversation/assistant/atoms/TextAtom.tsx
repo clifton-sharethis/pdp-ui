@@ -21,7 +21,7 @@ import { getConversationQueryKey } from "@/queries/conversation";
 import { useUserStore } from "@/stores/use-user-store";
 
 import MessageActions from "../MessageActions";
-import ConversationActionButtons from "./ConversationActionButtons";
+import ConversationActionButton from "./ConversationActionButton";
 
 const TextAtom = ({
   content,
@@ -186,11 +186,16 @@ const TextAtom = ({
 
           <p className="text-p leading-5">{content}</p>
           {actions && actions.length > 0 && (
-            <ConversationActionButtons
-              actions={actions}
-              onActionClick={handleActionClick}
-              loading={isLoadingAction}
-            />
+            <div className="flex flex-wrap gap-2 mt-3">
+              {actions.map((action) => (
+                <ConversationActionButton
+                  key={action.actionId}
+                  action={action}
+                  onActionClick={handleActionClick}
+                  loading={isLoadingAction}
+                />
+              ))}
+            </div>
           )}
           {feedbackDisabled === false && (
             <MessageActions

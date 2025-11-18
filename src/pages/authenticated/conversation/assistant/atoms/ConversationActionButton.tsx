@@ -1,0 +1,53 @@
+import { HelpCircle } from "lucide-react";
+
+import Button from "@/components/ui/ShadcnButton";
+import StyledPopover from "@/components/ui/StyledPopover";
+import {
+  ActionDefinition,
+  ActionName,
+  ActionNameIcons,
+  ActionNameLabels,
+} from "@/models/HistoryItem/Common";
+
+export interface ConversationActionButtonProps {
+  action: ActionDefinition;
+  onActionClick?: (action: ActionDefinition) => void;
+  loading?: boolean;
+}
+
+// Actions that currently have handlers implemented
+const SUPPORTED_ACTIONS: ActionName[] = ["set_keywords", "set_filters"];
+
+const ConversationActionButton = ({
+  action,
+  onActionClick,
+  loading = false,
+}: ConversationActionButtonProps) => {
+  const Icon = ActionNameIcons[action.name] || HelpCircle;
+  const label = ActionNameLabels[action.name] || "Unknown Action";
+  const isSupported = SUPPORTED_ACTIONS.includes(action.name);
+
+  const description = isSupported
+    ? action.description
+    : `${action.description} (Coming soon)`;
+
+  return (
+    <StyledPopover
+      trigger={
+        <Button
+          className="flex items-center gap-1.5 pr-3 py-3.5 bg-royal-dark-200 disabled:hover:bg-royal-dark-200"
+          size="sm"
+          onClick={() => isSupported && onActionClick?.(action)}
+          disabled={loading || !isSupported}
+        >
+          <Icon size={14} />
+          {label}
+        </Button>
+      }
+    >
+      {description}
+    </StyledPopover>
+  );
+};
+
+export default ConversationActionButton;
