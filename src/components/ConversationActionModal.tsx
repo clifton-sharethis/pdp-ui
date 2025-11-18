@@ -167,58 +167,58 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
       <div className="flex flex-col sm:flex-row h-full overflow-hidden">
         <div className="flex-1 border-r flex flex-col overflow-hidden">
           <div className="flex-1 p-4 overflow-y-auto overflow-x-hidden">
-          {isKeywords && (
-            <KeywordMergeSuggestions
-              conversationId={conversation._id}
-              thread={action.thread}
-              currentKeywords={conversation.audience?.keywords}
-              initialDelta={initialDelta}
-              onDeltaChange={handleDeltaChange}
-              prettifier={prettifyKeyword}
-            />
-          )}
+            {isKeywords && (
+              <KeywordMergeSuggestions
+                conversationId={conversation._id}
+                thread={action.thread}
+                currentKeywords={conversation.audience?.keywords}
+                initialDelta={initialDelta}
+                onDeltaChange={handleDeltaChange}
+                prettifier={prettifyKeyword}
+              />
+            )}
 
-          {isFilters && (
-            <FilterMergeSuggestions
-              conversationId={conversation._id}
-              thread={action.thread}
-              currentFilters={conversation.audience?.filters}
-              initialDelta={initialDelta}
-              filtersSchema={allFiltersSchema}
-              onDeltaChange={handleDeltaChange}
-            />
-          )}
+            {isFilters && (
+              <FilterMergeSuggestions
+                conversationId={conversation._id}
+                thread={action.thread}
+                currentFilters={conversation.audience?.filters}
+                initialDelta={initialDelta}
+                filtersSchema={allFiltersSchema}
+                onDeltaChange={handleDeltaChange}
+              />
+            )}
 
-          {isPredictors && (
-            <PredictorMergeSuggestions
-              conversationId={conversation._id}
-              thread={action.thread}
-              currentPredictors={conversation.audience?.predictors}
-              initialDelta={initialDelta}
-              options={predictorOptions}
-              onDeltaChange={handleDeltaChange}
-              prettifier={(value) =>
-                typeof value === "string"
-                  ? transformPredictorAttribute(value)
-                  : value
-              }
-            />
-          )}
+            {isPredictors && (
+              <PredictorMergeSuggestions
+                conversationId={conversation._id}
+                thread={action.thread}
+                currentPredictors={conversation.audience?.predictors}
+                initialDelta={initialDelta}
+                options={predictorOptions}
+                onDeltaChange={handleDeltaChange}
+                prettifier={(value) =>
+                  typeof value === "string"
+                    ? transformPredictorAttribute(value)
+                    : value
+                }
+              />
+            )}
 
-          {!isKeywords && !isFilters && !isPredictors && (
-            <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
-              <MessagesSquare className="w-12 h-12 opacity-50" />
-              <p className="text-sm text-center">
-                No suggestions available.
-                <br />
-                Use the chat to ask for changes.
-              </p>
-            </div>
-          )}
+            {!isKeywords && !isFilters && !isPredictors && (
+              <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
+                <MessagesSquare className="w-12 h-12 opacity-50" />
+                <p className="text-sm text-center">
+                  No suggestions available.
+                  <br />
+                  Use the chat to ask for changes.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Footer buttons */}
-          <div className="p-4 border-t flex gap-2 justify-end">
+          <div className="p-4 border-t flex gap-2 justify-end bg-neutral-600">
             <Button variant="outline" onClick={handleCancel}>
               Cancel
             </Button>
