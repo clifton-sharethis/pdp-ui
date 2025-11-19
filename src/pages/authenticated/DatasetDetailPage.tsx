@@ -38,11 +38,13 @@ import { Textarea } from "@/components/Textarea";
 import Button from "@/components/ui/ShadcnButton";
 import UploadBox from "@/components/UploadBox";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import {
   calcDatasetHistoryItemSize,
   calcDatasetSize,
 } from "@/lib/data-onboarding/calcDatasetSize";
 import { API } from "@/lib/services/api";
+import triggerDownload from "@/lib/utils/triggerDownload";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Dataset } from "@/models/Dataset";
 import { ROLE_ADMIN, type Organization } from "@/models/Organization";
@@ -65,8 +67,6 @@ import {
   TAB_MODEL_REPORT,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
-import useCurrentOrganization from "@/hooks/useCurrentOrganization";
-import triggerDownload from "@/lib/utils/triggerDownload";
 
 // Base used to translate propensity (0-100%) into an absolute expected size
 const PROPENSITY_BASE = 250000000;
@@ -303,9 +303,8 @@ const DatasetDetailPage: React.FC = () => {
   }, [organization?.customAttributes, dataset]);
 
   const hasModelReports = useMemo(() => {
-    return (
-      (dataset as any)?.metadata?.model_reports_generated?.seed_id === true
-    );
+    const seedIds = dataset?.metadata?.modelReportsGenerated ?? {};
+    return Object.values(seedIds).includes(true);
   }, [dataset]);
 
   useEffect(() => {
@@ -621,6 +620,7 @@ const DatasetDetailPage: React.FC = () => {
             variant="ghost"
             className="h-7 px-2 py-1 text-sm"
             onClick={() => handleDownloadGain(row.seedId)}
+            disabled={!dataset?.metadata?.modelReportsGenerated?.[row.seedId]}
           >
             <Download size={14} className="mr-1" /> Gain Table
           </Button>
@@ -628,6 +628,7 @@ const DatasetDetailPage: React.FC = () => {
             variant="ghost"
             className="h-7 px-2 py-1 text-sm"
             onClick={() => handleDownloadPlots(row.seedId)}
+            disabled={!dataset?.metadata?.modelReportsGenerated?.[row.seedId]}
           >
             <Download size={14} className="mr-1" /> Plot
           </Button>

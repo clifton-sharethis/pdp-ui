@@ -9,23 +9,28 @@ import { ScaleBand, ScaleLinear } from "d3-scale";
 import defaultsDeep from "lodash.defaultsdeep";
 import { useMemo } from "react";
 
+import { getTextWidth } from "@/lib/chartUtils";
+import formatMetric from "@/lib/formatMetric";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 
-const verticalMarginDefault = { top: 20, bottom: 50, left: 70, right: 20 };
+const verticalMarginDefault = { top: 20, bottom: 80, left: 70, right: 20 };
 const horizontalMarginDefault = { top: 20, bottom: 50, left: 100, right: 20 };
+
+const ROTATED_LABEL_OFFSET = 50;
 
 interface BarChartComponentProps {
   data: {
     [x: string]: {
       percentage?: number;
       value: number;
+      overindex?: number;
     };
   };
   labelMapping?: {
     [x: string]: string;
   };
   order?: string[];
-  metric?: "percentage" | "total";
+  metric?: "percentage" | "total" | "overindex";
   xAxisLabel?: string;
   horizontal?: boolean;
   margin?: {
@@ -40,6 +45,7 @@ interface TooltipData {
   label: string;
   percentage: number;
   value: number;
+  overindex?: number;
 }
 
 const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
@@ -64,8 +70,10 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
           label: labelMapping?.[key] || key,
           value:
             metric === "percentage"
-              ? (value.percentage || 0) * 100
-              : value.value,
+              ? value.percentage || 0
+              : metric === "overindex"
+                ? value.overindex || 0
+                : value.value,
           originalLabel: key,
         }))
         .sort((a, b) => {
@@ -81,9 +89,30 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
     return (
       <ParentSize>
         {({ width, height }) => {
+          // Calculate dynamic bottom margin for vertical charts based on longest label
+          let dynamicMargin = horizontal
+            ? horizontalMarginDefault
+            : verticalMarginDefault;
+
+          if (!horizontal) {
+            const maxLabelWidth = Math.max(
+              ...normalizedData.map((d) =>
+                getTextWidth(d.label, "11px Poppins")
+              )
+            );
+            // When rotated 45 degrees, the label height = sin(45°) * labelWidth
+            // sin(45°) ≈ 0.707, then add configurable offset for tick marks and padding
+            const requiredHeight =
+              Math.ceil(maxLabelWidth * 0.707) + ROTATED_LABEL_OFFSET;
+            dynamicMargin = {
+              ...verticalMarginDefault,
+              bottom: Math.max(requiredHeight, verticalMarginDefault.bottom),
+            };
+          }
+
           const margin = horizontal
             ? defaultsDeep(marginOverride, horizontalMarginDefault)
-            : defaultsDeep(marginOverride, verticalMarginDefault);
+            : defaultsDeep(marginOverride, dynamicMargin);
           const chartHeight = Math.max(height || 300, 300);
 
           let xScale: ScaleLinear<number, number> | ScaleBand<string>;
@@ -139,10 +168,6 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
               padding: 0.4,
             });
           }
-
-          const splitLabel = (label: string) => {
-            return width < 550 ? label.split(" ") : [label];
-          };
 
           return (
             <div className="w-full h-full">
@@ -228,6 +253,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                                 label: d.label,
                                 percentage: originalData?.percentage || 0,
                                 value: originalData?.value || 0,
+                                overindex: originalData?.overindex,
                               },
                               tooltipTop,
                               tooltipLeft,
@@ -266,6 +292,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                                 label: d.label,
                                 percentage: originalData?.percentage || 0,
                                 value: originalData?.value || 0,
+                                overindex: originalData?.overindex,
                               },
                               tooltipTop,
                               tooltipLeft,
@@ -288,9 +315,14 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                       stroke="#A1A1A1"
                       tickStroke="#A1A1A1"
                       tickFormat={(value) =>
-                        metric === "percentage"
-                          ? `${Math.round(value as number)}%`
-                          : formatHumanReadableNumber(value as number)
+                        formatMetric(
+                          value as number,
+                          metric === "percentage"
+                            ? "percentage"
+                            : metric === "overindex"
+                              ? "overindex"
+                              : "total"
+                        )
                       }
                       tickLabelProps={() => ({
                         fill: "#666",
@@ -332,7 +364,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                       fontWeight="bold"
                       textAnchor="middle"
                     >
-                      {metric === "percentage" ? "Percentage %" : "Total"}
+                      {metric === "percentage" ? "Percentage %" : metric === "overindex" ? "Overindex" : "Total"}
                     </text>
                   </>
                 ) : (
@@ -346,23 +378,14 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                         <text
                           x={x}
                           y={y}
+                          transform={`rotate(-45 ${x} ${y})`}
                           dy={"0.25em"}
-                          textAnchor="middle"
-                          width={(xScale as ScaleBand<string>).bandwidth()}
+                          dx={"-0.5em"}
+                          textAnchor="end"
+                          fill="#666"
+                          fontSize={11}
                         >
-                          {splitLabel(formattedValue || "").map(
-                            (line: string, index: number) => (
-                              <tspan
-                                x={x}
-                                dy={index === 0 ? "0.25em" : "1em"}
-                                className="text-xs"
-                                fill="#666"
-                                key={index}
-                              >
-                                {line}
-                              </tspan>
-                            )
-                          )}
+                          {formattedValue}
                         </text>
                       )}
                     />
@@ -372,9 +395,14 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                       stroke="#A1A1A1"
                       tickStroke="#A1A1A1"
                       tickFormat={(value) =>
-                        metric === "percentage"
-                          ? `${Math.round(value as number)}%`
-                          : formatHumanReadableNumber(value as number)
+                        formatMetric(
+                          value as number,
+                          metric === "percentage"
+                            ? "percentage"
+                            : metric === "overindex"
+                              ? "overindex"
+                              : "total"
+                        )
                       }
                       tickLabelProps={() => ({
                         fill: "#666",
@@ -391,7 +419,7 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                       fontWeight="bold"
                       textAnchor="middle"
                     >
-                      {metric === "percentage" ? "Percentage %" : "Total"}
+                      {metric === "percentage" ? "Percentage %" : metric === "overindex" ? "Overindex" : "Total"}
                     </text>
                     {xAxisLabel && (
                       <text
@@ -427,11 +455,16 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
                     <strong>{tooltipData.label}</strong>
                   </div>
                   <div>
-                    Total: {formatHumanReadableNumber(tooltipData.value)}
+                    Total: {formatMetric(tooltipData.value, "total")}
                   </div>
                   <div>
-                    Percentage: {Math.round(tooltipData.percentage * 100)}%
+                    Percentage: {formatMetric(tooltipData.percentage, "percentage")}
                   </div>
+                  {tooltipData.overindex !== undefined && (
+                    <div>
+                      Overindex: {formatMetric(tooltipData.overindex, "overindex")}
+                    </div>
+                  )}
                 </TooltipWithBounds>
               )}
             </div>
