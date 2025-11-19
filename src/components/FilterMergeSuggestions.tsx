@@ -1,8 +1,9 @@
 import { MessagesSquare } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo } from "react";
 
 import Card from "@/components/Card";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { camelCaseToSnakeCase } from "@/lib/caseUtils";
 import { API } from "@/lib/services/api";
 import { CustomAttributeFilter } from "@/models/Audience";
@@ -14,6 +15,7 @@ interface FilterSchema {
   options?: {
     label?: string;
     value: string;
+    data?: CustomAttributeFilter; // Store full custom attribute data
   }[];
 }
 
@@ -21,7 +23,7 @@ export interface FilterMergeSuggestionsProps {
   conversationId?: string;
   thread?: string;
   currentFilters?: Record<string, string[]>;
-  initialDelta?: ActionDelta;
+  delta?: ActionDelta;
   filtersSchema?: FilterSchema[];
   onDeltaChange?: (delta: ActionDelta) => void;
 }
@@ -30,24 +32,13 @@ export interface FilterMergeSuggestionsProps {
  * Displays filter merge suggestions with additions, removals, and preview sections.
  */
 const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
-  conversationId,
   thread,
   currentFilters = {},
-  initialDelta = {},
+  delta = {},
   filtersSchema = [],
   onDeltaChange,
 }) => {
-  const [delta, setDelta] = useState<ActionDelta>(initialDelta);
-
-  // Sync delta changes to parent
-  useEffect(() => {
-    onDeltaChange?.(delta);
-  }, [delta, onDeltaChange]);
-
-  // Sync initial delta from parent
-  useEffect(() => {
-    setDelta(initialDelta);
-  }, [initialDelta]);
+  const { data: conversation } = useCurrentConversation();
 
   const additions = useMemo(
     () =>
@@ -132,24 +123,49 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
   const handleAdditionsChange = (filterKey: string, newValue?: string[]) => {
     const currentAdditions = (delta.additions || {}) as Record<
       string,
-      string[]
+      string[] | CustomAttributeFilter[]
     >;
     const newAdditions = { ...currentAdditions };
 
     if (!newValue || newValue.length === 0) {
       delete newAdditions[filterKey];
     } else {
-      newAdditions[filterKey] = newValue;
+      // For custom_attributes, maintain the full CustomAttributeFilter objects
+      if (filterKey === "custom_attributes") {
+        const schema = filtersSchema.find((f) => f.key === filterKey);
+
+        // Map selected keys to full CustomAttributeFilter objects using schema
+        if (schema?.options) {
+          newAdditions[filterKey] = newValue
+            .map((key) => {
+              const option = schema.options?.find((opt) => opt.value === key);
+              return option?.data;
+            })
+            .filter(
+              (data): data is CustomAttributeFilter => data !== undefined
+            );
+        } else {
+          // Fallback: try to preserve existing objects
+          const currentCustomAttrs = currentAdditions[
+            filterKey
+          ] as CustomAttributeFilter[];
+          newAdditions[filterKey] =
+            currentCustomAttrs?.filter((attr) => newValue.includes(attr.key)) ||
+            [];
+        }
+      } else {
+        newAdditions[filterKey] = newValue;
+      }
     }
 
     const newDelta = {
       ...delta,
       additions: newAdditions,
     };
-    setDelta(newDelta);
+    onDeltaChange?.(newDelta);
 
-    if (conversationId && thread) {
-      API.updateConversationSuggestions(conversationId, {
+    if (conversation?._id && thread) {
+      API.updateConversationSuggestions(conversation._id, {
         additions: newAdditions,
         removals: undefined,
         thread,
@@ -160,23 +176,51 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
   };
 
   const handleRemovalsChange = (filterKey: string, newValue?: string[]) => {
-    const currentRemovals = (delta.removals || {}) as Record<string, string[]>;
+    const currentRemovals = (delta.removals || {}) as Record<
+      string,
+      string[] | CustomAttributeFilter[]
+    >;
     const newRemovals = { ...currentRemovals };
 
     if (!newValue || newValue.length === 0) {
       delete newRemovals[filterKey];
     } else {
-      newRemovals[filterKey] = newValue;
+      // For custom_attributes, maintain the full CustomAttributeFilter objects
+      if (filterKey === "custom_attributes") {
+        const schema = filtersSchema.find((f) => f.key === filterKey);
+
+        // Map selected keys to full CustomAttributeFilter objects using schema
+        if (schema?.options) {
+          newRemovals[filterKey] = newValue
+            .map((key) => {
+              const option = schema.options?.find((opt) => opt.value === key);
+              return option?.data;
+            })
+            .filter(
+              (data): data is CustomAttributeFilter => data !== undefined
+            );
+        } else {
+          // Fallback: try to preserve existing objects
+          const currentCustomAttrs = currentRemovals[
+            filterKey
+          ] as CustomAttributeFilter[];
+          newRemovals[filterKey] =
+            currentCustomAttrs?.filter((attr) => newValue.includes(attr.key)) ||
+            [];
+        }
+      } else {
+        newRemovals[filterKey] = newValue;
+      }
     }
 
     const newDelta = {
       ...delta,
       removals: newRemovals,
     };
-    setDelta(newDelta);
+    onDeltaChange?.(newDelta);
 
-    if (conversationId && thread) {
-      API.updateConversationSuggestions(conversationId, {
+    if (conversation?._id && thread) {
+      API.updateConversationSuggestions(conversation._id, {
         additions: undefined,
         removals: newRemovals,
         thread,

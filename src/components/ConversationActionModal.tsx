@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { MessagesSquare } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
 import FilterMergeSuggestions from "@/components/FilterMergeSuggestions";
@@ -82,7 +82,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     [action?.name]
   );
 
-  const initialDelta = useMemo(() => {
+  const suggestionsDelta = useMemo(() => {
     if (!action || !conversation) return {};
     const threadSuggestions = conversation.suggestions?.[action.thread];
     return threadSuggestions
@@ -126,6 +126,13 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     }
     return filters;
   }, [audienceFiltersSchema, customAttributesFilter]);
+
+  // MARK: effects
+  useEffect(function syncDeltaWithSuggestions() {
+    if (externalOpen) {
+      setDelta(suggestionsDelta);
+    }
+  }, [suggestionsDelta, externalOpen]);
 
   // MARK: handlers
   function handleOpenChange(newOpen: boolean) {
@@ -172,7 +179,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
                 conversationId={conversation._id}
                 thread={action.thread}
                 currentKeywords={conversation.audience?.keywords}
-                initialDelta={initialDelta}
+                delta={delta}
                 onDeltaChange={handleDeltaChange}
                 prettifier={prettifyKeyword}
               />
@@ -180,10 +187,9 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
 
             {isFilters && (
               <FilterMergeSuggestions
-                conversationId={conversation._id}
                 thread={action.thread}
                 currentFilters={conversation.audience?.filters}
-                initialDelta={initialDelta}
+                delta={delta}
                 filtersSchema={allFiltersSchema}
                 onDeltaChange={handleDeltaChange}
               />
@@ -194,7 +200,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
                 conversationId={conversation._id}
                 thread={action.thread}
                 currentPredictors={conversation.audience?.predictors}
-                initialDelta={initialDelta}
+                delta={delta}
                 options={predictorOptions}
                 onDeltaChange={handleDeltaChange}
                 prettifier={(value) =>

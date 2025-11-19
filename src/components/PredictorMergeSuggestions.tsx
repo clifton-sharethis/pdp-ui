@@ -1,5 +1,5 @@
 import { MessagesSquare } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo } from "react";
 
 import Card from "@/components/Card";
 import InstantKeywordsEditor from "@/components/InstantKeywordsEditor";
@@ -11,7 +11,7 @@ export interface PredictorMergeSuggestionsProps {
   conversationId?: string;
   thread?: string;
   currentPredictors?: string[];
-  initialDelta?: ActionDelta;
+  delta?: ActionDelta;
   options?: Option[];
   onDeltaChange?: (delta: ActionDelta) => void;
   prettifier?: (value: React.ReactNode) => React.ReactNode;
@@ -29,22 +29,11 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
   conversationId,
   thread,
   currentPredictors = [],
-  initialDelta = {},
+  delta = {},
   options,
   onDeltaChange,
   prettifier,
 }) => {
-  const [delta, setDelta] = useState<ActionDelta>(initialDelta);
-
-  // Sync delta changes to parent
-  useEffect(() => {
-    onDeltaChange?.(delta);
-  }, [delta, onDeltaChange]);
-
-  // Sync initial delta from parent
-  useEffect(() => {
-    setDelta(initialDelta);
-  }, [initialDelta]);
 
   const additions = useMemo(
     () => toStringArray(delta.additions),
@@ -72,7 +61,7 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
       ...delta,
       additions: newPredictors,
     };
-    setDelta(newDelta);
+    onDeltaChange?.(newDelta);
 
     if (conversationId && thread) {
       API.updateConversationSuggestions(conversationId, {
@@ -90,7 +79,7 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
       ...delta,
       removals: newPredictors,
     };
-    setDelta(newDelta);
+    onDeltaChange?.(newDelta);
 
     if (conversationId && thread) {
       API.updateConversationSuggestions(conversationId, {
