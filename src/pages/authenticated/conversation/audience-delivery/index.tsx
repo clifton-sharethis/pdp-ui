@@ -429,6 +429,7 @@ const CustomAudienceDelivery = () => {
                 onChange={handleSelectChange("tags")}
                 options={tagOptions}
                 isLoading={isTagsLoading}
+                menu={{ width: "100%" }}
               />
             </div>
             {errors.tags !== null && <ErrorMessage>{errors.tags}</ErrorMessage>}
