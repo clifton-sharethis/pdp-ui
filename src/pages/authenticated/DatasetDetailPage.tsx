@@ -765,7 +765,7 @@ const DatasetDetailPage: React.FC = () => {
                               name="suppressSeed"
                               checked={!!form.suppressSeed}
                               onChange={handleCheckboxChange}
-                              label="Suppress ID from seeds"
+                              label="Suppress Seed IDs in Modeled Audiences"
                             />
                           </div>
                         </div>
