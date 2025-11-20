@@ -33,6 +33,8 @@ const MinimalSelect: React.FC<MinimalSelectProps> = ({
       placeholder={placeholder}
       isSearchable
       isClearable
+      menuPortalTarget={document.body}
+      menuPosition="fixed"
       styles={{
         control: (base: unknown, state: { isFocused: boolean }) => ({
           ...(base as object),
@@ -72,6 +74,10 @@ const MinimalSelect: React.FC<MinimalSelectProps> = ({
         clearIndicator: (base: unknown) => ({
           ...(base as object),
           padding: "0",
+        }),
+        menuPortal: (base: unknown) => ({
+          ...(base as object),
+          zIndex: 9999,
         }),
       }}
       className={className}
