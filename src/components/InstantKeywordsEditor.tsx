@@ -111,6 +111,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
               placeholder="Add new..."
               options={availableOptions}
               onSelect={handleSelectOption}
+              bordered
             />
           ) : (
             <Input
