@@ -9,6 +9,7 @@ interface InstantKeywordsEditorProps {
   onChange?: (keywords: string[]) => void;
   prettifier?: (value: React.ReactNode) => React.ReactNode;
   disabled?: boolean;
+  readOnly?: boolean;
   hideAddNew?: boolean;
   options?: Option[];
 }
@@ -22,6 +23,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   onChange,
   prettifier,
   disabled = false,
+  readOnly = false,
   hideAddNew = false,
   options,
 }) => {
@@ -29,9 +31,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
 
   const availableOptions = useMemo(() => {
     if (!options) return undefined;
-    return options.filter(
-      (option) => !keywords.includes(String(option.value))
-    );
+    return options.filter((option) => !keywords.includes(String(option.value)));
   }, [options, keywords]);
 
   const handleRemove = (keywordToRemove: string) => {
@@ -96,6 +96,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
               prettifier={prettifier}
               onClick={disabled ? undefined : () => handleRemove(keyword)}
               disabled={disabled}
+              readOnly={readOnly}
             >
               {keyword}
             </ActionBadge>

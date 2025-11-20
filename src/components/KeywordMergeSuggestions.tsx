@@ -31,7 +31,6 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
   onDeltaChange,
   prettifier,
 }) => {
-
   const additions = useMemo(
     () => toStringArray(delta.additions),
     [delta.additions]
@@ -45,7 +44,9 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
   const preview = useMemo(() => {
     const current = toStringArray(currentKeywords);
     const afterRemovals = current.filter((kw) => !removals.includes(kw));
-    const uniqueAdditions = additions.filter((kw) => !afterRemovals.includes(kw));
+    const uniqueAdditions = additions.filter(
+      (kw) => !afterRemovals.includes(kw)
+    );
     return [...afterRemovals, ...uniqueAdditions];
   }, [currentKeywords, additions, removals]);
 
@@ -106,7 +107,11 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
     <div className="h-full flex flex-col gap-2">
       {hasAdditions && (
         <div className="min-h-0">
-          <Card label="Additions" className="flex flex-col" contentClassName="min-h-0">
+          <Card
+            label="Additions"
+            className="flex flex-col"
+            contentClassName="min-h-0"
+          >
             <InstantKeywordsEditor
               keywords={additions}
               onChange={handleAdditionsChange}
@@ -118,7 +123,11 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
 
       {hasRemovals && (
         <div className="min-h-0">
-          <Card label="Removals" className="flex flex-col" contentClassName="min-h-0">
+          <Card
+            label="Removals"
+            className="flex flex-col"
+            contentClassName="min-h-0"
+          >
             <InstantKeywordsEditor
               keywords={removals}
               onChange={handleRemovalsChange}
@@ -131,11 +140,15 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
 
       {hasPreview && (hasAdditions || hasRemovals) && (
         <div className="flex-1 min-h-0">
-          <Card label="Preview" className="h-full flex flex-col" contentClassName="flex-1 min-h-0">
+          <Card
+            label="Preview"
+            className="h-full flex flex-col"
+            contentClassName="flex-1 min-h-0"
+          >
             <InstantKeywordsEditor
               keywords={preview}
               prettifier={prettifier}
-              disabled
+              readOnly
             />
           </Card>
         </div>
