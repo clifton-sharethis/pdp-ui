@@ -28,6 +28,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   options,
 }) => {
   const [inputValue, setInputValue] = useState("");
+  const isInteractive = !disabled && !readOnly;
 
   const availableOptions = useMemo(() => {
     if (!options) return undefined;
@@ -94,7 +95,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
               key={keyword}
               variant="applied"
               prettifier={prettifier}
-              onClick={disabled ? undefined : () => handleRemove(keyword)}
+              onClick={isInteractive ? () => handleRemove(keyword) : undefined}
               disabled={disabled}
               readOnly={readOnly}
             >
@@ -103,7 +104,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
           ))}
         </div>
       </div>
-      {!disabled && !hideAddNew && (
+      {isInteractive && !hideAddNew && (
         <div className="flex-shrink-0 pt-2">
           {availableOptions ? (
             <MinimalSelect
