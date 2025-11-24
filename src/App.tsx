@@ -63,6 +63,7 @@ function App() {
                     className="toast group"
                     closeButton={true}
                     toastOptions={{
+                      duration: 10000,
                       classNames: {
                         success: "border-2 border-royal-light",
                         error: "border-2 border-red-500",

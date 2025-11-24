@@ -89,7 +89,8 @@ const FilterCard: React.FC<FilterCardProps> = ({
       description:
         "Are you sure you want to clear all filters? This action cannot be undone.",
       onConfirm: () => {
-        onChange?.(undefined);
+        // Preserve Global for countries as a special case
+        onChange?.({ countries: ["Global"] });
         toast.success("All filters cleared");
       },
     });

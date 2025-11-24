@@ -49,16 +49,35 @@ export function useAudienceFiltersSchema(value?: AudienceFilters) {
             ? restrictFilterValues(key, values)
             : (value?.[key] ?? []);
 
+          // Build base options
+          let options = createFilterOptions(
+            key,
+            restrictedValues,
+            !isFilterEnabled(key)
+          );
+
+          // Special-case countries: pin "Global" at the top and keep the rest alphabetical
+          // Disable downstream sorting so our custom ordering is preserved.
+          let sortOptions = !unsortedFilters.has(key);
+          if (key === "countries") {
+            sortOptions = false;
+            const globalOption = options.find((opt) => opt.value === "Global");
+            const otherOptions = options
+              .filter((opt) => opt.value !== "Global")
+              .sort((a, b) =>
+                (a.label ?? a.value).localeCompare(b.label ?? b.value)
+              );
+            options = globalOption
+              ? [globalOption, ...otherOptions]
+              : otherOptions;
+          }
+
           return {
             key,
             label: getFilterLabel(key),
-            options: createFilterOptions(
-              key,
-              restrictedValues,
-              !isFilterEnabled(key)
-            ),
+            options,
             disabled: !isFilterEnabled(key),
-            sortOptions: !unsortedFilters.has(key),
+            sortOptions,
           };
         }),
   });
