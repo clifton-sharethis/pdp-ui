@@ -14,6 +14,8 @@ export interface StyledTooltipProps {
   children: React.ReactNode;
   className?: string;
   side?: TooltipContentProps["side"];
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 const StyledTooltip: React.FC<StyledTooltipProps> = ({
@@ -21,10 +23,12 @@ const StyledTooltip: React.FC<StyledTooltipProps> = ({
   trigger,
   className,
   side = "bottom",
+  open,
+  onOpenChange,
 }) => {
   return (
-    <TooltipProvider>
-      <Tooltip>
+    <TooltipProvider delayDuration={300} skipDelayDuration={0}>
+      <Tooltip open={open} onOpenChange={onOpenChange} delayDuration={300}>
         <TooltipTrigger asChild>{trigger}</TooltipTrigger>
         <TooltipContent className={cn(className, "p-0")} side={side} asChild>
           <div className="relative overflow-hidden rounded-lg bg-white shadow-xl">

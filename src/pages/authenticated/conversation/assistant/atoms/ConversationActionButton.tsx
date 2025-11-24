@@ -3,6 +3,7 @@ import { useMemo } from "react";
 
 import Button from "@/components/ui/ShadcnButton";
 import StyledTooltip from "@/components/ui/StyledTooltip";
+import { useButtonTooltip } from "@/hooks/useButtonTooltip";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import {
   ActionDefinition,
@@ -28,6 +29,7 @@ const ConversationActionButton = ({
   disabled = false,
 }: ConversationActionButtonProps) => {
   const featureFlags = useOrganizationFeatureFlags();
+  const tooltip = useButtonTooltip({ disabled, loading });
 
   // Actions that currently have handlers implemented
   const SUPPORTED_ACTIONS: ActionName[] = useMemo(() => {
@@ -49,13 +51,22 @@ const ConversationActionButton = ({
     ? action.description
     : `${action.description} (Coming soon)`;
 
+  const handleClick = () => {
+    if (isSupported) {
+      tooltip.onButtonClick();
+      onActionClick?.(action);
+    }
+  };
+
   return (
     <StyledTooltip
+      open={tooltip.open}
+      onOpenChange={tooltip.onOpenChange}
       trigger={
         <Button
           className="flex items-center gap-1.5 pr-3 py-3.5 bg-royal-dark-200 disabled:hover:bg-royal-dark-200"
           size="sm"
-          onClick={() => isSupported && onActionClick?.(action)}
+          onClick={handleClick}
           disabled={disabled || loading || !isSupported}
           loading={loading}
         >
