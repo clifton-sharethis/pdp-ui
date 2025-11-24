@@ -1,12 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Repeat } from "lucide-react";
-import { useState } from "react";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
-import ConversationActionModal from "@/components/ConversationActionModal";
 import IconButton from "@/components/IconButton";
 import { useConversationUIStore } from "@/contexts/Conversation";
+import { useConversationAction } from "@/contexts/ConversationAction";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { getInitials } from "@/lib/getInitials";
 import { API } from "@/lib/services/api";
@@ -15,7 +14,6 @@ import { Conversation } from "@/models/Conversation";
 import {
   CommonHistoryItem,
   ActionDefinition,
-  ActionDelta,
 } from "@/models/HistoryItem/Common";
 import { getConversationQueryKey } from "@/queries/conversation";
 import { useUserStore } from "@/stores/use-user-store";
@@ -41,12 +39,14 @@ const TextAtom = ({
     useConversationUIStore();
   const feedbackDisabled = currentOrganization?.name !== "Predactiv";
 
-  // MARK: state
-  const [selectedAction, setSelectedAction] = useState<ActionDefinition | null>(
-    null
-  );
-  const [modalOpen, setModalOpen] = useState(false);
-  const [isLoadingAction, setIsLoadingAction] = useState(false);
+  // MARK: context
+  const {
+    setSelectedAction,
+    setModalOpen,
+    setLoadingActionId,
+    loadingActionId,
+    modalOpen,
+  } = useConversationAction();
 
   if (!content) return null;
 
@@ -55,7 +55,7 @@ const TextAtom = ({
     if (!conversation) return;
 
     setSelectedAction(action);
-    setIsLoadingAction(true);
+    setLoadingActionId(action.actionId);
 
     // Show streaming message while generating suggestions
     updateStreamedMessage({
@@ -81,7 +81,7 @@ const TextAtom = ({
 
             // Reset streaming message and loading state
             resetStreamedMessage();
-            setIsLoadingAction(false);
+            setLoadingActionId(null);
 
             setModalOpen(true);
           },
@@ -91,42 +91,7 @@ const TextAtom = ({
       console.warn("Failed to initialize thread:", error);
       toast.error("Failed to generate suggestions. Please try again.");
       resetStreamedMessage();
-      setIsLoadingAction(false);
-    }
-  };
-
-  const handleApply = async (actionId: string, delta: ActionDelta) => {
-    if (!conversation || !selectedAction) return;
-
-    const hasChanges = (
-      value: ActionDelta["additions"] | ActionDelta["removals"]
-    ) => {
-      if (!value) return false;
-      return Array.isArray(value)
-        ? value.length > 0
-        : Object.keys(value).length > 0;
-    };
-
-    const hasAnyChanges =
-      hasChanges(delta.additions) || hasChanges(delta.removals);
-
-    try {
-      await API.applyConversationAction(conversation._id, {
-        thread: selectedAction.thread,
-        action_id: actionId,
-        ...(hasAnyChanges && { delta }),
-      });
-
-      const updatedConversation = await API.loadConversation(conversation._id);
-      queryClient.setQueryData(
-        getConversationQueryKey(conversation._id),
-        () => updatedConversation
-      );
-
-      toast.success("Action applied successfully");
-      setModalOpen(false);
-    } catch {
-      toast.error("Failed to apply action. Please try again.");
+      setLoadingActionId(null);
     }
   };
 
@@ -192,7 +157,8 @@ const TextAtom = ({
                   key={action.actionId}
                   action={action}
                   onActionClick={handleActionClick}
-                  loading={isLoadingAction}
+                  loading={loadingActionId === action.actionId}
+                  disabled={modalOpen || loadingActionId !== null}
                 />
               ))}
             </div>
@@ -205,14 +171,6 @@ const TextAtom = ({
             />
           )}
         </div>
-        {selectedAction && (
-          <ConversationActionModal
-            action={selectedAction}
-            open={modalOpen}
-            onOpenChange={setModalOpen}
-            onApply={handleApply}
-          />
-        )}
       </div>
     );
   }
@@ -262,14 +220,6 @@ const TextAtom = ({
         <IconButton className="relative right-4">
           <Repeat size={24} />
         </IconButton>
-      )}
-      {selectedAction && (
-        <ConversationActionModal
-          action={selectedAction}
-          open={modalOpen}
-          onOpenChange={setModalOpen}
-          onApply={handleApply}
-        />
       )}
     </div>
   );
