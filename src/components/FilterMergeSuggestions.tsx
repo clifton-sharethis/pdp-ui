@@ -157,21 +157,29 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
       string,
       string[] | CustomAttributeFilter[]
     >;
-    const newAdditions = { ...currentAdditions };
 
-    if (!newValue || newValue.length === 0) {
-      delete newAdditions[filterKey];
-    } else {
+    const newAdditions: Record<string, string[] | CustomAttributeFilter[]> = {};
+    const normalizedFilterKey = camelCaseToSnakeCase(filterKey);
+
+    Object.entries(currentAdditions).forEach(([key, value]) => {
+      const normalizedKey = camelCaseToSnakeCase(key);
+      if (normalizedKey !== normalizedFilterKey) {
+        newAdditions[key] = value;
+      }
+    });
+
+    if (newValue && newValue.length > 0) {
       // For custom_attributes, maintain the full CustomAttributeFilter objects
-      if (filterKey === "custom_attributes") {
-        const schema = filtersSchema.find((f) => f.key === filterKey);
+      if (normalizedFilterKey === "custom_attributes") {
+        const schema = filtersSchema.find((f) => f.key === normalizedFilterKey);
 
         // Map selected keys to full CustomAttributeFilter objects using schema
         if (schema?.options) {
-          newAdditions[filterKey] = newValue
+          newAdditions[normalizedFilterKey] = newValue
             .map((key) => {
               const option = schema.options?.find((opt) => opt.value === key);
-              return (option as any)?.data;
+              // Options for custom_attributes have a 'data' field with CustomAttributeFilter
+              return (option as { data?: CustomAttributeFilter })?.data;
             })
             .filter(
               (data): data is CustomAttributeFilter => data !== undefined
@@ -181,12 +189,12 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
           const currentCustomAttrs = currentAdditions[
             filterKey
           ] as CustomAttributeFilter[];
-          newAdditions[filterKey] =
+          newAdditions[normalizedFilterKey] =
             currentCustomAttrs?.filter((attr) => newValue.includes(attr.key)) ||
             [];
         }
       } else {
-        newAdditions[filterKey] = newValue;
+        newAdditions[normalizedFilterKey] = newValue;
       }
     }
 
@@ -212,21 +220,29 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
       string,
       string[] | CustomAttributeFilter[]
     >;
-    const newRemovals = { ...currentRemovals };
 
-    if (!newValue || newValue.length === 0) {
-      delete newRemovals[filterKey];
-    } else {
+    const newRemovals: Record<string, string[] | CustomAttributeFilter[]> = {};
+    const normalizedFilterKey = camelCaseToSnakeCase(filterKey);
+
+    Object.entries(currentRemovals).forEach(([key, value]) => {
+      const normalizedKey = camelCaseToSnakeCase(key);
+      if (normalizedKey !== normalizedFilterKey) {
+        newRemovals[key] = value;
+      }
+    });
+
+    if (newValue && newValue.length > 0) {
       // For custom_attributes, maintain the full CustomAttributeFilter objects
-      if (filterKey === "custom_attributes") {
-        const schema = filtersSchema.find((f) => f.key === filterKey);
+      if (normalizedFilterKey === "custom_attributes") {
+        const schema = filtersSchema.find((f) => f.key === normalizedFilterKey);
 
         // Map selected keys to full CustomAttributeFilter objects using schema
         if (schema?.options) {
-          newRemovals[filterKey] = newValue
+          newRemovals[normalizedFilterKey] = newValue
             .map((key) => {
               const option = schema.options?.find((opt) => opt.value === key);
-              return (option as any)?.data;
+              // Options for custom_attributes have a 'data' field with CustomAttributeFilter
+              return (option as { data?: CustomAttributeFilter })?.data;
             })
             .filter(
               (data): data is CustomAttributeFilter => data !== undefined
@@ -236,12 +252,12 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
           const currentCustomAttrs = currentRemovals[
             filterKey
           ] as CustomAttributeFilter[];
-          newRemovals[filterKey] =
+          newRemovals[normalizedFilterKey] =
             currentCustomAttrs?.filter((attr) => newValue.includes(attr.key)) ||
             [];
         }
       } else {
-        newRemovals[filterKey] = newValue;
+        newRemovals[normalizedFilterKey] = newValue;
       }
     }
 
