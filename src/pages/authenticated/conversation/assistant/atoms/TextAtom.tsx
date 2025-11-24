@@ -1,13 +1,25 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Repeat } from "lucide-react";
+import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
 import IconButton from "@/components/IconButton";
+import { useConversationUIStore } from "@/contexts/Conversation";
+import { useConversationAction } from "@/contexts/ConversationAction";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { getInitials } from "@/lib/getInitials";
+import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
-import { CommonHistoryItem } from "@/models/HistoryItem/Common";
+import { Conversation } from "@/models/Conversation";
+import {
+  CommonHistoryItem,
+  ActionDefinition,
+} from "@/models/HistoryItem/Common";
+import { getConversationQueryKey } from "@/queries/conversation";
 import { useUserStore } from "@/stores/use-user-store";
 
 import MessageActions from "../MessageActions";
+import ConversationActionButton from "./ConversationActionButton";
 
 const TextAtom = ({
   content,
@@ -15,11 +27,73 @@ const TextAtom = ({
   feedback,
   historyIndex,
   failed,
+  actions,
 }: Partial<CommonHistoryItem>) => {
+  // MARK: resources
+  const queryClient = useQueryClient();
+  const { data: conversation } = useCurrentConversation();
+
+  // MARK: stores
   const { name, currentOrganization } = useUserStore();
+  const { updateStreamedMessage, resetStreamedMessage } =
+    useConversationUIStore();
   const feedbackDisabled = currentOrganization?.name !== "Predactiv";
 
+  // MARK: context
+  const {
+    setSelectedAction,
+    setModalOpen,
+    setLoadingActionId,
+    loadingActionId,
+    modalOpen,
+  } = useConversationAction();
+
   if (!content) return null;
+
+  // MARK: handlers
+  const handleActionClick = async (action: ActionDefinition) => {
+    if (!conversation) return;
+
+    setSelectedAction(action);
+    setLoadingActionId(action.actionId);
+
+    // Show streaming message while generating suggestions
+    updateStreamedMessage({
+      message: "Generating suggestions",
+      status: "success",
+    });
+
+    try {
+      // Initialize the thread and wait for suggestions
+      await API.replyConversation(
+        conversation._id,
+        {
+          thread: action.thread,
+        },
+        {
+          onData: updateStreamedMessage,
+          onEnd: async (updatedConversation: Conversation) => {
+            // Update conversation in cache
+            queryClient.setQueryData(
+              getConversationQueryKey(conversation._id),
+              () => updatedConversation
+            );
+
+            // Reset streaming message and loading state
+            resetStreamedMessage();
+            setLoadingActionId(null);
+
+            setModalOpen(true);
+          },
+        }
+      );
+    } catch (error) {
+      console.warn("Failed to initialize thread:", error);
+      toast.error("Failed to generate suggestions. Please try again.");
+      resetStreamedMessage();
+      setLoadingActionId(null);
+    }
+  };
 
   if (role === "assistant") {
     return (
@@ -76,6 +150,19 @@ const TextAtom = ({
           </svg>
 
           <p className="text-p leading-5">{content}</p>
+          {actions && actions.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-3">
+              {actions.map((action) => (
+                <ConversationActionButton
+                  key={action.actionId}
+                  action={action}
+                  onActionClick={handleActionClick}
+                  loading={loadingActionId === action.actionId}
+                  disabled={modalOpen || loadingActionId !== null}
+                />
+              ))}
+            </div>
+          )}
           {feedbackDisabled === false && (
             <MessageActions
               className="bg-neutral-600 border border-neutral-400 rounded-lg absolute top-0 left-full translate-x-2 max-md:flex-col"

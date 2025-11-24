@@ -1,0 +1,83 @@
+import { HelpCircle } from "lucide-react";
+import { useMemo } from "react";
+
+import Button from "@/components/ui/ShadcnButton";
+import StyledTooltip from "@/components/ui/StyledTooltip";
+import { useButtonTooltip } from "@/hooks/useButtonTooltip";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import {
+  ActionDefinition,
+  ActionName,
+  ActionNameIcons,
+  ActionNameLabels,
+} from "@/models/HistoryItem/Common";
+
+export interface ConversationActionButtonProps {
+  action: ActionDefinition;
+  onActionClick?: (action: ActionDefinition) => void;
+  loading?: boolean;
+  disabled?: boolean;
+}
+
+// Base actions that are always supported
+const BASE_SUPPORTED_ACTIONS: ActionName[] = ["set_keywords", "set_filters"];
+
+const ConversationActionButton = ({
+  action,
+  onActionClick,
+  loading = false,
+  disabled = false,
+}: ConversationActionButtonProps) => {
+  const featureFlags = useOrganizationFeatureFlags();
+  const tooltip = useButtonTooltip({ disabled, loading });
+
+  // Actions that currently have handlers implemented
+  const SUPPORTED_ACTIONS: ActionName[] = useMemo(() => {
+    const actions = [...BASE_SUPPORTED_ACTIONS];
+
+    // Only add predictors if feature flag is enabled
+    if (featureFlags?.predictors === true) {
+      actions.push("set_predictors");
+    }
+
+    return actions;
+  }, [featureFlags?.predictors]);
+
+  const Icon = ActionNameIcons[action.name] || HelpCircle;
+  const label = ActionNameLabels[action.name] || "Unknown Action";
+  const isSupported = SUPPORTED_ACTIONS.includes(action.name);
+
+  const description = isSupported
+    ? action.description
+    : `${action.description} (Coming soon)`;
+
+  const handleClick = () => {
+    if (isSupported) {
+      tooltip.onButtonClick();
+      onActionClick?.(action);
+    }
+  };
+
+  return (
+    <StyledTooltip
+      open={tooltip.open}
+      onOpenChange={tooltip.onOpenChange}
+      trigger={
+        <Button
+          className="flex items-center gap-1.5 pr-3 py-3.5 bg-royal-dark-200 disabled:hover:bg-royal-dark-200"
+          size="sm"
+          onClick={handleClick}
+          disabled={disabled || loading || !isSupported}
+          loading={loading}
+        >
+          <Icon size={14} />
+          {label}
+        </Button>
+      }
+    >
+      {description}
+    </StyledTooltip>
+  );
+};
+
+export default ConversationActionButton;

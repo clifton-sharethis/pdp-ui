@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import SparklesCheckedIcon from "@/components/SparklesCheckedIcon";
 import { scaleOpacitySlow } from "@/lib/transitions";
 import { HistoryItem } from "@/models/HistoryItem";
-import { isCommon } from "@/models/HistoryItem/Common";
 import {
   isBarGraph,
   isCategoryBarGraph,
@@ -28,8 +27,10 @@ import TextAtom from "./atoms/TextAtom";
 import USStatesGraphAtom from "./atoms/USStatesGraphAtom";
 
 export function Entry(entry: HistoryItem) {
+  const isFirstMessage =
+    !entry.thread && entry.historyIndex === "0" && entry.role === "assistant";
   const MessageComponent = useMemo(
-    () => isCommon(entry) && <TextAtom {...entry} />,
+    () => !isShowGraph(entry) && <TextAtom {...entry} />,
     [entry]
   );
 
@@ -154,16 +155,31 @@ export function Entry(entry: HistoryItem) {
     return null;
   }, [entry]);
 
+  // don't render hidden entries
+  if ("hidden" in entry && entry.hidden === true) {
+    return null;
+  }
+
+  if (!isFirstMessage) {
+    return (
+      <Transition
+        show
+        appear
+        className="flex flex-col gap-4 mt-2"
+        {...scaleOpacitySlow}
+      >
+        {MessageComponent}
+        {DiffComponent}
+        {GraphComponent}
+      </Transition>
+    );
+  }
+
   return (
-    <Transition
-      show
-      appear
-      className="flex flex-col gap-4 mt-2"
-      {...scaleOpacitySlow}
-    >
+    <li className="flex flex-col gap-4 mt-2">
       {MessageComponent}
       {DiffComponent}
       {GraphComponent}
-    </Transition>
+    </li>
   );
 }

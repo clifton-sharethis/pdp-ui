@@ -90,6 +90,27 @@ export const ConversationSchema = z.object({
     })
     .optional(),
   deliveries: z.record(z.string(), DeliverySchema).optional().default({}),
+  suggestions: z
+    .record(
+      z.string(),
+      z.object({
+        additions: z.union([
+          z.array(z.string()),
+          z.record(z.string(), z.array(z.any())),
+        ]),
+        removals: z.union([
+          z.array(z.string()),
+          z.record(z.string(), z.array(z.any())),
+        ]),
+      })
+    )
+    .optional(),
+});
+
+export const ConversationReplySchema = z.object({
+  content: z.string().optional(),
+  thread: z.string().optional(),
 });
 
 export type Conversation = z.infer<typeof ConversationSchema>;
+export type ConversationReply = z.infer<typeof ConversationReplySchema>;

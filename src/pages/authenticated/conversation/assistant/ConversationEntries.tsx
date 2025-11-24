@@ -21,6 +21,7 @@ import StreamedMessage from "./StreamedMessage";
 interface ConversationEntriesProps {
   className?: string;
   conversation: Conversation;
+  thread?: string;
 }
 
 const PAGE_SIZE = 6;
@@ -28,13 +29,25 @@ const PAGE_SIZE = 6;
 const ConversationEntries: React.FC<ConversationEntriesProps> = ({
   className,
   conversation,
+  thread = "main",
 }) => {
   const [page, setPage] = useState(1);
   const [lastScrollHeight, setLastScrollHeight] = useState(0);
-  const prevEntriesLength = useRef(conversation!.history.length);
   const scrollableContainer = useRef<HTMLDivElement>(null);
   const intersection = useRef<HTMLDivElement>(null);
   const { streamedMessage } = useConversationUIStore();
+
+  const threadHistory = useMemo(() => {
+    return conversation!.history.filter((entry) => {
+      if (entry.displayArea === "RIGHT_PANEL") return false;
+      if (thread === "main" && !entry.thread) {
+        return true;
+      }
+      return entry.thread === thread;
+    });
+  }, [conversation, thread]);
+
+  const prevThreadHistoryLength = useRef(threadHistory.length);
 
   const scrollChatToBottom = useCallback((smooth: boolean) => {
     scrollableContainer.current?.scrollTo({
@@ -46,24 +59,29 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
   useEffect(() => {
     setTimeout(() => {
       scrollChatToBottom(false);
-    }, 300);
+    }, 100);
   }, [scrollChatToBottom]);
 
   useEffect(() => {
     setTimeout(() => {
-      if (conversation!.history.length !== prevEntriesLength.current) {
+      if (threadHistory.length !== prevThreadHistoryLength.current) {
         scrollChatToBottom(true);
-        prevEntriesLength.current = conversation!.history.length;
+        prevThreadHistoryLength.current = threadHistory.length;
       }
-    }, 300);
-  }, [conversation, scrollChatToBottom]);
+    }, 100);
+  }, [threadHistory.length, scrollChatToBottom]);
 
-  // Scroll when streamed message is added
   useEffect(() => {
-    if (streamedMessage.steps.length > 0) {
-      scrollChatToBottom(true);
+    if (streamedMessage.loading && streamedMessage.steps.length > 0) {
+      setTimeout(() => {
+        scrollChatToBottom(true);
+      }, 100);
     }
-  }, [scrollChatToBottom, streamedMessage.steps]);
+  }, [
+    streamedMessage.loading,
+    streamedMessage.steps.length,
+    scrollChatToBottom,
+  ]);
 
   useEffect(() => {
     if (scrollableContainer.current) {
@@ -73,9 +91,8 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
   }, [lastScrollHeight, page]);
 
   const maxPage = useMemo(
-    () => Math.ceil(conversation!.history.length / PAGE_SIZE) || 1,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [conversation!.history.length]
+    () => Math.ceil(threadHistory.length / PAGE_SIZE) || 1,
+    [threadHistory.length]
   );
   const reachedLastPage = useMemo(() => page === maxPage, [maxPage, page]);
 
@@ -98,13 +115,11 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
 
   const paginatedEntries = useMemo(
     () =>
-      conversation!.history
-        .filter((entry) => !(entry.displayArea === "RIGHT_PANEL"))
-        .slice(
-          Math.max(0, conversation!.history.length - PAGE_SIZE * page),
-          conversation!.history.length
-        ),
-    [conversation, page]
+      threadHistory.slice(
+        Math.max(0, threadHistory.length - PAGE_SIZE * page),
+        threadHistory.length
+      ),
+    [threadHistory, page]
   );
 
   return (
@@ -131,7 +146,14 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
           <Entry key={`entry-${entry.historyIndex}`} {...entry} />
         ))}
 
-        <Transition {...scaleOpacitySlow} show={streamedMessage.loading}>
+        <Transition
+          {...scaleOpacitySlow}
+          show={
+            streamedMessage.loading &&
+            (streamedMessage.thread === thread ||
+              (!streamedMessage.thread && thread === "main"))
+          }
+        >
           <StreamedMessage />
         </Transition>
       </ul>
