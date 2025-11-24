@@ -1,4 +1,4 @@
-import { ChartPie, Filter, Key, LucideIcon } from "lucide-react";
+import { ChartPie, Database, Filter, Key, LucideIcon } from "lucide-react";
 import { z } from "zod";
 
 import createTypeGuard from "@/lib/createTypeGuard";
@@ -8,6 +8,7 @@ const ActionNameSchema = z.enum([
   "set_keywords",
   "set_filters",
   "set_predictors",
+  "set_data_source",
   "show_insights",
 ]);
 
@@ -17,6 +18,7 @@ export const ActionNameLabels: Record<ActionName, string> = {
   set_keywords: "Apply Keywords",
   set_filters: "Apply Filters",
   set_predictors: "Apply Predictors",
+  set_data_source: "Apply Data Source",
   show_insights: "Show Insights",
 };
 
@@ -24,6 +26,7 @@ export const ActionNameIcons: Record<ActionName, LucideIcon> = {
   set_keywords: Key,
   set_filters: Filter,
   set_predictors: ChartPie,
+  set_data_source: Database,
   show_insights: ChartPie,
 };
 

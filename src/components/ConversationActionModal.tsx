@@ -57,6 +57,10 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     () => action?.name === "set_predictors",
     [action?.name]
   );
+  const isDataSource = useMemo(
+    () => action?.name === "set_data_source",
+    [action?.name]
+  );
 
   const suggestionsDelta = useMemo(() => {
     if (!action || !conversation) return {};
@@ -153,7 +157,18 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
               />
             )}
 
-            {!isKeywords && !isFilters && !isPredictors && (
+            {isDataSource && (
+              <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
+                <MessagesSquare className="w-12 h-12 opacity-50" />
+                <p className="text-sm text-center">
+                  Data source suggestions are not yet supported.
+                  <br />
+                  Use the chat to discuss data source changes.
+                </p>
+              </div>
+            )}
+
+            {!isKeywords && !isFilters && !isPredictors && !isDataSource && (
               <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
                 <MessagesSquare className="w-12 h-12 opacity-50" />
                 <p className="text-sm text-center">
