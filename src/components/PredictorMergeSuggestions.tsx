@@ -1,18 +1,18 @@
+import { useQuery } from "@tanstack/react-query";
 import { MessagesSquare } from "lucide-react";
 import React, { useMemo } from "react";
 
 import Card from "@/components/Card";
 import InstantKeywordsEditor from "@/components/InstantKeywordsEditor";
-import { Option } from "@/components/MinimalSelect";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { API } from "@/lib/services/api";
 import { ActionDelta } from "@/models/HistoryItem/Common";
+import { PredictorAttribute } from "@/models/PredictorAttribute";
 
 export interface PredictorMergeSuggestionsProps {
-  conversationId?: string;
   thread?: string;
   currentPredictors?: string[];
   delta?: ActionDelta;
-  options?: Option[];
   onDeltaChange?: (delta: ActionDelta) => void;
   prettifier?: (value: React.ReactNode) => React.ReactNode;
 }
@@ -26,14 +26,23 @@ const toStringArray = (value: unknown): string[] => {
  * Displays predictor merge suggestions with additions, removals, and preview sections.
  */
 const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
-  conversationId,
   thread,
   currentPredictors = [],
   delta = {},
-  options,
   onDeltaChange,
   prettifier,
 }) => {
+  const { data: conversation } = useCurrentConversation();
+
+  const { data: predictorOptions } = useQuery({
+    queryKey: ["predictors"],
+    queryFn: () => API.getPredictorAttributes(""),
+    select: (data) =>
+      data?.map((item: PredictorAttribute) => ({
+        label: item.transformed,
+        value: item.original,
+      })),
+  });
 
   const additions = useMemo(
     () => toStringArray(delta.additions),
@@ -63,8 +72,8 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
     };
     onDeltaChange?.(newDelta);
 
-    if (conversationId && thread) {
-      API.updateConversationSuggestions(conversationId, {
+    if (conversation?._id && thread) {
+      API.updateConversationSuggestions(conversation._id, {
         additions: newPredictors,
         removals: undefined,
         thread,
@@ -81,8 +90,8 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
     };
     onDeltaChange?.(newDelta);
 
-    if (conversationId && thread) {
-      API.updateConversationSuggestions(conversationId, {
+    if (conversation?._id && thread) {
+      API.updateConversationSuggestions(conversation._id, {
         additions: undefined,
         removals: newPredictors,
         thread,
@@ -114,7 +123,7 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
               keywords={additions}
               onChange={handleAdditionsChange}
               prettifier={prettifier}
-              options={options}
+              options={predictorOptions}
             />
           </Card>
         </div>
@@ -127,7 +136,7 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
               keywords={removals}
               onChange={handleRemovalsChange}
               prettifier={prettifier}
-              options={options}
+              options={predictorOptions}
               hideAddNew
             />
           </Card>

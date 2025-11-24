@@ -98,8 +98,8 @@ const ActionBadge: React.FC<ActionBadgeProps> = ({
         }
       )}
       disabled={disabled || readOnly}
+      {...props}
       onClick={isInteractive ? props.onClick : undefined}
-      {...(isInteractive ? props : {})}
     >
       <span className="font-medium text-xs text-left leading-5 flex-1">
         {prettifier ? prettifier(children) : children}

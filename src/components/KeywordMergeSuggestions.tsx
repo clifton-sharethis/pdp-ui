@@ -3,11 +3,11 @@ import React, { useMemo } from "react";
 
 import Card from "@/components/Card";
 import InstantKeywordsEditor from "@/components/InstantKeywordsEditor";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { API } from "@/lib/services/api";
 import { ActionDelta } from "@/models/HistoryItem/Common";
 
 export interface KeywordMergeSuggestionsProps {
-  conversationId?: string;
   thread?: string;
   currentKeywords?: string[];
   delta?: ActionDelta;
@@ -24,13 +24,13 @@ const toStringArray = (value: unknown): string[] => {
  * Displays keyword merge suggestions with additions, removals, and preview sections.
  */
 const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
-  conversationId,
   thread,
   currentKeywords = [],
   delta = {},
   onDeltaChange,
   prettifier,
 }) => {
+  const { data: conversation } = useCurrentConversation();
   const additions = useMemo(
     () => toStringArray(delta.additions),
     [delta.additions]
@@ -61,8 +61,8 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
     };
     onDeltaChange?.(newDelta);
 
-    if (conversationId && thread) {
-      API.updateConversationSuggestions(conversationId, {
+    if (conversation?._id && thread) {
+      API.updateConversationSuggestions(conversation._id, {
         additions: newKeywords,
         removals: undefined,
         thread,
@@ -79,8 +79,8 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
     };
     onDeltaChange?.(newDelta);
 
-    if (conversationId && thread) {
-      API.updateConversationSuggestions(conversationId, {
+    if (conversation?._id && thread) {
+      API.updateConversationSuggestions(conversation._id, {
         additions: undefined,
         removals: newKeywords,
         thread,

@@ -3,28 +3,18 @@ import React, { useMemo } from "react";
 
 import Card from "@/components/Card";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
+import { useAudienceFiltersSchema } from "@/hooks/useAudienceFiltersSchema";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
 import { camelCaseToSnakeCase } from "@/lib/caseUtils";
 import { API } from "@/lib/services/api";
 import { CustomAttributeFilter } from "@/models/Audience";
 import { ActionDelta } from "@/models/HistoryItem/Common";
 
-interface FilterSchema {
-  key: string;
-  label?: string;
-  options?: {
-    label?: string;
-    value: string;
-    data?: CustomAttributeFilter; // Store full custom attribute data
-  }[];
-}
-
 export interface FilterMergeSuggestionsProps {
-  conversationId?: string;
   thread?: string;
   currentFilters?: Record<string, string[]>;
   delta?: ActionDelta;
-  filtersSchema?: FilterSchema[];
   onDeltaChange?: (delta: ActionDelta) => void;
 }
 
@@ -35,10 +25,52 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
   thread,
   currentFilters = {},
   delta = {},
-  filtersSchema = [],
   onDeltaChange,
 }) => {
   const { data: conversation } = useCurrentConversation();
+  const conversationQuery = useCurrentConversation();
+
+  const { data: { organization: currentOrganization } = {} } =
+    useCurrentOrganizationUntransformed();
+
+  const { data: audienceFiltersSchema } = useAudienceFiltersSchema(
+    conversation?.audience?.filters
+  );
+
+  const customAttributesFilter = useMemo(() => {
+    if (!currentOrganization?.custom_attributes || !conversationQuery.data)
+      return null;
+
+    if (conversationQuery.data.dataSource?.name !== "Predactiv") {
+      return null;
+    }
+
+    const customAttributeValues = Object.values(
+      currentOrganization.custom_attributes
+    );
+    if (customAttributeValues.length === 0) return null;
+
+    return {
+      key: "custom_attributes",
+      label: "Custom Attributes",
+      options: customAttributeValues.map((attr) => ({
+        value: attr.key,
+        label: attr.name,
+        disabled: false,
+        data: attr,
+      })),
+      disabled: false,
+      sortOptions: true,
+    };
+  }, [currentOrganization?.custom_attributes, conversationQuery]);
+
+  const filtersSchema = useMemo(() => {
+    const filters = [...(audienceFiltersSchema || [])];
+    if (customAttributesFilter) {
+      filters.push(customAttributesFilter);
+    }
+    return filters;
+  }, [audienceFiltersSchema, customAttributesFilter]);
 
   const additions = useMemo(
     () =>
