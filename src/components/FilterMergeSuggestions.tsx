@@ -171,7 +171,7 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
           newAdditions[filterKey] = newValue
             .map((key) => {
               const option = schema.options?.find((opt) => opt.value === key);
-              return option?.data;
+              return (option as any)?.data;
             })
             .filter(
               (data): data is CustomAttributeFilter => data !== undefined
@@ -226,7 +226,7 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
           newRemovals[filterKey] = newValue
             .map((key) => {
               const option = schema.options?.find((opt) => opt.value === key);
-              return option?.data;
+              return (option as any)?.data;
             })
             .filter(
               (data): data is CustomAttributeFilter => data !== undefined
