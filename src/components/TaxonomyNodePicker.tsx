@@ -135,6 +135,7 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
   }, [taxonomies, taxonomySearch, nodeSearch, selectedNode]);
 
   const handleClear = () => {
+    setSelectedNode(null);
     setSelectedTaxonomyId(undefined);
   };
 
