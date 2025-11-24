@@ -72,6 +72,18 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
   }, [threadHistory.length, scrollChatToBottom]);
 
   useEffect(() => {
+    if (streamedMessage.loading && streamedMessage.steps.length > 0) {
+      setTimeout(() => {
+        scrollChatToBottom(true);
+      }, 100);
+    }
+  }, [
+    streamedMessage.loading,
+    streamedMessage.steps.length,
+    scrollChatToBottom,
+  ]);
+
+  useEffect(() => {
     if (scrollableContainer.current) {
       scrollableContainer.current.scrollTop =
         scrollableContainer.current.scrollHeight - lastScrollHeight;
