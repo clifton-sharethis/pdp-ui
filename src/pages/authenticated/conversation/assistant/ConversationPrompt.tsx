@@ -74,17 +74,20 @@ export function useReplyMessage(conversation: Conversation) {
       return optimisticUpdatedConversation;
     });
 
-    updateStreamedMessage({
-      message: "Sending message",
-      status: "success",
-    });
+    updateStreamedMessage(
+      {
+        message: "Sending message",
+        status: "success",
+      },
+      thread
+    );
 
     try {
       await API.replyConversation(
         conversation._id,
         { content, thread },
         {
-          onData: updateStreamedMessage,
+          onData: (data) => updateStreamedMessage(data, thread),
           onEnd: async () => {
             try {
               const newConversation = isTaxonomyRoute

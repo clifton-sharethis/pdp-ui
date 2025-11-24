@@ -1,13 +1,12 @@
 import { MessagesSquare } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import ErrorBoundary from "@/components/ErrorBoundary";
+import ConversationChatUI from "@/components/ConversationChatUI";
 import FilterMergeSuggestions from "@/components/FilterMergeSuggestions";
 import KeywordMergeSuggestions from "@/components/KeywordMergeSuggestions";
 import Modal from "@/components/Modal";
 import PredictorMergeSuggestions from "@/components/PredictorMergeSuggestions";
 import Button from "@/components/ui/ShadcnButton";
-import { ConversationUIStoreProvider } from "@/contexts/Conversation";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { prettifyKeyword } from "@/lib/keywordUtils";
 import { transformPredictorAttribute } from "@/lib/predictors";
@@ -16,8 +15,6 @@ import {
   ActionDelta,
   ActionNameLabels,
 } from "@/models/HistoryItem/Common";
-import ConversationEntries from "@/pages/authenticated/conversation/assistant/ConversationEntries";
-import ConversationPrompt from "@/pages/authenticated/conversation/assistant/ConversationPrompt";
 
 export interface ConversationActionModalProps {
   className?: string;
@@ -181,31 +178,13 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
 
         {/* Right Column - Chat UI */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <ErrorBoundary
-            inline
-            onError={(error, errorInfo) => {
-              console.error("Error in ConversationActionModal chat UI:", {
-                error,
-                errorInfo,
-                actionId: action.actionId,
-                thread: action.thread,
-              });
-            }}
-          >
-            <ConversationUIStoreProvider>
-              <ConversationEntries
-                className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar px-4 pt-4"
-                conversation={conversation}
-                thread={action.thread}
-              />
-              <div className="px-4 pb-3">
-                <ConversationPrompt
-                  conversation={conversation}
-                  thread={action.thread}
-                />
-              </div>
-            </ConversationUIStoreProvider>
-          </ErrorBoundary>
+          <ConversationChatUI
+            conversation={conversation}
+            thread={action.thread}
+            actionId={action.actionId}
+            entriesClassName="px-4 pt-4"
+            promptClassName="px-4 pb-3"
+          />
         </div>
       </div>
     </Modal>

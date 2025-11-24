@@ -27,6 +27,8 @@ import TextAtom from "./atoms/TextAtom";
 import USStatesGraphAtom from "./atoms/USStatesGraphAtom";
 
 export function Entry(entry: HistoryItem) {
+  const isFirstMessage =
+    !entry.thread && entry.historyIndex === "0" && entry.role === "assistant";
   const MessageComponent = useMemo(
     () => !isShowGraph(entry) && <TextAtom {...entry} />,
     [entry]
@@ -158,16 +160,26 @@ export function Entry(entry: HistoryItem) {
     return null;
   }
 
+  if (!isFirstMessage) {
+    return (
+      <Transition
+        show
+        appear
+        className="flex flex-col gap-4 mt-2"
+        {...scaleOpacitySlow}
+      >
+        {MessageComponent}
+        {DiffComponent}
+        {GraphComponent}
+      </Transition>
+    );
+  }
+
   return (
-    <Transition
-      show
-      appear
-      className="flex flex-col gap-4 mt-2"
-      {...scaleOpacitySlow}
-    >
+    <li className="flex flex-col gap-4 mt-2">
       {MessageComponent}
       {DiffComponent}
       {GraphComponent}
-    </Transition>
+    </li>
   );
 }
