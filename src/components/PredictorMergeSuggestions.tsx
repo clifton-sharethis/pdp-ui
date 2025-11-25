@@ -109,30 +109,30 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
       hasPreview={hasPreview}
       additions={
         <InstantKeywordsEditor
+          className="px-2 pr-0"
+          addNewWrapperClassName="pr-4"
           keywords={additions}
           onChange={handleAdditionsChange}
           prettifier={prettifier}
           options={predictorOptions}
-          className="px-2 pr-0"
         />
       }
       removals={
         <InstantKeywordsEditor
-          addNewWrapperClassName="pr-4"
+          className="px-2 pr-0"
           keywords={removals}
           onChange={handleRemovalsChange}
           prettifier={prettifier}
           options={predictorOptions}
           hideAddNew
-          className="px-2 pr-0"
         />
       }
       preview={
         <InstantKeywordsEditor
+          className="px-2 pr-0"
           keywords={preview}
           prettifier={prettifier}
           disabled
-          className="px-2 pr-0"
         />
       }
     />
