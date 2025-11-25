@@ -1,7 +1,6 @@
-import { MessagesSquare } from "lucide-react";
 import React, { useMemo } from "react";
 
-import Card from "@/components/Card";
+import MergeSuggestionsLayout from "@/components/MergeSuggestionsLayout";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
 import { useAudienceFiltersSchema } from "@/hooks/useAudienceFiltersSchema";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
@@ -278,168 +277,135 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
     }
   };
 
-  if (!hasAdditions && !hasRemovals) {
-    return (
-      <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
-        <MessagesSquare className="w-12 h-12 opacity-50" />
-        <p className="text-sm text-center">
-          No suggestions available.
-          <br />
-          Use the chat to ask for changes.
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className="h-full flex flex-col gap-2">
-      {hasAdditions && (
-        <div className="min-h-0">
-          <Card label="Additions" contentClassName="overflow-y-auto">
-            <div className="flex gap-2 flex-wrap">
-              {Object.entries(additions).map(([filterKey, filterValues]) => {
-                const normalizedKey = camelCaseToSnakeCase(filterKey);
-                const schema = filtersSchema.find(
-                  (filter) => filter.key === normalizedKey
+    <MergeSuggestionsLayout
+      hasAdditions={hasAdditions}
+      hasRemovals={hasRemovals}
+      hasPreview={hasPreview}
+      additions={
+        <div className="flex gap-2 flex-wrap">
+          {Object.entries(additions).map(([filterKey, filterValues]) => {
+            const normalizedKey = camelCaseToSnakeCase(filterKey);
+            const schema = filtersSchema.find(
+              (filter) => filter.key === normalizedKey
+            );
+
+            let normalizedValues: string[];
+            if (
+              normalizedKey === "custom_attributes" &&
+              Array.isArray(filterValues)
+            ) {
+              if (
+                filterValues.length > 0 &&
+                typeof filterValues[0] === "object"
+              ) {
+                normalizedValues = (filterValues as CustomAttributeFilter[]).map(
+                  (attr) => attr.key
                 );
+              } else {
+                normalizedValues = filterValues as string[];
+              }
+            } else {
+              normalizedValues = filterValues as string[];
+            }
 
-                let normalizedValues: string[];
-                if (
-                  normalizedKey === "custom_attributes" &&
-                  Array.isArray(filterValues)
-                ) {
-                  // Check if it's an array of CustomAttributeFilter objects
-                  if (
-                    filterValues.length > 0 &&
-                    typeof filterValues[0] === "object"
-                  ) {
-                    normalizedValues = (
-                      filterValues as CustomAttributeFilter[]
-                    ).map((attr) => attr.key);
-                  } else {
-                    normalizedValues = filterValues as string[];
-                  }
-                } else {
-                  normalizedValues = filterValues as string[];
+            if (normalizedKey === "custom_attributes" && schema?.options) {
+              normalizedValues = normalizedValues
+                .map((label) => {
+                  const option = schema.options?.find(
+                    (opt) => opt.label === label
+                  );
+                  return option?.value || label;
+                })
+                .filter(Boolean);
+            }
+
+            return (
+              <SingleFilterEditor
+                key={`add-${filterKey}`}
+                schema={schema}
+                value={normalizedValues}
+                onChange={(newValue) =>
+                  handleAdditionsChange(normalizedKey, newValue)
                 }
-
-                // For custom_attributes, convert labels to values
-                if (normalizedKey === "custom_attributes" && schema?.options) {
-                  normalizedValues = normalizedValues
-                    .map((label) => {
-                      const option = schema.options?.find(
-                        (opt) => opt.label === label
-                      );
-                      return option?.value || label;
-                    })
-                    .filter(Boolean);
-                }
-
-                return (
-                  <SingleFilterEditor
-                    key={`add-${filterKey}`}
-                    schema={schema}
-                    value={normalizedValues}
-                    onChange={(newValue) =>
-                      handleAdditionsChange(normalizedKey, newValue)
-                    }
-                    skipConfirmation
-                  />
-                );
-              })}
-            </div>
-          </Card>
+                skipConfirmation
+              />
+            );
+          })}
         </div>
-      )}
+      }
+      removals={
+        <div className="flex gap-2 flex-wrap">
+          {Object.entries(removals).map(([filterKey, filterValues]) => {
+            const normalizedKey = camelCaseToSnakeCase(filterKey);
+            const schema = filtersSchema.find(
+              (filter) => filter.key === normalizedKey
+            );
 
-      {hasRemovals && (
-        <div className="min-h-0">
-          <Card label="Removals" contentClassName="overflow-y-auto">
-            <div className="flex gap-2 flex-wrap">
-              {Object.entries(removals).map(([filterKey, filterValues]) => {
-                const normalizedKey = camelCaseToSnakeCase(filterKey);
-                const schema = filtersSchema.find(
-                  (filter) => filter.key === normalizedKey
+            let normalizedValues: string[];
+            if (
+              normalizedKey === "custom_attributes" &&
+              Array.isArray(filterValues)
+            ) {
+              if (
+                filterValues.length > 0 &&
+                typeof filterValues[0] === "object"
+              ) {
+                normalizedValues = (filterValues as CustomAttributeFilter[]).map(
+                  (attr) => attr.key
                 );
+              } else {
+                normalizedValues = filterValues as string[];
+              }
+            } else {
+              normalizedValues = filterValues as string[];
+            }
 
-                // Convert CustomAttributeFilter[] to string[] for display
-                let normalizedValues: string[];
-                if (
-                  normalizedKey === "custom_attributes" &&
-                  Array.isArray(filterValues)
-                ) {
-                  // Check if it's an array of CustomAttributeFilter objects
-                  if (
-                    filterValues.length > 0 &&
-                    typeof filterValues[0] === "object"
-                  ) {
-                    normalizedValues = (
-                      filterValues as CustomAttributeFilter[]
-                    ).map((attr) => attr.key);
-                  } else {
-                    normalizedValues = filterValues as string[];
-                  }
-                } else {
-                  normalizedValues = filterValues as string[];
+            if (normalizedKey === "custom_attributes" && schema?.options) {
+              normalizedValues = normalizedValues
+                .map((label) => {
+                  const option = schema.options?.find(
+                    (opt) => opt.label === label
+                  );
+                  return option?.value || label;
+                })
+                .filter(Boolean);
+            }
+
+            return (
+              <SingleFilterEditor
+                key={`remove-${filterKey}`}
+                schema={schema}
+                value={normalizedValues}
+                onChange={(newValue) =>
+                  handleRemovalsChange(normalizedKey, newValue)
                 }
-
-                // For custom_attributes, convert labels to values
-                if (normalizedKey === "custom_attributes" && schema?.options) {
-                  normalizedValues = normalizedValues
-                    .map((label) => {
-                      const option = schema.options?.find(
-                        (opt) => opt.label === label
-                      );
-                      return option?.value || label;
-                    })
-                    .filter(Boolean);
-                }
-
-                return (
-                  <SingleFilterEditor
-                    key={`remove-${filterKey}`}
-                    schema={schema}
-                    value={normalizedValues}
-                    onChange={(newValue) =>
-                      handleRemovalsChange(normalizedKey, newValue)
-                    }
-                    skipConfirmation
-                  />
-                );
-              })}
-            </div>
-          </Card>
+                skipConfirmation
+              />
+            );
+          })}
         </div>
-      )}
+      }
+      preview={
+        <div className="flex gap-2 flex-wrap">
+          {Object.entries(preview).map(([filterKey, filterValues]) => {
+            const schema = filtersSchema.find(
+              (filter) => filter.key === filterKey
+            );
 
-      {hasPreview && (hasAdditions || hasRemovals) && (
-        <div className="flex-1 min-h-0">
-          <Card
-            className="h-full"
-            contentClassName="overflow-y-auto"
-            label="Preview"
-          >
-            <div className="flex gap-2 flex-wrap">
-              {Object.entries(preview).map(([filterKey, filterValues]) => {
-                const schema = filtersSchema.find(
-                  (filter) => filter.key === filterKey
-                );
-
-                return (
-                  <SingleFilterEditor
-                    key={`preview-${filterKey}`}
-                    schema={schema}
-                    value={filterValues}
-                    onChange={() => {}}
-                    readOnly
-                  />
-                );
-              })}
-            </div>
-          </Card>
+            return (
+              <SingleFilterEditor
+                key={`preview-${filterKey}`}
+                schema={schema}
+                value={filterValues}
+                onChange={() => {}}
+                readOnly
+              />
+            );
+          })}
         </div>
-      )}
-    </div>
+      }
+    />
   );
 };
 

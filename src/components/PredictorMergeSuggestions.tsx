@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { MessagesSquare } from "lucide-react";
 import React, { useMemo } from "react";
 
-import Card from "@/components/Card";
 import InstantKeywordsEditor from "@/components/InstantKeywordsEditor";
+import MergeSuggestionsLayout from "@/components/MergeSuggestionsLayout";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { API } from "@/lib/services/api";
 import { ActionDelta } from "@/models/HistoryItem/Common";
@@ -57,7 +56,9 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
   const preview = useMemo(() => {
     const current = toStringArray(currentPredictors);
     const afterRemovals = current.filter((pred) => !removals.includes(pred));
-    const uniqueAdditions = additions.filter((pred) => !afterRemovals.includes(pred));
+    const uniqueAdditions = additions.filter(
+      (pred) => !afterRemovals.includes(pred)
+    );
     return [...afterRemovals, ...uniqueAdditions];
   }, [currentPredictors, additions, removals]);
 
@@ -101,60 +102,40 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
     }
   };
 
-  if (!hasAdditions && !hasRemovals) {
-    return (
-      <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
-        <MessagesSquare className="w-12 h-12 opacity-50" />
-        <p className="text-sm text-center">
-          No suggestions available.
-          <br />
-          Use the chat to ask for changes.
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className="h-full flex flex-col gap-2">
-      {hasAdditions && (
-        <div className="min-h-0">
-          <Card label="Additions" className="flex flex-col" contentClassName="min-h-0">
-            <InstantKeywordsEditor
-              keywords={additions}
-              onChange={handleAdditionsChange}
-              prettifier={prettifier}
-              options={predictorOptions}
-            />
-          </Card>
-        </div>
-      )}
-
-      {hasRemovals && (
-        <div className="min-h-0">
-          <Card label="Removals" className="flex flex-col" contentClassName="min-h-0">
-            <InstantKeywordsEditor
-              keywords={removals}
-              onChange={handleRemovalsChange}
-              prettifier={prettifier}
-              options={predictorOptions}
-              hideAddNew
-            />
-          </Card>
-        </div>
-      )}
-
-      {hasPreview && (hasAdditions || hasRemovals) && (
-        <div className="flex-1 min-h-0">
-          <Card label="Preview" className="h-full flex flex-col" contentClassName="flex-1 min-h-0">
-            <InstantKeywordsEditor
-              keywords={preview}
-              prettifier={prettifier}
-              disabled
-            />
-          </Card>
-        </div>
-      )}
-    </div>
+    <MergeSuggestionsLayout
+      hasAdditions={hasAdditions}
+      hasRemovals={hasRemovals}
+      hasPreview={hasPreview}
+      additions={
+        <InstantKeywordsEditor
+          keywords={additions}
+          onChange={handleAdditionsChange}
+          prettifier={prettifier}
+          options={predictorOptions}
+          className="px-2 pr-0"
+        />
+      }
+      removals={
+        <InstantKeywordsEditor
+          addNewWrapperClassName="pr-4"
+          keywords={removals}
+          onChange={handleRemovalsChange}
+          prettifier={prettifier}
+          options={predictorOptions}
+          hideAddNew
+          className="px-2 pr-0"
+        />
+      }
+      preview={
+        <InstantKeywordsEditor
+          keywords={preview}
+          prettifier={prettifier}
+          disabled
+          className="px-2 pr-0"
+        />
+      }
+    />
   );
 };
 

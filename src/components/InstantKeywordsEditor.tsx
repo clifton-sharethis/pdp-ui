@@ -3,6 +3,7 @@ import React, { useMemo, useState } from "react";
 import ActionBadge from "@/components/ActionBadge";
 import { Input } from "@/components/Input";
 import MinimalSelect, { Option } from "@/components/MinimalSelect";
+import { cn } from "@/lib/utils";
 
 interface InstantKeywordsEditorProps {
   keywords: string[];
@@ -12,6 +13,8 @@ interface InstantKeywordsEditorProps {
   readOnly?: boolean;
   hideAddNew?: boolean;
   options?: Option[];
+  className?: string;
+  addNewWrapperClassName?: string;
 }
 
 /**
@@ -26,7 +29,10 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   readOnly = false,
   hideAddNew = false,
   options,
+  className,
+  addNewWrapperClassName,
 }) => {
+  console.log(addNewWrapperClassName);
   const [inputValue, setInputValue] = useState("");
   const isInteractive = !disabled && !readOnly;
 
@@ -87,7 +93,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className={cn("flex flex-col h-full", className)}>
       <div className="flex-1 overflow-y-auto min-h-0">
         <div className="flex gap-2 flex-wrap">
           {keywords.map((keyword) => (
@@ -105,7 +111,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
         </div>
       </div>
       {isInteractive && !hideAddNew && (
-        <div className="flex-shrink-0 pt-2">
+        <div className={cn("flex-shrink-0 pt-2", addNewWrapperClassName)}>
           {availableOptions ? (
             <MinimalSelect
               placeholder="Add new..."
