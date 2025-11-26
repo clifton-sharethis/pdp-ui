@@ -1,11 +1,10 @@
-import { Loader2 } from "lucide-react";
 import React, { useMemo, useState } from "react";
 
 import ActionBadge from "@/components/ActionBadge";
+import AsyncSize from "@/components/AsyncSize";
 import { Input } from "@/components/Input";
 import MinimalSelect, { Option } from "@/components/MinimalSelect";
 import { cn } from "@/lib/utils";
-import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 
 interface InstantKeywordsEditorProps {
   keywords: string[];
@@ -38,7 +37,6 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   keywordSizes,
   loadingSizes = false,
 }) => {
-  console.log(addNewWrapperClassName);
   const [inputValue, setInputValue] = useState("");
   const isInteractive = !disabled && !readOnly;
 
@@ -104,13 +102,6 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
         <div className="flex gap-2 flex-wrap">
           {keywords.map((keyword) => {
             const size = keywordSizes?.[keyword];
-            const suffix = loadingSizes ? (
-              <Loader2 size={12} className="animate-spin text-gray-500" />
-            ) : size !== undefined ? (
-              <span className="text-xs text-gray-500">
-                {formatHumanReadableNumber(size)}
-              </span>
-            ) : null;
 
             return (
               <ActionBadge
@@ -120,7 +111,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
                 onClick={isInteractive ? () => handleRemove(keyword) : undefined}
                 disabled={disabled}
                 readOnly={readOnly}
-                suffix={suffix}
+                suffix={<AsyncSize size={size} loading={loadingSizes} />}
               >
                 {keyword}
               </ActionBadge>

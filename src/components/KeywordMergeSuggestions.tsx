@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo } from "react";
 
 import InstantKeywordsEditor from "@/components/InstantKeywordsEditor";
 import MergeSuggestionsLayout from "@/components/MergeSuggestionsLayout";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import { useKeywordSizes } from "@/hooks/useKeywordSizes";
 import { API } from "@/lib/services/api";
 import { ActionDelta } from "@/models/HistoryItem/Common";
 
@@ -24,15 +25,8 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
   onDeltaChange,
   prettifier,
 }) => {
-  // MARK: resources
-  const keywordSizesCacheRef = useRef<Record<string, number>>({});
-
   // MARK: queries
   const { data: conversation } = useCurrentConversation();
-
-  // MARK: state
-  const [keywordSizes, setKeywordSizes] = useState<Record<string, number>>({});
-  const [loadingSizes, setLoadingSizes] = useState(false);
 
   // MARK: memos
   const additions = useMemo(
@@ -54,65 +48,17 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
     return [...afterRemovals, ...uniqueAdditions];
   }, [currentKeywords, additions, removals]);
 
+  const allKeywords = useMemo(
+    () => Array.from(new Set([...additions, ...removals, ...preview])),
+    [additions, removals, preview]
+  );
+
+  const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
+
   const hasAdditions = additions.length > 0;
   const hasRemovals = removals.length > 0;
   const hasPreview = preview.length > 0;
   const shouldShowPreview = hasPreview && (hasAdditions || hasRemovals);
-
-  // MARK: effects
-  useEffect(
-    function fetchKeywordSizesForAllSections() {
-      if (!conversation?._id) {
-        return;
-      }
-
-      const allKeywords = Array.from(
-        new Set([...additions, ...removals, ...preview])
-      );
-
-      if (allKeywords.length === 0) {
-        return;
-      }
-
-      const keywordsToFetch = allKeywords.filter(
-        (keyword) => !(keyword in keywordSizesCacheRef.current)
-      );
-
-      if (keywordsToFetch.length === 0) {
-        const cachedSizes: Record<string, number> = {};
-        allKeywords.forEach((keyword) => {
-          if (keyword in keywordSizesCacheRef.current) {
-            cachedSizes[keyword] = keywordSizesCacheRef.current[keyword];
-          }
-        });
-        setKeywordSizes(cachedSizes);
-        return;
-      }
-
-      setLoadingSizes(true);
-      API.getKeywordSizes(conversation._id, keywordsToFetch)
-        .then((response) => {
-          Object.entries(response.sizes).forEach(([keyword, size]) => {
-            keywordSizesCacheRef.current[keyword] = size;
-          });
-
-          const allSizes: Record<string, number> = {};
-          allKeywords.forEach((keyword) => {
-            if (keyword in keywordSizesCacheRef.current) {
-              allSizes[keyword] = keywordSizesCacheRef.current[keyword];
-            }
-          });
-          setKeywordSizes(allSizes);
-        })
-        .catch((error) => {
-          console.error("Failed to fetch keyword sizes:", error);
-        })
-        .finally(() => {
-          setLoadingSizes(false);
-        });
-    },
-    [conversation?._id, additions, removals, preview]
-  );
 
   // MARK: handlers
   const handleAdditionsChange = (newKeywords: string[]) => {
