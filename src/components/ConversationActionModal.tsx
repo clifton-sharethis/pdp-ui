@@ -70,8 +70,8 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     const threadSuggestions = conversation.suggestions?.[action.thread];
     return threadSuggestions
       ? {
-          additions: threadSuggestions.additions || {},
-          removals: threadSuggestions.removals || {},
+          additions: threadSuggestions.additions,
+          removals: threadSuggestions.removals,
         }
       : {};
   }, [action, conversation]);

@@ -1,9 +1,11 @@
+import { Loader2 } from "lucide-react";
 import React, { useMemo, useState } from "react";
 
 import ActionBadge from "@/components/ActionBadge";
 import { Input } from "@/components/Input";
 import MinimalSelect, { Option } from "@/components/MinimalSelect";
 import { cn } from "@/lib/utils";
+import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 
 interface InstantKeywordsEditorProps {
   keywords: string[];
@@ -15,6 +17,8 @@ interface InstantKeywordsEditorProps {
   options?: Option[];
   className?: string;
   addNewWrapperClassName?: string;
+  keywordSizes?: Record<string, number>;
+  loadingSizes?: boolean;
 }
 
 /**
@@ -31,6 +35,8 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   options,
   className,
   addNewWrapperClassName,
+  keywordSizes,
+  loadingSizes = false,
 }) => {
   console.log(addNewWrapperClassName);
   const [inputValue, setInputValue] = useState("");
@@ -96,18 +102,30 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
     <div className={cn("flex flex-col h-full", className)}>
       <div className="flex-1 overflow-y-auto min-h-0">
         <div className="flex gap-2 flex-wrap">
-          {keywords.map((keyword) => (
-            <ActionBadge
-              key={keyword}
-              variant="applied"
-              prettifier={prettifier}
-              onClick={isInteractive ? () => handleRemove(keyword) : undefined}
-              disabled={disabled}
-              readOnly={readOnly}
-            >
-              {keyword}
-            </ActionBadge>
-          ))}
+          {keywords.map((keyword) => {
+            const size = keywordSizes?.[keyword];
+            const suffix = loadingSizes ? (
+              <Loader2 size={12} className="animate-spin text-gray-500" />
+            ) : size !== undefined ? (
+              <span className="text-xs text-gray-500">
+                {formatHumanReadableNumber(size)}
+              </span>
+            ) : null;
+
+            return (
+              <ActionBadge
+                key={keyword}
+                variant="applied"
+                prettifier={prettifier}
+                onClick={isInteractive ? () => handleRemove(keyword) : undefined}
+                disabled={disabled}
+                readOnly={readOnly}
+                suffix={suffix}
+              >
+                {keyword}
+              </ActionBadge>
+            );
+          })}
         </div>
       </div>
       {isInteractive && !hideAddNew && (

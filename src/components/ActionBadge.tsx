@@ -14,6 +14,8 @@ interface ActionBadgeProps {
   readOnly?: boolean;
   /** Function to transform the display value of children */
   prettifier?: (value: React.ReactNode) => React.ReactNode;
+  /** Optional suffix content displayed after the main text (e.g., audience size, count) */
+  suffix?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
   onClick?: () => void;
@@ -77,6 +79,7 @@ const ActionBadge: React.FC<ActionBadgeProps> = ({
   disabled,
   readOnly,
   prettifier,
+  suffix,
   ...props
 }) => {
   const isInteractive = !disabled && !readOnly;
@@ -93,8 +96,10 @@ const ActionBadge: React.FC<ActionBadgeProps> = ({
             variant === "applied" && isInteractive,
           "bg-gray-200 text-gray-600 cursor-not-allowed": disabled,
           "bg-gray-200 text-gray-600 cursor-default": readOnly,
-          "border-green-500 text-gray-950": selected === "to-add" && isInteractive,
-          "border-red-500 text-gray-500": selected === "to-remove" && isInteractive,
+          "border-green-500 text-gray-950":
+            selected === "to-add" && isInteractive,
+          "border-red-500 text-gray-500":
+            selected === "to-remove" && isInteractive,
         }
       )}
       disabled={disabled || readOnly}
@@ -104,6 +109,7 @@ const ActionBadge: React.FC<ActionBadgeProps> = ({
       <span className="font-medium text-xs text-left leading-5 flex-1">
         {prettifier ? prettifier(children) : children}
       </span>
+      <span className="font-medium">{suffix}</span>
       {variant === "applied" && isInteractive && <X size={12} />}
       {variant === "suggested" && isInteractive && <Plus size={14} />}
     </button>
