@@ -1,9 +1,9 @@
-import { MessagesSquare } from "lucide-react";
 import React, { useMemo } from "react";
 
-import Card from "@/components/Card";
 import InstantKeywordsEditor from "@/components/InstantKeywordsEditor";
+import MergeSuggestionsLayout from "@/components/MergeSuggestionsLayout";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import { useKeywordSizes } from "@/hooks/useKeywordSizes";
 import { API } from "@/lib/services/api";
 import { ActionDelta } from "@/models/HistoryItem/Common";
 
@@ -15,11 +15,6 @@ export interface KeywordMergeSuggestionsProps {
   prettifier?: (value: React.ReactNode) => React.ReactNode;
 }
 
-const toStringArray = (value: unknown): string[] => {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === "string");
-};
-
 /**
  * Displays keyword merge suggestions with additions, removals, and preview sections.
  */
@@ -30,7 +25,10 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
   onDeltaChange,
   prettifier,
 }) => {
+  // MARK: queries
   const { data: conversation } = useCurrentConversation();
+
+  // MARK: memos
   const additions = useMemo(
     () => toStringArray(delta.additions),
     [delta.additions]
@@ -50,10 +48,19 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
     return [...afterRemovals, ...uniqueAdditions];
   }, [currentKeywords, additions, removals]);
 
+  const allKeywords = useMemo(
+    () => Array.from(new Set([...additions, ...removals, ...preview])),
+    [additions, removals, preview]
+  );
+
+  const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
+
   const hasAdditions = additions.length > 0;
   const hasRemovals = removals.length > 0;
   const hasPreview = preview.length > 0;
+  const shouldShowPreview = hasPreview && (hasAdditions || hasRemovals);
 
+  // MARK: handlers
   const handleAdditionsChange = (newKeywords: string[]) => {
     const newDelta = {
       ...delta,
@@ -90,71 +97,64 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
     }
   };
 
-  if (!hasAdditions && !hasRemovals) {
-    return (
-      <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
-        <MessagesSquare className="w-12 h-12 opacity-50" />
-        <p className="text-sm text-center">
-          No suggestions available.
-          <br />
-          Use the chat to ask for changes.
-        </p>
-      </div>
-    );
-  }
-
+  // MARK: render
   return (
-    <div className="h-full flex flex-col gap-2">
-      {hasAdditions && (
-        <div className="min-h-0">
-          <Card
-            label="Additions"
-            className="flex flex-col"
-            contentClassName="min-h-0"
-          >
-            <InstantKeywordsEditor
-              keywords={additions}
-              onChange={handleAdditionsChange}
-              prettifier={prettifier}
-            />
-          </Card>
-        </div>
-      )}
-
-      {hasRemovals && (
-        <div className="min-h-0">
-          <Card
-            label="Removals"
-            className="flex flex-col"
-            contentClassName="min-h-0"
-          >
-            <InstantKeywordsEditor
-              keywords={removals}
-              onChange={handleRemovalsChange}
-              prettifier={prettifier}
-              hideAddNew
-            />
-          </Card>
-        </div>
-      )}
-
-      {hasPreview && (hasAdditions || hasRemovals) && (
-        <div className="flex-1 min-h-0">
-          <Card
-            label="Preview"
-            className="h-full flex flex-col"
-            contentClassName="flex-1 min-h-0"
-          >
-            <InstantKeywordsEditor
-              keywords={preview}
-              prettifier={prettifier}
-              readOnly
-            />
-          </Card>
-        </div>
-      )}
-    </div>
+    <MergeSuggestionsLayout
+      hasAdditions={hasAdditions}
+      hasRemovals={hasRemovals}
+      hasPreview={shouldShowPreview}
+      additions={
+        <InstantKeywordsEditor
+          className="px-2 pr-0"
+          addNewWrapperClassName="pr-4"
+          keywords={additions}
+          onChange={handleAdditionsChange}
+          prettifier={prettifier}
+          keywordSizes={keywordSizes}
+          loadingSizes={loadingSizes}
+        />
+      }
+      removals={
+        <InstantKeywordsEditor
+          className="px-2 pr-0"
+          keywords={removals}
+          onChange={handleRemovalsChange}
+          prettifier={prettifier}
+          hideAddNew
+          keywordSizes={keywordSizes}
+          loadingSizes={loadingSizes}
+        />
+      }
+      preview={
+        <InstantKeywordsEditor
+          className="px-2 pr-0"
+          keywords={preview}
+          prettifier={prettifier}
+          readOnly
+          keywordSizes={keywordSizes}
+          loadingSizes={loadingSizes}
+        />
+      }
+    />
   );
 };
 
 export default KeywordMergeSuggestions;
+
+// MARK: pure functions
+/**
+ * Converts an unknown value to a string array.
+ * Handles arrays, empty objects, and undefined/null values.
+ */
+const toStringArray = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value.filter((item): item is string => typeof item === "string");
+  }
+  // Handle empty objects or undefined/null
+  if (!value || typeof value !== "object" || Object.keys(value).length === 0) {
+    return [];
+  }
+  // If it's an object with values, we're not expecting this for keywords
+  // but return empty to avoid breaking
+  return [];
+};

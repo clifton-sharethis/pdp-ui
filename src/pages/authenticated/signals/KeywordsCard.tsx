@@ -10,6 +10,7 @@ import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
+import { useKeywordSizes } from "@/hooks/useKeywordSizes";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { parseLines } from "@/lib/csvParser";
 import { prettifyKeyword } from "@/lib/keywordUtils";
@@ -81,6 +82,14 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     similarKeywords,
     appliedKeywords,
   ]);
+
+  const allKeywords = useMemo(() => {
+    const applied = appliedKeywords?.map((item) => item.value) || [];
+    const suggested = suggestedKeywords?.map((item) => item.value) || [];
+    return Array.from(new Set([...applied, ...suggested]));
+  }, [appliedKeywords, suggestedKeywords]);
+
+  const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
 
   const closedText = appliedKeywords?.length
     ? `${appliedKeywords.length} applied`
@@ -274,6 +283,8 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
             );
           }}
           onClearAll={handleClearAll}
+          keywordSizes={keywordSizes}
+          loadingSizes={loadingSizes}
         />
         <AutoscaleTopicsModal
           open={autoscaleModalOpen}

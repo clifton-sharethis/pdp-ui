@@ -45,6 +45,9 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   const [delta, setDelta] = useState<ActionDelta>({});
 
   // MARK: memos
+  const hasChanges = useMemo(() => {
+    return hasEntries(delta.additions) || hasEntries(delta.removals);
+  }, [delta.additions, delta.removals]);
   const isKeywords = useMemo(
     () => action?.name === "set_keywords",
     [action?.name]
@@ -67,8 +70,8 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     const threadSuggestions = conversation.suggestions?.[action.thread];
     return threadSuggestions
       ? {
-          additions: threadSuggestions.additions || {},
-          removals: threadSuggestions.removals || {},
+          additions: threadSuggestions.additions,
+          removals: threadSuggestions.removals,
         }
       : {};
   }, [action, conversation]);
@@ -112,6 +115,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
 
   const title = ActionNameLabels[action.name];
 
+  // MARK: render
   return (
     <Modal
       wrapperClassName="sm:h-screen sm:my-0"
@@ -185,7 +189,11 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
             <Button variant="outline" onClick={handleCancel}>
               Cancel
             </Button>
-            <Button variant="default" onClick={handleApply}>
+            <Button
+              variant="default"
+              onClick={handleApply}
+              disabled={!hasChanges}
+            >
               Apply
             </Button>
           </div>
@@ -204,6 +212,14 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
       </div>
     </Modal>
   );
+};
+
+const hasEntries = (value: unknown) => {
+  if (Array.isArray(value)) return value.length > 0;
+  if (value && typeof value === "object") {
+    return Object.keys(value as Record<string, unknown>).length > 0;
+  }
+  return false;
 };
 
 export default ConversationActionModal;

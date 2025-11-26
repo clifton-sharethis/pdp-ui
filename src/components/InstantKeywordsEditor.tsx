@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from "react";
 
 import ActionBadge from "@/components/ActionBadge";
+import AsyncSize from "@/components/AsyncSize";
 import { Input } from "@/components/Input";
 import MinimalSelect, { Option } from "@/components/MinimalSelect";
+import { cn } from "@/lib/utils";
 
 interface InstantKeywordsEditorProps {
   keywords: string[];
@@ -12,6 +14,10 @@ interface InstantKeywordsEditorProps {
   readOnly?: boolean;
   hideAddNew?: boolean;
   options?: Option[];
+  className?: string;
+  addNewWrapperClassName?: string;
+  keywordSizes?: Record<string, number>;
+  loadingSizes?: boolean;
 }
 
 /**
@@ -26,6 +32,10 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   readOnly = false,
   hideAddNew = false,
   options,
+  className,
+  addNewWrapperClassName,
+  keywordSizes,
+  loadingSizes = false,
 }) => {
   const [inputValue, setInputValue] = useState("");
   const isInteractive = !disabled && !readOnly;
@@ -87,25 +97,30 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className={cn("flex flex-col h-full", className)}>
       <div className="flex-1 overflow-y-auto min-h-0">
         <div className="flex gap-2 flex-wrap">
-          {keywords.map((keyword) => (
-            <ActionBadge
-              key={keyword}
-              variant="applied"
-              prettifier={prettifier}
-              onClick={isInteractive ? () => handleRemove(keyword) : undefined}
-              disabled={disabled}
-              readOnly={readOnly}
-            >
-              {keyword}
-            </ActionBadge>
-          ))}
+          {keywords.map((keyword) => {
+            const size = keywordSizes?.[keyword];
+
+            return (
+              <ActionBadge
+                key={keyword}
+                variant="applied"
+                prettifier={prettifier}
+                onClick={isInteractive ? () => handleRemove(keyword) : undefined}
+                disabled={disabled}
+                readOnly={readOnly}
+                suffix={<AsyncSize size={size} loading={loadingSizes} />}
+              >
+                {keyword}
+              </ActionBadge>
+            );
+          })}
         </div>
       </div>
       {isInteractive && !hideAddNew && (
-        <div className="flex-shrink-0 pt-2">
+        <div className={cn("flex-shrink-0 pt-2", addNewWrapperClassName)}>
           {availableOptions ? (
             <MinimalSelect
               placeholder="Add new..."

@@ -327,7 +327,6 @@ export const API = {
     });
   },
 
-
   async getDatasetsCreatedByOptions() {
     return request<string[]>(`${baseUrl}/datasets/enum/created_by.email`, {
       method: "GET",
@@ -833,6 +832,19 @@ export const API = {
         keywords,
       },
     });
+  },
+
+  async getKeywordSizes(conversationId: string, keywords: string[]) {
+    return request<{ sizes: Record<string, number> }>(
+      `${baseUrl}/conversations/${conversationId}/keyword-sizes`,
+      {
+        method: "POST",
+        body: {
+          keywords,
+        },
+        transformPayload: false,
+      }
+    );
   },
 
   async processAutoscaling(payload: {
