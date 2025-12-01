@@ -57,6 +57,13 @@ const TextAtom = ({
     setSelectedAction(action);
     setLoadingActionId(action.actionId);
 
+    if (hasSuggestionsForThread(conversation, action)) {
+      // Suggestions already exist, just open the modal
+      setLoadingActionId(null);
+      setModalOpen(true);
+      return;
+    }
+
     // Show streaming message while generating suggestions
     updateStreamedMessage({
       message: "Generating suggestions",
@@ -223,6 +230,26 @@ const TextAtom = ({
       )}
     </div>
   );
+};
+
+const hasSuggestionsForThread = (
+  conversation: Conversation,
+  action: ActionDefinition
+) => {
+  const threadSuggestions = conversation.suggestions?.[action.thread];
+  return (
+    !!threadSuggestions &&
+    (hasEntries(threadSuggestions.additions) ||
+      hasEntries(threadSuggestions.removals))
+  );
+};
+
+const hasEntries = (value: unknown) => {
+  if (Array.isArray(value)) return value.length > 0;
+  if (value && typeof value === "object") {
+    return Object.keys(value as Record<string, unknown>).length > 0;
+  }
+  return false;
 };
 
 export default TextAtom;
