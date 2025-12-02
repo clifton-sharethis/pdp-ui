@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { AudienceSchema } from "./Audience";
 import { HistoryItemSchema } from "./HistoryItem";
+import { ActionDeltaSchema } from "./HistoryItem/Common";
 
 // Stage got deprecated
 const StageSchema = z.object({
@@ -90,21 +91,7 @@ export const ConversationSchema = z.object({
     })
     .optional(),
   deliveries: z.record(z.string(), DeliverySchema).optional().default({}),
-  suggestions: z
-    .record(
-      z.string(),
-      z.object({
-        additions: z.union([
-          z.array(z.string()),
-          z.record(z.string(), z.array(z.any())),
-        ]),
-        removals: z.union([
-          z.array(z.string()),
-          z.record(z.string(), z.array(z.any())),
-        ]),
-      })
-    )
-    .optional(),
+  suggestions: z.record(z.string(), ActionDeltaSchema).optional(),
 });
 
 export const ConversationReplySchema = z.object({

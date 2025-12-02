@@ -7,6 +7,7 @@ import IconButton from "@/components/IconButton";
 import { useConversationUIStore } from "@/contexts/Conversation";
 import { useConversationAction } from "@/contexts/ConversationAction";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import { snakeCaseToCamelCase } from "@/lib/caseUtils";
 import { getInitials } from "@/lib/getInitials";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,7 @@ import { Conversation } from "@/models/Conversation";
 import {
   CommonHistoryItem,
   ActionDefinition,
+  Suggestion,
 } from "@/models/HistoryItem/Common";
 import { getConversationQueryKey } from "@/queries/conversation";
 import { useUserStore } from "@/stores/use-user-store";
@@ -236,7 +238,9 @@ const hasSuggestionsForThread = (
   conversation: Conversation,
   action: ActionDefinition
 ) => {
-  const threadSuggestions = conversation.suggestions?.[action.thread];
+  // Convert thread name to camelCase to match the key in conversation.suggestions
+  const threadKey = snakeCaseToCamelCase(action.thread);
+  const threadSuggestions = conversation.suggestions?.[threadKey];
   return (
     !!threadSuggestions &&
     (hasEntries(threadSuggestions.additions) ||
@@ -244,11 +248,17 @@ const hasSuggestionsForThread = (
   );
 };
 
-const hasEntries = (value: unknown) => {
+const hasEntries = (value: Suggestion | undefined) => {
+  if (!value) return false;
+
+  // Handle arrays (KeywordsSuggestion or TaxonomyAudiencesSuggestion)
   if (Array.isArray(value)) return value.length > 0;
-  if (value && typeof value === "object") {
-    return Object.keys(value as Record<string, unknown>).length > 0;
+
+  // Handle objects (FiltersSuggestion - Record<string, string[] | CustomAttributeFilter[]>)
+  if (typeof value === "object") {
+    return Object.keys(value).length > 0;
   }
+
   return false;
 };
 
