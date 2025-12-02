@@ -39,7 +39,9 @@ const CloneTaxonomyAudienceSuggestions: React.FC<
   });
 
   // MARK: state
-  const [selectedTaxonomyId, setSelectedTaxonomyId] = useState<string>();
+  const [selectedTaxonomyId, setSelectedTaxonomyId] = useState<
+    string | undefined
+  >();
 
   // MARK: memos
   const additions = useMemo(
@@ -67,7 +69,10 @@ const CloneTaxonomyAudienceSuggestions: React.FC<
     }));
   }, [taxonomies]);
 
-  // Get the selected taxonomy
+  const selectedTaxonomyOption = useMemo(() => {
+    return taxonomyOptions.find((opt) => opt.value === selectedTaxonomyId);
+  }, [taxonomyOptions, selectedTaxonomyId]);
+
   const selectedTaxonomy = useMemo(() => {
     return taxonomies.find((t: Taxonomy) => t._id === selectedTaxonomyId);
   }, [taxonomies, selectedTaxonomyId]);
@@ -92,6 +97,14 @@ const CloneTaxonomyAudienceSuggestions: React.FC<
       value: node.conversationId || "",
     }));
   }, [audienceNodes]);
+
+  // Get the selected audience option for the Select value
+  const selectedAudienceOption = useMemo(() => {
+    if (additions.length === 0) return undefined;
+    const firstAddition = additions[0];
+    if (typeof firstAddition === "string") return undefined;
+    return audienceOptions.find((opt) => opt.value === firstAddition.value);
+  }, [additions, audienceOptions]);
 
   // Calculate preview - show current audiences with additions/removals applied
   const preview = useMemo(() => {
@@ -123,8 +136,11 @@ const CloneTaxonomyAudienceSuggestions: React.FC<
   const shouldShowPreview = hasPreview && hasAdditions;
 
   // MARK: handlers
-  const handleTaxonomyChange = (newTaxonomyId: string | undefined) => {
-    setSelectedTaxonomyId(newTaxonomyId);
+  const handleTaxonomyChange = (
+    option: { label: string; value: string } | null
+  ) => {
+    const taxonomyId = option?.value;
+    setSelectedTaxonomyId(taxonomyId);
   };
 
   const handleAdditionsChange = (newAudiences: KeywordValue[]) => {
@@ -190,7 +206,7 @@ const CloneTaxonomyAudienceSuggestions: React.FC<
               {/* Taxonomy Selection */}
               <div className="flex-1">
                 <Select
-                  value={selectedTaxonomyId}
+                  value={selectedTaxonomyOption}
                   onChange={handleTaxonomyChange}
                   options={taxonomyOptions}
                   placeholder="Choose a taxonomy..."
@@ -202,30 +218,22 @@ const CloneTaxonomyAudienceSuggestions: React.FC<
               {selectedTaxonomyId && (
                 <div className="flex-1">
                   <Select
-                    value={
-                      additions.length > 0
-                        ? typeof additions[0] === "string"
-                          ? additions[0]
-                          : additions[0].value
-                        : undefined
-                    }
-                    onChange={(value: string | undefined) => {
-                      if (!value) {
-                        handleAdditionsChange([]);
+                    value={selectedAudienceOption}
+                    onChange={(
+                      option: { label: string; value: string } | null
+                    ) => {
+                      if (!option) {
                         return;
                       }
-                      // Find the audience node to get the label
-                      const node = audienceNodes.find(
-                        (n) => n.conversationId === value
-                      );
-                      if (node) {
-                        handleAdditionsChange([
-                          {
-                            label: node.name,
-                            value: node.conversationId || "",
-                          },
-                        ]);
-                      }
+                      // Add the selected audience to additions
+                      const newAddition = {
+                        label: option.label,
+                        value: option.value,
+                      };
+                      handleAdditionsChange([...additions, newAddition]);
+
+                      // Clear both selects
+                      setSelectedTaxonomyId(undefined);
                     }}
                     options={audienceOptions}
                     placeholder="Choose an audience..."
@@ -279,8 +287,9 @@ const convertToTaxonomyAudiences = (
   keywordValues: KeywordValue[]
 ): TaxonomyAudiencesSuggestion[] => {
   return keywordValues
-    .filter((item): item is { label: string; value: string } =>
-      typeof item !== "string"
+    .filter(
+      (item): item is { label: string; value: string } =>
+        typeof item !== "string"
     )
     .map((item) => ({
       _id: item.value,
