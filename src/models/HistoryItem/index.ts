@@ -4,12 +4,8 @@ import createTypeGuard from "@/lib/createTypeGuard";
 
 import CommonSchema from "./Common";
 import ShowGraphSchema from "./Graph";
-import SetHistoryItemSchema from "./Set";
 
-const ActionHistoryItemSchema = z.union([
-  ShowGraphSchema,
-  SetHistoryItemSchema,
-]);
+const ActionHistoryItemSchema = ShowGraphSchema;
 
 export type ActionHistoryItem = z.infer<typeof ActionHistoryItemSchema>;
 
