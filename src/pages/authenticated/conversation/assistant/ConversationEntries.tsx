@@ -31,15 +31,30 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
   conversation,
   thread = "main",
 }) => {
-  const [page, setPage] = useState(1);
-  const [lastScrollHeight, setLastScrollHeight] = useState(0);
+  // MARK: resources
   const scrollableContainer = useRef<HTMLDivElement>(null);
   const intersection = useRef<HTMLDivElement>(null);
+  const prevThreadHistoryLength = useRef(0);
+
+  // MARK: stores
   const { streamedMessage } = useConversationUIStore();
 
+  // MARK: state
+  const [page, setPage] = useState(1);
+  const [lastScrollHeight, setLastScrollHeight] = useState(0);
+
+  // MARK: memos
   const threadHistory = useMemo(() => {
     return conversation!.history.filter((entry) => {
       if (entry.displayArea === "RIGHT_PANEL") return false;
+
+      if (entry.contentType === "change_log" && entry.displayThreads) {
+        return entry.displayThreads
+          .map((t) => t.toLowerCase())
+          .includes(thread.toLowerCase());
+      }
+
+      // Original logic for non-change_log entries
       if (thread === "main" && !entry.thread) {
         return true;
       }
@@ -47,71 +62,12 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
     });
   }, [conversation, thread]);
 
-  const prevThreadHistoryLength = useRef(threadHistory.length);
-
-  const scrollChatToBottom = useCallback((smooth: boolean) => {
-    scrollableContainer.current?.scrollTo({
-      top: scrollableContainer.current?.scrollHeight,
-      behavior: smooth ? "smooth" : "instant",
-    });
-  }, []);
-
-  useEffect(() => {
-    setTimeout(() => {
-      scrollChatToBottom(false);
-    }, 100);
-  }, [scrollChatToBottom]);
-
-  useEffect(() => {
-    setTimeout(() => {
-      if (threadHistory.length !== prevThreadHistoryLength.current) {
-        scrollChatToBottom(true);
-        prevThreadHistoryLength.current = threadHistory.length;
-      }
-    }, 100);
-  }, [threadHistory.length, scrollChatToBottom]);
-
-  useEffect(() => {
-    if (streamedMessage.loading && streamedMessage.steps.length > 0) {
-      setTimeout(() => {
-        scrollChatToBottom(true);
-      }, 100);
-    }
-  }, [
-    streamedMessage.loading,
-    streamedMessage.steps.length,
-    scrollChatToBottom,
-  ]);
-
-  useEffect(() => {
-    if (scrollableContainer.current) {
-      scrollableContainer.current.scrollTop =
-        scrollableContainer.current.scrollHeight - lastScrollHeight;
-    }
-  }, [lastScrollHeight, page]);
-
   const maxPage = useMemo(
     () => Math.ceil(threadHistory.length / PAGE_SIZE) || 1,
     [threadHistory.length]
   );
+
   const reachedLastPage = useMemo(() => page === maxPage, [maxPage, page]);
-
-  useLayoutEffect(() => {
-    if (intersection.current) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (entries[0].isIntersecting) {
-            setPage((page) => page + 1);
-
-            setLastScrollHeight(scrollableContainer.current?.scrollHeight || 0);
-          }
-        },
-        { threshold: 0.5 }
-      );
-      observer.observe(intersection.current as Element);
-      return () => observer.disconnect();
-    }
-  }, [maxPage, page]);
 
   const paginatedEntries = useMemo(
     () =>
@@ -120,6 +76,78 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
         threadHistory.length
       ),
     [threadHistory, page]
+  );
+
+  const scrollChatToBottom = useCallback((smooth: boolean) => {
+    scrollableContainer.current?.scrollTo({
+      top: scrollableContainer.current?.scrollHeight,
+      behavior: smooth ? "smooth" : "instant",
+    });
+  }, []);
+
+  // MARK: effects
+  useEffect(
+    function scrollToBottomOnMount() {
+      setTimeout(() => {
+        scrollChatToBottom(false);
+      }, 100);
+    },
+    [scrollChatToBottom]
+  );
+
+  useEffect(
+    function scrollOnHistoryLengthChange() {
+      setTimeout(() => {
+        if (threadHistory.length !== prevThreadHistoryLength.current) {
+          scrollChatToBottom(true);
+          prevThreadHistoryLength.current = threadHistory.length;
+        }
+      }, 100);
+    },
+    [threadHistory.length, scrollChatToBottom]
+  );
+
+  useEffect(
+    function scrollOnStreamedMessageUpdate() {
+      if (streamedMessage.loading && streamedMessage.steps.length > 0) {
+        setTimeout(() => {
+          scrollChatToBottom(true);
+        }, 100);
+      }
+    },
+    [streamedMessage.loading, streamedMessage.steps.length, scrollChatToBottom]
+  );
+
+  useEffect(
+    function restoreScrollPositionOnPageChange() {
+      if (scrollableContainer.current) {
+        scrollableContainer.current.scrollTop =
+          scrollableContainer.current.scrollHeight - lastScrollHeight;
+      }
+    },
+    [lastScrollHeight, page]
+  );
+
+  useLayoutEffect(
+    function setupIntersectionObserver() {
+      if (intersection.current) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries[0].isIntersecting) {
+              setPage((page) => page + 1);
+
+              setLastScrollHeight(
+                scrollableContainer.current?.scrollHeight || 0
+              );
+            }
+          },
+          { threshold: 0.5 }
+        );
+        observer.observe(intersection.current as Element);
+        return () => observer.disconnect();
+      }
+    },
+    [maxPage, page]
   );
 
   return (

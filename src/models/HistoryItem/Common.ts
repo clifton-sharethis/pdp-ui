@@ -125,6 +125,10 @@ const CommonSchema = z
     // chatbot v2
     actions: z.array(ActionDefinitionSchema).optional(),
     thread: z.string().optional(),
+    delta: ActionDeltaSchema,
+    contentType: z.enum(["change_log"]).optional(),
+    actionId: z.string().optional(),
+    displayThreads: z.array(z.string()).optional(),
     // Won't come from backend but will be used in the frontend
     historyIndex: z.coerce.string().optional(),
     pinned: z.boolean().optional(),
