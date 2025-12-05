@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { useMemo } from "react";
 
-import InstantKeywordsEditor from "@/components/InstantKeywordsEditor";
+import InstantKeywordsEditor, {
+  KeywordValue,
+} from "@/components/InstantKeywordsEditor";
 import MergeSuggestionsLayout from "@/components/MergeSuggestionsLayout";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { API } from "@/lib/services/api";
@@ -66,7 +68,7 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
   const hasRemovals = removals.length > 0;
   const hasPreview = preview.length > 0;
 
-  const handleAdditionsChange = (newPredictors: string[]) => {
+  const handleAdditionsChange = (newPredictors: KeywordValue[]) => {
     const newDelta = {
       ...delta,
       additions: newPredictors,
@@ -84,7 +86,7 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
     }
   };
 
-  const handleRemovalsChange = (newPredictors: string[]) => {
+  const handleRemovalsChange = (newPredictors: KeywordValue[]) => {
     const newDelta = {
       ...delta,
       removals: newPredictors,

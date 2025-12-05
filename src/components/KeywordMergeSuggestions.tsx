@@ -1,6 +1,8 @@
 import React, { useMemo } from "react";
 
-import InstantKeywordsEditor from "@/components/InstantKeywordsEditor";
+import InstantKeywordsEditor, {
+  KeywordValue,
+} from "@/components/InstantKeywordsEditor";
 import MergeSuggestionsLayout from "@/components/MergeSuggestionsLayout";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useKeywordSizes } from "@/hooks/useKeywordSizes";
@@ -61,16 +63,17 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
   const shouldShowPreview = hasPreview && (hasAdditions || hasRemovals);
 
   // MARK: handlers
-  const handleAdditionsChange = (newKeywords: string[]) => {
+  const handleAdditionsChange = (newKeywords: KeywordValue[]) => {
+    const keywordStrings = keywordValuesToStrings(newKeywords);
     const newDelta = {
       ...delta,
-      additions: newKeywords,
+      additions: keywordStrings,
     };
     onDeltaChange?.(newDelta);
 
     if (conversation?._id && thread) {
       API.updateConversationSuggestions(conversation._id, {
-        additions: newKeywords,
+        additions: keywordStrings,
         removals: undefined,
         thread,
       }).catch((error) => {
@@ -79,17 +82,18 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
     }
   };
 
-  const handleRemovalsChange = (newKeywords: string[]) => {
+  const handleRemovalsChange = (newKeywords: KeywordValue[]) => {
+    const keywordStrings = keywordValuesToStrings(newKeywords);
     const newDelta = {
       ...delta,
-      removals: newKeywords,
+      removals: keywordStrings,
     };
     onDeltaChange?.(newDelta);
 
     if (conversation?._id && thread) {
       API.updateConversationSuggestions(conversation._id, {
         additions: undefined,
-        removals: newKeywords,
+        removals: keywordStrings,
         thread,
       }).catch((error) => {
         console.error("Failed to send keyword removals to server:", error);
@@ -105,8 +109,6 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
       hasPreview={shouldShowPreview}
       additions={
         <InstantKeywordsEditor
-          className="px-2 pr-0"
-          addNewWrapperClassName="pr-4"
           keywords={additions}
           onChange={handleAdditionsChange}
           prettifier={prettifier}
@@ -116,7 +118,6 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
       }
       removals={
         <InstantKeywordsEditor
-          className="px-2 pr-0"
           keywords={removals}
           onChange={handleRemovalsChange}
           prettifier={prettifier}
@@ -127,7 +128,6 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
       }
       preview={
         <InstantKeywordsEditor
-          className="px-2 pr-0"
           keywords={preview}
           prettifier={prettifier}
           readOnly
@@ -157,4 +157,12 @@ const toStringArray = (value: unknown): string[] => {
   // If it's an object with values, we're not expecting this for keywords
   // but return empty to avoid breaking
   return [];
+};
+
+/**
+ * Converts KeywordValue array to string array.
+ * Extracts the value property from KeywordItem objects.
+ */
+const keywordValuesToStrings = (keywords: KeywordValue[]): string[] => {
+  return keywords.map((kw) => (typeof kw === "string" ? kw : kw.value));
 };

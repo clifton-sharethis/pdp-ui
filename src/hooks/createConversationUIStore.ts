@@ -140,6 +140,7 @@ const createConversationUIStore = (id: string) =>
         streamedMessage: {
           steps: [],
           loading: false,
+          thread: undefined,
         },
       });
     },

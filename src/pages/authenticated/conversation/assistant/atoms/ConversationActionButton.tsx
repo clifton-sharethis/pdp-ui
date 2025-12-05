@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import Button from "@/components/ui/ShadcnButton";
 import StyledTooltip from "@/components/ui/StyledTooltip";
 import { useButtonTooltip } from "@/hooks/useButtonTooltip";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import {
   ActionDefinition,
@@ -29,6 +30,7 @@ const ConversationActionButton = ({
   disabled = false,
 }: ConversationActionButtonProps) => {
   const featureFlags = useOrganizationFeatureFlags();
+  const { data: organizationData } = useCurrentOrganization();
   const tooltip = useButtonTooltip({ disabled, loading });
 
   // Actions that currently have handlers implemented
@@ -40,8 +42,16 @@ const ConversationActionButton = ({
       actions.push("set_predictors");
     }
 
+    // Only add clone_taxonomy_audience if taxonomies are enabled
+    if (organizationData?.organization?.taxonomyFeatures?.enabled === true) {
+      actions.push("clone_taxonomy_audience");
+    }
+
     return actions;
-  }, [featureFlags?.predictors]);
+  }, [
+    featureFlags?.predictors,
+    organizationData?.organization?.taxonomyFeatures?.enabled,
+  ]);
 
   const Icon = ActionNameIcons[action.name] || HelpCircle;
   const label = ActionNameLabels[action.name] || "Unknown Action";

@@ -6,9 +6,16 @@ import { Input } from "@/components/Input";
 import MinimalSelect, { Option } from "@/components/MinimalSelect";
 import { cn } from "@/lib/utils";
 
+export interface KeywordItem {
+  label: string;
+  value: string;
+}
+
+export type KeywordValue = string | KeywordItem;
+
 interface InstantKeywordsEditorProps {
-  keywords: string[];
-  onChange?: (keywords: string[]) => void;
+  keywords: KeywordValue[];
+  onChange?: (keywords: KeywordValue[]) => void;
   prettifier?: (value: React.ReactNode) => React.ReactNode;
   disabled?: boolean;
   readOnly?: boolean;
@@ -18,6 +25,7 @@ interface InstantKeywordsEditorProps {
   addNewWrapperClassName?: string;
   keywordSizes?: Record<string, number>;
   loadingSizes?: boolean;
+  customAddNew?: React.ReactNode;
 }
 
 /**
@@ -36,23 +44,37 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   addNewWrapperClassName,
   keywordSizes,
   loadingSizes = false,
+  customAddNew,
 }) => {
   const [inputValue, setInputValue] = useState("");
   const isInteractive = !disabled && !readOnly;
 
+  // Helper to get value from KeywordValue
+  const getValue = (item: KeywordValue): string => {
+    return typeof item === "string" ? item : item.value;
+  };
+
+  // Helper to get label from KeywordValue
+  const getLabel = (item: KeywordValue): string => {
+    return typeof item === "string" ? item : item.label;
+  };
+
   const availableOptions = useMemo(() => {
     if (!options) return undefined;
-    return options.filter((option) => !keywords.includes(String(option.value)));
+    const keywordValues = keywords.map(getValue);
+    return options.filter((option) => !keywordValues.includes(String(option.value)));
   }, [options, keywords]);
 
-  const handleRemove = (keywordToRemove: string) => {
-    const newKeywords = keywords.filter((k) => k !== keywordToRemove);
+  const handleRemove = (keywordToRemove: KeywordValue) => {
+    const valueToRemove = getValue(keywordToRemove);
+    const newKeywords = keywords.filter((k) => getValue(k) !== valueToRemove);
     onChange?.(newKeywords);
   };
 
   const handleAdd = () => {
     const trimmedInput = inputValue.trim();
-    if (trimmedInput && !keywords.includes(trimmedInput)) {
+    const keywordValues = keywords.map(getValue);
+    if (trimmedInput && !keywordValues.includes(trimmedInput)) {
       onChange?.([...keywords, trimmedInput]);
       setInputValue("");
     }
@@ -78,8 +100,9 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
 
       if (pastedKeywords.length > 0) {
         const newKeywords = [...keywords];
+        const keywordValues = keywords.map(getValue);
         pastedKeywords.forEach((keyword) => {
-          if (!newKeywords.includes(keyword)) {
+          if (!keywordValues.includes(keyword)) {
             newKeywords.push(keyword);
           }
         });
@@ -91,7 +114,8 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
 
   const handleSelectOption = (option: Option) => {
     const newValue = String(option.value);
-    if (!keywords.includes(newValue)) {
+    const keywordValues = keywords.map(getValue);
+    if (!keywordValues.includes(newValue)) {
       onChange?.([...keywords, newValue]);
     }
   };
@@ -101,11 +125,13 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
       <div className="flex-1 overflow-y-auto min-h-0">
         <div className="flex gap-2 flex-wrap">
           {keywords.map((keyword) => {
-            const size = keywordSizes?.[keyword];
+            const value = getValue(keyword);
+            const label = getLabel(keyword);
+            const size = keywordSizes?.[value];
 
             return (
               <ActionBadge
-                key={keyword}
+                key={value}
                 variant="applied"
                 prettifier={prettifier}
                 onClick={isInteractive ? () => handleRemove(keyword) : undefined}
@@ -113,7 +139,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
                 readOnly={readOnly}
                 suffix={<AsyncSize size={size} loading={loadingSizes} />}
               >
-                {keyword}
+                {label}
               </ActionBadge>
             );
           })}
@@ -121,7 +147,9 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
       </div>
       {isInteractive && !hideAddNew && (
         <div className={cn("flex-shrink-0 pt-2", addNewWrapperClassName)}>
-          {availableOptions ? (
+          {customAddNew ? (
+            customAddNew
+          ) : availableOptions ? (
             <MinimalSelect
               placeholder="Add new..."
               options={availableOptions}

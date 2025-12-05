@@ -28,8 +28,9 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
   const hasRemovals = hasRemovalsProp ?? Boolean(removals);
   const hasPreview = hasPreviewProp ?? Boolean(preview);
 
-  const activeCount = [hasAdditions, hasRemovals, hasPreview].filter(Boolean)
-    .length;
+  const activeCount = [hasAdditions, hasRemovals, hasPreview].filter(
+    Boolean
+  ).length;
 
   const defaultThreeColumn = activeCount === 3;
 
@@ -46,15 +47,27 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
   }> = [];
 
   if (hasAdditions) {
-    sections.push({ key: "additions", content: additions ?? null, grow: additionsGrow });
+    sections.push({
+      key: "additions",
+      content: additions ?? null,
+      grow: additionsGrow,
+    });
   }
 
   if (hasRemovals) {
-    sections.push({ key: "removals", content: removals ?? null, grow: removalsGrow });
+    sections.push({
+      key: "removals",
+      content: removals ?? null,
+      grow: removalsGrow,
+    });
   }
 
   if (hasPreview) {
-    sections.push({ key: "preview", content: preview ?? null, grow: previewGrow });
+    sections.push({
+      key: "preview",
+      content: preview ?? null,
+      grow: previewGrow,
+    });
   }
 
   if (sections.length === 0) {
@@ -74,17 +87,12 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
     <div className="h-full flex flex-col gap-2">
       {sections.map(({ key, content, grow }) => {
         const wrapperFlexGrow = shouldDistribute ? grow : 1;
-        const shouldShrink =
-          shouldDistribute && activeCount === 3 && grow <= 1;
-        const cardClassName = [
-          "flex flex-col min-h-0 h-full",
-        ]
+        const shouldShrink = shouldDistribute && activeCount === 3 && grow <= 1;
+        const cardClassName = ["flex flex-col min-h-0 h-full"]
           .filter(Boolean)
           .join(" ");
 
-        const contentClassName = [
-          "flex-1 min-h-0 overflow-y-auto",
-        ]
+        const contentClassName = ["flex-1 min-h-0 overflow-y-auto"]
           .filter(Boolean)
           .join(" ");
 
@@ -101,7 +109,7 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
             <Card
               label={key.charAt(0).toUpperCase() + key.slice(1)}
               className={cardClassName}
-              contentClassName={cn(contentClassName, "pr-0")}
+              contentClassName={cn(contentClassName)}
             >
               {content}
             </Card>

@@ -514,6 +514,7 @@ export const API = {
       thread: string;
       action_id: string;
       delta?: ActionDelta;
+      source_conversation_id?: string;
     }
   ) {
     return request<Conversation>(`${baseUrl}/conversations/${id}/chat/apply`, {

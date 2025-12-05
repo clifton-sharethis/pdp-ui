@@ -1,19 +1,23 @@
 import { MessagesSquare } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
+import CloneTaxonomyAudienceSuggestions from "@/components/CloneTaxonomyAudienceSuggestions";
 import ConversationChatUI from "@/components/ConversationChatUI";
 import FilterMergeSuggestions from "@/components/FilterMergeSuggestions";
 import KeywordMergeSuggestions from "@/components/KeywordMergeSuggestions";
 import Modal from "@/components/Modal";
 import PredictorMergeSuggestions from "@/components/PredictorMergeSuggestions";
 import Button from "@/components/ui/ShadcnButton";
+import { useConversationUIStore } from "@/contexts/Conversation";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import { snakeCaseToCamelCase } from "@/lib/caseUtils";
 import { prettifyKeyword } from "@/lib/keywordUtils";
 import { transformPredictorAttribute } from "@/lib/predictors";
 import {
   ActionDefinition,
   ActionDelta,
   ActionNameLabels,
+  Suggestion,
 } from "@/models/HistoryItem/Common";
 
 export interface ConversationActionModalProps {
@@ -40,6 +44,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
 }) => {
   // MARK: queries
   const { data: conversation } = useCurrentConversation();
+  const { resetStreamedMessage } = useConversationUIStore();
 
   // MARK: state
   const [delta, setDelta] = useState<ActionDelta>({});
@@ -64,16 +69,24 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     () => action?.name === "set_data_source",
     [action?.name]
   );
+  const isCloneTaxonomyAudience = useMemo(
+    () => action?.name === "clone_taxonomy_audience",
+    [action?.name]
+  );
 
-  const suggestionsDelta = useMemo(() => {
+  const suggestionsDelta = useMemo((): ActionDelta => {
     if (!action || !conversation) return {};
-    const threadSuggestions = conversation.suggestions?.[action.thread];
-    return threadSuggestions
-      ? {
-          additions: threadSuggestions.additions,
-          removals: threadSuggestions.removals,
-        }
-      : {};
+
+    // Convert thread name to camelCase to match the key in conversation.suggestions
+    const threadKey = snakeCaseToCamelCase(action.thread);
+    const threadSuggestions = conversation.suggestions?.[threadKey];
+
+    if (!threadSuggestions) return {};
+
+    return {
+      additions: threadSuggestions.additions,
+      removals: threadSuggestions.removals,
+    };
   }, [action, conversation]);
 
   // MARK: effects
@@ -81,9 +94,10 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     function syncDeltaWithBackendSuggestions() {
       if (open) {
         setDelta(suggestionsDelta);
+        resetStreamedMessage();
       }
     },
-    [suggestionsDelta, open]
+    [suggestionsDelta, open, resetStreamedMessage]
   );
 
   // MARK: handlers
@@ -118,14 +132,15 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   // MARK: render
   return (
     <Modal
-      wrapperClassName="sm:h-screen sm:my-0"
+      wrapperClassName="sm:h-screen sm:my-0 max-w-6xl"
       contentClassName="p-0"
       open={open}
       onOpenChange={handleOpenChange}
       title={title}
       description={action.description}
     >
-      <div className="flex flex-col sm:flex-row h-full overflow-hidden">
+      <div className="flex flex-row sm:flex-row h-full overflow-hidden">
+        {/* Left Column - Merge Suggestions */}
         <div className="flex-1 border-r flex flex-col overflow-hidden">
           <div className="flex-1 p-4 overflow-y-auto overflow-x-hidden">
             {isKeywords && (
@@ -161,6 +176,14 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
               />
             )}
 
+            {isCloneTaxonomyAudience && (
+              <CloneTaxonomyAudienceSuggestions
+                thread={action.thread}
+                delta={delta}
+                onDeltaChange={handleDeltaChange}
+              />
+            )}
+
             {isDataSource && (
               <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
                 <MessagesSquare className="w-12 h-12 opacity-50" />
@@ -172,20 +195,24 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
               </div>
             )}
 
-            {!isKeywords && !isFilters && !isPredictors && !isDataSource && (
-              <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
-                <MessagesSquare className="w-12 h-12 opacity-50" />
-                <p className="text-sm text-center">
-                  No suggestions available.
-                  <br />
-                  Use the chat to ask for changes.
-                </p>
-              </div>
-            )}
+            {!isKeywords &&
+              !isFilters &&
+              !isPredictors &&
+              !isDataSource &&
+              !isCloneTaxonomyAudience && (
+                <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
+                  <MessagesSquare className="w-12 h-12 opacity-50" />
+                  <p className="text-sm text-center">
+                    No suggestions available.
+                    <br />
+                    Use the chat to ask for changes.
+                  </p>
+                </div>
+              )}
           </div>
 
           {/* Footer buttons */}
-          <div className="p-4 border-t flex gap-2 justify-end bg-neutral-600">
+          <div className="p-4 pt-3 border-t flex gap-2 justify-end bg-neutral-600">
             <Button variant="outline" onClick={handleCancel}>
               Cancel
             </Button>
@@ -200,25 +227,29 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
         </div>
 
         {/* Right Column - Chat UI */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <ConversationChatUI
-            conversation={conversation}
-            thread={action.thread}
-            actionId={action.actionId}
-            entriesClassName="px-4 pt-4"
-            promptClassName="px-4 pb-3"
-          />
-        </div>
+        <ConversationChatUI
+          className="flex-1 pl-4"
+          conversation={conversation}
+          thread={action.thread}
+          actionId={action.actionId}
+        />
       </div>
     </Modal>
   );
 };
 
-const hasEntries = (value: unknown) => {
+// MARK: pure functions
+const hasEntries = (value: Suggestion | undefined) => {
+  if (!value) return false;
+
+  // Handle arrays (KeywordsSuggestion or TaxonomyAudiencesSuggestion)
   if (Array.isArray(value)) return value.length > 0;
-  if (value && typeof value === "object") {
-    return Object.keys(value as Record<string, unknown>).length > 0;
+
+  // Handle objects (FiltersSuggestion - Record<string, string[] | CustomAttributeFilter[]>)
+  if (typeof value === "object") {
+    return Object.keys(value).length > 0;
   }
+
   return false;
 };
 

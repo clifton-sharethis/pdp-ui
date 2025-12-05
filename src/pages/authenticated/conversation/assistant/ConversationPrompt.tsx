@@ -59,6 +59,7 @@ export function useReplyMessage(conversation: Conversation) {
       role: "user",
       historyIndex: `${conversation.history.length}`,
       thread,
+      delta: {},
     };
 
     const optimisticUpdatedConversation = {
@@ -204,7 +205,7 @@ const ConversationPrompt: React.FC<ConversationPrompt> = ({
     <Fragment>
       <div
         className={twMerge(
-          "relative pl-4 md:pl-6 rounded-[24px] lg:rounded-[32px] border-2 border-neutral-200 bg-white w-full flex items-center",
+          "relative pl-4 md:pl-6 rounded-[24px] lg:rounded-[32px] border-2 border-neutral-200 bg-white  flex items-center mx-2 mb-2",
           className
         )}
       >

@@ -137,7 +137,7 @@ const Modal: React.FC<ModalProps> = ({
                         {description}
                       </Dialog.Description>
                     )}
-                    <IconButton 
+                    <IconButton
                       className="absolute top-2 right-3"
                       onClick={() => onOpenChange(false)}
                     >
@@ -148,7 +148,7 @@ const Modal: React.FC<ModalProps> = ({
 
                 <Dialog.Panel
                   className={twMerge(
-                    "overflow-y-auto custom-scrollbar w-full max-w-5xl flex-1 p-4",
+                    "overflow-y-auto custom-scrollbar w-full max-w-full flex-1 p-4",
                     contentClassName
                   )}
                 >

@@ -7,11 +7,12 @@ import ConversationEntries from "@/pages/authenticated/conversation/assistant/Co
 import ConversationPrompt from "@/pages/authenticated/conversation/assistant/ConversationPrompt";
 
 interface ConversationChatUIProps {
+  className?: string;
+  entriesClassName?: string;
+  promptClassName?: string;
   conversation: Conversation;
   thread?: string;
   actionId?: string;
-  entriesClassName?: string;
-  promptClassName?: string;
   hideEntries?: boolean;
   onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
 }
@@ -22,8 +23,8 @@ interface ConversationChatUIProps {
  * Includes error boundary protection for graceful error handling.
  */
 const ConversationChatUI: React.FC<ConversationChatUIProps> = ({
+  className,
   entriesClassName,
-  promptClassName,
   conversation,
   thread = "main",
   actionId,
@@ -49,16 +50,16 @@ const ConversationChatUI: React.FC<ConversationChatUIProps> = ({
 
   return (
     <ErrorBoundary inline onError={handleError}>
-      <ConversationEntries
-        className={cn(
-          "flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar",
-          entriesClassName,
-          { hidden: hideEntries }
-        )}
-        conversation={conversation}
-        thread={thread}
-      />
-      <div className={cn("p-4 pt-0", promptClassName)}>
+      <div className={cn("flex flex-col", className)}>
+        <ConversationEntries
+          className={cn(
+            "flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar",
+            entriesClassName,
+            { hidden: hideEntries }
+          )}
+          conversation={conversation}
+          thread={thread}
+        />
         <ConversationPrompt conversation={conversation} thread={thread} />
       </div>
     </ErrorBoundary>

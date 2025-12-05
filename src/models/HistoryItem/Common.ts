@@ -1,8 +1,14 @@
-import { ChartPie, Database, Filter, Key, LucideIcon } from "lucide-react";
+import {
+  ChartPie,
+  Database,
+  Filter,
+  Key,
+  LucideIcon,
+  Network,
+} from "lucide-react";
 import { z } from "zod";
 
 import createTypeGuard from "@/lib/createTypeGuard";
-import { CustomAttributeFilter } from "@/models/Audience";
 
 const ActionNameSchema = z.enum([
   "set_keywords",
@@ -10,6 +16,7 @@ const ActionNameSchema = z.enum([
   "set_predictors",
   "set_data_source",
   "show_insights",
+  "clone_taxonomy_audience",
 ]);
 
 export type ActionName = z.infer<typeof ActionNameSchema>;
@@ -20,6 +27,7 @@ export const ActionNameLabels: Record<ActionName, string> = {
   set_predictors: "Apply Predictors",
   set_data_source: "Apply Data Source",
   show_insights: "Show Insights",
+  clone_taxonomy_audience: "Clone Taxonomy Audience",
 };
 
 export const ActionNameIcons: Record<ActionName, LucideIcon> = {
@@ -28,6 +36,7 @@ export const ActionNameIcons: Record<ActionName, LucideIcon> = {
   set_predictors: ChartPie,
   set_data_source: Database,
   show_insights: ChartPie,
+  clone_taxonomy_audience: Network,
 };
 
 const ActionDefinitionSchema = z.object({
@@ -43,15 +52,58 @@ export type ActionDefinition = z.infer<typeof ActionDefinitionSchema>;
 export const isActionDefinition = createTypeGuard(ActionDefinitionSchema);
 
 // MARK: Delta types
-// A delta can represent either:
-// - Keyword changes: additions/removals are string[]
-// - Filter changes: additions/removals are Record<string, string[]>
-//   - custom_attributes can use string[] or CustomAttributeFilter[]
+const KeywordItemSchema = z.object({
+  label: z.string(),
+  value: z.string(),
+});
 
-export interface ActionDelta {
-  additions?: string[] | Record<string, string[] | CustomAttributeFilter[]>;
-  removals?: string[] | Record<string, string[] | CustomAttributeFilter[]>;
-}
+const KeywordValueSchema = z.union([z.string(), KeywordItemSchema]);
+
+const KeywordsSuggestionSchema = z.array(KeywordValueSchema);
+
+export type KeywordsSuggestion = z.infer<typeof KeywordsSuggestionSchema>;
+
+const TaxonomyAudienceItemSchema = z.object({
+  _id: z.string(),
+  name: z.string(),
+});
+
+export type TaxonomyAudiencesSuggestion = z.infer<
+  typeof TaxonomyAudienceItemSchema
+>;
+
+const TaxonomyAudiencesSuggestionSchema = z.array(TaxonomyAudienceItemSchema);
+
+const CustomAttributeFilterSchema = z.object({
+  org_id: z.string(),
+  dataset_id: z.string(),
+  name: z.string(),
+  key: z.string(),
+  expected_size: z.coerce.number(),
+  org_name: z.string(),
+  seed_id: z.string(),
+});
+
+const FiltersSuggestionSchema = z.record(
+  z.union([z.array(z.string()), z.array(CustomAttributeFilterSchema)])
+);
+
+export type FiltersSuggestion = z.infer<typeof FiltersSuggestionSchema>;
+
+const SuggestionSchema = z.union([
+  KeywordsSuggestionSchema,
+  FiltersSuggestionSchema,
+  TaxonomyAudiencesSuggestionSchema,
+]);
+
+export type Suggestion = z.infer<typeof SuggestionSchema>;
+
+export const ActionDeltaSchema = z.object({
+  additions: SuggestionSchema.optional(),
+  removals: SuggestionSchema.optional(),
+});
+
+export type ActionDelta = z.infer<typeof ActionDeltaSchema>;
 
 const CommonSchema = z
   .object({
@@ -73,8 +125,10 @@ const CommonSchema = z
     // chatbot v2
     actions: z.array(ActionDefinitionSchema).optional(),
     thread: z.string().optional(),
-    suggestedAdditions: z.record(z.any()).optional(),
-    suggestedRemovals: z.record(z.any()).optional(),
+    delta: ActionDeltaSchema,
+    contentType: z.enum(["change_log"]).optional(),
+    actionId: z.string().optional(),
+    displayThreads: z.array(z.string()).optional(),
     // Won't come from backend but will be used in the frontend
     historyIndex: z.coerce.string().optional(),
     pinned: z.boolean().optional(),
