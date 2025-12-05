@@ -132,14 +132,15 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   // MARK: render
   return (
     <Modal
-      wrapperClassName="sm:h-screen sm:my-0"
+      wrapperClassName="sm:h-screen sm:my-0 max-w-6xl"
       contentClassName="p-0"
       open={open}
       onOpenChange={handleOpenChange}
       title={title}
       description={action.description}
     >
-      <div className="flex flex-col sm:flex-row h-full overflow-hidden">
+      <div className="flex flex-row sm:flex-row h-full overflow-hidden">
+        {/* Left Column - Merge Suggestions */}
         <div className="flex-1 border-r flex flex-col overflow-hidden">
           <div className="flex-1 p-4 overflow-y-auto overflow-x-hidden">
             {isKeywords && (
@@ -211,7 +212,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
           </div>
 
           {/* Footer buttons */}
-          <div className="p-4 border-t flex gap-2 justify-end bg-neutral-600">
+          <div className="p-4 pt-3 border-t flex gap-2 justify-end bg-neutral-600">
             <Button variant="outline" onClick={handleCancel}>
               Cancel
             </Button>
@@ -226,15 +227,12 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
         </div>
 
         {/* Right Column - Chat UI */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <ConversationChatUI
-            conversation={conversation}
-            thread={action.thread}
-            actionId={action.actionId}
-            entriesClassName="px-4 pt-4"
-            promptClassName="px-4 pb-3"
-          />
-        </div>
+        <ConversationChatUI
+          className="flex-1 pl-4"
+          conversation={conversation}
+          thread={action.thread}
+          actionId={action.actionId}
+        />
       </div>
     </Modal>
   );

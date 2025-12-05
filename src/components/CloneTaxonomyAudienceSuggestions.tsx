@@ -255,11 +255,7 @@ const CloneTaxonomyAudienceSuggestions: React.FC<
         />
       }
       preview={
-        <InstantKeywordsEditor
-          className="px-2 pr-0"
-          keywords={preview}
-          readOnly
-        />
+        <InstantKeywordsEditor className="px-0" keywords={preview} readOnly />
       }
     />
   );

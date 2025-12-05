@@ -150,9 +150,10 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
     [maxPage, page]
   );
 
+  // MARK: render
   return (
     <div
-      className={twMerge("px-2 lg:px-4 py-2 lg:py-4", className)}
+      className={twMerge("py-2 lg:py-4", className)}
       ref={scrollableContainer}
     >
       {maxPage > 1 && !reachedLastPage && (
@@ -164,12 +165,7 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
           <Loader2 className="animate-spin text-royal" />
         </div>
       )}
-      <ul
-        className={classNames(
-          "flex flex-col gap-4 mb-4 w-full pt-1",
-          className
-        )}
-      >
+      <ul className={classNames("flex flex-col gap-4 mb-4 w-full pt-1")}>
         {paginatedEntries.map((entry) => (
           <Entry key={`entry-${entry.historyIndex}`} {...entry} />
         ))}

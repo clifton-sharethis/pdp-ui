@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 
 import SparklesCheckedIcon from "@/components/SparklesCheckedIcon";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { HistoryItem } from "@/models/HistoryItem";
 import { ActionName, ActionNameIcons } from "@/models/HistoryItem/Common";
 
@@ -15,8 +16,10 @@ export interface ActionChangeLogProps {
 }
 
 export default function ActionChangeLog({ entry }: ActionChangeLogProps) {
-  const { delta, actionId, displayThreads, thread, actions } = entry;
+  const { delta, actionId, displayThreads, thread } = entry;
   const currentThread = thread || "main";
+
+  const { data: conversation } = useCurrentConversation();
 
   // MARK: memos
   const shouldDisplay = useMemo(() => {
@@ -27,12 +30,21 @@ export default function ActionChangeLog({ entry }: ActionChangeLogProps) {
   }, [displayThreads, currentThread]);
 
   const actionType = useMemo(() => {
-    if (actionId && actions) {
-      const action = actions.find((a) => a.actionId === actionId);
-      return action?.name || null;
+    if (!actionId || !conversation?.history) {
+      return null;
     }
+
+    for (const historyItem of conversation.history) {
+      if (historyItem.actions) {
+        const action = historyItem.actions.find((a) => a.actionId === actionId);
+        if (action) {
+          return action.name;
+        }
+      }
+    }
+
     return null;
-  }, [actionId, actions]);
+  }, [actionId, conversation?.history]);
 
   const hasAdditions = useMemo(
     () =>

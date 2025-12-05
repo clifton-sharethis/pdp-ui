@@ -4,7 +4,10 @@ import { toast } from "sonner";
 import ConversationActionModal from "@/components/ConversationActionModal";
 import ConversationChatUI from "@/components/ConversationChatUI";
 import { useConversationUIStore } from "@/contexts/Conversation";
-import { ConversationActionProvider, useConversationAction } from "@/contexts/ConversationAction";
+import {
+  ConversationActionProvider,
+  useConversationAction,
+} from "@/contexts/ConversationAction";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useSchema from "@/hooks/useSchema";
 import { API } from "@/lib/services/api";
@@ -70,9 +73,9 @@ const AssistantContent: React.FC = () => {
         )}
 
         <ConversationChatUI
+          className="h-full pl-4"
           conversation={conversation}
           thread="main"
-          entriesClassName="min-w-0"
           hideEntries={showInitialState}
         />
       </div>
