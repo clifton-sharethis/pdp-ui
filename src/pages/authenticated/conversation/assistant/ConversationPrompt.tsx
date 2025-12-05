@@ -59,6 +59,7 @@ export function useReplyMessage(conversation: Conversation) {
       role: "user",
       historyIndex: `${conversation.history.length}`,
       thread,
+      delta: {},
     };
 
     const optimisticUpdatedConversation = {
