@@ -15,6 +15,7 @@ import { ActionDelta } from "@/models/HistoryItem/Common";
 import { getConversationQueryKey } from "@/queries/conversation";
 
 import ConversationInitialState from "./ConversationInitialState";
+import { cn } from "@/lib/utils";
 
 const AssistantContent: React.FC = () => {
   useSchema();
@@ -73,7 +74,7 @@ const AssistantContent: React.FC = () => {
         )}
 
         <ConversationChatUI
-          className="h-full pl-4"
+          className={cn("pl-4 pb-2", !showInitialState && "h-full")}
           conversation={conversation}
           thread="main"
           hideEntries={showInitialState}
