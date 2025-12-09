@@ -11,11 +11,11 @@ import {
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useSchema from "@/hooks/useSchema";
 import { API } from "@/lib/services/api";
+import { cn } from "@/lib/utils";
 import { ActionDelta } from "@/models/HistoryItem/Common";
 import { getConversationQueryKey } from "@/queries/conversation";
 
 import ConversationInitialState from "./ConversationInitialState";
-import { cn } from "@/lib/utils";
 
 const AssistantContent: React.FC = () => {
   useSchema();
@@ -58,6 +58,10 @@ const AssistantContent: React.FC = () => {
         getConversationQueryKey(conversation._id),
         () => updatedConversation
       );
+
+      queryClient.invalidateQueries({
+        queryKey: ["audienceSize", conversation._id],
+      });
 
       toast.success("Action applied successfully");
       setModalOpen(false);
