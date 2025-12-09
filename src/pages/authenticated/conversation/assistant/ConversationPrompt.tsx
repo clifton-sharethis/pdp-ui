@@ -169,6 +169,7 @@ const ConversationPrompt: React.FC<ConversationPrompt> = ({
   const { onReply } = useReplyMessage(conversation!);
 
   const handleSubmitReply = async () => {
+    if (!prompt.trim()) return;
     onReply(prompt, thread);
     setPrompt("");
   };
@@ -180,7 +181,9 @@ const ConversationPrompt: React.FC<ConversationPrompt> = ({
   const handleKeyDown: KeyboardEventHandler = (e) => {
     if (!e.shiftKey && e.key === "Enter") {
       e.preventDefault();
-      handleSubmitReply();
+      if (prompt.trim()) {
+        handleSubmitReply();
+      }
     }
   };
 
