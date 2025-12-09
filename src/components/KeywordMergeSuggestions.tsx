@@ -59,8 +59,32 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
 
   const hasAdditions = additions.length > 0;
   const hasRemovals = removals.length > 0;
-  const hasPreview = preview.length > 0;
-  const shouldShowPreview = hasPreview && (hasAdditions || hasRemovals);
+
+  const hasPreview = useMemo(() => {
+    const current = toStringArray(currentKeywords);
+
+    // If current is empty and we only have additions, preview is redundant
+    if (current.length === 0 && hasAdditions && !hasRemovals) {
+      return false;
+    }
+
+    // Check if preview differs from current
+    return JSON.stringify(current) !== JSON.stringify(preview);
+  }, [currentKeywords, preview, hasAdditions, hasRemovals]);
+
+  const previewMetadata = useMemo(() => {
+    const current = toStringArray(currentKeywords);
+    const currentSet = new Set(current);
+    const metadata: Record<string, { selected: "to-add" | "to-remove" }> = {};
+
+    preview.forEach((item) => {
+      if (!currentSet.has(item)) {
+        metadata[item] = { selected: "to-add" };
+      }
+    });
+
+    return metadata;
+  }, [currentKeywords, preview]);
 
   // MARK: handlers
   const handleAdditionsChange = (newKeywords: KeywordValue[]) => {
@@ -106,7 +130,7 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
     <MergeSuggestionsLayout
       hasAdditions={hasAdditions}
       hasRemovals={hasRemovals}
-      hasPreview={shouldShowPreview}
+      hasPreview={hasPreview}
       additions={
         <InstantKeywordsEditor
           keywords={additions}
@@ -133,6 +157,7 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
           readOnly
           keywordSizes={keywordSizes}
           loadingSizes={loadingSizes}
+          keywordMetadata={previewMetadata}
         />
       }
     />

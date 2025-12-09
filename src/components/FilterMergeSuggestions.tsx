@@ -92,6 +92,7 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
 
   const preview = useMemo(() => {
     const result: Record<string, string[]> = {};
+    const removalTracker: Record<string, string[]> = {}; // Track what's being removed
 
     // Start with all current filters
     Object.entries(currentFilters).forEach(([key, values]) => {
@@ -100,17 +101,38 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
       }
     });
 
-    // Apply removals
+    // Process removals: track them for display and apply to result
     Object.entries(removals).forEach(([key, valuesToRemove]) => {
-      if (result[key]) {
-        const removeSet = new Set(
-          Array.isArray(valuesToRemove) ? (valuesToRemove as string[]) : []
-        );
-        result[key] = result[key].filter((v) => !removeSet.has(v));
+      const normalizedKey = camelCaseToSnakeCase(key);
+      const isCustomAttributes = normalizedKey === "custom_attributes";
+      const hasCustomAttributeObjects =
+        isCustomAttributes &&
+        Array.isArray(valuesToRemove) &&
+        valuesToRemove.length > 0 &&
+        typeof valuesToRemove[0] === "object";
 
-        // Remove empty filters
-        if (result[key].length === 0) {
-          delete result[key];
+      const valuesToRemoveAsStrings: string[] = hasCustomAttributeObjects
+        ? (valuesToRemove as CustomAttributeFilter[]).map((attr) => attr.key)
+        : (valuesToRemove as string[]);
+
+      if (valuesToRemoveAsStrings.length === 0) {
+        return;
+      }
+
+      removalTracker[normalizedKey] = valuesToRemoveAsStrings;
+
+      const currentFilterValues = result[normalizedKey];
+      if (currentFilterValues) {
+        const removeSet = new Set(valuesToRemoveAsStrings);
+        const remainingValues = currentFilterValues.filter(
+          (value) => !removeSet.has(value)
+        );
+
+        if (remainingValues.length > 0) {
+          result[normalizedKey] = remainingValues;
+        } else {
+          // Remove the filter entirely if no values remain
+          delete result[normalizedKey];
         }
       }
     });
@@ -144,12 +166,58 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
       });
     });
 
-    return result;
+    return { result, removalTracker };
   }, [currentFilters, additions, removals]);
 
   const hasAdditions = Object.keys(additions).length > 0;
   const hasRemovals = Object.keys(removals).length > 0;
-  const hasPreview = Object.keys(preview).length > 0;
+
+  const hasPreview = useMemo(() => {
+    const currentKeys = Object.keys(currentFilters);
+
+    // If current is empty and we only have additions, preview is redundant
+    if (currentKeys.length === 0 && hasAdditions && !hasRemovals) {
+      return false;
+    }
+
+    // Check if preview differs from current - compare structure and values
+    return JSON.stringify(currentFilters) !== JSON.stringify(preview.result);
+  }, [currentFilters, preview, hasAdditions, hasRemovals]);
+
+  const previewMetadata = useMemo(() => {
+    const metadata: Record<
+      string,
+      { variant: "default" | "addition" | "removal"; values?: string[] }
+    > = {};
+
+    const hasValuesChanged = (current: string[], preview: string[]) => {
+      if (current.length !== preview.length) return true;
+      const currentSet = new Set(current);
+      return preview.some((value) => !currentSet.has(value));
+    };
+
+    Object.keys(preview.result).forEach((key) => {
+      const currentValues = currentFilters[key];
+      const previewValues = preview.result[key];
+
+      const isNewFilter = !currentValues;
+      const hasChanged =
+        currentValues && hasValuesChanged(currentValues, previewValues);
+
+      metadata[key] = {
+        variant: isNewFilter || hasChanged ? "addition" : "default",
+      };
+    });
+
+    Object.entries(preview.removalTracker).forEach(([key, removedValues]) => {
+      metadata[`${key}__removal`] = {
+        variant: "removal",
+        values: removedValues,
+      };
+    });
+
+    return metadata;
+  }, [currentFilters, preview]);
 
   const handleAdditionsChange = (filterKey: string, newValue?: string[]) => {
     const currentAdditions = (delta.additions || {}) as Record<
@@ -299,9 +367,9 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
                 filterValues.length > 0 &&
                 typeof filterValues[0] === "object"
               ) {
-                normalizedValues = (filterValues as CustomAttributeFilter[]).map(
-                  (attr) => attr.key
-                );
+                normalizedValues = (
+                  filterValues as CustomAttributeFilter[]
+                ).map((attr) => attr.key);
               } else {
                 normalizedValues = filterValues as string[];
               }
@@ -351,9 +419,9 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
                 filterValues.length > 0 &&
                 typeof filterValues[0] === "object"
               ) {
-                normalizedValues = (filterValues as CustomAttributeFilter[]).map(
-                  (attr) => attr.key
-                );
+                normalizedValues = (
+                  filterValues as CustomAttributeFilter[]
+                ).map((attr) => attr.key);
               } else {
                 normalizedValues = filterValues as string[];
               }
@@ -388,10 +456,38 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
       }
       preview={
         <div className="flex gap-2 flex-wrap">
-          {Object.entries(preview).map(([filterKey, filterValues]) => {
+          {[
+            ...Object.entries(preview.result).map(
+              ([filterKey, filterValues]) => ({
+                type: "result" as const,
+                filterKey,
+                filterValues,
+              })
+            ),
+            ...Object.entries(preview.removalTracker).map(
+              ([filterKey, removedValues]) => ({
+                type: "removal" as const,
+                filterKey,
+                filterValues: removedValues,
+              })
+            ),
+          ].map(({ type, filterKey, filterValues }) => {
             const schema = filtersSchema.find(
               (filter) => filter.key === filterKey
             );
+
+            if (type === "removal") {
+              return (
+                <SingleFilterEditor
+                  key={`preview-removal-${filterKey}`}
+                  schema={schema}
+                  value={filterValues}
+                  onChange={() => {}}
+                  readOnly
+                  variant="removal"
+                />
+              );
+            }
 
             return (
               <SingleFilterEditor
@@ -400,6 +496,7 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
                 value={filterValues}
                 onChange={() => {}}
                 readOnly
+                variant={previewMetadata[filterKey]?.variant || "default"}
               />
             );
           })}

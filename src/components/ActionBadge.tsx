@@ -96,10 +96,8 @@ const ActionBadge: React.FC<ActionBadgeProps> = ({
             variant === "applied" && isInteractive,
           "bg-gray-200 text-gray-600 cursor-not-allowed": disabled,
           "bg-gray-200 text-gray-600 cursor-default": readOnly,
-          "border-green-500 text-gray-950":
-            selected === "to-add" && isInteractive,
-          "border-red-500 text-gray-500":
-            selected === "to-remove" && isInteractive,
+          "border-green-500": selected === "to-add",
+          "border-red-500": selected === "to-remove",
         }
       )}
       disabled={disabled || readOnly}

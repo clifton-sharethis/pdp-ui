@@ -66,7 +66,32 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
 
   const hasAdditions = additions.length > 0;
   const hasRemovals = removals.length > 0;
-  const hasPreview = preview.length > 0;
+
+  const hasPreview = useMemo(() => {
+    const current = toStringArray(currentPredictors);
+
+    // If current is empty and we only have additions, preview is redundant
+    if (current.length === 0 && hasAdditions && !hasRemovals) {
+      return false;
+    }
+
+    // Check if preview differs from current
+    return JSON.stringify(current) !== JSON.stringify(preview);
+  }, [currentPredictors, preview, hasAdditions, hasRemovals]);
+
+  const previewMetadata = useMemo(() => {
+    const current = toStringArray(currentPredictors);
+    const currentSet = new Set(current);
+    const metadata: Record<string, { selected: "to-add" | "to-remove" }> = {};
+
+    preview.forEach((item) => {
+      if (!currentSet.has(item)) {
+        metadata[item] = { selected: "to-add" };
+      }
+    });
+
+    return metadata;
+  }, [currentPredictors, preview]);
 
   const handleAdditionsChange = (newPredictors: KeywordValue[]) => {
     const newDelta = {
@@ -135,6 +160,7 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
           keywords={preview}
           prettifier={prettifier}
           disabled
+          keywordMetadata={previewMetadata}
         />
       }
     />

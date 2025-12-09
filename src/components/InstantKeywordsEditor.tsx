@@ -15,6 +15,7 @@ export type KeywordValue = string | KeywordItem;
 
 interface InstantKeywordsEditorProps {
   keywords: KeywordValue[];
+  keywordMetadata?: Record<string, { selected: "to-add" | "to-remove" }>;
   onChange?: (keywords: KeywordValue[]) => void;
   prettifier?: (value: React.ReactNode) => React.ReactNode;
   disabled?: boolean;
@@ -45,6 +46,7 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   keywordSizes,
   loadingSizes = false,
   customAddNew,
+  keywordMetadata,
 }) => {
   const [inputValue, setInputValue] = useState("");
   const isInteractive = !disabled && !readOnly;
@@ -62,7 +64,9 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
   const availableOptions = useMemo(() => {
     if (!options) return undefined;
     const keywordValues = keywords.map(getValue);
-    return options.filter((option) => !keywordValues.includes(String(option.value)));
+    return options.filter(
+      (option) => !keywordValues.includes(String(option.value))
+    );
   }, [options, keywords]);
 
   const handleRemove = (keywordToRemove: KeywordValue) => {
@@ -128,13 +132,17 @@ const InstantKeywordsEditor: React.FC<InstantKeywordsEditorProps> = ({
             const value = getValue(keyword);
             const label = getLabel(keyword);
             const size = keywordSizes?.[value];
+            const metadata = keywordMetadata?.[value];
 
             return (
               <ActionBadge
                 key={value}
                 variant="applied"
+                selected={metadata?.selected}
                 prettifier={prettifier}
-                onClick={isInteractive ? () => handleRemove(keyword) : undefined}
+                onClick={
+                  isInteractive ? () => handleRemove(keyword) : undefined
+                }
                 disabled={disabled}
                 readOnly={readOnly}
                 suffix={<AsyncSize size={size} loading={loadingSizes} />}
