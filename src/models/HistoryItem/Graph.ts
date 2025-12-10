@@ -162,7 +162,7 @@ export const isDemographicsGraphData = createTypeGuard(
 
 const ShowGraphSchema = z
   .object({
-    action: z.literal("SHOW_GRAPH"),
+    action: z.literal("SHOW_GRAPH").optional(),
     graph: z.union([
       CategoryBarGraphSchema,
       CategoryPieGraphSchema,

@@ -4,16 +4,6 @@ import { AudienceSchema } from "./Audience";
 import { HistoryItemSchema } from "./HistoryItem";
 import { ActionDeltaSchema } from "./HistoryItem/Common";
 
-// Stage got deprecated
-const StageSchema = z.object({
-  stageId: z.string(),
-  stageName: z.string(),
-  summary: z.any(),
-  history: z.array(HistoryItemSchema),
-});
-
-export type Stage = z.infer<typeof StageSchema>;
-
 export const dataSourceSchema = z
   .object({
     _id: z.string().optional(),
@@ -80,7 +70,6 @@ export const ConversationSchema = z.object({
       .optional()
   ),
   history: z.array(HistoryItemSchema).optional().default([]),
-  stages: z.array(StageSchema).optional(),
   userCookie: z.string().optional().default(""),
   dataSource: dataSourceSchema.optional(),
   createdBy: z
