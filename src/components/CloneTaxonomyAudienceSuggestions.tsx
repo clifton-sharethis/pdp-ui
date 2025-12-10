@@ -248,6 +248,9 @@ const CloneTaxonomyAudienceSuggestions: React.FC<
       hasAdditions={hasAdditions}
       hasRemovals={hasRemovals}
       hasPreview={shouldShowPreview}
+      additionsCount={additions.length}
+      removalsCount={removals.length}
+      previewCount={preview.length}
       onUndo={handleUndo}
       canUndoAdditions={canUndoAdditions}
       canUndoRemovals={canUndoRemovals}

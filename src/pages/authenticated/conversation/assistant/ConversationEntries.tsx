@@ -90,7 +90,7 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
     function scrollToBottomOnMount() {
       setTimeout(() => {
         scrollChatToBottom(false);
-      }, 100);
+      }, 300);
     },
     [scrollChatToBottom]
   );

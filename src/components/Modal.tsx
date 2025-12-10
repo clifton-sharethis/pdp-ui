@@ -5,7 +5,6 @@ import { twMerge } from "tailwind-merge";
 
 import IconButton from "@/components/IconButton";
 import Trigger from "@/components/Trigger";
-import { cn } from "@/lib/utils";
 
 export interface ModalProps {
   className?: string;
@@ -119,7 +118,7 @@ const Modal: React.FC<ModalProps> = ({
             >
               <Dialog.Panel
                 ref={contentRef}
-                className={cn(
+                className={twMerge(
                   "w-full max-w-4xl h-screen sm:h-auto bg-white rounded-xl shadow-lg transform transition-all sm:mx-auto sm:my-32 sm:max-h-[calc(100vh-12rem)] flex flex-col relative",
                   wrapperClassName
                 )}

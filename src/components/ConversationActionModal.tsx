@@ -132,7 +132,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   // MARK: render
   return (
     <Modal
-      wrapperClassName="sm:h-screen sm:my-0 max-w-6xl"
+      wrapperClassName="max-w-6xl sm:h-[calc(100vh-2rem)] sm:my-4 sm:max-h-none"
       contentClassName="p-0"
       open={open}
       onOpenChange={handleOpenChange}
@@ -142,7 +142,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
       <div className="flex flex-row sm:flex-row h-full overflow-hidden">
         {/* Left Column - Merge Suggestions */}
         <div className="flex-1 border-r flex flex-col overflow-hidden">
-          <div className="flex-1 p-4 overflow-y-auto overflow-x-hidden">
+          <div className="flex-1 p-0 overflow-y-auto overflow-x-hidden">
             {isKeywords && (
               <KeywordMergeSuggestions
                 thread={action.thread}
