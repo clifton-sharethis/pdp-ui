@@ -1,7 +1,8 @@
-import { MessagesSquare } from "lucide-react";
+import { MessagesSquare, Undo2 } from "lucide-react";
 import React from "react";
 
 import Card from "@/components/Card";
+import { SectionHeaderAction } from "@/components/SectionHeader";
 import { cn } from "@/lib/utils";
 
 export interface MergeSuggestionsLayoutProps {
@@ -11,6 +12,9 @@ export interface MergeSuggestionsLayoutProps {
   additions?: React.ReactNode;
   removals?: React.ReactNode;
   preview?: React.ReactNode;
+  onUndo?: (section: "additions" | "removals") => void;
+  canUndoAdditions?: boolean;
+  canUndoRemovals?: boolean;
 }
 
 /**
@@ -23,6 +27,9 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
   additions,
   removals,
   preview,
+  onUndo,
+  canUndoAdditions = true,
+  canUndoRemovals = true,
 }) => {
   const hasAdditions = hasAdditionsProp ?? Boolean(additions);
   const hasRemovals = hasRemovalsProp ?? Boolean(removals);
@@ -70,7 +77,9 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
     });
   }
 
-  if (sections.length === 0) {
+  const hasAnySectionDefined = hasAdditions || hasRemovals || hasPreview;
+
+  if (sections.length === 0 && !hasAnySectionDefined) {
     return (
       <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
         <MessagesSquare className="w-12 h-12 opacity-50" />
@@ -92,9 +101,30 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
           .filter(Boolean)
           .join(" ");
 
-        const contentClassName = ["flex-1 min-h-0 overflow-y-auto"]
+        const contentClassName = ["flex-1 min-h-0 overflow-y-auto pt-2 mt-0"]
           .filter(Boolean)
           .join(" ");
+
+        const canUndo =
+          key === "additions"
+            ? canUndoAdditions
+            : key === "removals"
+              ? canUndoRemovals
+              : false;
+
+        const actions: SectionHeaderAction[] =
+          onUndo && key !== "preview"
+            ? [
+                {
+                  id: "undo",
+                  icon: <Undo2 className="w-4 h-4" />,
+                  tooltip: "Undo changes",
+                  variant: "ghost",
+                  disabled: !canUndo,
+                  onClick: () => onUndo(key as "additions" | "removals"),
+                },
+              ]
+            : [];
 
         return (
           <div
@@ -110,6 +140,7 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
               label={key.charAt(0).toUpperCase() + key.slice(1)}
               className={cardClassName}
               contentClassName={cn(contentClassName)}
+              actions={actions}
             >
               {content}
             </Card>

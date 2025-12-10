@@ -147,6 +147,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
               <KeywordMergeSuggestions
                 thread={action.thread}
                 currentKeywords={conversation.audience?.keywords}
+                originalDelta={suggestionsDelta}
                 delta={delta}
                 onDeltaChange={handleDeltaChange}
                 prettifier={prettifyKeyword}
@@ -157,6 +158,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
               <FilterMergeSuggestions
                 thread={action.thread}
                 currentFilters={conversation.audience?.filters}
+                originalDelta={suggestionsDelta}
                 delta={delta}
                 onDeltaChange={handleDeltaChange}
               />
@@ -166,6 +168,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
               <PredictorMergeSuggestions
                 thread={action.thread}
                 currentPredictors={conversation.audience?.predictors}
+                originalDelta={suggestionsDelta}
                 delta={delta}
                 onDeltaChange={handleDeltaChange}
                 prettifier={(value) =>
@@ -179,6 +182,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
             {isCloneTaxonomyAudience && (
               <CloneTaxonomyAudienceSuggestions
                 thread={action.thread}
+                originalDelta={suggestionsDelta}
                 delta={delta}
                 onDeltaChange={handleDeltaChange}
               />

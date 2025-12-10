@@ -13,6 +13,7 @@ import { ActionDelta } from "@/models/HistoryItem/Common";
 export interface FilterMergeSuggestionsProps {
   thread?: string;
   currentFilters?: Record<string, string[]>;
+  originalDelta?: ActionDelta;
   delta?: ActionDelta;
   onDeltaChange?: (delta: ActionDelta) => void;
 }
@@ -23,6 +24,7 @@ export interface FilterMergeSuggestionsProps {
 const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
   thread,
   currentFilters = {},
+  originalDelta = {},
   delta = {},
   onDeltaChange,
 }) => {
@@ -171,6 +173,21 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
 
   const hasAdditions = Object.keys(additions).length > 0;
   const hasRemovals = Object.keys(removals).length > 0;
+
+  const canUndoAdditions = useMemo(() => {
+    return (
+      hasAdditions &&
+      JSON.stringify(additions) !==
+        JSON.stringify(originalDelta.additions || {})
+    );
+  }, [additions, originalDelta.additions, hasAdditions]);
+
+  const canUndoRemovals = useMemo(() => {
+    return (
+      hasRemovals &&
+      JSON.stringify(removals) !== JSON.stringify(originalDelta.removals || {})
+    );
+  }, [removals, originalDelta.removals, hasRemovals]);
 
   const hasPreview = useMemo(() => {
     const currentKeys = Object.keys(currentFilters);
@@ -345,11 +362,36 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
     }
   };
 
+  const handleUndo = (section: "additions" | "removals" | "preview") => {
+    const newDelta = { ...delta };
+
+    if (section === "additions") {
+      newDelta.additions = originalDelta.additions || {};
+    } else if (section === "removals") {
+      newDelta.removals = originalDelta.removals || {};
+    }
+
+    onDeltaChange?.(newDelta);
+
+    if (conversation?._id && thread) {
+      API.updateConversationSuggestions(conversation._id, {
+        additions: section === "additions" ? newDelta.additions : undefined,
+        removals: section === "removals" ? newDelta.removals : undefined,
+        thread,
+      }).catch((error) => {
+        console.error("Failed to send undo to server:", error);
+      });
+    }
+  };
+
   return (
     <MergeSuggestionsLayout
       hasAdditions={hasAdditions}
       hasRemovals={hasRemovals}
       hasPreview={hasPreview}
+      onUndo={handleUndo}
+      canUndoAdditions={canUndoAdditions}
+      canUndoRemovals={canUndoRemovals}
       additions={
         <div className="flex gap-2 flex-wrap">
           {Object.entries(additions).map(([filterKey, filterValues]) => {

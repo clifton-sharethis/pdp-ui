@@ -19,6 +19,7 @@ import { useTaxonomiesQuery } from "@/queries/taxonomy";
 export interface CloneTaxonomyAudienceSuggestionsProps {
   thread?: string;
   currentTaxonomyAudiences?: TaxonomyAudiencesSuggestion[];
+  originalDelta?: ActionDelta;
   delta?: ActionDelta;
   onDeltaChange?: (delta: ActionDelta) => void;
 }
@@ -28,7 +29,13 @@ export interface CloneTaxonomyAudienceSuggestionsProps {
  */
 const CloneTaxonomyAudienceSuggestions: React.FC<
   CloneTaxonomyAudienceSuggestionsProps
-> = ({ thread, currentTaxonomyAudiences = [], delta = {}, onDeltaChange }) => {
+> = ({
+  thread,
+  currentTaxonomyAudiences = [],
+  originalDelta = {},
+  delta = {},
+  onDeltaChange,
+}) => {
   // MARK: queries
   const { data: conversation } = useCurrentConversation();
   const { query: taxonomiesQuery } = useTaxonomiesQuery();
@@ -135,6 +142,30 @@ const CloneTaxonomyAudienceSuggestions: React.FC<
   const hasPreview = preview.length > 0;
   const shouldShowPreview = hasPreview && hasAdditions;
 
+  const canUndoAdditions = useMemo(() => {
+    return (
+      hasAdditions &&
+      JSON.stringify(additions) !==
+        JSON.stringify(
+          toKeywordValueArray(
+            originalDelta.additions as TaxonomyAudiencesSuggestion[]
+          )
+        )
+    );
+  }, [additions, originalDelta.additions, hasAdditions]);
+
+  const canUndoRemovals = useMemo(() => {
+    return (
+      hasRemovals &&
+      JSON.stringify(removals) !==
+        JSON.stringify(
+          toKeywordValueArray(
+            originalDelta.removals as TaxonomyAudiencesSuggestion[]
+          )
+        )
+    );
+  }, [removals, originalDelta.removals, hasRemovals]);
+
   // MARK: handlers
   const handleTaxonomyChange = (
     option: { label: string; value: string } | null
@@ -189,12 +220,37 @@ const CloneTaxonomyAudienceSuggestions: React.FC<
     }
   };
 
+  const handleUndo = (section: "additions" | "removals") => {
+    const newDelta = { ...delta };
+
+    if (section === "additions") {
+      newDelta.additions = originalDelta.additions || [];
+    } else if (section === "removals") {
+      newDelta.removals = originalDelta.removals || [];
+    }
+
+    onDeltaChange?.(newDelta);
+
+    if (conversation?._id && thread) {
+      API.updateConversationSuggestions(conversation._id, {
+        additions: section === "additions" ? newDelta.additions : undefined,
+        removals: section === "removals" ? newDelta.removals : undefined,
+        thread,
+      }).catch((error) => {
+        console.error("Failed to send undo to server:", error);
+      });
+    }
+  };
+
   // MARK: render
   return (
     <MergeSuggestionsLayout
       hasAdditions={hasAdditions}
       hasRemovals={hasRemovals}
       hasPreview={shouldShowPreview}
+      onUndo={handleUndo}
+      canUndoAdditions={canUndoAdditions}
+      canUndoRemovals={canUndoRemovals}
       additions={
         <InstantKeywordsEditor
           className="px-2 pr-0"
