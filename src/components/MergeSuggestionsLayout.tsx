@@ -1,7 +1,13 @@
-import { MessagesSquare } from "lucide-react";
-import React from "react";
+import { MessagesSquare, Undo2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
-import Card from "@/components/Card";
+import { Badge } from "@/components/Badge";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/Accordion";
 import { cn } from "@/lib/utils";
 
 export interface MergeSuggestionsLayoutProps {
@@ -11,66 +17,110 @@ export interface MergeSuggestionsLayoutProps {
   additions?: React.ReactNode;
   removals?: React.ReactNode;
   preview?: React.ReactNode;
+  additionsCount?: number;
+  removalsCount?: number;
+  previewCount?: number;
+  additionsLabel?: string;
+  removalsLabel?: string;
+  previewLabel?: string;
+  onUndo?: (section: "additions" | "removals") => void;
+  canUndoAdditions?: boolean;
+  canUndoRemovals?: boolean;
 }
+
+interface SuggestionPanelProps {
+  value: string;
+  label: string;
+  count: number;
+  children: React.ReactNode;
+  onUndo?: () => void;
+  canUndo?: boolean;
+}
+
+const SuggestionPanel: React.FC<SuggestionPanelProps> = ({
+  value,
+  label,
+  count,
+  children,
+  onUndo,
+  canUndo = true,
+}) => {
+  return (
+    <AccordionItem value={value}>
+      <AccordionTrigger className="px-4 py-3 text-base font-medium hover:no-underline bg-white border-b">
+        <div className="flex items-center justify-between w-full pr-2">
+          <div className="flex items-center gap-2">
+            <span>{label}</span>
+            <Badge>{count}</Badge>
+          </div>
+          {onUndo && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onUndo();
+              }}
+              disabled={!canUndo}
+              className={cn(
+                "p-1.5 rounded hover:bg-neutral-100 transition-colors",
+                !canUndo && "opacity-50 cursor-not-allowed"
+              )}
+              title="Undo changes"
+            >
+              <Undo2 className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </AccordionTrigger>
+      <AccordionContent className="px-6 py-4">{children}</AccordionContent>
+    </AccordionItem>
+  );
+};
 
 /**
  * Shared layout for merge suggestions that shows additions, removals, and preview sections.
  */
 const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
-  hasAdditions: hasAdditionsProp,
-  hasRemovals: hasRemovalsProp,
-  hasPreview: hasPreviewProp,
+  hasAdditions = false,
+  hasRemovals = false,
+  hasPreview = false,
   additions,
   removals,
   preview,
+  additionsCount = 0,
+  removalsCount = 0,
+  previewCount = 0,
+  additionsLabel = "Additions",
+  removalsLabel = "Removals",
+  previewLabel = "Preview",
+  onUndo,
+  canUndoAdditions = true,
+  canUndoRemovals = true,
 }) => {
-  const hasAdditions = hasAdditionsProp ?? Boolean(additions);
-  const hasRemovals = hasRemovalsProp ?? Boolean(removals);
-  const hasPreview = hasPreviewProp ?? Boolean(preview);
+  // MARK: state
+  const [openSections, setOpenSections] = useState<string[]>([]);
 
-  const activeCount = [hasAdditions, hasRemovals, hasPreview].filter(
-    Boolean
-  ).length;
+  // MARK: memos
+  const hasAnySectionDefined = useMemo(
+    () => hasAdditions || hasRemovals || hasPreview,
+    [hasAdditions, hasRemovals, hasPreview]
+  );
 
-  const defaultThreeColumn = activeCount === 3;
+  // MARK: effects
+  useEffect(
+    function syncOpenSectionsWithAvailableSections() {
+      const availableSections = [
+        hasAdditions && "additions",
+        hasRemovals && "removals",
+        hasPreview && "preview",
+      ].filter(Boolean) as string[];
 
-  const additionsGrow = defaultThreeColumn ? 2 : 1;
-  const removalsGrow = 1;
-  const previewGrow = defaultThreeColumn ? 2 : 1;
+      // Open all available sections
+      setOpenSections(availableSections);
+    },
+    [hasAdditions, hasRemovals, hasPreview]
+  );
 
-  const shouldDistribute = activeCount > 1;
-
-  const sections: Array<{
-    key: string;
-    content: React.ReactNode;
-    grow: number;
-  }> = [];
-
-  if (hasAdditions) {
-    sections.push({
-      key: "additions",
-      content: additions ?? null,
-      grow: additionsGrow,
-    });
-  }
-
-  if (hasRemovals) {
-    sections.push({
-      key: "removals",
-      content: removals ?? null,
-      grow: removalsGrow,
-    });
-  }
-
-  if (hasPreview) {
-    sections.push({
-      key: "preview",
-      content: preview ?? null,
-      grow: previewGrow,
-    });
-  }
-
-  if (sections.length === 0) {
+  if (!hasAnySectionDefined) {
     return (
       <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
         <MessagesSquare className="w-12 h-12 opacity-50" />
@@ -84,38 +134,47 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
   }
 
   return (
-    <div className="h-full flex flex-col gap-2">
-      {sections.map(({ key, content, grow }) => {
-        const wrapperFlexGrow = shouldDistribute ? grow : 1;
-        const shouldShrink = shouldDistribute && activeCount === 3 && grow <= 1;
-        const cardClassName = ["flex flex-col min-h-0 h-full"]
-          .filter(Boolean)
-          .join(" ");
-
-        const contentClassName = ["flex-1 min-h-0 overflow-y-auto"]
-          .filter(Boolean)
-          .join(" ");
-
-        return (
-          <div
-            key={key}
-            className="min-h-0 flex flex-col"
-            style={
-              shouldShrink
-                ? { flex: "0 0 auto" }
-                : { flexGrow: wrapperFlexGrow, flexBasis: 0 }
-            }
+    <div className="h-full overflow-y-auto">
+      <Accordion
+        type="multiple"
+        value={openSections}
+        onValueChange={setOpenSections}
+        className="w-full"
+      >
+        {hasAdditions && (
+          <SuggestionPanel
+            value="additions"
+            label={additionsLabel}
+            count={additionsCount}
+            onUndo={onUndo ? () => onUndo("additions") : undefined}
+            canUndo={canUndoAdditions}
           >
-            <Card
-              label={key.charAt(0).toUpperCase() + key.slice(1)}
-              className={cardClassName}
-              contentClassName={cn(contentClassName)}
-            >
-              {content}
-            </Card>
-          </div>
-        );
-      })}
+            {additions}
+          </SuggestionPanel>
+        )}
+
+        {hasRemovals && (
+          <SuggestionPanel
+            value="removals"
+            label={removalsLabel}
+            count={removalsCount}
+            onUndo={onUndo ? () => onUndo("removals") : undefined}
+            canUndo={canUndoRemovals}
+          >
+            {removals}
+          </SuggestionPanel>
+        )}
+
+        {hasPreview && (
+          <SuggestionPanel
+            value="preview"
+            label={previewLabel}
+            count={previewCount}
+          >
+            {preview}
+          </SuggestionPanel>
+        )}
+      </Accordion>
     </div>
   );
 };

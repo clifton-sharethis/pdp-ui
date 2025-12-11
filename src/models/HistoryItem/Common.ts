@@ -66,6 +66,10 @@ export type KeywordsSuggestion = z.infer<typeof KeywordsSuggestionSchema>;
 const TaxonomyAudienceItemSchema = z.object({
   _id: z.string(),
   name: z.string(),
+  taxonomy: z.object({
+    _id: z.string(),
+    nodeId: z.number(),
+  }),
 });
 
 export type TaxonomyAudiencesSuggestion = z.infer<

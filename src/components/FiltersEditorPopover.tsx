@@ -8,6 +8,7 @@ import PopoverMenuPanel, {
 import SearchableContainer from "@/components/SearchableContainer";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
+import { getFilterDisplayValues } from "@/lib/filterUtils";
 import { AudienceFilters, CustomAttributeFilter } from "@/models/Audience";
 
 interface FilterEnumValue {
@@ -157,19 +158,12 @@ const FiltersEditorPopover: React.FC<FiltersEditorPopoverProps> = ({
 
             const rawFilterValue = value?.[filterKey!];
 
-            let filterValue: string[] | undefined;
-            if (
-              filterKey === "custom_attributes" &&
-              Array.isArray(rawFilterValue) &&
-              rawFilterValue.length > 0 &&
-              typeof rawFilterValue[0] === "object"
-            ) {
-              filterValue = (
-                rawFilterValue as unknown as CustomAttributeFilter[]
-              ).map((attr) => attr.key);
-            } else {
-              filterValue = rawFilterValue as string[] | undefined;
-            }
+            const filterValue: string[] | undefined = rawFilterValue
+              ? getFilterDisplayValues(
+                  filterKey!,
+                  rawFilterValue as string[] | CustomAttributeFilter[]
+                )
+              : undefined;
 
             return (
               <SearchableContainer

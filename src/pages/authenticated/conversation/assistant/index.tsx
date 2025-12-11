@@ -11,11 +11,11 @@ import {
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useSchema from "@/hooks/useSchema";
 import { API } from "@/lib/services/api";
+import { cn } from "@/lib/utils";
 import { ActionDelta } from "@/models/HistoryItem/Common";
 import { getConversationQueryKey } from "@/queries/conversation";
 
 import ConversationInitialState from "./ConversationInitialState";
-import { cn } from "@/lib/utils";
 
 const AssistantContent: React.FC = () => {
   useSchema();
@@ -31,26 +31,19 @@ const AssistantContent: React.FC = () => {
   const showInitialState =
     conversation.history.length < 2 && !streamedMessage.loading;
 
-  const handleApply = async (actionId: string, delta: ActionDelta) => {
+  const handleApply = async (
+    actionId: string,
+    delta?: ActionDelta,
+    sourceConversationId?: string
+  ) => {
     if (!conversation || !selectedAction) return;
-
-    const hasChanges = (
-      value: ActionDelta["additions"] | ActionDelta["removals"]
-    ) => {
-      if (!value) return false;
-      return Array.isArray(value)
-        ? value.length > 0
-        : Object.keys(value).length > 0;
-    };
-
-    const hasAnyChanges =
-      hasChanges(delta.additions) || hasChanges(delta.removals);
 
     try {
       await API.applyConversationAction(conversation._id, {
         thread: selectedAction.thread,
         action_id: actionId,
-        ...(hasAnyChanges && { delta }),
+        ...(delta && { delta }),
+        ...(sourceConversationId && { source_conversation_id: sourceConversationId }),
       });
 
       const updatedConversation = await API.loadConversation(conversation._id);
@@ -58,6 +51,10 @@ const AssistantContent: React.FC = () => {
         getConversationQueryKey(conversation._id),
         () => updatedConversation
       );
+
+      queryClient.invalidateQueries({
+        queryKey: ["audienceSize", conversation._id],
+      });
 
       toast.success("Action applied successfully");
       setModalOpen(false);

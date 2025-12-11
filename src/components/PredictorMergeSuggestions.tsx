@@ -13,6 +13,7 @@ import { PredictorAttribute } from "@/models/PredictorAttribute";
 export interface PredictorMergeSuggestionsProps {
   thread?: string;
   currentPredictors?: string[];
+  originalDelta?: ActionDelta;
   delta?: ActionDelta;
   onDeltaChange?: (delta: ActionDelta) => void;
   prettifier?: (value: React.ReactNode) => React.ReactNode;
@@ -29,6 +30,7 @@ const toStringArray = (value: unknown): string[] => {
 const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
   thread,
   currentPredictors = [],
+  originalDelta = {},
   delta = {},
   onDeltaChange,
   prettifier,
@@ -66,7 +68,47 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
 
   const hasAdditions = additions.length > 0;
   const hasRemovals = removals.length > 0;
-  const hasPreview = preview.length > 0;
+
+  const canUndoAdditions = useMemo(() => {
+    return (
+      hasAdditions &&
+      JSON.stringify(additions) !==
+        JSON.stringify(originalDelta.additions || [])
+    );
+  }, [additions, originalDelta.additions, hasAdditions]);
+
+  const canUndoRemovals = useMemo(() => {
+    return (
+      hasRemovals &&
+      JSON.stringify(removals) !== JSON.stringify(originalDelta.removals || [])
+    );
+  }, [removals, originalDelta.removals, hasRemovals]);
+
+  const hasPreview = useMemo(() => {
+    const current = toStringArray(currentPredictors);
+
+    // If current is empty and we only have additions, preview is redundant
+    if (current.length === 0 && hasAdditions && !hasRemovals) {
+      return false;
+    }
+
+    // Check if preview differs from current
+    return JSON.stringify(current) !== JSON.stringify(preview);
+  }, [currentPredictors, preview, hasAdditions, hasRemovals]);
+
+  const previewMetadata = useMemo(() => {
+    const current = toStringArray(currentPredictors);
+    const currentSet = new Set(current);
+    const metadata: Record<string, { selected: "to-add" | "to-remove" }> = {};
+
+    preview.forEach((item) => {
+      if (!currentSet.has(item)) {
+        metadata[item] = { selected: "to-add" };
+      }
+    });
+
+    return metadata;
+  }, [currentPredictors, preview]);
 
   const handleAdditionsChange = (newPredictors: KeywordValue[]) => {
     const newDelta = {
@@ -104,11 +146,48 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
     }
   };
 
+  const handleUndo = (section: "additions" | "removals" | "preview") => {
+    const newDelta = { ...delta };
+
+    if (section === "additions") {
+      newDelta.additions = originalDelta.additions || [];
+    } else if (section === "removals") {
+      newDelta.removals = originalDelta.removals || [];
+    } else if (section === "preview") {
+      newDelta.additions = originalDelta.additions || [];
+      newDelta.removals = originalDelta.removals || [];
+    }
+
+    onDeltaChange?.(newDelta);
+
+    if (conversation?._id && thread) {
+      API.updateConversationSuggestions(conversation._id, {
+        additions:
+          section === "additions" || section === "preview"
+            ? newDelta.additions
+            : undefined,
+        removals:
+          section === "removals" || section === "preview"
+            ? newDelta.removals
+            : undefined,
+        thread,
+      }).catch((error) => {
+        console.error("Failed to send undo to server:", error);
+      });
+    }
+  };
+
   return (
     <MergeSuggestionsLayout
       hasAdditions={hasAdditions}
       hasRemovals={hasRemovals}
       hasPreview={hasPreview}
+      additionsCount={additions.length}
+      removalsCount={removals.length}
+      previewCount={preview.length}
+      onUndo={handleUndo}
+      canUndoAdditions={canUndoAdditions}
+      canUndoRemovals={canUndoRemovals}
       additions={
         <InstantKeywordsEditor
           className="px-2 pr-0"
@@ -135,6 +214,7 @@ const PredictorMergeSuggestions: React.FC<PredictorMergeSuggestionsProps> = ({
           keywords={preview}
           prettifier={prettifier}
           disabled
+          keywordMetadata={previewMetadata}
         />
       }
     />
