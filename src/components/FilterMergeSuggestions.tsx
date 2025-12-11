@@ -6,13 +6,14 @@ import { useAudienceFiltersSchema } from "@/hooks/useAudienceFiltersSchema";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
 import { camelCaseToSnakeCase } from "@/lib/caseUtils";
+import { getFilterDisplayValues } from "@/lib/filterUtils";
 import { API } from "@/lib/services/api";
 import { CustomAttributeFilter } from "@/models/Audience";
 import { ActionDelta } from "@/models/HistoryItem/Common";
 
 export interface FilterMergeSuggestionsProps {
   thread?: string;
-  currentFilters?: Record<string, string[]>;
+  currentFilters?: Record<string, string[] | CustomAttributeFilter[]>;
   originalDelta?: ActionDelta;
   delta?: ActionDelta;
   onDeltaChange?: (delta: ActionDelta) => void;
@@ -99,23 +100,21 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
     // Start with all current filters
     Object.entries(currentFilters).forEach(([key, values]) => {
       if (Array.isArray(values)) {
-        result[key] = values.filter((v): v is string => typeof v === "string");
+        result[key] = getFilterDisplayValues(
+          key,
+          values as string[] | CustomAttributeFilter[]
+        );
       }
     });
 
     // Process removals: track them for display and apply to result
     Object.entries(removals).forEach(([key, valuesToRemove]) => {
       const normalizedKey = camelCaseToSnakeCase(key);
-      const isCustomAttributes = normalizedKey === "custom_attributes";
-      const hasCustomAttributeObjects =
-        isCustomAttributes &&
-        Array.isArray(valuesToRemove) &&
-        valuesToRemove.length > 0 &&
-        typeof valuesToRemove[0] === "object";
 
-      const valuesToRemoveAsStrings: string[] = hasCustomAttributeObjects
-        ? (valuesToRemove as CustomAttributeFilter[]).map((attr) => attr.key)
-        : (valuesToRemove as string[]);
+      const valuesToRemoveAsStrings = getFilterDisplayValues(
+        normalizedKey,
+        valuesToRemove as string[] | CustomAttributeFilter[]
+      );
 
       if (valuesToRemoveAsStrings.length === 0) {
         return;
@@ -144,18 +143,10 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
       const normalizedKey = camelCaseToSnakeCase(key);
       const values = Array.isArray(valuesToAdd) ? valuesToAdd : [];
 
-      let normalizedValues: string[];
-      if (
-        normalizedKey === "custom_attributes" &&
-        values.length > 0 &&
-        typeof values[0] === "object"
-      ) {
-        normalizedValues = (values as CustomAttributeFilter[]).map(
-          (attr) => attr.key
-        );
-      } else {
-        normalizedValues = values as string[];
-      }
+      const normalizedValues = getFilterDisplayValues(
+        normalizedKey,
+        values as string[] | CustomAttributeFilter[]
+      );
 
       if (!result[normalizedKey]) {
         result[normalizedKey] = [];
@@ -219,7 +210,14 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
 
       const isNewFilter = !currentValues;
       const hasChanged =
-        currentValues && hasValuesChanged(currentValues, previewValues);
+        currentValues &&
+        hasValuesChanged(
+          getFilterDisplayValues(
+            key,
+            currentValues as string[] | CustomAttributeFilter[]
+          ),
+          previewValues
+        );
 
       metadata[key] = {
         variant: isNewFilter || hasChanged ? "addition" : "default",
@@ -403,35 +401,10 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
               (filter) => filter.key === normalizedKey
             );
 
-            let normalizedValues: string[];
-            if (
-              normalizedKey === "custom_attributes" &&
-              Array.isArray(filterValues)
-            ) {
-              if (
-                filterValues.length > 0 &&
-                typeof filterValues[0] === "object"
-              ) {
-                normalizedValues = (
-                  filterValues as CustomAttributeFilter[]
-                ).map((attr) => attr.key);
-              } else {
-                normalizedValues = filterValues as string[];
-              }
-            } else {
-              normalizedValues = filterValues as string[];
-            }
-
-            if (normalizedKey === "custom_attributes" && schema?.options) {
-              normalizedValues = normalizedValues
-                .map((label) => {
-                  const option = schema.options?.find(
-                    (opt) => opt.label === label
-                  );
-                  return option?.value || label;
-                })
-                .filter(Boolean);
-            }
+            const normalizedValues = getFilterDisplayValues(
+              normalizedKey,
+              filterValues as string[] | CustomAttributeFilter[]
+            );
 
             return (
               <SingleFilterEditor
@@ -455,35 +428,10 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
               (filter) => filter.key === normalizedKey
             );
 
-            let normalizedValues: string[];
-            if (
-              normalizedKey === "custom_attributes" &&
-              Array.isArray(filterValues)
-            ) {
-              if (
-                filterValues.length > 0 &&
-                typeof filterValues[0] === "object"
-              ) {
-                normalizedValues = (
-                  filterValues as CustomAttributeFilter[]
-                ).map((attr) => attr.key);
-              } else {
-                normalizedValues = filterValues as string[];
-              }
-            } else {
-              normalizedValues = filterValues as string[];
-            }
-
-            if (normalizedKey === "custom_attributes" && schema?.options) {
-              normalizedValues = normalizedValues
-                .map((label) => {
-                  const option = schema.options?.find(
-                    (opt) => opt.label === label
-                  );
-                  return option?.value || label;
-                })
-                .filter(Boolean);
-            }
+            const normalizedValues = getFilterDisplayValues(
+              normalizedKey,
+              filterValues as string[] | CustomAttributeFilter[]
+            );
 
             return (
               <SingleFilterEditor

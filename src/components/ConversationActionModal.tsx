@@ -1,12 +1,12 @@
 import { MessagesSquare } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import CloneTaxonomyAudienceSuggestions from "@/components/CloneTaxonomyAudienceSuggestions";
 import ConversationChatUI from "@/components/ConversationChatUI";
 import FilterMergeSuggestions from "@/components/FilterMergeSuggestions";
 import KeywordMergeSuggestions from "@/components/KeywordMergeSuggestions";
 import Modal from "@/components/Modal";
 import PredictorMergeSuggestions from "@/components/PredictorMergeSuggestions";
+import TaxonomyAudienceMergeSuggestions from "@/components/TaxonomyAudienceMergeSuggestions";
 import Button from "@/components/ui/ShadcnButton";
 import { useConversationUIStore } from "@/contexts/Conversation";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
@@ -42,9 +42,11 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   onOpenChange = () => {},
   onApply = () => {},
 }) => {
+  // MARK: stores
+  const { resetStreamedMessage } = useConversationUIStore();
+
   // MARK: queries
   const { data: conversation } = useCurrentConversation();
-  const { resetStreamedMessage } = useConversationUIStore();
 
   // MARK: state
   const [delta, setDelta] = useState<ActionDelta>({});
@@ -53,22 +55,27 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   const hasChanges = useMemo(() => {
     return hasEntries(delta.additions) || hasEntries(delta.removals);
   }, [delta.additions, delta.removals]);
+
   const isKeywords = useMemo(
     () => action?.name === "set_keywords",
     [action?.name]
   );
+
   const isFilters = useMemo(
     () => action?.name === "set_filters",
     [action?.name]
   );
+
   const isPredictors = useMemo(
     () => action?.name === "set_predictors",
     [action?.name]
   );
+
   const isDataSource = useMemo(
     () => action?.name === "set_data_source",
     [action?.name]
   );
+
   const isCloneTaxonomyAudience = useMemo(
     () => action?.name === "clone_taxonomy_audience",
     [action?.name]
@@ -180,12 +187,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
             )}
 
             {isCloneTaxonomyAudience && (
-              <CloneTaxonomyAudienceSuggestions
-                thread={action.thread}
-                originalDelta={suggestionsDelta}
-                delta={delta}
-                onDeltaChange={handleDeltaChange}
-              />
+              <TaxonomyAudienceMergeSuggestions delta={delta} />
             )}
 
             {isDataSource && (

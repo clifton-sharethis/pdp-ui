@@ -20,6 +20,9 @@ export interface MergeSuggestionsLayoutProps {
   additionsCount?: number;
   removalsCount?: number;
   previewCount?: number;
+  additionsLabel?: string;
+  removalsLabel?: string;
+  previewLabel?: string;
   onUndo?: (section: "additions" | "removals") => void;
   canUndoAdditions?: boolean;
   canUndoRemovals?: boolean;
@@ -86,6 +89,9 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
   additionsCount = 0,
   removalsCount = 0,
   previewCount = 0,
+  additionsLabel = "Additions",
+  removalsLabel = "Removals",
+  previewLabel = "Preview",
   onUndo,
   canUndoAdditions = true,
   canUndoRemovals = true,
@@ -138,7 +144,7 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
         {hasAdditions && (
           <SuggestionPanel
             value="additions"
-            label="Additions"
+            label={additionsLabel}
             count={additionsCount}
             onUndo={onUndo ? () => onUndo("additions") : undefined}
             canUndo={canUndoAdditions}
@@ -150,7 +156,7 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
         {hasRemovals && (
           <SuggestionPanel
             value="removals"
-            label="Removals"
+            label={removalsLabel}
             count={removalsCount}
             onUndo={onUndo ? () => onUndo("removals") : undefined}
             canUndo={canUndoRemovals}
@@ -162,7 +168,7 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
         {hasPreview && (
           <SuggestionPanel
             value="preview"
-            label="Preview"
+            label={previewLabel}
             count={previewCount}
           >
             {preview}

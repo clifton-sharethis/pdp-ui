@@ -10,6 +10,7 @@ import { useAudienceFiltersSchema } from "@/hooks/useAudienceFiltersSchema";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
+import { getFilterDisplayValues } from "@/lib/filterUtils";
 import { AudienceFilters, CustomAttributeFilter } from "@/models/Audience";
 
 import { SectionHeaderAction } from "./SectionHeader";
@@ -152,17 +153,10 @@ const FilterCard: React.FC<FilterCardProps> = ({
               (filter) => filter.key === filterKey
             );
 
-            let singleFilterValue: string[];
-            if (
-              filterKey === "custom_attributes" &&
-              Array.isArray(filterValue)
-            ) {
-              singleFilterValue = (filterValue as CustomAttributeFilter[]).map(
-                (attr) => attr.key
-              );
-            } else {
-              singleFilterValue = filterValue as string[];
-            }
+            const singleFilterValue = getFilterDisplayValues(
+              filterKey,
+              filterValue as string[] | CustomAttributeFilter[]
+            );
 
             return (
               <SingleFilterEditor
