@@ -27,7 +27,11 @@ export interface ConversationActionModalProps {
   action: ActionDefinition | null;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  onApply?: (actionId: string, delta: ActionDelta) => void;
+  onApply?: (
+    actionId: string,
+    delta?: ActionDelta,
+    sourceConversationId?: string
+  ) => void;
 }
 
 /**
@@ -50,11 +54,18 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
 
   // MARK: state
   const [delta, setDelta] = useState<ActionDelta>({});
+  const [sourceConversationId, setSourceConversationId] = useState<
+    string | undefined
+  >();
 
   // MARK: memos
   const hasChanges = useMemo(() => {
-    return hasEntries(delta.additions) || hasEntries(delta.removals);
-  }, [delta.additions, delta.removals]);
+    return (
+      hasEntries(delta.additions) ||
+      hasEntries(delta.removals) ||
+      !!sourceConversationId
+    );
+  }, [delta.additions, delta.removals, sourceConversationId]);
 
   const isKeywords = useMemo(
     () => action?.name === "set_keywords",
@@ -96,6 +107,20 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     };
   }, [action, conversation]);
 
+  const hasManualEdits = useMemo(() => {
+    return (
+      JSON.stringify(delta.additions) !==
+        JSON.stringify(suggestionsDelta.additions) ||
+      JSON.stringify(delta.removals) !==
+        JSON.stringify(suggestionsDelta.removals)
+    );
+  }, [
+    delta.additions,
+    delta.removals,
+    suggestionsDelta.additions,
+    suggestionsDelta.removals,
+  ]);
+
   // MARK: effects
   useEffect(
     function syncDeltaWithBackendSuggestions() {
@@ -114,6 +139,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     // Clear state on close
     if (!newOpen) {
       setDelta({});
+      setSourceConversationId(undefined);
     }
   }
 
@@ -123,13 +149,19 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
 
   function handleApply() {
     if (action) {
-      onApply(action.actionId, delta);
+      // Only send delta if user made manual edits to the suggestions
+      const deltaToApply = hasManualEdits ? delta : undefined;
+      onApply(action.actionId, deltaToApply, sourceConversationId);
       handleOpenChange(false);
     }
   }
 
   function handleDeltaChange(newDelta: ActionDelta) {
     setDelta(newDelta);
+  }
+
+  function handleTaxonomyAudienceSelect(conversationId: string | undefined) {
+    setSourceConversationId(conversationId);
   }
 
   if (!action || !conversation) return null;
@@ -187,7 +219,10 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
             )}
 
             {isCloneTaxonomyAudience && (
-              <TaxonomyAudienceMergeSuggestions delta={delta} />
+              <TaxonomyAudienceMergeSuggestions
+                delta={delta}
+                onTaxonomyAudienceSelect={handleTaxonomyAudienceSelect}
+              />
             )}
 
             {isDataSource && (

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import ActionBadge from "@/components/ActionBadge";
 import MergeSuggestionsLayout from "@/components/MergeSuggestionsLayout";
@@ -15,6 +15,7 @@ import {
   getFilterLabel,
 } from "@/lib/filterUtils";
 import { prettifyKeyword } from "@/lib/keywordUtils";
+import { transformPredictorAttribute } from "@/lib/predictors";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import { CustomAttributeFilter } from "@/models/Audience";
@@ -25,6 +26,7 @@ import {
 
 export interface TaxonomyAudienceMergeSuggestionsProps {
   delta?: ActionDelta;
+  onTaxonomyAudienceSelect?: (conversationId: string | undefined) => void;
 }
 
 /**
@@ -32,7 +34,7 @@ export interface TaxonomyAudienceMergeSuggestionsProps {
  */
 const TaxonomyAudienceMergeSuggestions: React.FC<
   TaxonomyAudienceMergeSuggestionsProps
-> = ({ delta = {} }) => {
+> = ({ delta = {}, onTaxonomyAudienceSelect }) => {
   // MARK: queries
   const { data: conversation } = useCurrentConversation();
 
@@ -59,25 +61,6 @@ const TaxonomyAudienceMergeSuggestions: React.FC<
     return suggestion;
   }, [currentAdditions, selectedSuggestionId]);
 
-  const selectedAudience = useMemo(
-    () => taxonomyConversationQuery.data?.audience,
-    [taxonomyConversationQuery.data]
-  );
-
-  const mergePreview = useMemo(() => {
-    if (!selectedAudience || !conversation?.audience) {
-      return { newKeywords: [], newFilters: {} };
-    }
-    return calculateMergePreview(conversation.audience, selectedAudience);
-  }, [conversation?.audience, selectedAudience]);
-
-  const hasPreviewData = useMemo(
-    () =>
-      mergePreview.newKeywords.length > 0 ||
-      Object.keys(mergePreview.newFilters).length > 0,
-    [mergePreview]
-  );
-
   const hasPreview = useMemo(
     () => !!selectedSuggestionId,
     [selectedSuggestionId]
@@ -100,9 +83,41 @@ const TaxonomyAudienceMergeSuggestions: React.FC<
     ),
   });
 
+  // MARK: memos 2
+  const selectedAudience = useMemo(
+    () => taxonomyConversationQuery.data?.audience,
+    [taxonomyConversationQuery.data]
+  );
+
+  const mergePreview = useMemo(() => {
+    if (!selectedAudience || !conversation?.audience) {
+      return { newKeywords: [], newFilters: {}, newPredictors: [] };
+    }
+    return calculateMergePreview(conversation.audience, selectedAudience);
+  }, [conversation?.audience, selectedAudience]);
+
+  const hasPreviewData = useMemo(
+    () =>
+      mergePreview.newKeywords.length > 0 ||
+      mergePreview.newPredictors.length > 0 ||
+      Object.keys(mergePreview.newFilters).length > 0,
+    [mergePreview]
+  );
+
+  // MARK: effects
+  useEffect(
+    function notifyParentOfSelectedTaxonomyConversation() {
+      if (taxonomyConversationQuery.data?._id) {
+        onTaxonomyAudienceSelect?.(taxonomyConversationQuery.data._id);
+      }
+    },
+    [taxonomyConversationQuery.data?._id, onTaxonomyAudienceSelect]
+  );
+
   // MARK: handlers
   const handleSuggestionSelect = (suggestionId: string) => {
     setSelectedSuggestionId(suggestionId);
+    onTaxonomyAudienceSelect?.(undefined);
   };
 
   // MARK: render
@@ -173,6 +188,30 @@ const TaxonomyAudienceMergeSuggestions: React.FC<
                       readOnly
                     >
                       {prettifyKeyword(keyword)}
+                    </ActionBadge>
+                  )}
+                />
+              </div>
+            )}
+
+            {/* New Predictors Section */}
+            {mergePreview.newPredictors.length > 0 && (
+              <div className="space-y-2">
+                <SectionHeader
+                  variant="secondary"
+                  label="New Predictors"
+                  statusText={`${mergePreview.newPredictors.length} to add`}
+                />
+                <ShowMorePanel
+                  items={mergePreview.newPredictors}
+                  renderItem={(predictor) => (
+                    <ActionBadge
+                      key={predictor}
+                      variant="suggested"
+                      selected="to-add"
+                      readOnly
+                    >
+                      {transformPredictorAttribute(predictor)}
                     </ActionBadge>
                   )}
                 />

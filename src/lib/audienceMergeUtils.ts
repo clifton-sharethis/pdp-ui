@@ -3,15 +3,16 @@ import { Audience, AudienceFilters, CustomAttributeFilter } from "@/models/Audie
 export interface MergePreview {
   newKeywords: string[];
   newFilters: AudienceFilters;
+  newPredictors: string[];
 }
 
 /**
  * Calculates merge preview by comparing current and taxonomy audiences.
- * Returns only the NEW keywords and filters that don't exist in the current audience.
+ * Returns only the NEW keywords, predictors, and filters that don't exist in the current audience.
  *
  * @param currentAudience - The current conversation's audience
  * @param taxonomyAudience - The taxonomy audience to merge from
- * @returns Object containing new keywords and new filters to be added
+ * @returns Object containing new keywords, predictors, and new filters to be added
  */
 export function calculateMergePreview(
   currentAudience: Audience,
@@ -21,6 +22,12 @@ export function calculateMergePreview(
   const taxonomyKeywords = taxonomyAudience.keywords || [];
   const newKeywords = taxonomyKeywords.filter(
     (keyword) => !currentKeywords.has(keyword)
+  );
+
+  const currentPredictors = new Set(currentAudience.predictors || []);
+  const taxonomyPredictors = taxonomyAudience.predictors || [];
+  const newPredictors = taxonomyPredictors.filter(
+    (predictor) => !currentPredictors.has(predictor)
   );
 
   const currentFilters = currentAudience.filters || {};
@@ -58,5 +65,6 @@ export function calculateMergePreview(
   return {
     newKeywords,
     newFilters,
+    newPredictors,
   };
 }
