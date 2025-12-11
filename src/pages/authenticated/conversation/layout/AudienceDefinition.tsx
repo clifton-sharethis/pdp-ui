@@ -182,7 +182,9 @@ const AudienceDefinition = ({
       <TaxonomyAudienceMergeDialog
         open={mergeModalState.isOpen}
         currentAudience={conversation.audience}
-        taxonomyAudience={mergeModalState.taxonomyAudience || { name: "" }}
+        taxonomyAudience={
+          mergeModalState.taxonomyAudience ?? conversation.audience
+        }
         onSubmit={handleMergeConfirm}
         onOpenChange={(open) => {
           if (!open) {

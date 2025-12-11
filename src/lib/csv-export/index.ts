@@ -45,13 +45,15 @@ export function exportToCSV<T>(
     for (const col of columnValues) {
       if (col.explode) {
         groups[col.key] = [col]; // standalone explode
-      } 
+      }
     }
 
     // Determine max rows needed for this row
     const maxRows = Math.max(
       1,
-      ...Object.values(groups).map((grp) => Math.max(...grp.map((c) => c.values.length)))
+      ...Object.values(groups).map((grp) =>
+        Math.max(...grp.map((c) => c.values.length))
+      )
     );
 
     // Generate exploded rows
@@ -71,7 +73,11 @@ export function exportToCSV<T>(
     }
   }
 
-  const csvContent = [headers, ...data].map((row) => row.join(",")).join("\n");
+  // Escape data rows (headers are already escaped)
+  const escapedData = data.map((row) => row.map(escapeCSV));
+  const csvContent = [headers, ...escapedData]
+    .map((row) => row.join(","))
+    .join("\n");
 
   triggerDownload(csvContent, filename);
 }
