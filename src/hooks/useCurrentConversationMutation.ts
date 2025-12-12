@@ -57,6 +57,9 @@ export const useCurrentConversationMutation = (onUpdateAudience?: () => void) =>
       queryClient.invalidateQueries({
         queryKey: ["suggested-predictors", conversationId],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["keywordSizes", conversationId],
+      });
 
       if (onUpdateAudience) {
         onUpdateAudience();

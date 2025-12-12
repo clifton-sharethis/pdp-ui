@@ -12,6 +12,10 @@ export const getTaxonomyConversationQueryKey = (
   nodeId: string
 ) => ["taxonomy-conversation", taxonomyId, nodeId];
 
+export const getKeywordSizesQueryKey = (conversationId: string) => {
+  return ["keywordSizes", conversationId];
+};
+
 export const useConversationQuery = (
   conversationId: string,
   enabled: boolean = true

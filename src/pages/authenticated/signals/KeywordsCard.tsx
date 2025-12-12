@@ -21,13 +21,17 @@ import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
 const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   props
 ) => {
+  // MARK: stores
   const featureFlags = useOrganizationFeatureFlags();
-
-  const { data: conversation } = useCurrentConversation();
-
-  const { mutate } = useCurrentConversationMutation();
-  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const confirm = useConfirmDialog();
+
+  // MARK: state
+  const [autoscaleModalOpen, setAutoscaleModalOpen] = useState(false);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+
+  // MARK: queries
+  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
+  const { data: conversation } = useCurrentConversation();
 
   const { data: similarKeywords, isLoading: similarKeywordsLoading } = useQuery(
     {
@@ -38,9 +42,10 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     }
   );
 
-  const [autoscaleModalOpen, setAutoscaleModalOpen] = useState(false);
-  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  // MARK: mutations
+  const { mutate } = useCurrentConversationMutation();
 
+  // MARK: memos
   const appliedKeywords = useMemo(
     () =>
       conversation?.audience.keywords?.map((value) => ({
@@ -89,14 +94,19 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     return Array.from(new Set([...applied, ...suggested]));
   }, [appliedKeywords, suggestedKeywords]);
 
-  const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
+  const closedText = useMemo(
+    () =>
+      appliedKeywords?.length
+        ? `${appliedKeywords.length} applied`
+        : "No keywords yet",
+    [appliedKeywords?.length]
+  );
 
-  const closedText = appliedKeywords?.length
-    ? `${appliedKeywords.length} applied`
-    : "No keywords yet";
+  const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
 
   if (!conversation) return null;
 
+  // MARK: handlers
   const handleEdit = async (
     key: string,
     value: string | string[] | boolean
@@ -223,6 +233,8 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       console.error("Upload failed:", error);
     }
   };
+
+  // MARK: render
 
   return (
     <>
