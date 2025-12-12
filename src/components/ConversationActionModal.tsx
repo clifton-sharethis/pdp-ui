@@ -2,6 +2,7 @@ import { MessagesSquare } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import ConversationChatUI from "@/components/ConversationChatUI";
+import DataSourceMergeSuggestions from "@/components/DataSourceMergeSuggestions";
 import FilterMergeSuggestions from "@/components/FilterMergeSuggestions";
 import KeywordMergeSuggestions from "@/components/KeywordMergeSuggestions";
 import Modal from "@/components/Modal";
@@ -30,7 +31,8 @@ export interface ConversationActionModalProps {
   onApply?: (
     actionId: string,
     delta?: ActionDelta,
-    sourceConversationId?: string
+    sourceConversationId?: string,
+    dataSourceId?: string
   ) => void;
 }
 
@@ -57,15 +59,17 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   const [sourceConversationId, setSourceConversationId] = useState<
     string | undefined
   >();
+  const [dataSourceId, setDataSourceId] = useState<string | undefined>();
 
   // MARK: memos
   const hasChanges = useMemo(() => {
     return (
       hasEntries(delta.additions) ||
       hasEntries(delta.removals) ||
-      !!sourceConversationId
+      !!sourceConversationId ||
+      !!dataSourceId
     );
-  }, [delta.additions, delta.removals, sourceConversationId]);
+  }, [delta.additions, delta.removals, sourceConversationId, dataSourceId]);
 
   const isKeywords = useMemo(
     () => action?.name === "set_keywords",
@@ -140,6 +144,7 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     if (!newOpen) {
       setDelta({});
       setSourceConversationId(undefined);
+      setDataSourceId(undefined);
     }
   }
 
@@ -151,7 +156,12 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     if (action) {
       // Only send delta if user made manual edits to the suggestions
       const deltaToApply = hasManualEdits ? delta : undefined;
-      onApply(action.actionId, deltaToApply, sourceConversationId);
+      onApply(
+        action.actionId,
+        deltaToApply,
+        sourceConversationId,
+        dataSourceId
+      );
       handleOpenChange(false);
     }
   }
@@ -162,6 +172,10 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
 
   function handleTaxonomyAudienceSelect(conversationId: string | undefined) {
     setSourceConversationId(conversationId);
+  }
+
+  function handleDataSourceSelect(dsId: string | undefined) {
+    setDataSourceId(dsId);
   }
 
   if (!action || !conversation) return null;
@@ -226,14 +240,10 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
             )}
 
             {isDataSource && (
-              <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
-                <MessagesSquare className="w-12 h-12 opacity-50" />
-                <p className="text-sm text-center">
-                  Data source suggestions are not yet supported.
-                  <br />
-                  Use the chat to discuss data source changes.
-                </p>
-              </div>
+              <DataSourceMergeSuggestions
+                delta={delta}
+                onDataSourceSelect={handleDataSourceSelect}
+              />
             )}
 
             {!isKeywords &&

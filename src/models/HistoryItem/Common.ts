@@ -78,6 +78,22 @@ export type TaxonomyAudiencesSuggestion = z.infer<
 
 const TaxonomyAudiencesSuggestionSchema = z.array(TaxonomyAudienceItemSchema);
 
+const DataSourceItemSchema = z.object({
+  _id: z.string(),
+  name: z.string(),
+  index: z.string(),
+  samplingRates: z.record(z.string(), z.string()).optional(),
+  default: z.boolean().optional(),
+  createdAt: z.string(),
+  description: z.string().optional(),
+  // Optional fields for future-proofing
+  updatedAt: z.string().optional(),
+});
+
+export type DataSourceSuggestion = z.infer<typeof DataSourceItemSchema>;
+
+const DataSourcesSuggestionSchema = z.array(DataSourceItemSchema);
+
 const CustomAttributeFilterSchema = z.object({
   org_id: z.string(),
   dataset_id: z.string(),
@@ -98,6 +114,7 @@ const SuggestionSchema = z.union([
   KeywordsSuggestionSchema,
   FiltersSuggestionSchema,
   TaxonomyAudiencesSuggestionSchema,
+  DataSourcesSuggestionSchema,
 ]);
 
 export type Suggestion = z.infer<typeof SuggestionSchema>;

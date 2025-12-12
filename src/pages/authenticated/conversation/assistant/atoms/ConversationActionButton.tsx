@@ -42,6 +42,14 @@ const ConversationActionButton = ({
       actions.push("set_predictors");
     }
 
+    // Only add set_data_source if there are multiple datasources available
+    if (
+      organizationData?.organization?.dataSources &&
+      organizationData.organization.dataSources.length > 1
+    ) {
+      actions.push("set_data_source");
+    }
+
     // Only add clone_taxonomy_audience if taxonomies are enabled
     if (organizationData?.organization?.taxonomyFeatures?.enabled === true) {
       actions.push("clone_taxonomy_audience");
@@ -50,6 +58,7 @@ const ConversationActionButton = ({
     return actions;
   }, [
     featureFlags?.predictors,
+    organizationData?.organization?.dataSources,
     organizationData?.organization?.taxonomyFeatures?.enabled,
   ]);
 
