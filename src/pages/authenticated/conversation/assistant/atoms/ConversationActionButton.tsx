@@ -83,7 +83,7 @@ const ConversationActionButton = ({
       onOpenChange={tooltip.onOpenChange}
       trigger={
         <Button
-          className="flex items-center gap-1.5 pr-3 py-3.5 bg-royal-dark-200 disabled:hover:bg-royal-dark-200"
+          className="flex items-center gap-1.5 pr-3 py-3.5"
           size="sm"
           onClick={handleClick}
           disabled={disabled || loading || !isSupported}
