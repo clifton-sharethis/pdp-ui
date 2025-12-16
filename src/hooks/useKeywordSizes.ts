@@ -1,5 +1,5 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo } from "react";
 import { toast } from "sonner";
 
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
@@ -21,26 +21,10 @@ interface UseKeywordSizesOptions {
 
 /**
  * Hook to fetch and cache keyword sizes for a given list of keywords.
- * Uses react-query for caching.
- *
- * **Note:** This hook uses a cache key based only on conversationId, not the keyword list.
- * This means callers must manually call the returned `invalidate()` function when keywords
- * change to trigger a refetch with the updated keyword list. Without manual invalidation,
- * the hook will return stale cached data that doesn't include newly added keywords.
  *
  * @param keywords - Array of keywords to fetch sizes for
  * @param options - Optional configuration for the hook
- * @returns Object containing keyword sizes map, loading state, error state, and invalidate function
- *
- * @example
- * ```tsx
- * const { keywordSizes, invalidate } = useKeywordSizes(keywords);
- *
- * const handleAddKeyword = (newKeyword) => {
- *   setKeywords([...keywords, newKeyword]);
- *   invalidate(); // Required: refetch sizes with new keyword list
- * };
- * ```
+ * @returns Object containing keyword sizes map, loading state, and error state
  */
 export const useKeywordSizes = (
   keywords: string[],
@@ -48,7 +32,6 @@ export const useKeywordSizes = (
 ) => {
   const { showToast = true, requireConversation = true } = options || {};
   const { data: conversation } = useCurrentConversation();
-  const queryClient = useQueryClient();
 
   const uniqueKeywords = useMemo(
     () => Array.from(new Set(keywords)).sort(),
@@ -60,13 +43,14 @@ export const useKeywordSizes = (
   const {
     data: keywordSizesData,
     isError,
-    isFetched,
+    isLoading,
   } = useQuery({
-    queryKey: getKeywordSizesQueryKey(conversationId!),
+    queryKey: getKeywordSizesQueryKey(conversationId!, uniqueKeywords),
     queryFn: () => API.getKeywordSizes(conversationId!, uniqueKeywords),
     enabled: requireConversation
       ? !!conversationId && uniqueKeywords.length > 0
       : uniqueKeywords.length > 0,
+    placeholderData: (previousData) => previousData,
   });
 
   useEffect(
@@ -80,16 +64,8 @@ export const useKeywordSizes = (
     [isError, showToast]
   );
 
-  const invalidate = useCallback(() => {
-    if (conversationId) {
-      queryClient.invalidateQueries({
-        queryKey: getKeywordSizesQueryKey(conversationId),
-      });
-    }
-  }, [conversationId, queryClient]);
-
   const keywordSizes = keywordSizesData?.sizes || {};
-  const loadingSizes = !isFetched;
+  const loadingSizes = isLoading;
 
-  return { keywordSizes, loadingSizes, isError, invalidate };
+  return { keywordSizes, loadingSizes, isError };
 };

@@ -46,42 +46,39 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   const { mutate } = useCurrentConversationMutation();
 
   // MARK: memos
-  const appliedKeywords = useMemo(
-    () =>
-      conversation?.audience.keywords?.map((value) => ({
-        value,
-      })),
-    [conversation?.audience.keywords]
-  );
+  const appliedKeywords = useMemo(() => {
+    const keywords = conversation?.audience.keywords || [];
+    const uniqueKeywords = Array.from(new Set(keywords));
+    return uniqueKeywords.map((value) => ({ value }));
+  }, [conversation?.audience.keywords]);
 
   const suggestedKeywords = useMemo(() => {
-    const suggested = conversation?.audience.suggested_keywords?.map(
-      (value) => ({
-        value,
-      })
+    const suggestedFromConversation =
+      conversation?.audience.suggested_keywords || [];
+    const uniqueSuggestedFromConversation = Array.from(
+      new Set(suggestedFromConversation)
     );
 
-    if (suggested?.length) {
-      const filteredSuggested = suggested.filter(
-        (item) =>
-          !appliedKeywords?.find((applied) => applied.value === item.value)
-      );
+    if (uniqueSuggestedFromConversation.length > 0) {
+      const filteredSuggested = uniqueSuggestedFromConversation
+        .map((value) => ({ value }))
+        .filter(
+          (item) =>
+            !appliedKeywords?.find((applied) => applied.value === item.value)
+        );
 
       if (filteredSuggested.length > 0) {
         return filteredSuggested;
       }
     }
 
-    return (
-      similarKeywords
-        ?.map((value) => ({
-          value,
-        }))
-        .filter(
-          (item) =>
-            !appliedKeywords?.find((applied) => applied.value === item.value)
-        ) || []
-    );
+    const uniqueSimilarKeywords = Array.from(new Set(similarKeywords || []));
+    return uniqueSimilarKeywords
+      .map((value) => ({ value }))
+      .filter(
+        (item) =>
+          !appliedKeywords?.find((applied) => applied.value === item.value)
+      );
   }, [
     conversation?.audience.suggested_keywords,
     similarKeywords,
@@ -235,7 +232,6 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   };
 
   // MARK: render
-
   return (
     <>
       <Card

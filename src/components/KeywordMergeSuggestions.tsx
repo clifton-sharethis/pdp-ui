@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useMemo } from "react";
 
 import InstantKeywordsEditor, {
   KeywordValue,
@@ -57,24 +57,7 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
     [additions, removals, preview]
   );
 
-  const {
-    keywordSizes,
-    loadingSizes,
-    invalidate: invalidateKeywordSizes,
-  } = useKeywordSizes(allKeywords);
-
-  // Track if this is the initial mount to avoid invalidating on first render
-  const isInitialMount = useRef(true);
-
-  // Invalidate keyword sizes when allKeywords changes (after re-render with new delta)
-  useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
-      return;
-    }
-
-    invalidateKeywordSizes();
-  }, [allKeywords, invalidateKeywordSizes]);
+  const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
 
   const hasAdditions = additions.length > 0;
   const hasRemovals = removals.length > 0;
