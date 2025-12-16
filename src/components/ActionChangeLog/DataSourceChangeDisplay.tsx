@@ -16,7 +16,7 @@ export default function DataSourceChangeDisplay({
   }
 
   return (
-    <span className="bg-neutral-500 rounded px-2 py-1 text-small sb text-neutral-200">
+    <span className="bg-neutral-500 rounded px-2 py-1 text-small sb text-neutral-200 w-fit">
       {datasource.name}
     </span>
   );
