@@ -34,7 +34,8 @@ const AssistantContent: React.FC = () => {
   const handleApply = async (
     actionId: string,
     delta?: ActionDelta,
-    sourceConversationId?: string
+    sourceConversationId?: string,
+    dataSourceId?: string
   ) => {
     if (!conversation || !selectedAction) return;
 
@@ -44,6 +45,7 @@ const AssistantContent: React.FC = () => {
         action_id: actionId,
         ...(delta && { delta }),
         ...(sourceConversationId && { source_conversation_id: sourceConversationId }),
+        ...(dataSourceId && { data_source_id: dataSourceId }),
       });
 
       const updatedConversation = await API.loadConversation(conversation._id);

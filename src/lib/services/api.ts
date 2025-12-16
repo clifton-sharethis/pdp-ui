@@ -173,6 +173,7 @@ export const API = {
       "taxonomy_features",
       "audience_delivery_fields",
       "default_data_source",
+      "data_sources",
       "custom_attributes",
     ];
 
@@ -515,6 +516,7 @@ export const API = {
       action_id: string;
       delta?: ActionDelta;
       source_conversation_id?: string;
+      data_source_id?: string;
     }
   ) {
     return request<Conversation>(`${baseUrl}/conversations/${id}/chat/apply`, {

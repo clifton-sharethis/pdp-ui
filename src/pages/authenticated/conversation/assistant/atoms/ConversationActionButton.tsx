@@ -42,6 +42,14 @@ const ConversationActionButton = ({
       actions.push("set_predictors");
     }
 
+    // Only add set_data_source if there are multiple datasources available
+    if (
+      organizationData?.organization?.dataSources &&
+      organizationData.organization.dataSources.length > 1
+    ) {
+      actions.push("set_data_source");
+    }
+
     // Only add clone_taxonomy_audience if taxonomies are enabled
     if (organizationData?.organization?.taxonomyFeatures?.enabled === true) {
       actions.push("clone_taxonomy_audience");
@@ -50,6 +58,7 @@ const ConversationActionButton = ({
     return actions;
   }, [
     featureFlags?.predictors,
+    organizationData?.organization?.dataSources,
     organizationData?.organization?.taxonomyFeatures?.enabled,
   ]);
 
@@ -74,7 +83,7 @@ const ConversationActionButton = ({
       onOpenChange={tooltip.onOpenChange}
       trigger={
         <Button
-          className="flex items-center gap-1.5 pr-3 py-3.5 bg-royal-dark-200 disabled:hover:bg-royal-dark-200"
+          className="flex items-center gap-1.5 pr-3 py-3.5"
           size="sm"
           onClick={handleClick}
           disabled={disabled || loading || !isSupported}

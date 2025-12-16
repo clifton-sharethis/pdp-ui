@@ -66,6 +66,11 @@ export default function ActionChangeLog({ entry }: ActionChangeLogProps) {
 
   // MARK: handlers
   const getActionLabel = (type: "additions" | "removals") => {
+    // Special case for datasource - it's a change, not add/remove
+    if (actionType === "set_data_source") {
+      return "Data Source changed";
+    }
+
     const verb = type === "additions" ? "added" : "removed";
 
     const labels: Record<ActionName, string> = {
@@ -117,7 +122,9 @@ export default function ActionChangeLog({ entry }: ActionChangeLogProps) {
           {actionType === "clone_taxonomy_audience" && (
             <TaxonomyAudiencesChangeDisplay delta={deltaSubset} />
           )}
-          {actionType === "set_data_source" && <DataSourceChangeDisplay />}
+          {actionType === "set_data_source" && (
+            <DataSourceChangeDisplay delta={deltaSubset} />
+          )}
         </div>
       </div>
     );

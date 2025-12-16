@@ -1,73 +1,71 @@
-import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo } from "react";
+import { toast } from "sonner";
 
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { API } from "@/lib/services/api";
+import { getKeywordSizesQueryKey } from "@/queries/conversation";
+
+interface UseKeywordSizesOptions {
+  /**
+   * Whether to show toast error messages
+   * @default true
+   */
+  showToast?: boolean;
+  /**
+   * Whether to require conversation to be loaded
+   * @default true
+   */
+  requireConversation?: boolean;
+}
 
 /**
  * Hook to fetch and cache keyword sizes for a given list of keywords.
- * Maintains a persistent cache across renders to avoid redundant API calls.
  *
  * @param keywords - Array of keywords to fetch sizes for
- * @returns Object containing keyword sizes map and loading state
+ * @param options - Optional configuration for the hook
+ * @returns Object containing keyword sizes map, loading state, and error state
  */
-export const useKeywordSizes = (keywords: string[]) => {
-  const keywordSizesCacheRef = useRef<Record<string, number>>({});
+export const useKeywordSizes = (
+  keywords: string[],
+  options?: UseKeywordSizesOptions
+) => {
+  const { showToast = true, requireConversation = true } = options || {};
   const { data: conversation } = useCurrentConversation();
 
-  const [keywordSizes, setKeywordSizes] = useState<Record<string, number>>({});
-  const [loadingSizes, setLoadingSizes] = useState(false);
-
-  useEffect(
-    function fetchKeywordSizes() {
-      if (!conversation?._id) {
-        return;
-      }
-
-      const uniqueKeywords = Array.from(new Set(keywords));
-
-      if (uniqueKeywords.length === 0) {
-        return;
-      }
-
-      const keywordsToFetch = uniqueKeywords.filter(
-        (keyword) => !(keyword in keywordSizesCacheRef.current)
-      );
-
-      if (keywordsToFetch.length === 0) {
-        const cachedSizes: Record<string, number> = {};
-        uniqueKeywords.forEach((keyword) => {
-          if (keyword in keywordSizesCacheRef.current) {
-            cachedSizes[keyword] = keywordSizesCacheRef.current[keyword];
-          }
-        });
-        setKeywordSizes(cachedSizes);
-        return;
-      }
-
-      setLoadingSizes(true);
-      API.getKeywordSizes(conversation._id, keywordsToFetch)
-        .then((response) => {
-          Object.entries(response.sizes).forEach(([keyword, size]) => {
-            keywordSizesCacheRef.current[keyword] = size;
-          });
-
-          const allSizes: Record<string, number> = {};
-          uniqueKeywords.forEach((keyword) => {
-            if (keyword in keywordSizesCacheRef.current) {
-              allSizes[keyword] = keywordSizesCacheRef.current[keyword];
-            }
-          });
-          setKeywordSizes(allSizes);
-        })
-        .catch((error) => {
-          console.error("Failed to fetch keyword sizes:", error);
-        })
-        .finally(() => {
-          setLoadingSizes(false);
-        });
-    },
-    [conversation?._id, keywords]
+  const uniqueKeywords = useMemo(
+    () => Array.from(new Set(keywords)).sort(),
+    [keywords]
   );
 
-  return { keywordSizes, loadingSizes };
+  const conversationId = conversation?._id;
+
+  const {
+    data: keywordSizesData,
+    isError,
+    isLoading,
+  } = useQuery({
+    queryKey: getKeywordSizesQueryKey(conversationId!, uniqueKeywords),
+    queryFn: () => API.getKeywordSizes(conversationId!, uniqueKeywords),
+    enabled: requireConversation
+      ? !!conversationId && uniqueKeywords.length > 0
+      : uniqueKeywords.length > 0,
+    placeholderData: (previousData) => previousData,
+  });
+
+  useEffect(
+    function showToastOnError() {
+      if (isError && showToast) {
+        toast.error(
+          "There was an issue fetching keyword sizes. Please reload the page or contact support."
+        );
+      }
+    },
+    [isError, showToast]
+  );
+
+  const keywordSizes = keywordSizesData?.sizes || {};
+  const loadingSizes = isLoading;
+
+  return { keywordSizes, loadingSizes, isError };
 };

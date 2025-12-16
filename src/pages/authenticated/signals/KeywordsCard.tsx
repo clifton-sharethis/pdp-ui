@@ -21,13 +21,17 @@ import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
 const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   props
 ) => {
+  // MARK: stores
   const featureFlags = useOrganizationFeatureFlags();
-
-  const { data: conversation } = useCurrentConversation();
-
-  const { mutate } = useCurrentConversationMutation();
-  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const confirm = useConfirmDialog();
+
+  // MARK: state
+  const [autoscaleModalOpen, setAutoscaleModalOpen] = useState(false);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+
+  // MARK: queries
+  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
+  const { data: conversation } = useCurrentConversation();
 
   const { data: similarKeywords, isLoading: similarKeywordsLoading } = useQuery(
     {
@@ -38,45 +42,43 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     }
   );
 
-  const [autoscaleModalOpen, setAutoscaleModalOpen] = useState(false);
-  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  // MARK: mutations
+  const { mutate } = useCurrentConversationMutation();
 
-  const appliedKeywords = useMemo(
-    () =>
-      conversation?.audience.keywords?.map((value) => ({
-        value,
-      })),
-    [conversation?.audience.keywords]
-  );
+  // MARK: memos
+  const appliedKeywords = useMemo(() => {
+    const keywords = conversation?.audience.keywords || [];
+    const uniqueKeywords = Array.from(new Set(keywords));
+    return uniqueKeywords.map((value) => ({ value }));
+  }, [conversation?.audience.keywords]);
 
   const suggestedKeywords = useMemo(() => {
-    const suggested = conversation?.audience.suggested_keywords?.map(
-      (value) => ({
-        value,
-      })
+    const suggestedFromConversation =
+      conversation?.audience.suggested_keywords || [];
+    const uniqueSuggestedFromConversation = Array.from(
+      new Set(suggestedFromConversation)
     );
 
-    if (suggested?.length) {
-      const filteredSuggested = suggested.filter(
-        (item) =>
-          !appliedKeywords?.find((applied) => applied.value === item.value)
-      );
+    if (uniqueSuggestedFromConversation.length > 0) {
+      const filteredSuggested = uniqueSuggestedFromConversation
+        .map((value) => ({ value }))
+        .filter(
+          (item) =>
+            !appliedKeywords?.find((applied) => applied.value === item.value)
+        );
 
       if (filteredSuggested.length > 0) {
         return filteredSuggested;
       }
     }
 
-    return (
-      similarKeywords
-        ?.map((value) => ({
-          value,
-        }))
-        .filter(
-          (item) =>
-            !appliedKeywords?.find((applied) => applied.value === item.value)
-        ) || []
-    );
+    const uniqueSimilarKeywords = Array.from(new Set(similarKeywords || []));
+    return uniqueSimilarKeywords
+      .map((value) => ({ value }))
+      .filter(
+        (item) =>
+          !appliedKeywords?.find((applied) => applied.value === item.value)
+      );
   }, [
     conversation?.audience.suggested_keywords,
     similarKeywords,
@@ -89,14 +91,19 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     return Array.from(new Set([...applied, ...suggested]));
   }, [appliedKeywords, suggestedKeywords]);
 
-  const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
+  const closedText = useMemo(
+    () =>
+      appliedKeywords?.length
+        ? `${appliedKeywords.length} applied`
+        : "No keywords yet",
+    [appliedKeywords?.length]
+  );
 
-  const closedText = appliedKeywords?.length
-    ? `${appliedKeywords.length} applied`
-    : "No keywords yet";
+  const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
 
   if (!conversation) return null;
 
+  // MARK: handlers
   const handleEdit = async (
     key: string,
     value: string | string[] | boolean
@@ -224,6 +231,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     }
   };
 
+  // MARK: render
   return (
     <>
       <Card
