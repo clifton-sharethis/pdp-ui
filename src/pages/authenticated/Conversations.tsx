@@ -206,6 +206,24 @@ export function Conversations() {
     }
   }, [conversations.isError]);
 
+  useEffect(() => {
+    const resetFilterIfUserHasNoConversations = () => {
+      if (
+        createdByOptionsQuery.data &&
+        userEmail &&
+        !createdByOptionsQuery.data.includes(userEmail)
+      ) {
+        setFilters((filters) => {
+          const newFilters = { ...filters };
+          delete newFilters["createdBy.email"];
+          return newFilters;
+        });
+      }
+    };
+
+    resetFilterIfUserHasNoConversations();
+  }, [createdByOptionsQuery.data, userEmail, setFilters]);
+
   const handleRowAction = async (
     actionId: string,
     conversation: Conversation
@@ -400,19 +418,15 @@ export function Conversations() {
                     value: option,
                   })),
                 ]}
-                value={
-                  filters?.["createdBy.email"]
-                    ? [
-                        { label: "All", value: "" },
-                        ...(createdByOptionsQuery.data || []).map((option) => ({
-                          label: option,
-                          value: option,
-                        })),
-                      ]?.find(
-                        (opt) => opt.value === filters?.["createdBy.email"]
-                      )
-                    : null
-                }
+                value={[
+                  { label: "All", value: "" },
+                  ...(createdByOptionsQuery.data || []).map((option) => ({
+                    label: option,
+                    value: option,
+                  })),
+                ]?.find(
+                  (opt) => opt.value === (filters?.["createdBy.email"] || "")
+                )}
                 onChange={({ value }: { value: string }) =>
                   handleCreatedByChange(value)
                 }
