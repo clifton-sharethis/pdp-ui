@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, Component, type ReactNode } from "react";
+import type { ErrorInfo } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { API } from "@/lib/services/api";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
@@ -369,6 +370,48 @@ async function downloadAudiencesCsv(args: {
   );
 }
 
+class CardErrorBoundary extends Component<
+  { audienceId?: string; children: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { audienceId?: string; children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+  componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Intentionally no-op. We only need a per-card fallback UI.
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-sm"
+        >
+          <div className="font-semibold">Unable to display this audience.</div>
+          <div>ID: {String(this.props.audienceId ?? "unknown")}</div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function BrokenAudiencePlaceholder({ audienceId }: { audienceId?: string }) {
+  return (
+    <div
+      role="alert"
+      className="rounded-lg border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-sm"
+    >
+      <div className="font-semibold">Unable to display this audience.</div>
+      <div>ID: {String(audienceId ?? "unknown")}</div>
+    </div>
+  );
+}
+
 export default function Deliveries2() {
   const [page, setPage] = useState<number>(1);
   const limit = ROWS_PER_PAGE;
@@ -393,7 +436,23 @@ export default function Deliveries2() {
   const totalCount = audiencesQuery.data?.count ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalCount / limit));
 
-  const cardsData = items.map(mapAudienceToCardProps);
+  const cardEntries = items.map((audience) => {
+    const audienceId =
+      (audience as any)?._id ?? (audience as any)?.id ?? undefined;
+    try {
+      const props = mapAudienceToCardProps(audience);
+      return {
+        kind: "ok" as const,
+        audienceId: props.id ?? audienceId,
+        props,
+      };
+    } catch (_err) {
+      return {
+        kind: "error" as const,
+        audienceId,
+      };
+    }
+  });
 
   useEffect(() => {
     setPage(1);
@@ -503,19 +562,23 @@ export default function Deliveries2() {
                 onClear={() => setSearch("")}
               />
             </div>
-            <Button
-              variant="outline"
-              className="flex items-center gap-2"
-              onClick={handleDownloadAsCSV}
-            >
-              <Download size={16} />
-              Download CSV
-            </Button>
+            <SimpleTooltip value="Download CSV" side="bottom">
+              <Button
+                variant="outline"
+                className="flex items-center gap-2"
+                onClick={handleDownloadAsCSV}
+                title="Download CSV"
+                aria-label="Download CSV"
+              >
+                <Download size={16} />
+                <span className="hidden sm:inline">Download CSV</span>
+              </Button>
+            </SimpleTooltip>
           </div>
         </div>
       </Navbar>
       <div className="mx-4 my-2">
-        <div className="flex items-end justify-between gap-3 py-2 pb-0">
+        <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-3 py-2 pb-0">
           <div
             className="flex items-center gap-2 flex-wrap"
             style={{ minHeight: "40px" }}
@@ -565,7 +628,7 @@ export default function Deliveries2() {
               </SimpleTooltip>
             ))}
           </div>
-          <div>
+          <div className="mt-2 lg:mt-0">
             {totalPages > 1 && (
               <SimplePagination
                 totalPages={totalPages}
@@ -605,7 +668,7 @@ export default function Deliveries2() {
         )}
         {!audiencesQuery.isLoading &&
           !audiencesQuery.isError &&
-          cardsData.length === 0 && (
+          items.length === 0 && (
             <div className="flex items-center justify-center min-h-[220px]">
               <div className="flex flex-col items-center gap-2">
                 <div className="text-base font-semibold">
@@ -619,10 +682,26 @@ export default function Deliveries2() {
           )}
         {!audiencesQuery.isLoading &&
           !audiencesQuery.isError &&
-          cardsData.length > 0 &&
-          cardsData.map((card) => (
-            <AudienceDeliveryCard key={card.id ?? card.name} {...card} />
-          ))}
+          items.length > 0 &&
+          cardEntries.map((entry, idx) => {
+            if (entry.kind === "error") {
+              return (
+                <BrokenAudiencePlaceholder
+                  key={`broken-${entry.audienceId ?? idx}`}
+                  audienceId={entry.audienceId}
+                />
+              );
+            }
+            const card = entry.props;
+            return (
+              <CardErrorBoundary
+                key={card.id ?? card.name ?? idx}
+                audienceId={entry.audienceId ?? card.id}
+              >
+                <AudienceDeliveryCard {...card} />
+              </CardErrorBoundary>
+            );
+          })}
       </div>
     </>
   );

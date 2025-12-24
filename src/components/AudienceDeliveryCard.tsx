@@ -75,8 +75,8 @@ export default function AudienceDeliveryCard({
 }: AudienceDeliveryCardProps) {
   return (
     <div className="w-full bg-white border border-gray-100 rounded-lg p-4 shadow-sm text-neutral-700">
-      <div className="grid grid-cols-12 gap-x-4 gap-y-0 items-start">
-        <div className="col-span-12 md:col-span-6 flex flex-col gap-2 min-w-0">
+      <div className="grid grid-cols-12 gap-x-4 gap-y-3 lg:gap-y-0 items-start">
+        <div className="col-span-12 lg:col-span-6 flex flex-col gap-2 min-w-0">
           {link ? (
             <Link
               to={link}
@@ -108,7 +108,7 @@ export default function AudienceDeliveryCard({
           </div>
         </div>
 
-        <div className="col-span-12 md:col-span-2 flex flex-col gap-2 items-start justify-start md:justify-center">
+        <div className="col-span-12 lg:col-span-2 flex flex-col gap-2 items-start justify-start lg:justify-center">
           <StatusPill status={status} />
 
           {tags.length > 0 && (
@@ -125,7 +125,7 @@ export default function AudienceDeliveryCard({
           )}
         </div>
 
-        <div className="col-span-12 md:col-span-4 grid grid-cols-2 gap-4 text-xs">
+        <div className="col-span-12 lg:col-span-4 grid grid-cols-2 gap-4 text-xs">
           <div className="flex flex-col gap-3">
             <div className="w-full">
               <div className="font-semibold">Type:</div>
@@ -153,7 +153,7 @@ export default function AudienceDeliveryCard({
         </div>
 
         {customFields.length > 0 && (
-          <div className="col-span-12 md:col-span-10 flex flex-wrap gap-2 mt-2">
+          <div className="col-span-12 lg:col-span-10 flex flex-wrap gap-2 mt-2">
             {customFields.map((cf, idx) => (
               <span
                 key={`${cf.label}-${idx}`}
@@ -166,7 +166,7 @@ export default function AudienceDeliveryCard({
           </div>
         )}
 
-        <div className="col-span-12 md:col-span-1 flex flex-col items-end gap-2"></div>
+        <div className="col-span-12 lg:col-span-1 flex flex-col items-end gap-2"></div>
       </div>
     </div>
   );
