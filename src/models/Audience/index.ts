@@ -58,6 +58,7 @@ export const AudienceSchema = z
       .object({
         conversationId: z.string(),
         conversation_deleted: z.boolean().optional(),
+        conversationDeleted: z.boolean().optional(),
         tags: z.array(z.string()).optional(),
         taxonomy: z.preprocess(
           (val) => (val === "" || val === null ? undefined : val),
