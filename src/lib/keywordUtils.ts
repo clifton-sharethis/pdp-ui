@@ -136,3 +136,44 @@ export const mergeKeywords = (
 
   return merged;
 };
+
+/**
+ * Standard item type used across keyword components.
+ */
+export interface Item {
+  label?: string;
+  value: string | number;
+}
+
+/**
+ * Filters keywords by removing those with size 0.
+ * Only applies filtering when sizes have finished loading.
+ *
+ * @param keywords - Array of keyword items to filter
+ * @param keywordSizes - Map of keyword values to their sizes
+ * @param loadingSizes - Whether keyword sizes are still loading
+ * @returns Filtered keyword array (unfiltered if still loading or no sizes available)
+ */
+export const filterKeywordsBySize = (
+  keywords: Item[] | undefined,
+  keywordSizes?: Record<string, number>,
+  loadingSizes?: boolean
+): Item[] | undefined => {
+  // Don't filter while loading - show all keywords
+  if (loadingSizes) {
+    return keywords;
+  }
+
+  // If no sizes available, return unfiltered
+  if (!keywordSizes) {
+    return keywords;
+  }
+
+  // Filter out keywords with size 0
+  return keywords?.filter((item) => {
+    const keywordValue = String(item.value);
+    const size = keywordSizes[keywordValue];
+    // Keep keywords that have no size data (undefined) or size > 0
+    return size === undefined || size > 0;
+  });
+};

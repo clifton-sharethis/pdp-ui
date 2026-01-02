@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 
 import InstantKeywordsEditor, {
   KeywordValue,
@@ -34,7 +34,7 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
   const { data: conversation } = useCurrentConversation();
 
   // MARK: memos
-  const additions = useMemo(
+  const rawAdditions = useMemo(
     () => toStringArray(delta.additions),
     [delta.additions]
   );
@@ -44,18 +44,64 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
     [delta.removals]
   );
 
-  const preview = useMemo(() => {
+  const rawPreview = useMemo(() => {
     const current = toStringArray(currentKeywords);
     const afterRemovals = current.filter((kw) => !removals.includes(kw));
-    return mergeKeywords(afterRemovals, additions);
-  }, [currentKeywords, additions, removals]);
+    return mergeKeywords(afterRemovals, rawAdditions);
+  }, [currentKeywords, rawAdditions, removals]);
 
   const allKeywords = useMemo(
-    () => Array.from(new Set([...additions, ...removals, ...preview])),
-    [additions, removals, preview]
+    () => Array.from(new Set([...rawAdditions, ...removals, ...rawPreview])),
+    [rawAdditions, removals, rawPreview]
   );
 
   const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
+
+  const additions = useMemo(() => {
+    // Only filter when sizes are loaded and available
+    if (loadingSizes || !keywordSizes) {
+      return rawAdditions;
+    }
+
+    // Filter out keywords with size 0
+    return rawAdditions.filter((keyword) => {
+      const size = keywordSizes[keyword];
+      return size === undefined || size > 0;
+    });
+  }, [rawAdditions, keywordSizes, loadingSizes]);
+
+  const preview = rawPreview;
+
+  const lastSyncedAdditions = useRef<string[]>([]);
+
+  useEffect(() => {
+    // Only sync when sizes are loaded and additions differ from what's in delta
+    if (!loadingSizes && keywordSizes) {
+      const additionsKey = JSON.stringify(additions);
+      const lastSyncedKey = JSON.stringify(lastSyncedAdditions.current);
+
+      // Only update if additions changed and differ from rawAdditions (filtering occurred)
+      if (
+        additionsKey !== lastSyncedKey &&
+        JSON.stringify(additions) !== JSON.stringify(rawAdditions)
+      ) {
+        lastSyncedAdditions.current = additions;
+
+        const newDelta = {
+          ...delta,
+          additions: additions,
+        };
+        onDeltaChange?.(newDelta);
+      }
+    }
+  }, [
+    additions,
+    rawAdditions,
+    loadingSizes,
+    keywordSizes,
+    delta,
+    onDeltaChange,
+  ]);
 
   const hasAdditions = additions.length > 0;
   const hasRemovals = removals.length > 0;

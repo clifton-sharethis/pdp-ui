@@ -13,7 +13,7 @@ import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudience
 import { useKeywordSizes } from "@/hooks/useKeywordSizes";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { parseLines } from "@/lib/csvParser";
-import { mergeKeywords, prettifyKeyword } from "@/lib/keywordUtils";
+import { filterKeywordsBySize, mergeKeywords, prettifyKeyword } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 
 import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
@@ -52,7 +52,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     return uniqueKeywords.map((value) => ({ value }));
   }, [conversation?.audience.keywords]);
 
-  const suggestedKeywords = useMemo(() => {
+  const unfilteredSuggestedKeywords = useMemo(() => {
     const suggestedFromConversation =
       conversation?.audience.suggested_keywords || [];
     const uniqueSuggestedFromConversation = Array.from(
@@ -86,10 +86,16 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   ]);
 
   const allKeywords = useMemo(() => {
-    const applied = appliedKeywords?.map((item) => item.value) || [];
-    const suggested = suggestedKeywords?.map((item) => item.value) || [];
+    const applied = appliedKeywords?.map((item) => String(item.value)) || [];
+    const suggested = unfilteredSuggestedKeywords?.map((item) => String(item.value)) || [];
     return Array.from(new Set([...applied, ...suggested]));
-  }, [appliedKeywords, suggestedKeywords]);
+  }, [appliedKeywords, unfilteredSuggestedKeywords]);
+
+  const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
+
+  const suggestedKeywords = useMemo(() => {
+    return filterKeywordsBySize(unfilteredSuggestedKeywords, keywordSizes, loadingSizes);
+  }, [unfilteredSuggestedKeywords, keywordSizes, loadingSizes]);
 
   const closedText = useMemo(
     () =>
@@ -98,8 +104,6 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         : "No keywords yet",
     [appliedKeywords?.length]
   );
-
-  const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
 
   if (!conversation) return null;
 
