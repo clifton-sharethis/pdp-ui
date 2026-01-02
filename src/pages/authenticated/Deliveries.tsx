@@ -491,7 +491,7 @@ export function Deliveries() {
       // @ts-expect-error: conversationId/covnersation_id may exist depending on backend response
       audience.apa?.conversationId || audience.apa?.conversation_id;
 
-    if (conversationId && !audience.apa?.conversation_deleted) {
+    if (conversationId) {
       // Check if the delivery is linked to a taxonomy
       const taxonomyId = audience.apa?.taxonomy?._id;
       const nodeId = audience.apa?.taxonomy?.node_id;
@@ -501,7 +501,7 @@ export function Deliveries() {
         navigate(
           `/taxonomy-management/${taxonomyId}/audience/${nodeId}/audience-delivery`
         );
-      } else {
+      } else if (audience?.apa?.conversation_deleted !== true) {
         // Keep the current route for non-taxonomy deliveries
         navigate(`/conversations/${conversationId}/audience-delivery`);
       }
