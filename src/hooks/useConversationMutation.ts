@@ -50,6 +50,9 @@ export const useConversationMutation = (
         queryKey: ["suggested-predictors", conversationId],
       });
       queryClient.invalidateQueries({
+        queryKey: ["keywordSizes", conversationId],
+      });
+      queryClient.invalidateQueries({
         queryKey: ["taxonomy-conversation"],
       });
 

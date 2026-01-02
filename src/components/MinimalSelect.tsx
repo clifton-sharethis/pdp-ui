@@ -12,6 +12,7 @@ export interface MinimalSelectProps {
   placeholder?: string;
   options?: Option[];
   onSelect?: (option: Option) => void;
+  bordered?: boolean;
 }
 
 const MinimalSelect: React.FC<MinimalSelectProps> = ({
@@ -20,6 +21,7 @@ const MinimalSelect: React.FC<MinimalSelectProps> = ({
   onSelect,
   placeholder = "Add new...",
   className,
+  bordered = false,
 }) => {
   return (
     <ReactSelect
@@ -33,6 +35,8 @@ const MinimalSelect: React.FC<MinimalSelectProps> = ({
       placeholder={placeholder}
       isSearchable
       isClearable
+      menuPortalTarget={document.body}
+      menuPosition="fixed"
       styles={{
         control: (base: unknown, state: { isFocused: boolean }) => ({
           ...(base as object),
@@ -40,15 +44,17 @@ const MinimalSelect: React.FC<MinimalSelectProps> = ({
           width: "100%",
           height: "1.75rem",
           borderRadius: "0.375rem",
-          border: "none",
-          backgroundColor: "transparent",
+          border: bordered ? "1px solid" : "none",
+          borderColor: bordered ? (state.isFocused ? "#9445C8" : "#A4A4B8") : undefined,
+          backgroundColor: bordered ? "white" : "transparent",
           padding: "0 0.5rem",
           fontSize: "0.875rem",
           color: "#20262A",
           boxShadow: state.isFocused ? "0 0 0 2px #F3E9F9" : "none",
           minHeight: "1.75rem",
           "&:hover": {
-            border: "none",
+            border: bordered ? "1px solid" : "none",
+            borderColor: bordered ? (state.isFocused ? "#9445C8" : "#A4A4B8") : undefined,
           },
         }),
         valueContainer: (base: unknown) => ({
@@ -72,6 +78,10 @@ const MinimalSelect: React.FC<MinimalSelectProps> = ({
         clearIndicator: (base: unknown) => ({
           ...(base as object),
           padding: "0",
+        }),
+        menuPortal: (base: unknown) => ({
+          ...(base as object),
+          zIndex: 9999,
         }),
       }}
       className={className}

@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import ActionBadge from "./ActionBadge";
+import AsyncSize from "./AsyncSize";
 import { Input } from "./Input";
 import MinimalSelect from "./MinimalSelect";
 import ShowMorePanel from "./ShowMorePanel";
@@ -30,6 +31,10 @@ export interface AppliedSuggestedPanelProps {
   suggestedLoading?: boolean;
   suggestedDisabled?: boolean;
 
+  // keyword sizes
+  keywordSizes?: Record<string, number>;
+  loadingSizes?: boolean;
+
   // callbacks
   onAppliedChange?: (applied?: Item[]) => void;
   onSuggestedChange?: (suggested?: Item[]) => void;
@@ -54,6 +59,8 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
   suggestedOptions,
   suggestedLoading,
   suggestedDisabled,
+  keywordSizes,
+  loadingSizes,
   onAppliedChange,
   onClearAll,
 }) => {
@@ -85,6 +92,8 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
         values={applied}
         appliedOptions={appliedOptions}
         appliedDisabled={appliedDisabled}
+        keywordSizes={keywordSizes}
+        loadingSizes={loadingSizes}
         onChange={onAppliedChange}
         onClearAll={onClearAll}
       />
@@ -98,6 +107,8 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
             values={filteredSuggested}
             options={suggestedOptions}
             loading={suggestedLoading}
+            keywordSizes={keywordSizes}
+            loadingSizes={loadingSizes}
             onAdd={handleSuggestedAdd}
           />
         </>
@@ -114,6 +125,8 @@ const AppliedSection = ({
   values: initialValues,
   appliedOptions,
   appliedDisabled,
+  keywordSizes,
+  loadingSizes,
   onChange,
   onClearAll,
 }: {
@@ -124,6 +137,8 @@ const AppliedSection = ({
   values: Item[] | undefined;
   appliedOptions?: Item[];
   appliedDisabled?: boolean;
+  keywordSizes?: Record<string, number>;
+  loadingSizes?: boolean;
   onChange?: (values: Item[] | undefined) => void;
   onClearAll?: () => void;
 }) => {
@@ -363,6 +378,9 @@ const AppliedSection = ({
               values &&
               !values.find(({ value }) => value === item.value);
 
+            const keywordValue = String(item.value);
+            const size = keywordSizes?.[keywordValue];
+
             return (
               <ActionBadge
                 key={item.value}
@@ -373,6 +391,7 @@ const AppliedSection = ({
                 }
                 disabled={appliedDisabled}
                 prettifier={prettifier}
+                suffix={<AsyncSize size={size} loading={loadingSizes} />}
                 onClick={() => handleToggleItem(item)}
               >
                 {item.label || item.value}
@@ -447,6 +466,8 @@ const SuggestedSection = ({
   prettifier,
   values,
   loading,
+  keywordSizes,
+  loadingSizes,
   onAdd,
 }: {
   className?: string;
@@ -456,6 +477,8 @@ const SuggestedSection = ({
   values: Item[] | undefined;
   options: Item[] | undefined;
   loading?: boolean;
+  keywordSizes?: Record<string, number>;
+  loadingSizes?: boolean;
   onAdd?: (value: Item[] | undefined) => void;
 }) => {
   const [toAdd, setToAdd] = useState<Item[]>([]);
@@ -498,23 +521,29 @@ const SuggestedSection = ({
         </div>
       ) : values?.length ? (
         <div className="flex gap-1.5 flex-wrap">
-          {values?.map((item) => (
-            <ActionBadge
-              key={item.value}
-              variant="suggested"
-              selected={
-                toAdd.find((toAddItem) => toAddItem.value === item.value)
-                  ? "to-add"
-                  : undefined
-              }
-              disabled={loading}
-              className={className}
-              prettifier={prettifier}
-              onClick={() => handleClick(item)}
-            >
-              {item.label || item.value}
-            </ActionBadge>
-          ))}
+          {values?.map((item) => {
+            const keywordValue = String(item.value);
+            const size = keywordSizes?.[keywordValue];
+
+            return (
+              <ActionBadge
+                key={item.value}
+                variant="suggested"
+                selected={
+                  toAdd.find((toAddItem) => toAddItem.value === item.value)
+                    ? "to-add"
+                    : undefined
+                }
+                disabled={loading}
+                className={className}
+                prettifier={prettifier}
+                suffix={<AsyncSize size={size} loading={loadingSizes} />}
+                onClick={() => handleClick(item)}
+              >
+                {item.label || item.value}
+              </ActionBadge>
+            );
+          })}
         </div>
       ) : (
         <p className="ml-2 text-sm text-gray-400">{placeholder}</p>

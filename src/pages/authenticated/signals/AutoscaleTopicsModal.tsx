@@ -18,6 +18,7 @@ import UsersSize from "@/components/UsersSize";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useAudienceSize from "@/hooks/useAudienceSize";
 import useDatasourceSize from "@/hooks/useDatasourceSize";
+import { mergeKeywords } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
@@ -35,38 +36,32 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   onOpenChange,
   ...props
 }) => {
-  const [description, setDescription] = useState("");
-  const [sizePercentage, setSizePercentage] = useState<number>(0);
-  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
-  const [availableTopics, setAvailableTopics] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const [processId, setProcessId] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
-
-  const confirm = useConfirmDialog();
+  // MARK: resources
   const pendingConfirmation = useRef(false);
 
-  const { size: audienceSize } = useAudienceSize();
-  const { size: datasourceSize } = useDatasourceSize();
+  // MARK: stores
+  const confirm = useConfirmDialog();
 
-  const conversationHash = useMemo(
-    () =>
-      conversation
-        ? hash({
-            history: conversation.history,
-            audience: conversation.audience,
-          })
-        : null,
-    [conversation]
-  );
+  // MARK: queries
+  const { size: audienceSize, isSizeLoading: isLoadingAudienceSize } =
+    useAudienceSize({ requireHistory: false });
+  const { size: datasourceSize, isSizeLoading: isLoadingDatasourceSize } =
+    useDatasourceSize({ requireHistory: false });
 
   const {
     data: generatedDescriptionData,
     isLoading: isGeneratingDescription,
     isError: descriptionError,
   } = useQuery({
-    queryKey: ["autoscaling-description", conversationHash],
+    queryKey: [
+      "autoscaling-description",
+      conversation
+        ? hash({
+            history: conversation.history,
+            audience: conversation.audience,
+          })
+        : null,
+    ],
     queryFn: () => {
       if (!conversation) throw new Error("Conversation is required");
       return API.getAutoscallingDescription(conversation);
@@ -76,6 +71,22 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     refetchOnWindowFocus: false,
   });
 
+  // MARK: state
+  const [description, setDescription] = useState("");
+  const [sizePercentage, setSizePercentage] = useState<number>(0);
+  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
+  const [availableTopics, setAvailableTopics] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [processId, setProcessId] = useState<string | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+
+  // MARK: memos
+  const isLoadingSizes = useMemo(
+    () => isLoadingAudienceSize || isLoadingDatasourceSize,
+    [isLoadingAudienceSize, isLoadingDatasourceSize]
+  );
+
   const increasedSize = useMemo(() => {
     if (!audienceSize?.value || !datasourceSize?.value) return 0;
     return (
@@ -83,8 +94,22 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
       (sizePercentage / 100) *
         ((datasourceSize?.value ?? 0) - (audienceSize?.value ?? 0))
     );
-  }, [audienceSize, datasourceSize, sizePercentage]);
+  }, [audienceSize?.value, datasourceSize?.value, sizePercentage]);
 
+  const hasChanges = useMemo(
+    () =>
+      description.trim() !== "" ||
+      sizePercentage !== 0 ||
+      selectedTopics.length > 0,
+    [description, sizePercentage, selectedTopics.length]
+  );
+
+  const allTopicsSelected = useMemo(
+    () => selectedTopics.length === availableTopics.length,
+    [selectedTopics.length, availableTopics.length]
+  );
+
+  // MARK: effects
   useEffect(
     function resetInitialState() {
       if (!open) {
@@ -119,11 +144,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     [descriptionError]
   );
 
-  const hasChanges =
-    description.trim() !== "" ||
-    sizePercentage !== 0 ||
-    selectedTopics.length > 0;
-
+  // MARK: handlers
   const handleTopicToggle = (topic: string) => {
     setSelectedTopics((prev) =>
       prev.includes(topic) ? prev.filter((t) => t !== topic) : [...prev, topic]
@@ -170,7 +191,20 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
                 };
               }
             );
-            setAvailableTopics(transformedKeywords);
+
+            const uniqueValues = mergeKeywords(
+              transformedKeywords.map((t) => t.value),
+              []
+            );
+            const deduplicatedTopics = uniqueValues
+              .map((value) =>
+                transformedKeywords.find((t) => t.value === value)
+              )
+              .filter(
+                (t): t is { label: string; value: string } => t !== undefined
+              );
+
+            setAvailableTopics(deduplicatedTopics);
             setProcessId(null);
             setProgress(null);
             clearInterval(intervalId);
@@ -194,8 +228,6 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   const handleAddAllTopics = () => {
     setSelectedTopics(availableTopics.map(({ value }) => value));
   };
-
-  const allTopicsSelected = selectedTopics.length === availableTopics.length;
 
   const handleCancel = () => {
     if (hasChanges) {
@@ -309,7 +341,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             Preferred Size
             <InfoTooltip tooltip="Select the preferred audience size for your campaign targeting" />
             <div className="ml-2 flex flex-row gap-2 items-center bg-neutral-500 text-royal-100 rounded-full px-2 py-0.5 text-xs font-normal">
-              <UsersSize value={increasedSize} />
+              <UsersSize value={increasedSize} loading={isLoadingSizes} />
             </div>
           </legend>
           <div className="flex flex-row gap-4">

@@ -100,3 +100,39 @@ export const prettifyKeyword = (value: React.ReactNode): React.ReactNode => {
     })
     .join(" ");
 };
+
+/**
+ * Merges two sets of keywords and removes duplicates based on their prettified versions.
+ * The comparison is case-insensitive and normalizes underscores/spaces.
+ *
+ * @param keywords1 - First array of keywords
+ * @param keywords2 - Second array of keywords
+ * @returns Array of unique keywords (first occurrence preserved)
+ *
+ * @example
+ * mergeKeywords(["online_shopping", "best deals"], ["Online Shopping", "NEW_PRODUCTS"])
+ * // Returns: ["online_shopping", "best deals", "NEW_PRODUCTS"]
+ * // (first "online_shopping" kept, second "Online Shopping" removed as duplicate)
+ */
+export const mergeKeywords = (
+  keywords1: string[],
+  keywords2: string[]
+): string[] => {
+  const seen = new Set<string>();
+  const merged: string[] = [];
+
+  const addUniqueKeyword = (keyword: string) => {
+    const prettified = prettifyKeyword(keyword);
+    const normalizedKey =
+      typeof prettified === "string" ? prettified.toLowerCase() : "";
+
+    if (!seen.has(normalizedKey)) {
+      seen.add(normalizedKey);
+      merged.push(keyword);
+    }
+  };
+
+  [...keywords1, ...keywords2].forEach(addUniqueKeyword);
+
+  return merged;
+};

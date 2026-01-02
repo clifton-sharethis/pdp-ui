@@ -24,6 +24,7 @@ import DatasetDetailPage from "./pages/authenticated/DatasetDetailPage";
 import { DatasetsPage } from "./pages/authenticated/DatasetsPage";
 import { DataSources } from "./pages/authenticated/DataSources";
 import { Deliveries } from "./pages/authenticated/Deliveries";
+import Deliveries2 from "./pages/authenticated/Deliveries2";
 import { Destinations } from "./pages/authenticated/Destinations";
 import Article from "./pages/authenticated/help/Article";
 import GuidePage from "./pages/authenticated/help/index";
@@ -63,6 +64,7 @@ function App() {
                     className="toast group"
                     closeButton={true}
                     toastOptions={{
+                      duration: 10000,
                       classNames: {
                         success: "border-2 border-royal-light",
                         error: "border-2 border-red-500",
@@ -336,6 +338,19 @@ function App() {
                               </title>
                             </Helmet>
                             <Deliveries />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/deliveries-2"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Deliveries 2
+                              </title>
+                            </Helmet>
+                            <Deliveries2 />
                           </>
                         }
                       />
