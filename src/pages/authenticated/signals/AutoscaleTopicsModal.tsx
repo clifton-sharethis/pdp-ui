@@ -18,6 +18,7 @@ import UsersSize from "@/components/UsersSize";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useAudienceSize from "@/hooks/useAudienceSize";
 import useDatasourceSize from "@/hooks/useDatasourceSize";
+import { mergeKeywords } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
@@ -190,7 +191,20 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
                 };
               }
             );
-            setAvailableTopics(transformedKeywords);
+
+            const uniqueValues = mergeKeywords(
+              transformedKeywords.map((t) => t.value),
+              []
+            );
+            const deduplicatedTopics = uniqueValues
+              .map((value) =>
+                transformedKeywords.find((t) => t.value === value)
+              )
+              .filter(
+                (t): t is { label: string; value: string } => t !== undefined
+              );
+
+            setAvailableTopics(deduplicatedTopics);
             setProcessId(null);
             setProgress(null);
             clearInterval(intervalId);

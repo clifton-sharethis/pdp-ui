@@ -13,7 +13,7 @@ import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudience
 import { useKeywordSizes } from "@/hooks/useKeywordSizes";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { parseLines } from "@/lib/csvParser";
-import { prettifyKeyword } from "@/lib/keywordUtils";
+import { mergeKeywords, prettifyKeyword } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 
 import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
@@ -154,15 +154,8 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       }
 
       const currentKeywords = conversation?.audience.keywords || [];
-      const newKeywords = [...currentKeywords];
-      let addedCount = 0;
-
-      pastedKeywords.forEach((keyword) => {
-        if (!newKeywords.includes(keyword)) {
-          newKeywords.push(keyword);
-          addedCount++;
-        }
-      });
+      const newKeywords = mergeKeywords(currentKeywords, pastedKeywords);
+      const addedCount = newKeywords.length - currentKeywords.length;
 
       if (addedCount > 0) {
         handleEdit("keywords", newKeywords);
@@ -207,15 +200,8 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       }
 
       const currentKeywords = conversation?.audience.keywords || [];
-      const newKeywords = [...currentKeywords];
-      let addedCount = 0;
-
-      uploadedKeywords.forEach((keyword) => {
-        if (!newKeywords.includes(keyword)) {
-          newKeywords.push(keyword);
-          addedCount++;
-        }
-      });
+      const newKeywords = mergeKeywords(currentKeywords, uploadedKeywords);
+      const addedCount = newKeywords.length - currentKeywords.length;
 
       if (addedCount > 0) {
         handleEdit("keywords", newKeywords);
@@ -285,10 +271,9 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
           suggestedLoading={similarKeywordsLoading}
           suggestedDisabled={isPublicTaxonomy}
           onAppliedChange={(items) => {
-            handleEdit(
-              "keywords",
-              items?.map((item) => String(item.value)) || []
-            );
+            const keywords = items?.map((item) => String(item.value)) || [];
+            const deduplicatedKeywords = mergeKeywords(keywords, []);
+            handleEdit("keywords", deduplicatedKeywords);
           }}
           onClearAll={handleClearAll}
           keywordSizes={keywordSizes}
@@ -299,8 +284,8 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
           onOpenChange={setAutoscaleModalOpen}
           conversation={conversation}
           onApply={(keywords) => {
-            const currentKeywords = [...(conversation.audience.keywords ?? [])];
-            const newKeywords = [...currentKeywords, ...keywords];
+            const currentKeywords = conversation.audience.keywords ?? [];
+            const newKeywords = mergeKeywords(currentKeywords, keywords);
             handleEdit("keywords", newKeywords);
             setAutoscaleModalOpen(false);
           }}

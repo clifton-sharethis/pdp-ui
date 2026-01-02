@@ -6,6 +6,7 @@ import InstantKeywordsEditor, {
 import MergeSuggestionsLayout from "@/components/MergeSuggestionsLayout";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useKeywordSizes } from "@/hooks/useKeywordSizes";
+import { mergeKeywords } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 import { ActionDelta } from "@/models/HistoryItem/Common";
 
@@ -46,10 +47,7 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
   const preview = useMemo(() => {
     const current = toStringArray(currentKeywords);
     const afterRemovals = current.filter((kw) => !removals.includes(kw));
-    const uniqueAdditions = additions.filter(
-      (kw) => !afterRemovals.includes(kw)
-    );
-    return [...afterRemovals, ...uniqueAdditions];
+    return mergeKeywords(afterRemovals, additions);
   }, [currentKeywords, additions, removals]);
 
   const allKeywords = useMemo(
