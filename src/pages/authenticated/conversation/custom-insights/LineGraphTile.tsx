@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import LineChart from "@/components/charts/LineChart";
 import TableData from "@/components/charts/TableData";
 import Select from "@/components/Select";
+import { useChartState } from "@/hooks/useChartState";
 import formatMetric from "@/lib/formatMetric";
 import { LineGraph } from "@/models/HistoryItem/Graph";
 
@@ -13,6 +14,7 @@ import Graph from "../assistant/atoms/Graph";
 type LineGraphAtomProps = {
   historyIndex?: string;
   disabled?: boolean;
+  chartId: string;
 } & LineGraph;
 
 type Interval = "daily" | "weekly" | "monthly";
@@ -47,7 +49,17 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
   description,
   data,
   disabled = false,
+  chartId,
 }) => {
+  const {
+    isEditMode,
+    isFavorited,
+    isHidden,
+    toggleEditMode,
+    toggleFavorite,
+    remove,
+  } = useChartState(chartId);
+
   const [interval, setInterval] = useState<Interval>("weekly");
 
   const tableHeaders = [
@@ -105,6 +117,10 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
     setNewDescription(description);
   }, [title, description]);
 
+  if (isHidden) {
+    return null;
+  }
+
   return (
     <Graph>
       <Graph.Header
@@ -112,9 +128,14 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
         description={newDescription || ""}
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
-        disabled={disabled}
+        disabled={disabled || !isEditMode}
+        isEditMode={isEditMode}
+        isFavorited={isFavorited}
+        onToggleEditMode={toggleEditMode}
+        onToggleFavorite={toggleFavorite}
+        onRemove={remove}
       />
-      <Graph.Actions className="justify-end">
+      <Graph.Actions className="justify-end" isEditMode={isEditMode}>
         <Graph.CapturePNG />
         <Graph.DownloadCSV onClick={onDownloadCSV} />
         {selectedKeys.length > 0 && (

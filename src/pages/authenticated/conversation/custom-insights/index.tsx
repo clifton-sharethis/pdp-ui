@@ -270,6 +270,7 @@ export const CustomInsights: React.FC = () => {
               <DemographicsTile
                 conversation={conversation}
                 disabled={isPublicTaxonomy}
+                chartId={graph.id}
               />
             ) : (
               <DashboardTile
@@ -281,6 +282,7 @@ export const CustomInsights: React.FC = () => {
                 conversation={conversation}
                 isEmptyConversation={isEmptyConversation}
                 disabled={isPublicTaxonomy}
+                chartId={graph.id}
               />
             )}
           </div>

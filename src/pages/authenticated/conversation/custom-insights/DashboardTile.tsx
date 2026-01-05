@@ -25,6 +25,7 @@ interface DashboardTileProps {
   conversation: Conversation;
   isEmptyConversation?: boolean;
   disabled?: boolean;
+  chartId: string;
 }
 
 const DashboardTile = ({
@@ -36,6 +37,7 @@ const DashboardTile = ({
   conversation,
   isEmptyConversation = true,
   disabled = false,
+  chartId,
 }: DashboardTileProps) => {
   const { data, isLoading, isError } = useQuery({
     queryKey: [
@@ -100,6 +102,7 @@ const DashboardTile = ({
     title: data.title || title,
     description: data.description || description,
     disabled,
+    chartId,
   };
 
   if (isDataError(graphProps)) {
