@@ -5,7 +5,6 @@ import { useRef } from "react";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
-import CollapsibleGraph from "@/components/CollapsibleGraph";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
@@ -263,13 +262,9 @@ export const CustomInsights: React.FC = () => {
           </Button>
         </Transition>
       </div>
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {graphsToDisplay.map((graph) => (
-          <CollapsibleGraph
-            header={graph.question}
-            id={graph.id}
-            key={graph.id}
-          >
+          <div key={graph.id}>
             {/* Demographics uses a different API endpoint and data structure */}
             {graph.type === "demographics" ? (
               <DemographicsTile
@@ -288,7 +283,7 @@ export const CustomInsights: React.FC = () => {
                 disabled={isPublicTaxonomy}
               />
             )}
-          </CollapsibleGraph>
+          </div>
         ))}
       </div>
     </div>
