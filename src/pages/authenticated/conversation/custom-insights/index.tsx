@@ -14,6 +14,7 @@ import { useUserStore } from "@/stores/use-user-store";
 
 import DashboardTile from "./DashboardTile";
 import DemographicsTile from "./DemographicsTile";
+import EditInsightsPopover from "./EditInsightsPopover";
 
 const ONE_TIME_INDEX = "one_time";
 
@@ -235,7 +236,19 @@ export const CustomInsights: React.FC = () => {
       className="flex flex-col flex-1 min-h-0 overflow-auto custom-scrollbar h-full p-4"
       ref={containerRef}
     >
-      <div className="flex justify-end fixed bottom-16 right-4 z-20 sm:absolute sm:right-6 sm:top-0 max-h-[49px] h-[49px] items-center overflow-hidden">
+      <div className="flex justify-end fixed bottom-16 right-4 z-20 sm:absolute sm:right-6 sm:top-0 max-h-[49px] h-[49px] items-center overflow-hidden gap-2">
+        <Transition
+          appear
+          show
+          enter="transition-all duration-300 origin-bottom"
+          enterFrom="translate-y-full opacity-0 scale-75"
+          enterTo="translate-y-0 opacity-100 scale-100"
+          leave="transition-all duration-300 origin-bottom"
+          leaveFrom="translate-y-0 opacity-100 scale-100"
+          leaveTo="translate-y-full opacity-0 scale-75"
+        >
+          <EditInsightsPopover chartIds={graphsToDisplay.map((g) => g.id)} />
+        </Transition>
         <Transition
           appear
           show
