@@ -15,7 +15,6 @@ export function useChartState(chartId: string) {
     if (hidden !== null) setIsHidden(hidden === "true");
   }, [chartId]);
 
-  // Listen for chart state changes from other components
   useEffect(
     function listenForStateChanges() {
       const handleStateChange = (event: Event) => {
