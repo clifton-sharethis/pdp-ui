@@ -4,10 +4,13 @@ import {
   CircleOff,
   Download,
   FilterX,
+  Heart,
   ImageDown,
   Loader2,
+  Pencil,
   PieChart,
   Table2,
+  X,
 } from "lucide-react";
 import React, { useRef } from "react";
 import { twMerge } from "tailwind-merge";
@@ -68,18 +71,28 @@ Graph.Header = function GraphHeader({
   onChangeTitle,
   onChangeDescription,
   disabled = false,
+  isEditMode = false,
+  isFavorited = false,
+  onToggleEditMode,
+  onToggleFavorite,
+  onRemove,
 }: {
   title: string;
   description: string;
   onChangeTitle: (title: string) => void;
   onChangeDescription: (description: string) => void;
   disabled?: boolean;
+  isEditMode?: boolean;
+  isFavorited?: boolean;
+  onToggleEditMode?: () => void;
+  onToggleFavorite?: () => void;
+  onRemove?: () => void;
 }) {
   return (
     <div
       data-graph-title={title}
       data-graph-description={description}
-      className="space-y-1 sm:space-y-2 p-4 sm:p-6 bg-neutral-600 rounded-t-2xl"
+      className="relative space-y-1 sm:space-y-2 p-4 sm:p-6 !pt-8 bg-neutral-600 rounded-t-2xl"
     >
       {disabled ? (
         <>
@@ -95,6 +108,42 @@ Graph.Header = function GraphHeader({
           />
         </>
       )}
+
+      {/* MARK: Actions */}
+      {(onToggleEditMode || onToggleFavorite || onRemove) && (
+        <div className="absolute top-0 right-2 flex items-center gap-1 !m-1">
+          {onToggleEditMode && (
+            <IconButton
+              onClick={onToggleEditMode}
+              tooltip={isEditMode ? "Switch to Read Mode" : "Edit"}
+              className="text-black hover:bg-black/10"
+            >
+              <Pencil size={18} />
+            </IconButton>
+          )}
+          {onToggleFavorite && (
+            <IconButton
+              onClick={onToggleFavorite}
+              tooltip="Add to favorites"
+              className={twMerge(
+                "text-black hover:bg-black/10",
+                isFavorited && "text-red-500"
+              )}
+            >
+              <Heart size={18} fill={isFavorited ? "currentColor" : "none"} />
+            </IconButton>
+          )}
+          {onRemove && (
+            <IconButton
+              onClick={onRemove}
+              tooltip="Remove chart"
+              className="text-black hover:bg-black/10"
+            >
+              <X size={18} />
+            </IconButton>
+          )}
+        </div>
+      )}
     </div>
   );
 };
@@ -102,10 +151,17 @@ Graph.Header = function GraphHeader({
 Graph.Actions = function GraphActions({
   children,
   className,
+  isEditMode = true,
 }: {
   children: React.ReactNode;
   className?: string;
+  isEditMode?: boolean;
 }) {
+  // Only render in edit mode
+  if (!isEditMode) {
+    return null;
+  }
+
   return (
     <div
       data-graph-component="actions"

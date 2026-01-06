@@ -5,6 +5,7 @@ import { useState, useMemo } from "react";
 import BarChartComponent from "@/components/charts/BarChart";
 import TableData from "@/components/charts/TableData";
 import Select from "@/components/Select";
+import { useChartState } from "@/hooks/useChartState";
 import downloadCSV from "@/lib/downloadCSV";
 import formatMetric from "@/lib/formatMetric";
 import { API } from "@/lib/services/api";
@@ -16,6 +17,7 @@ import Graph from "../assistant/atoms/Graph";
 interface DemographicsTileProps {
   conversation: Conversation;
   disabled?: boolean;
+  chartId: string;
 }
 
 type DemographicsMetric = "percentage" | "total" | "overindex";
@@ -80,7 +82,17 @@ const demographicTypeOptions: Array<{
 const DemographicsTile = ({
   conversation,
   disabled = false,
+  chartId,
 }: DemographicsTileProps) => {
+  const {
+    isEditMode,
+    isFavorited,
+    isHidden,
+    toggleEditMode,
+    toggleFavorite,
+    remove,
+  } = useChartState(chartId);
+
   const [selectedChartType, setSelectedChartType] =
     useState<DemographicChartType>("ages");
   const [viewMode, setViewMode] = useState<DemographicsMetric>("percentage");
@@ -225,6 +237,10 @@ const DemographicsTile = ({
     downloadCSV(csvHeaders, csvData, `${chartLabel} - ${conversation.name}`);
   };
 
+  if (isHidden) {
+    return null;
+  }
+
   if (isLoading) {
     return (
       <div className="p-4 text-p border border-neutral-400 rounded-md w-full text-center grid place-items-center min-h-[640px]">
@@ -249,9 +265,14 @@ const DemographicsTile = ({
         description={chartDescription}
         onChangeTitle={() => {}}
         onChangeDescription={() => {}}
-        disabled={disabled}
+        disabled={disabled || !isEditMode}
+        isEditMode={isEditMode}
+        isFavorited={isFavorited}
+        onToggleEditMode={toggleEditMode}
+        onToggleFavorite={toggleFavorite}
+        onRemove={remove}
       />
-      <Graph.Actions className="justify-between">
+      <Graph.Actions className="justify-between" isEditMode={isEditMode}>
         <div className="flex gap-2 items-center">
           <div className="flex-0 w-[240px]">
             <Select

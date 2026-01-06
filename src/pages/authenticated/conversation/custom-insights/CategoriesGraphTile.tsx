@@ -6,6 +6,7 @@ import {
   Datum as ChartDatum,
 } from "@/components/charts/HorizontalBarChart";
 import TableData from "@/components/charts/TableData";
+import { useChartState } from "@/hooks/useChartState";
 import { formatCategories } from "@/lib/categories";
 import formatMetric from "@/lib/formatMetric";
 import { CategoryBarGraph } from "@/models/HistoryItem/Graph";
@@ -18,6 +19,7 @@ type CategoryBarGraphAtom = {
   className?: string;
   selectedData: string[];
   disabled?: boolean;
+  chartId: string;
 } & CategoryBarGraph;
 
 export const categoryColors = ["#590094", "#CE4789", "#2F82C4"];
@@ -35,7 +37,17 @@ const CategoryGraphTile = ({
   description,
   metric,
   disabled = false,
+  chartId,
 }: CategoryBarGraphAtom) => {
+  const {
+    isEditMode,
+    isFavorited,
+    isHidden,
+    toggleEditMode,
+    toggleFavorite,
+    remove,
+  } = useChartState(chartId);
+
   const tableHeaders = [
     {
       label: "Name",
@@ -129,6 +141,10 @@ const CategoryGraphTile = ({
     setNewDescription(description);
   }, [title, description]);
 
+  if (isHidden) {
+    return null;
+  }
+
   return (
     <Graph>
       <Graph.Header
@@ -136,9 +152,14 @@ const CategoryGraphTile = ({
         description={newDescription || ""}
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
-        disabled={disabled}
+        disabled={disabled || !isEditMode}
+        isEditMode={isEditMode}
+        isFavorited={isFavorited}
+        onToggleEditMode={toggleEditMode}
+        onToggleFavorite={toggleFavorite}
+        onRemove={remove}
       />
-      <Graph.Actions>
+      <Graph.Actions isEditMode={isEditMode}>
         {Actions}
         <div className="ml-auto flex items-center gap-2 flex-wrap justify-end">
           <Graph.CapturePNG />

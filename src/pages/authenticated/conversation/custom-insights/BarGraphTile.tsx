@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { HorizontalBarChart } from "@/components/charts/HorizontalBarChart";
 import TableData from "@/components/charts/TableData";
+import { useChartState } from "@/hooks/useChartState";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { formatCategories } from "@/lib/categories";
@@ -17,6 +18,7 @@ import Graph from "../assistant/atoms/Graph";
 type BarGraphAtomProps = {
   selectedData: string[];
   disabled?: boolean;
+  chartId: string;
 } & BarGraph;
 
 interface Datum {
@@ -35,9 +37,19 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   field,
   metric,
   disabled = false,
+  chartId,
 }) => {
   const { data: conversation } = useCurrentConversation();
   const { mutate } = useCurrentConversationMutation();
+
+  const {
+    isEditMode,
+    isFavorited,
+    isHidden,
+    toggleEditMode,
+    toggleFavorite,
+    remove,
+  } = useChartState(chartId);
 
   const shouldFormatLabels = !(field === "domain" || field === "url");
   const tableHeaders = [
@@ -141,6 +153,10 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
       ],
     });
 
+  if (isHidden) {
+    return null;
+  }
+
   return (
     <Graph>
       <Graph.Header
@@ -148,9 +164,14 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
         description={newDescription || ""}
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
-        disabled={disabled}
+        disabled={disabled || !isEditMode}
+        isEditMode={isEditMode}
+        isFavorited={isFavorited}
+        onToggleEditMode={toggleEditMode}
+        onToggleFavorite={toggleFavorite}
+        onRemove={remove}
       />
-      <Graph.Actions className="justify-end">
+      <Graph.Actions className="justify-end" isEditMode={isEditMode}>
         <Graph.CapturePNG />
         <Graph.DownloadCSV onClick={onDownloadCSV} />
         {selectedKeys.length > 0 && (
