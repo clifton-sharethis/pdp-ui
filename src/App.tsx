@@ -254,7 +254,7 @@ function App() {
                               <>
                                 <Helmet>
                                   <title>
-                                    Predactiv Data Platform - Custom Insights
+                                    Predactiv Data Platform - Insights
                                   </title>
                                 </Helmet>
                                 <CustomInsights />
@@ -430,7 +430,7 @@ function App() {
                             <>
                               <Helmet>
                                 <title>
-                                  Predactiv Data Platform - Custom Insights
+                                  Predactiv Data Platform - Insights
                                 </title>
                               </Helmet>
                               <CustomInsights />
