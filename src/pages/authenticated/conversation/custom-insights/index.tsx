@@ -12,6 +12,7 @@ import exportCustomInsights from "@/lib/pptx-export/exportCustomInsights";
 import { GraphMetric, GraphType } from "@/models/HistoryItem/Graph";
 import { useUserStore } from "@/stores/use-user-store";
 
+import ChartGridItem from "./ChartGridItem";
 import DashboardTile from "./DashboardTile";
 import DemographicsTile from "./DemographicsTile";
 import EditInsightsPopover from "./EditInsightsPopover";
@@ -277,7 +278,7 @@ export const CustomInsights: React.FC = () => {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {graphsToDisplay.map((graph) => (
-          <div key={graph.id}>
+          <ChartGridItem key={graph.id} chartId={graph.id}>
             {/* Demographics uses a different API endpoint and data structure */}
             {graph.type === "demographics" ? (
               <DemographicsTile
@@ -298,7 +299,7 @@ export const CustomInsights: React.FC = () => {
                 chartId={graph.id}
               />
             )}
-          </div>
+          </ChartGridItem>
         ))}
       </div>
     </div>
