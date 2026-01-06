@@ -12,8 +12,10 @@ import exportCustomInsights from "@/lib/pptx-export/exportCustomInsights";
 import { GraphMetric, GraphType } from "@/models/HistoryItem/Graph";
 import { useUserStore } from "@/stores/use-user-store";
 
+import ChartGridItem from "./ChartGridItem";
 import DashboardTile from "./DashboardTile";
 import DemographicsTile from "./DemographicsTile";
+import EditInsightsPopover from "./EditInsightsPopover";
 
 const ONE_TIME_INDEX = "one_time";
 
@@ -235,7 +237,19 @@ export const CustomInsights: React.FC = () => {
       className="flex flex-col flex-1 min-h-0 overflow-auto custom-scrollbar h-full p-4"
       ref={containerRef}
     >
-      <div className="flex justify-end fixed bottom-16 right-4 z-20 sm:absolute sm:right-6 sm:top-0 max-h-[49px] h-[49px] items-center overflow-hidden">
+      <div className="flex justify-end fixed bottom-16 right-4 z-20 sm:absolute sm:right-6 sm:top-0 max-h-[49px] h-[49px] items-center overflow-hidden gap-2">
+        <Transition
+          appear
+          show
+          enter="transition-all duration-300 origin-bottom"
+          enterFrom="translate-y-full opacity-0 scale-75"
+          enterTo="translate-y-0 opacity-100 scale-100"
+          leave="transition-all duration-300 origin-bottom"
+          leaveFrom="translate-y-0 opacity-100 scale-100"
+          leaveTo="translate-y-full opacity-0 scale-75"
+        >
+          <EditInsightsPopover chartIds={graphsToDisplay.map((g) => g.id)} />
+        </Transition>
         <Transition
           appear
           show
@@ -264,7 +278,7 @@ export const CustomInsights: React.FC = () => {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {graphsToDisplay.map((graph) => (
-          <div key={graph.id}>
+          <ChartGridItem key={graph.id} chartId={graph.id}>
             {/* Demographics uses a different API endpoint and data structure */}
             {graph.type === "demographics" ? (
               <DemographicsTile
@@ -285,7 +299,7 @@ export const CustomInsights: React.FC = () => {
                 chartId={graph.id}
               />
             )}
-          </div>
+          </ChartGridItem>
         ))}
       </div>
     </div>
