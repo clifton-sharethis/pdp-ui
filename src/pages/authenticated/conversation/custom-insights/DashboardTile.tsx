@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
+import { useChartState } from "@/hooks/useChartState";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
 import {
@@ -39,6 +40,8 @@ const DashboardTile = ({
   disabled = false,
   chartId,
 }: DashboardTileProps) => {
+  const { isHidden } = useChartState(chartId);
+
   const { data, isLoading, isError } = useQuery({
     queryKey: [
       "dashboardData",
@@ -72,9 +75,17 @@ const DashboardTile = ({
       return response;
     },
     enabled:
-      !!conversation._id && !!field && !!type && !!conversation?.audience,
+      !isHidden &&
+      !!conversation._id &&
+      !!field &&
+      !!type &&
+      !!conversation?.audience,
     refetchOnWindowFocus: false,
   });
+
+  if (isHidden) {
+    return null;
+  }
 
   if (isLoading) {
     return (

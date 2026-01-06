@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import Checkbox from "@/components/Checkbox";
 import {
@@ -55,14 +55,17 @@ export default function EditInsightsPopover({
     }));
   }, [chartIds, chart1State, chart2State, chart3State, chart4State, chart5State, chart6State]);
 
+  const prevIsOpen = useRef(false);
+
   useEffect(function initLocalVisibility() {
-    if (isOpen) {
+    if (isOpen && !prevIsOpen.current) {
       const visibility: Record<string, boolean> = {};
       chartStates.forEach(({ id, state }) => {
         visibility[id] = !state.isHidden;
       });
       setLocalVisibility(visibility);
     }
+    prevIsOpen.current = isOpen;
   }, [isOpen, chartStates]);
 
   const handleCheckboxChange = (chartId: string, checked: boolean) => {
