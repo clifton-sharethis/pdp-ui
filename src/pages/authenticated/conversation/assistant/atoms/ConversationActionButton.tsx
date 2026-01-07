@@ -1,4 +1,4 @@
-import { HelpCircle, Play } from "lucide-react";
+import { HelpCircle } from "lucide-react";
 import { useMemo } from "react";
 
 import Button from "@/components/ui/ShadcnButton";
@@ -99,21 +99,21 @@ const ConversationActionButton = ({
           <Button
             className="flex items-center gap-1.5 pr-2.5 py-3.5 rounded-l-full rounded-r-none"
             size="sm"
-            onClick={handleExpandClick}
-            disabled={isDisabled}
-            loading={loading}
-          >
-            <Icon size={14} />
-            Manage {label}
-          </Button>
-          <Button
-            className="flex items-center px-2 py-3.5 rounded-r-full rounded-l-none border-l border-royal-50"
-            size="sm"
             onClick={handleApplyClick}
             disabled={isDisabled}
             loading={applyLoading}
           >
-            <Play size={14} />
+            <Icon size={14} />
+            {label}
+          </Button>
+          <Button
+            className="flex items-center gap-1.5 px-2.5 py-3.5 rounded-r-full rounded-l-none border-l border-royal-50"
+            size="sm"
+            onClick={handleExpandClick}
+            disabled={isDisabled}
+            loading={loading}
+          >
+            Manage
           </Button>
         </div>
       }
