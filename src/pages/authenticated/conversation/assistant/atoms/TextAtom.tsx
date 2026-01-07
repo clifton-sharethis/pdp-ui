@@ -46,7 +46,9 @@ const TextAtom = ({
     setSelectedAction,
     setModalOpen,
     setLoadingActionId,
+    setApplyingActionId,
     loadingActionId,
+    applyingActionId,
     modalOpen,
   } = useConversationAction();
 
@@ -101,6 +103,37 @@ const TextAtom = ({
       toast.error("Failed to generate suggestions. Please try again.");
       resetStreamedMessage();
       setLoadingActionId(null);
+    }
+  };
+
+  const handleApplyClick = async (action: ActionDefinition) => {
+    if (!conversation) return;
+
+    setApplyingActionId(action.actionId);
+
+    try {
+      await API.applyConversationAction(conversation._id, {
+        thread: action.thread,
+        action_id: action.actionId,
+        auto_apply: true,
+      });
+
+      // TODO: Refresh conversation data (change this later)
+      const updatedConversation = await API.loadConversation(conversation._id);
+      queryClient.setQueryData(
+        getConversationQueryKey(conversation._id),
+        () => updatedConversation
+      );
+
+      queryClient.invalidateQueries({
+        queryKey: ["audienceSize", conversation._id],
+      });
+
+      toast.success("Action applied successfully");
+    } catch {
+      toast.error("Failed to apply action. Please try again.");
+    } finally {
+      setApplyingActionId(null);
     }
   };
 
@@ -166,8 +199,14 @@ const TextAtom = ({
                   key={action.actionId}
                   action={action}
                   onActionClick={handleActionClick}
+                  onApplyClick={handleApplyClick}
                   loading={loadingActionId === action.actionId}
-                  disabled={modalOpen || loadingActionId !== null}
+                  applyLoading={applyingActionId === action.actionId}
+                  disabled={
+                    modalOpen ||
+                    loadingActionId !== null ||
+                    applyingActionId !== null
+                  }
                 />
               ))}
             </div>

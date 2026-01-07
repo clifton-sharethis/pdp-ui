@@ -6,9 +6,11 @@ interface ConversationActionContextType {
   selectedAction: ActionDefinition | null;
   modalOpen: boolean;
   loadingActionId: string | null;
+  applyingActionId: string | null;
   setSelectedAction: (action: ActionDefinition | null) => void;
   setModalOpen: (open: boolean) => void;
   setLoadingActionId: (actionId: string | null) => void;
+  setApplyingActionId: (actionId: string | null) => void;
 }
 
 const ConversationActionContext = createContext<
@@ -25,6 +27,7 @@ export const ConversationActionProvider = ({
   );
   const [modalOpen, setModalOpen] = useState(false);
   const [loadingActionId, setLoadingActionId] = useState<string | null>(null);
+  const [applyingActionId, setApplyingActionId] = useState<string | null>(null);
 
   return (
     <ConversationActionContext.Provider
@@ -32,9 +35,11 @@ export const ConversationActionProvider = ({
         selectedAction,
         modalOpen,
         loadingActionId,
+        applyingActionId,
         setSelectedAction,
         setModalOpen,
         setLoadingActionId,
+        setApplyingActionId,
       }}
     >
       {children}

@@ -1,4 +1,4 @@
-import { HelpCircle } from "lucide-react";
+import { HelpCircle, Play } from "lucide-react";
 import { useMemo } from "react";
 
 import Button from "@/components/ui/ShadcnButton";
@@ -16,7 +16,9 @@ import {
 export interface ConversationActionButtonProps {
   action: ActionDefinition;
   onActionClick?: (action: ActionDefinition) => void;
+  onApplyClick?: (action: ActionDefinition) => void;
   loading?: boolean;
+  applyLoading?: boolean;
   disabled?: boolean;
 }
 
@@ -26,12 +28,14 @@ const BASE_SUPPORTED_ACTIONS: ActionName[] = ["set_keywords", "set_filters"];
 const ConversationActionButton = ({
   action,
   onActionClick,
+  onApplyClick,
   loading = false,
+  applyLoading = false,
   disabled = false,
 }: ConversationActionButtonProps) => {
   const featureFlags = useOrganizationFeatureFlags();
   const { data: organizationData } = useCurrentOrganization();
-  const tooltip = useButtonTooltip({ disabled, loading });
+  const tooltip = useButtonTooltip({ disabled, loading: loading || applyLoading });
 
   // Actions that currently have handlers implemented
   const SUPPORTED_ACTIONS: ActionName[] = useMemo(() => {
@@ -70,28 +74,48 @@ const ConversationActionButton = ({
     ? action.description
     : `${action.description} (Coming soon)`;
 
-  const handleClick = () => {
+  const handleExpandClick = () => {
     if (isSupported) {
       tooltip.onButtonClick();
       onActionClick?.(action);
     }
   };
 
+  const handleApplyClick = () => {
+    if (isSupported) {
+      tooltip.onButtonClick();
+      onApplyClick?.(action);
+    }
+  };
+
+  const isDisabled = disabled || loading || applyLoading || !isSupported;
+
   return (
     <StyledTooltip
       open={tooltip.open}
       onOpenChange={tooltip.onOpenChange}
       trigger={
-        <Button
-          className="flex items-center gap-1.5 pr-3 py-3.5"
-          size="sm"
-          onClick={handleClick}
-          disabled={disabled || loading || !isSupported}
-          loading={loading}
-        >
-          <Icon size={14} />
-          {label}
-        </Button>
+        <div className="inline-flex">
+          <Button
+            className="flex items-center gap-1.5 pr-2.5 py-3.5 rounded-l-full rounded-r-none"
+            size="sm"
+            onClick={handleExpandClick}
+            disabled={isDisabled}
+            loading={loading}
+          >
+            <Icon size={14} />
+            Manage {label}
+          </Button>
+          <Button
+            className="flex items-center px-2 py-3.5 rounded-r-full rounded-l-none border-l border-royal-50"
+            size="sm"
+            onClick={handleApplyClick}
+            disabled={isDisabled}
+            loading={applyLoading}
+          >
+            <Play size={14} />
+          </Button>
+        </div>
       }
     >
       {description}
