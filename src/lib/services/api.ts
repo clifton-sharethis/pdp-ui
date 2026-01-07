@@ -517,6 +517,7 @@ export const API = {
       delta?: ActionDelta;
       source_conversation_id?: string;
       data_source_id?: string;
+      auto_apply?: boolean;
     }
   ) {
     return request<Conversation>(`${baseUrl}/conversations/${id}/chat/apply`, {
