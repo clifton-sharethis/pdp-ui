@@ -90,32 +90,50 @@ const ConversationActionButton = ({
 
   const isDisabled = disabled || loading || applyLoading || !isSupported;
 
+  const supportsAutoApply =
+    action.name === "set_keywords" ||
+    action.name === "set_filters" ||
+    action.name === "set_predictors";
+
   return (
     <StyledTooltip
       open={tooltip.open}
       onOpenChange={tooltip.onOpenChange}
       trigger={
-        <div className="inline-flex">
+        supportsAutoApply ? (
+          <div className="inline-flex">
+            <Button
+              className="flex items-center gap-1.5 pr-2.5 py-3.5 rounded-l-full rounded-r-none"
+              size="sm"
+              onClick={handleApplyClick}
+              disabled={isDisabled}
+              loading={applyLoading}
+            >
+              <Icon size={14} />
+              {label}
+            </Button>
+            <Button
+              className="flex items-center gap-1.5 px-2.5 py-3.5 rounded-r-full rounded-l-none border-l border-royal-50"
+              size="sm"
+              onClick={handleExpandClick}
+              disabled={isDisabled}
+              loading={loading}
+            >
+              Manage
+            </Button>
+          </div>
+        ) : (
           <Button
-            className="flex items-center gap-1.5 pr-2.5 py-3.5 rounded-l-full rounded-r-none"
-            size="sm"
-            onClick={handleApplyClick}
-            disabled={isDisabled}
-            loading={applyLoading}
-          >
-            <Icon size={14} />
-            {label}
-          </Button>
-          <Button
-            className="flex items-center gap-1.5 px-2.5 py-3.5 rounded-r-full rounded-l-none border-l border-royal-50"
+            className="flex items-center gap-1.5 pr-3 py-3.5"
             size="sm"
             onClick={handleExpandClick}
             disabled={isDisabled}
             loading={loading}
           >
-            Manage
+            <Icon size={14} />
+            Manage {label}
           </Button>
-        </div>
+        )
       }
     >
       {description}
