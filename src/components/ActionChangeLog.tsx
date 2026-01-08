@@ -3,7 +3,11 @@ import { useMemo } from "react";
 import SparklesCheckedIcon from "@/components/SparklesCheckedIcon";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { HistoryItem } from "@/models/HistoryItem";
-import { ActionName, ActionNameIcons } from "@/models/HistoryItem/Common";
+import {
+  ActionName,
+  ActionNameIcons,
+  hasDeltaContent,
+} from "@/models/HistoryItem/Common";
 
 import DataSourceChangeDisplay from "./ActionChangeLog/DataSourceChangeDisplay";
 import FiltersChangeDisplay from "./ActionChangeLog/FiltersChangeDisplay";
@@ -46,22 +50,9 @@ export default function ActionChangeLog({ entry }: ActionChangeLogProps) {
     return null;
   }, [actionId, conversation?.history]);
 
-  const hasAdditions = useMemo(
-    () =>
-      delta.additions &&
-      ((Array.isArray(delta.additions) && delta.additions.length > 0) ||
-        (typeof delta.additions === "object" &&
-          Object.keys(delta.additions).length > 0)),
-    [delta.additions]
-  );
-
-  const hasRemovals = useMemo(
-    () =>
-      delta.removals &&
-      ((Array.isArray(delta.removals) && delta.removals.length > 0) ||
-        (typeof delta.removals === "object" &&
-          Object.keys(delta.removals).length > 0)),
-    [delta.removals]
+  const { hasAdditions, hasRemovals } = useMemo(
+    () => hasDeltaContent(delta),
+    [delta]
   );
 
   // MARK: handlers

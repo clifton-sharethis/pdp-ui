@@ -5,6 +5,7 @@ import ActionChangeLog from "@/components/ActionChangeLog";
 import SparklesCheckedIcon from "@/components/SparklesCheckedIcon";
 import { scaleOpacitySlow } from "@/lib/transitions";
 import { HistoryItem } from "@/models/HistoryItem";
+import { hasDeltaContent } from "@/models/HistoryItem/Common";
 import {
   isBarGraph,
   isCategoryBarGraph,
@@ -164,13 +165,16 @@ export function Entry(entry: HistoryItem) {
     return null;
   }, [entry]);
 
-  // don't render hidden entries (except change_log entries)
-  if (
-    "hidden" in entry &&
-    entry.hidden === true &&
-    entry.contentType !== "change_log"
-  ) {
-    return null;
+  // don't render hidden entries (except change_log entries with actual changes)
+  if ("hidden" in entry && entry.hidden === true) {
+    if (entry.contentType === "change_log" && entry.delta) {
+      const { hasAdditions, hasRemovals } = hasDeltaContent(entry.delta);
+      if (!hasAdditions && !hasRemovals) {
+        return null;
+      }
+    } else {
+      return null;
+    }
   }
 
   if (!isFirstMessage) {
