@@ -126,6 +126,21 @@ export const ActionDeltaSchema = z.object({
 
 export type ActionDelta = z.infer<typeof ActionDeltaSchema>;
 
+const hasSuggestionContent = (suggestion: Suggestion | undefined): boolean => {
+  if (!suggestion) return false;
+  if (Array.isArray(suggestion)) return suggestion.length > 0;
+  return typeof suggestion === "object" && Object.keys(suggestion).length > 0;
+};
+
+export const hasDeltaContent = (
+  delta: ActionDelta | undefined
+): { hasAdditions: boolean; hasRemovals: boolean } => {
+  return {
+    hasAdditions: hasSuggestionContent(delta?.additions),
+    hasRemovals: hasSuggestionContent(delta?.removals),
+  };
+};
+
 const CommonSchema = z
   .object({
     content: z.string(),
