@@ -65,11 +65,13 @@ export default function ActionChangeLog({ entry }: ActionChangeLogProps) {
     const verb = type === "additions" ? "added" : "removed";
 
     const labels: Record<ActionName, string> = {
+      autoscale_audience: "Autoscale Audience",
+      deliver_audience: "Deliver Audience",
       set_keywords: `Keywords ${verb}`,
       set_filters: `Filters ${verb}`,
       set_predictors: `Predictors ${verb}`,
       set_data_source: `Data Source ${verb}`,
-      show_insights: `Insights ${verb}`,
+      show_insights: "Insights",
       clone_taxonomy_audience: `Taxonomy Audience ${verb}`,
     };
 

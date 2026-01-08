@@ -1,16 +1,21 @@
 import {
   ChartPie,
+  CopyPlus,
   Database,
   Filter,
-  Key,
   LucideIcon,
-  Network,
+  Send,
+  Sparkles,
+  Tags,
+  TrendingUp,
 } from "lucide-react";
 import { z } from "zod";
 
 import createTypeGuard from "@/lib/createTypeGuard";
 
 const ActionNameSchema = z.enum([
+  "autoscale_audience",
+  "deliver_audience",
   "set_keywords",
   "set_filters",
   "set_predictors",
@@ -22,21 +27,25 @@ const ActionNameSchema = z.enum([
 export type ActionName = z.infer<typeof ActionNameSchema>;
 
 export const ActionNameLabels: Record<ActionName, string> = {
+  autoscale_audience: "Autoscale Audience",
+  deliver_audience: "Deliver Audience",
   set_keywords: "Apply Keywords",
   set_filters: "Apply Filters",
   set_predictors: "Apply Predictors",
-  set_data_source: "Apply Data Source",
+  set_data_source: "Change Data Source",
   show_insights: "Show Insights",
-  clone_taxonomy_audience: "Clone Taxonomy Audience",
+  clone_taxonomy_audience: "Clone Syndicated Audience",
 };
 
 export const ActionNameIcons: Record<ActionName, LucideIcon> = {
-  set_keywords: Key,
+  autoscale_audience: TrendingUp,
+  deliver_audience: Send,
+  set_keywords: Tags,
   set_filters: Filter,
-  set_predictors: ChartPie,
+  set_predictors: Sparkles,
   set_data_source: Database,
   show_insights: ChartPie,
-  clone_taxonomy_audience: Network,
+  clone_taxonomy_audience: CopyPlus,
 };
 
 const ActionDefinitionSchema = z.object({
