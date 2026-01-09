@@ -17,9 +17,11 @@ import TaxonomyAudiencesChangeDisplay from "./ActionChangeLog/TaxonomyAudiencesC
 
 export interface ActionChangeLogProps {
   entry: HistoryItem;
+  badge?: React.ReactNode;
+  stackIndicator?: React.ReactNode;
 }
 
-export default function ActionChangeLog({ entry }: ActionChangeLogProps) {
+export default function ActionChangeLog({ entry, badge, stackIndicator }: ActionChangeLogProps) {
   const { delta, actionId, displayThreads, thread } = entry;
   const currentThread = thread || "main";
 
@@ -96,6 +98,8 @@ export default function ActionChangeLog({ entry }: ActionChangeLogProps) {
         </div>
 
         <div className="p-4 text-p bg-[#FFFCF3] border border-neutral-400 rounded-2xl max-w-[70%] sm:max-w-[75%] relative flex flex-col gap-3">
+          {badge}
+          {stackIndicator}
           <div className={`flex items-center gap-2 ${titleColor}`}>
             <ActionIcon className="w-4 h-4" />
             <span className="font-semibold text-small">
