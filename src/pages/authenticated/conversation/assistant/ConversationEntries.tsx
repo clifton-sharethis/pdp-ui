@@ -81,20 +81,23 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
     [threadHistory, page]
   );
 
-  const isDisplayableChangeLog = useCallback((entry: HistoryItem): boolean => {
-    if (entry.contentType !== "change_log") return false;
-    if (!entry.delta || !entry.actionId) return false;
+  const isDisplayableChangeLog = useCallback(
+    (entry: HistoryItem): boolean => {
+      if (entry.contentType !== "change_log") return false;
+      if (!entry.delta || !entry.actionId) return false;
 
-    const { hasAdditions, hasRemovals } = hasDeltaContent(entry.delta);
-    if (!hasAdditions && !hasRemovals) return false;
+      const { hasAdditions, hasRemovals } = hasDeltaContent(entry.delta);
+      if (!hasAdditions && !hasRemovals) return false;
 
-    const displayThreads = entry.displayThreads;
-    const currentThread = entry.thread || "main";
-    if (!displayThreads || displayThreads.length === 0) return false;
-    if (!displayThreads.includes(currentThread)) return false;
+      // Use the view thread (not entry.thread) to match ConversationEntries filter
+      const displayThreads = entry.displayThreads;
+      if (!displayThreads || displayThreads.length === 0) return false;
+      if (!displayThreads.map((t) => t.toLowerCase()).includes(thread.toLowerCase())) return false;
 
-    return true;
-  }, []);
+      return true;
+    },
+    [thread]
+  );
 
   const groupedEntries = useMemo(() => {
     const result: (HistoryItem | HistoryItem[])[] = [];
@@ -102,9 +105,14 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
 
     for (const entry of paginatedEntries) {
       if (isDisplayableChangeLog(entry)) {
+        // Displayable change_log - add to current group
         currentGroup.push(entry);
+      } else if (entry.contentType === "change_log") {
+        // Non-displayable change_log (empty delta) - skip without breaking sequence
+        // These render nothing anyway since ActionChangeLog returns null for empty deltas
+        continue;
       } else {
-        // Flush any accumulated change_log group
+        // Non-change_log entry - flush group and add as standalone
         if (currentGroup.length > 0) {
           result.push(
             currentGroup.length === 1 ? currentGroup[0] : [...currentGroup]
