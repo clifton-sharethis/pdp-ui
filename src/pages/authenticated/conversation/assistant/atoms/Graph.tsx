@@ -49,7 +49,7 @@ function Graph({
         ref={containerRef}
         data-graph-component="container"
         className={twMerge(
-          "border border-neutral-400 rounded-2xl overflow-hidden relative",
+          "border border-neutral-400 rounded-2xl overflow-hidden relative flex flex-col h-full",
           className
         )}
       >
@@ -319,7 +319,7 @@ Graph.Content = function GraphContent({
   children: (args: { width: number; height: number }) => React.ReactNode;
 }) {
   return (
-    <div data-graph-component="content" className="bg-white">
+    <div data-graph-component="content" className="bg-white flex-1 min-h-[300px]">
       <ParentSize>{children}</ParentSize>
     </div>
   );

@@ -94,7 +94,7 @@ export function ChartDetailView() {
   return (
     <div className="flex flex-col h-full overflow-auto custom-scrollbar">
       {/* Back button */}
-      <div className="bg-white border-b border-neutral-400 p-4 sticky top-0 z-10">
+      <div className="bg-white p-4 pb-0 sticky top-0 z-10">
         <button
           onClick={() => navigate(-1)}
           className="flex items-center gap-2 text-royal hover:text-royal-dark group"

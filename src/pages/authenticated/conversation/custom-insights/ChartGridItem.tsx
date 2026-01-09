@@ -34,7 +34,7 @@ export default function ChartGridItem({
   return (
     <div
       onClick={handleClick}
-      className="cursor-pointer hover:shadow-lg transition-shadow rounded-2xl"
+      className="cursor-pointer hover:shadow-lg transition-shadow rounded-2xl h-full"
     >
       {children}
     </div>
