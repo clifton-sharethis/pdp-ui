@@ -21,7 +21,11 @@ export interface ActionChangeLogProps {
   stackIndicator?: React.ReactNode;
 }
 
-export default function ActionChangeLog({ entry, badge, stackIndicator }: ActionChangeLogProps) {
+export default function ActionChangeLog({
+  entry,
+  badge,
+  stackIndicator,
+}: ActionChangeLogProps) {
   const { delta, actionId, displayThreads, thread } = entry;
   const currentThread = thread || "main";
 
@@ -42,7 +46,9 @@ export default function ActionChangeLog({ entry, badge, stackIndicator }: Action
 
     for (const historyItem of conversation.history) {
       if (historyItem.actions) {
-        const action = historyItem.actions.find((a) => a.actionId === actionId);
+        const action = historyItem.actions.find(
+          (a) => a.actionId === actionId
+        );
         if (action) {
           return action.name;
         }
@@ -80,7 +86,7 @@ export default function ActionChangeLog({ entry, badge, stackIndicator }: Action
     return labels[actionType!];
   };
 
-  const renderChangeLog = (type: "additions" | "removals") => {
+  const renderSection = (type: "additions" | "removals") => {
     const deltaSubset = {
       additions: type === "additions" ? delta.additions : undefined,
       removals: type === "removals" ? delta.removals : undefined,
@@ -92,37 +98,29 @@ export default function ActionChangeLog({ entry, badge, stackIndicator }: Action
     const ActionIcon = ActionNameIcons[actionType!];
 
     return (
-      <div className="flex justify-start items-start gap-6 max-md:px-4">
-        <div className="shrink-0 w-[39px] h-[39px] grid place-items-center">
-          <SparklesCheckedIcon className="text-royal" />
+      <div key={type} className="flex flex-col gap-2">
+        <div className={`flex items-center gap-2 ${titleColor}`}>
+          <ActionIcon className="w-4 h-4" />
+          <span className="font-semibold text-small">
+            {getActionLabel(type)}
+          </span>
         </div>
 
-        <div className="p-4 text-p bg-[#FFFCF3] border border-neutral-400 rounded-2xl max-w-[70%] sm:max-w-[75%] relative flex flex-col gap-3">
-          {badge}
-          {stackIndicator}
-          <div className={`flex items-center gap-2 ${titleColor}`}>
-            <ActionIcon className="w-4 h-4" />
-            <span className="font-semibold text-small">
-              {getActionLabel(type)}
-            </span>
-          </div>
-
-          {actionType === "set_keywords" && (
-            <KeywordsChangeDisplay delta={deltaSubset} />
-          )}
-          {actionType === "set_filters" && (
-            <FiltersChangeDisplay delta={deltaSubset} />
-          )}
-          {actionType === "set_predictors" && (
-            <PredictorsChangeDisplay delta={deltaSubset} />
-          )}
-          {actionType === "clone_taxonomy_audience" && (
-            <TaxonomyAudiencesChangeDisplay delta={deltaSubset} />
-          )}
-          {actionType === "set_data_source" && (
-            <DataSourceChangeDisplay delta={deltaSubset} />
-          )}
-        </div>
+        {actionType === "set_keywords" && (
+          <KeywordsChangeDisplay delta={deltaSubset} />
+        )}
+        {actionType === "set_filters" && (
+          <FiltersChangeDisplay delta={deltaSubset} />
+        )}
+        {actionType === "set_predictors" && (
+          <PredictorsChangeDisplay delta={deltaSubset} />
+        )}
+        {actionType === "clone_taxonomy_audience" && (
+          <TaxonomyAudiencesChangeDisplay delta={deltaSubset} />
+        )}
+        {actionType === "set_data_source" && (
+          <DataSourceChangeDisplay delta={deltaSubset} />
+        )}
       </div>
     );
   };
@@ -132,9 +130,17 @@ export default function ActionChangeLog({ entry, badge, stackIndicator }: Action
   }
 
   return (
-    <>
-      {hasAdditions && renderChangeLog("additions")}
-      {hasRemovals && renderChangeLog("removals")}
-    </>
+    <div className="flex justify-start items-start gap-6 max-md:px-4">
+      <div className="shrink-0 w-[39px] h-[39px] grid place-items-center">
+        <SparklesCheckedIcon className="text-royal" />
+      </div>
+
+      <div className="p-4 text-p bg-[#FFFCF3] border border-neutral-400 rounded-2xl max-w-[70%] sm:max-w-[75%] relative flex flex-col gap-5">
+        {badge}
+        {stackIndicator}
+        {hasAdditions && renderSection("additions")}
+        {hasRemovals && renderSection("removals")}
+      </div>
+    </div>
   );
 }
