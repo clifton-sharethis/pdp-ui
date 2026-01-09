@@ -11,9 +11,12 @@ import {
 } from "react";
 import { twMerge } from "tailwind-merge";
 
+import StackedChangeLogs from "@/components/StackedChangeLogs";
 import { useConversationUIStore } from "@/contexts/Conversation";
 import { scaleOpacitySlow } from "@/lib/transitions";
 import { Conversation } from "@/models/Conversation";
+import { HistoryItem } from "@/models/HistoryItem";
+import { hasDeltaContent } from "@/models/HistoryItem/Common";
 
 import { Entry } from "./Entry";
 import StreamedMessage from "./StreamedMessage";
@@ -77,6 +80,57 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
       ),
     [threadHistory, page]
   );
+
+  const isDisplayableChangeLog = useCallback(
+    (entry: HistoryItem): boolean => {
+      if (entry.contentType !== "change_log") return false;
+      if (!entry.delta || !entry.actionId) return false;
+
+      const { hasAdditions, hasRemovals } = hasDeltaContent(entry.delta);
+      if (!hasAdditions && !hasRemovals) return false;
+
+      // Use the view thread (not entry.thread) to match ConversationEntries filter
+      const displayThreads = entry.displayThreads;
+      if (!displayThreads || displayThreads.length === 0) return false;
+      if (!displayThreads.map((t) => t.toLowerCase()).includes(thread.toLowerCase())) return false;
+
+      return true;
+    },
+    [thread]
+  );
+
+  const groupedEntries = useMemo(() => {
+    const result: (HistoryItem | HistoryItem[])[] = [];
+    let currentGroup: HistoryItem[] = [];
+
+    for (const entry of paginatedEntries) {
+      if (isDisplayableChangeLog(entry)) {
+        // Displayable change_log - add to current group
+        currentGroup.push(entry);
+      } else if (entry.contentType === "change_log") {
+        // Non-displayable change_log (empty delta) - skip without breaking sequence
+        // These render nothing anyway since ActionChangeLog returns null for empty deltas
+        continue;
+      } else {
+        // Non-change_log entry - flush group and add as standalone
+        if (currentGroup.length > 0) {
+          result.push(
+            currentGroup.length === 1 ? currentGroup[0] : [...currentGroup]
+          );
+          currentGroup = [];
+        }
+        result.push(entry);
+      }
+    }
+
+    if (currentGroup.length > 0) {
+      result.push(
+        currentGroup.length === 1 ? currentGroup[0] : [...currentGroup]
+      );
+    }
+
+    return result;
+  }, [paginatedEntries, isDisplayableChangeLog]);
 
   const scrollChatToBottom = useCallback((smooth: boolean) => {
     scrollableContainer.current?.scrollTo({
@@ -166,9 +220,16 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
         </div>
       )}
       <ul className={classNames("flex flex-col gap-4 mb-4 w-full pt-1")}>
-        {paginatedEntries.map((entry) => (
-          <Entry key={`entry-${entry.historyIndex}`} {...entry} />
-        ))}
+        {groupedEntries.map((item) =>
+          Array.isArray(item) ? (
+            <StackedChangeLogs
+              key={`stack-${item[item.length - 1].historyIndex}`}
+              entries={item}
+            />
+          ) : (
+            <Entry key={`entry-${item.historyIndex}`} {...item} />
+          )
+        )}
 
         <Transition
           {...scaleOpacitySlow}

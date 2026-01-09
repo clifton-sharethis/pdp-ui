@@ -20,6 +20,7 @@ type CategoryBarGraphAtom = {
   selectedData: string[];
   disabled?: boolean;
   chartId: string;
+  detailView?: boolean;
 } & CategoryBarGraph;
 
 export const categoryColors = ["#590094", "#CE4789", "#2F82C4"];
@@ -38,15 +39,10 @@ const CategoryGraphTile = ({
   metric,
   disabled = false,
   chartId,
+  detailView = false,
 }: CategoryBarGraphAtom) => {
-  const {
-    isEditMode,
-    isFavorited,
-    isHidden,
-    toggleEditMode,
-    toggleFavorite,
-    remove,
-  } = useChartState(chartId);
+  const { isFavorited, isHidden, toggleFavorite, remove } =
+    useChartState(chartId);
 
   const tableHeaders = [
     {
@@ -152,38 +148,38 @@ const CategoryGraphTile = ({
         description={newDescription || ""}
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
-        disabled={disabled || !isEditMode}
-        isEditMode={isEditMode}
+        disabled={disabled || !detailView}
         isFavorited={isFavorited}
-        onToggleEditMode={toggleEditMode}
-        onToggleFavorite={toggleFavorite}
-        onRemove={remove}
+        onToggleFavorite={detailView ? undefined : toggleFavorite}
+        onRemove={detailView ? undefined : remove}
       />
-      <Graph.Actions isEditMode={isEditMode}>
-        {Actions}
-        <div className="ml-auto flex items-center gap-2 flex-wrap justify-end">
-          <Graph.CapturePNG />
-          {view === null && (
-            <>
-              <Graph.DownloadCSV onClick={onDownloadCSV} />
-              {selectedKeys.length > 0 && (
-                <Graph.ClearFilters onClick={onClearFilters} />
-              )}
-              {!showTable && (
-                <Graph.SelectMetric
-                  metric={selectedMetric}
-                  metrics={["total", "percentage", "overindex"]}
-                  onChange={onChangeMetric}
+      {detailView && (
+        <Graph.Actions>
+          {Actions}
+          <div className="ml-auto flex items-center gap-2 flex-wrap justify-end">
+            <Graph.CapturePNG />
+            {view === null && (
+              <>
+                <Graph.DownloadCSV onClick={onDownloadCSV} />
+                {selectedKeys.length > 0 && (
+                  <Graph.ClearFilters onClick={onClearFilters} />
+                )}
+                {!showTable && (
+                  <Graph.SelectMetric
+                    metric={selectedMetric}
+                    metrics={["total", "percentage", "overindex"]}
+                    onChange={onChangeMetric}
+                  />
+                )}
+                <Graph.ToggleTable
+                  show={showTable}
+                  onToggle={() => setShowTable(!showTable)}
                 />
-              )}
-              <Graph.ToggleTable
-                show={showTable}
-                onToggle={() => setShowTable(!showTable)}
-              />
-            </>
-          )}
-        </div>
-      </Graph.Actions>
+              </>
+            )}
+          </div>
+        </Graph.Actions>
+      )}
       <Graph.Content>
         {({ width }) =>
           showTable ? (

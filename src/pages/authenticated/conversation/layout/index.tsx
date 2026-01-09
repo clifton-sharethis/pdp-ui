@@ -22,8 +22,15 @@ export function ConversationLayout() {
   const navigate = useNavigate();
 
   const pathname = useLocation().pathname;
-  const currentTab = (pathname?.split("/")[pathname?.split("/").length - 1] ||
-    "assistant") as TTab;
+  const pathSegments = pathname?.split("/") || [];
+  // Handle detail view routes like /conversations/:id/custom-insights/:chartId
+  // If the second-to-last segment is a valid tab, use that instead of the last segment
+  const lastSegment = pathSegments[pathSegments.length - 1];
+  const secondToLastSegment = pathSegments[pathSegments.length - 2];
+  const validTabs = ["assistant", "custom-insights", "audience-delivery"];
+  const currentTab = (validTabs.includes(secondToLastSegment)
+    ? secondToLastSegment
+    : lastSegment || "assistant") as TTab;
 
   const [notificationTab, setNotificationTab] = useState<TTab | null>(null);
 
@@ -146,13 +153,20 @@ export function ConversationLayout() {
           conversation={conversation}
           onUpdateAudience={handleOnUpdateAudience}
         />
-        <div className="flex flex-1 min-h-0 max-md:pb-[55px] overflow-hidden">
-          <div className="flex-0 w-80 lg:w-[36rem] h-full max-md:hidden">
-            <AudienceDefinition
-              conversation={conversation}
-              onUpdateAudience={handleOnUpdateAudience}
-            />
-          </div>
+        <div
+          className={cn(
+            "flex flex-1 min-h-0 overflow-hidden",
+            currentTab === "assistant" && "max-md:pb-[55px]"
+          )}
+        >
+          {currentTab === "assistant" && (
+            <div className="flex-0 w-80 lg:w-[36rem] h-full max-md:hidden">
+              <AudienceDefinition
+                conversation={conversation}
+                onUpdateAudience={handleOnUpdateAudience}
+              />
+            </div>
+          )}
           <div className="flex flex-col flex-1 h-full min-w-0 relative overflow-hidden">
             <Tabs
               tabs={tabs}
@@ -165,7 +179,7 @@ export function ConversationLayout() {
           </div>
         </div>
       </div>
-      {size.width < 768 && (
+      {size.width < 768 && currentTab === "assistant" && (
         <div
           data-headlessui-state={definitionOpen ? "open" : "not-open"}
           className="fixed bottom-0 left-0 right-0 transition-all translate-y-[calc(100%-20vh-55px)] ui-open:translate-y-0 duration-300"

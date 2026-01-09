@@ -131,7 +131,7 @@ const ConversationActionButton = ({
             loading={loading}
           >
             <Icon size={14} />
-            Manage {label}
+            {label}
           </Button>
         )
       }

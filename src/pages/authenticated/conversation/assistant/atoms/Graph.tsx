@@ -7,7 +7,6 @@ import {
   Heart,
   ImageDown,
   Loader2,
-  Pencil,
   PieChart,
   Table2,
   X,
@@ -50,7 +49,7 @@ function Graph({
         ref={containerRef}
         data-graph-component="container"
         className={twMerge(
-          "border border-neutral-400 rounded-2xl overflow-hidden relative",
+          "border border-neutral-400 rounded-2xl overflow-hidden relative flex flex-col h-full",
           className
         )}
       >
@@ -71,9 +70,7 @@ Graph.Header = function GraphHeader({
   onChangeTitle,
   onChangeDescription,
   disabled = false,
-  isEditMode = false,
   isFavorited = false,
-  onToggleEditMode,
   onToggleFavorite,
   onRemove,
 }: {
@@ -82,9 +79,7 @@ Graph.Header = function GraphHeader({
   onChangeTitle: (title: string) => void;
   onChangeDescription: (description: string) => void;
   disabled?: boolean;
-  isEditMode?: boolean;
   isFavorited?: boolean;
-  onToggleEditMode?: () => void;
   onToggleFavorite?: () => void;
   onRemove?: () => void;
 }) {
@@ -96,8 +91,8 @@ Graph.Header = function GraphHeader({
     >
       {disabled ? (
         <>
-          <h2 className="text-h4 text-left inline mb-2 pl-2">{title}</h2>
-          <p className="text-p mb-2 pl-2">{description || "Add a description"}</p>
+          <h2 className="text-h4 text-left inline mb-2">{title}</h2>
+          <p className="text-p mb-2">{description || "Add a description"}</p>
         </>
       ) : (
         <>
@@ -110,17 +105,8 @@ Graph.Header = function GraphHeader({
       )}
 
       {/* MARK: Actions */}
-      {(onToggleEditMode || onToggleFavorite || onRemove) && (
+      {(onToggleFavorite || onRemove) && (
         <div className="absolute top-0 right-2 flex items-center gap-1 !m-1">
-          {onToggleEditMode && (
-            <IconButton
-              onClick={onToggleEditMode}
-              tooltip={isEditMode ? "Switch to Read Mode" : "Edit"}
-              className="text-black hover:bg-black/10"
-            >
-              <Pencil size={18} />
-            </IconButton>
-          )}
           {onToggleFavorite && (
             <IconButton
               onClick={onToggleFavorite}
@@ -151,17 +137,10 @@ Graph.Header = function GraphHeader({
 Graph.Actions = function GraphActions({
   children,
   className,
-  isEditMode = true,
 }: {
   children: React.ReactNode;
   className?: string;
-  isEditMode?: boolean;
 }) {
-  // Only render in edit mode
-  if (!isEditMode) {
-    return null;
-  }
-
   return (
     <div
       data-graph-component="actions"
@@ -340,7 +319,7 @@ Graph.Content = function GraphContent({
   children: (args: { width: number; height: number }) => React.ReactNode;
 }) {
   return (
-    <div data-graph-component="content" className="bg-white">
+    <div data-graph-component="content" className="bg-white flex-1 min-h-[300px]">
       <ParentSize>{children}</ParentSize>
     </div>
   );

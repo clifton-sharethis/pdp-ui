@@ -27,6 +27,7 @@ interface DashboardTileProps {
   isEmptyConversation?: boolean;
   disabled?: boolean;
   chartId: string;
+  detailView?: boolean;
 }
 
 const DashboardTile = ({
@@ -39,6 +40,7 @@ const DashboardTile = ({
   isEmptyConversation = true,
   disabled = false,
   chartId,
+  detailView = false,
 }: DashboardTileProps) => {
   const { isHidden } = useChartState(chartId);
 
@@ -114,6 +116,7 @@ const DashboardTile = ({
     description: data.description || description,
     disabled,
     chartId,
+    detailView,
   };
 
   if (isDataError(graphProps)) {
