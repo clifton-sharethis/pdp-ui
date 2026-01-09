@@ -19,6 +19,7 @@ type BarGraphAtomProps = {
   selectedData: string[];
   disabled?: boolean;
   chartId: string;
+  detailView?: boolean;
 } & BarGraph;
 
 interface Datum {
@@ -38,18 +39,13 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   metric,
   disabled = false,
   chartId,
+  detailView = false,
 }) => {
   const { data: conversation } = useCurrentConversation();
   const { mutate } = useCurrentConversationMutation();
 
-  const {
-    isEditMode,
-    isFavorited,
-    isHidden,
-    toggleEditMode,
-    toggleFavorite,
-    remove,
-  } = useChartState(chartId);
+  const { isFavorited, isHidden, toggleFavorite, remove } =
+    useChartState(chartId);
 
   const shouldFormatLabels = !(field === "domain" || field === "url");
   const tableHeaders = [
@@ -164,31 +160,31 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
         description={newDescription || ""}
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
-        disabled={disabled || !isEditMode}
-        isEditMode={isEditMode}
+        disabled={disabled || !detailView}
         isFavorited={isFavorited}
-        onToggleEditMode={toggleEditMode}
-        onToggleFavorite={toggleFavorite}
-        onRemove={remove}
+        onToggleFavorite={detailView ? undefined : toggleFavorite}
+        onRemove={detailView ? undefined : remove}
       />
-      <Graph.Actions className="justify-end" isEditMode={isEditMode}>
-        <Graph.CapturePNG />
-        <Graph.DownloadCSV onClick={onDownloadCSV} />
-        {selectedKeys.length > 0 && (
-          <Graph.ClearFilters onClick={onClearFilters} />
-        )}
-        {!showTable && (
-          <Graph.SelectMetric
-            metric={selectedMetric}
-            metrics={["total", "percentage", "overindex"]}
-            onChange={onChangeMetric}
+      {detailView && (
+        <Graph.Actions className="justify-end">
+          <Graph.CapturePNG />
+          <Graph.DownloadCSV onClick={onDownloadCSV} />
+          {selectedKeys.length > 0 && (
+            <Graph.ClearFilters onClick={onClearFilters} />
+          )}
+          {!showTable && (
+            <Graph.SelectMetric
+              metric={selectedMetric}
+              metrics={["total", "percentage", "overindex"]}
+              onChange={onChangeMetric}
+            />
+          )}
+          <Graph.ToggleTable
+            show={showTable}
+            onToggle={() => setShowTable(!showTable)}
           />
-        )}
-        <Graph.ToggleTable
-          show={showTable}
-          onToggle={() => setShowTable(!showTable)}
-        />
-      </Graph.Actions>
+        </Graph.Actions>
+      )}
       <Graph.Content>
         {({ width }) =>
           showTable ? (

@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router";
+
 import { useChartState } from "@/hooks/useChartState";
 
 interface ChartGridItemProps {
@@ -10,10 +12,31 @@ export default function ChartGridItem({
   children,
 }: ChartGridItemProps) {
   const { isHidden } = useChartState(chartId);
+  const navigate = useNavigate();
 
   if (isHidden) {
     return null;
   }
 
-  return <div>{children}</div>;
+  const handleClick = (e: React.MouseEvent) => {
+    // Don't navigate if clicking on header buttons or action bar
+    const target = e.target as HTMLElement;
+    if (
+      target.closest("button") ||
+      target.closest('[data-graph-component="actions"]')
+    ) {
+      return;
+    }
+
+    navigate(chartId);
+  };
+
+  return (
+    <div
+      onClick={handleClick}
+      className="cursor-pointer hover:shadow-lg transition-shadow rounded-2xl"
+    >
+      {children}
+    </div>
+  );
 }

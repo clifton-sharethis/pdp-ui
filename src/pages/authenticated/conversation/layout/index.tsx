@@ -22,8 +22,15 @@ export function ConversationLayout() {
   const navigate = useNavigate();
 
   const pathname = useLocation().pathname;
-  const currentTab = (pathname?.split("/")[pathname?.split("/").length - 1] ||
-    "assistant") as TTab;
+  const pathSegments = pathname?.split("/") || [];
+  // Handle detail view routes like /conversations/:id/custom-insights/:chartId
+  // If the second-to-last segment is a valid tab, use that instead of the last segment
+  const lastSegment = pathSegments[pathSegments.length - 1];
+  const secondToLastSegment = pathSegments[pathSegments.length - 2];
+  const validTabs = ["assistant", "custom-insights", "audience-delivery"];
+  const currentTab = (validTabs.includes(secondToLastSegment)
+    ? secondToLastSegment
+    : lastSegment || "assistant") as TTab;
 
   const [notificationTab, setNotificationTab] = useState<TTab | null>(null);
 

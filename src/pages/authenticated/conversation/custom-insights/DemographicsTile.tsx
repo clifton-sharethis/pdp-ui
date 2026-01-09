@@ -18,6 +18,7 @@ interface DemographicsTileProps {
   conversation: Conversation;
   disabled?: boolean;
   chartId: string;
+  detailView?: boolean;
 }
 
 type DemographicsMetric = "percentage" | "total" | "overindex";
@@ -83,15 +84,10 @@ const DemographicsTile = ({
   conversation,
   disabled = false,
   chartId,
+  detailView = false,
 }: DemographicsTileProps) => {
-  const {
-    isEditMode,
-    isFavorited,
-    isHidden,
-    toggleEditMode,
-    toggleFavorite,
-    remove,
-  } = useChartState(chartId);
+  const { isFavorited, isHidden, toggleFavorite, remove } =
+    useChartState(chartId);
 
   const [selectedChartType, setSelectedChartType] =
     useState<DemographicChartType>("ages");
@@ -265,50 +261,50 @@ const DemographicsTile = ({
         description={chartDescription}
         onChangeTitle={() => {}}
         onChangeDescription={() => {}}
-        disabled={disabled || !isEditMode}
-        isEditMode={isEditMode}
+        disabled={disabled || !detailView}
         isFavorited={isFavorited}
-        onToggleEditMode={toggleEditMode}
-        onToggleFavorite={toggleFavorite}
-        onRemove={remove}
+        onToggleFavorite={detailView ? undefined : toggleFavorite}
+        onRemove={detailView ? undefined : remove}
       />
-      <Graph.Actions className="justify-between" isEditMode={isEditMode}>
-        <div className="flex gap-2 items-center">
-          <div className="flex-0 w-[240px]">
-            <Select
-              withContainer
-              value={demographicTypeOptions.find(
-                (opt) => opt.value === selectedChartType
-              )}
-              onChange={(option: { value: DemographicChartType }) =>
-                handleChartTypeChange(option.value)
-              }
-              options={demographicTypeOptions}
-              className="border border-neutral-400 rounded-md bg-white"
+      {detailView && (
+        <Graph.Actions className="justify-between">
+          <div className="flex gap-2 items-center">
+            <div className="flex-0 w-[240px]">
+              <Select
+                withContainer
+                value={demographicTypeOptions.find(
+                  (opt) => opt.value === selectedChartType
+                )}
+                onChange={(option: { value: DemographicChartType }) =>
+                  handleChartTypeChange(option.value)
+                }
+                options={demographicTypeOptions}
+                className="border border-neutral-400 rounded-md bg-white"
+              />
+            </div>
+          </div>
+          <div className="flex gap-2 items-center">
+            <Graph.CapturePNG />
+            <Graph.DownloadCSV onClick={handleDownloadCSV} />
+            {selectedKeys.length > 0 && (
+              <Graph.ClearFilters onClick={handleClearFilters} />
+            )}
+            {!showTable && (
+              <Graph.SelectMetric
+                metric={viewMode}
+                metrics={["percentage", "total", "overindex"]}
+                onChange={(metric) =>
+                  handleViewChange(metric as DemographicsMetric)
+                }
+              />
+            )}
+            <Graph.ToggleTable
+              show={showTable}
+              onToggle={() => setShowTable(!showTable)}
             />
           </div>
-        </div>
-        <div className="flex gap-2 items-center">
-          <Graph.CapturePNG />
-          <Graph.DownloadCSV onClick={handleDownloadCSV} />
-          {selectedKeys.length > 0 && (
-            <Graph.ClearFilters onClick={handleClearFilters} />
-          )}
-          {!showTable && (
-            <Graph.SelectMetric
-              metric={viewMode}
-              metrics={["percentage", "total", "overindex"]}
-              onChange={(metric) =>
-                handleViewChange(metric as DemographicsMetric)
-              }
-            />
-          )}
-          <Graph.ToggleTable
-            show={showTable}
-            onToggle={() => setShowTable(!showTable)}
-          />
-        </div>
-      </Graph.Actions>
+        </Graph.Actions>
+      )}
       <Graph.Content>
         {({ width }) =>
           showTable ? (

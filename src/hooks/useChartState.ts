@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
 
 export function useChartState(chartId: string) {
-  const [isEditMode, setIsEditMode] = useState(false);
   const [isFavorited, setIsFavorited] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
 
   useEffect(function loadStateFromLocalStorage() {
-    const editMode = localStorage.getItem(`@apa/chart-${chartId}-editMode`);
     const favorited = localStorage.getItem(`@apa/chart-${chartId}-favorited`);
     const hidden = localStorage.getItem(`@apa/chart-${chartId}-hidden`);
 
-    if (editMode !== null) setIsEditMode(editMode === "true");
     if (favorited !== null) setIsFavorited(favorited === "true");
     if (hidden !== null) setIsHidden(hidden === "true");
   }, [chartId]);
@@ -25,12 +22,7 @@ export function useChartState(chartId: string) {
         if (customEvent.detail.chartId === chartId) {
           const { property } = customEvent.detail;
 
-          if (property === "editMode") {
-            const value = localStorage.getItem(
-              `@apa/chart-${chartId}-editMode`
-            );
-            if (value !== null) setIsEditMode(value === "true");
-          } else if (property === "favorited") {
+          if (property === "favorited") {
             const value = localStorage.getItem(
               `@apa/chart-${chartId}-favorited`
             );
@@ -49,13 +41,6 @@ export function useChartState(chartId: string) {
     },
     [chartId]
   );
-
-  const toggleEditMode = () => {
-    const newValue = !isEditMode;
-    setIsEditMode(newValue);
-    localStorage.setItem(`@apa/chart-${chartId}-editMode`, String(newValue));
-    dispatchChartStateChange(chartId, "editMode");
-  };
 
   const toggleFavorite = () => {
     const newValue = !isFavorited;
@@ -77,10 +62,8 @@ export function useChartState(chartId: string) {
   };
 
   return {
-    isEditMode,
     isFavorited,
     isHidden,
-    toggleEditMode,
     toggleFavorite,
     remove,
     restore,

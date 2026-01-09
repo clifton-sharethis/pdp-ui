@@ -15,6 +15,7 @@ type LineGraphAtomProps = {
   historyIndex?: string;
   disabled?: boolean;
   chartId: string;
+  detailView?: boolean;
 } & LineGraph;
 
 type Interval = "daily" | "weekly" | "monthly";
@@ -50,15 +51,10 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
   data,
   disabled = false,
   chartId,
+  detailView = false,
 }) => {
-  const {
-    isEditMode,
-    isFavorited,
-    isHidden,
-    toggleEditMode,
-    toggleFavorite,
-    remove,
-  } = useChartState(chartId);
+  const { isFavorited, isHidden, toggleFavorite, remove } =
+    useChartState(chartId);
 
   const [interval, setInterval] = useState<Interval>("weekly");
 
@@ -128,37 +124,37 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
         description={newDescription || ""}
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
-        disabled={disabled || !isEditMode}
-        isEditMode={isEditMode}
+        disabled={disabled || !detailView}
         isFavorited={isFavorited}
-        onToggleEditMode={toggleEditMode}
-        onToggleFavorite={toggleFavorite}
-        onRemove={remove}
+        onToggleFavorite={detailView ? undefined : toggleFavorite}
+        onRemove={detailView ? undefined : remove}
       />
-      <Graph.Actions className="justify-end" isEditMode={isEditMode}>
-        <Graph.CapturePNG />
-        <Graph.DownloadCSV onClick={onDownloadCSV} />
-        {selectedKeys.length > 0 && (
-          <Graph.ClearFilters onClick={onClearFilters} />
-        )}
-        <div className="flex-0 w-[200px]">
-          {/* TODO: Create a good select component */}
-          <Select
-            isSearchable={false}
-            withContainer
-            options={INTERVAL_OPTIONS}
-            value={getIntervalObject(interval)}
-            onChange={(newVal: { value: Interval }) => {
-              setInterval(newVal.value);
-            }}
-            className="border border-neutral-400 rounded-md bg-white"
+      {detailView && (
+        <Graph.Actions className="justify-end">
+          <Graph.CapturePNG />
+          <Graph.DownloadCSV onClick={onDownloadCSV} />
+          {selectedKeys.length > 0 && (
+            <Graph.ClearFilters onClick={onClearFilters} />
+          )}
+          <div className="flex-0 w-[200px]">
+            {/* TODO: Create a good select component */}
+            <Select
+              isSearchable={false}
+              withContainer
+              options={INTERVAL_OPTIONS}
+              value={getIntervalObject(interval)}
+              onChange={(newVal: { value: Interval }) => {
+                setInterval(newVal.value);
+              }}
+              className="border border-neutral-400 rounded-md bg-white"
+            />
+          </div>
+          <Graph.ToggleTable
+            show={showTable}
+            onToggle={() => setShowTable(!showTable)}
           />
-        </div>
-        <Graph.ToggleTable
-          show={showTable}
-          onToggle={() => setShowTable(!showTable)}
-        />
-      </Graph.Actions>
+        </Graph.Actions>
+      )}
       <Graph.Content>
         {({ width, height }) =>
           showTable ? (
