@@ -41,6 +41,14 @@ const CHART_LABELS: Record<string, string> = {
   "15-dashboard": "State",
 };
 
+const IMPLEMENTED_CHARTS = new Set([
+  "1-dashboard",
+  "2-dashboard",
+  "3-dashboard",
+  "4-dashboard",
+  "5-dashboard",
+]);
+
 export default function EditInsightsPopover({
   chartIds,
 }: EditInsightsPopoverProps) {
@@ -109,20 +117,50 @@ export default function EditInsightsPopover({
         state: allChartStates[id],
       }))
       .sort((a, b) => a.label.localeCompare(b.label));
-  }, [chartIds, chart1State, chart2State, chart3State, chart4State, chart5State, chart12State, chart13State, chart14State, chart15State, chart16State, chart17State, chart18State, chart19State, chart20State, chart21State, chart22State, chart23State, chart24State, chart25State, chart26State, chart27State, chart28State, chart29State, chart30State]);
+  }, [
+    chartIds,
+    chart1State,
+    chart2State,
+    chart3State,
+    chart4State,
+    chart5State,
+    chart12State,
+    chart13State,
+    chart14State,
+    chart15State,
+    chart16State,
+    chart17State,
+    chart18State,
+    chart19State,
+    chart20State,
+    chart21State,
+    chart22State,
+    chart23State,
+    chart24State,
+    chart25State,
+    chart26State,
+    chart27State,
+    chart28State,
+    chart29State,
+    chart30State,
+  ]);
 
   const prevIsOpen = useRef(false);
 
-  useEffect(function initLocalVisibility() {
-    if (isOpen && !prevIsOpen.current) {
-      const visibility: Record<string, boolean> = {};
-      chartStates.forEach(({ id, state }) => {
-        visibility[id] = !state.isHidden;
-      });
-      setLocalVisibility(visibility);
-    }
-    prevIsOpen.current = isOpen;
-  }, [isOpen, chartStates]);
+  useEffect(
+    function initLocalVisibility() {
+      if (isOpen && !prevIsOpen.current) {
+        const visibility: Record<string, boolean> = {};
+        chartStates.forEach(({ id, state }) => {
+          // Non-implemented charts default to false, implemented ones use state
+          visibility[id] = IMPLEMENTED_CHARTS.has(id) ? !state.isHidden : false;
+        });
+        setLocalVisibility(visibility);
+      }
+      prevIsOpen.current = isOpen;
+    },
+    [isOpen, chartStates]
+  );
 
   const handleCheckboxChange = (chartId: string, checked: boolean) => {
     setLocalVisibility((prev) => ({
@@ -137,6 +175,9 @@ export default function EditInsightsPopover({
 
   const handleApply = () => {
     chartStates.forEach(({ id, state }) => {
+      // Only apply changes to implemented charts
+      if (!IMPLEMENTED_CHARTS.has(id)) return;
+
       const shouldBeVisible = localVisibility[id];
       if (shouldBeVisible && state.isHidden) {
         state.restore();
@@ -151,9 +192,7 @@ export default function EditInsightsPopover({
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button
-          className="gap-2 max-sm:h-12 max-sm:w-12 max-sm:p-0"
-        >
+        <Button className="gap-2 max-sm:h-12 max-sm:w-12 max-sm:p-0">
           <span className="max-lg:hidden">Edit Insights</span>
           <ChevronDown size={16} />
         </Button>
@@ -166,6 +205,7 @@ export default function EditInsightsPopover({
               key={id}
               label={label}
               checked={localVisibility[id] ?? true}
+              disabled={!IMPLEMENTED_CHARTS.has(id)}
               onChange={(e) => handleCheckboxChange(id, e.target.checked)}
             />
           ))}
