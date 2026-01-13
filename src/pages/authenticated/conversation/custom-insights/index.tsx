@@ -1,10 +1,10 @@
-import { Transition } from "@headlessui/react";
 import { useIsFetching } from "@tanstack/react-query";
 import { Download, Loader2 } from "lucide-react";
 import { useRef } from "react";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
+import Toggle from "@/components/Toggle";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
@@ -109,29 +109,11 @@ export const CustomInsights: React.FC = () => {
       className="flex flex-col flex-1 min-h-0 overflow-auto custom-scrollbar h-full p-4"
       ref={containerRef}
     >
-      <div className="flex justify-end fixed bottom-16 right-4 z-20 sm:absolute sm:right-6 sm:top-0 max-h-[49px] h-[49px] items-center overflow-hidden gap-2">
-        <Transition
-          appear
-          show
-          enter="transition-all duration-300 origin-bottom"
-          enterFrom="translate-y-full opacity-0 scale-75"
-          enterTo="translate-y-0 opacity-100 scale-100"
-          leave="transition-all duration-300 origin-bottom"
-          leaveFrom="translate-y-0 opacity-100 scale-100"
-          leaveTo="translate-y-full opacity-0 scale-75"
-        >
-          <EditInsightsPopover chartIds={graphsToDisplay.map((g) => g.id)} />
-        </Transition>
-        <Transition
-          appear
-          show
-          enter="transition-all duration-300 origin-bottom"
-          enterFrom="translate-y-full opacity-0 scale-75"
-          enterTo="translate-y-0 opacity-100 scale-100"
-          leave="transition-all duration-300 origin-bottom"
-          leaveFrom="translate-y-0 opacity-100 scale-100"
-          leaveTo="translate-y-full opacity-0 scale-75"
-        >
+      <div className="flex items-center justify-between mb-4 gap-4">
+        <EditInsightsPopover chartIds={graphsToDisplay.map((g) => g.id)} />
+
+        <div className="flex items-center gap-2">
+          <Toggle label="New first" />
           <Button
             preset="gray"
             onClick={handleExportToPPTX}
@@ -146,7 +128,7 @@ export const CustomInsights: React.FC = () => {
             )}
             <span className="max-lg:hidden">Export to PPTX</span>
           </Button>
-        </Transition>
+        </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {graphsToDisplay.map((graph) => (
