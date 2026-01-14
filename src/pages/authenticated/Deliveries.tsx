@@ -117,7 +117,7 @@ const columns: Column<Audience>[] = [
       const conversationId =
         // @ts-expect-error: conversationId/covnersation_id may exist depending on backend response
         row.apa?.conversationId || row.apa?.conversation_id;
-      const isClickable = !!conversationId;
+      const isClickable = !!conversationId && !row.apa?.conversation_deleted;
 
       return (
         <div className="flex flex-row items-center gap-2 w-full">
@@ -501,7 +501,7 @@ export function Deliveries() {
         navigate(
           `/taxonomy-management/${taxonomyId}/audience/${nodeId}/audience-delivery`
         );
-      } else {
+      } else if (audience?.apa?.conversation_deleted !== true) {
         // Keep the current route for non-taxonomy deliveries
         navigate(`/conversations/${conversationId}/audience-delivery`);
       }

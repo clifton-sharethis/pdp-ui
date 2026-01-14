@@ -238,7 +238,9 @@ function mapAudienceToCardProps(audience: Audience): AudienceDeliveryCardProps {
     });
   })();
 
-  const link = isTaxonomy
+  const link = audience?.apa?.conversationDeleted
+  ? undefined
+  : isTaxonomy
     ? `/taxonomy-management/${audience?.apa?.taxonomy?._id}/audience/${audience?.apa?.taxonomy?.nodeId}/audience-delivery`
     : `/conversations/${audience?.apa?.conversationId}/audience-delivery`;
 
