@@ -9,13 +9,14 @@ import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import exportCustomInsights from "@/lib/pptx-export/exportCustomInsights";
+import { DemographicChartType } from "@/models/DemographicsInsightsData";
 import { useUserStore } from "@/stores/use-user-store";
 
 import { MOCKED_GRAPHS, MOCKED_GRAPHS_NO_TRENDS } from "./chartConfigs";
 import ChartGridItem from "./ChartGridItem";
 import DashboardTile from "./DashboardTile";
-import DemographicsTile from "./DemographicsTile";
-import EditInsightsPopover from "./EditInsightsPopover";
+import EditInsightsPopover, { IMPLEMENTED_CHARTS } from "./EditInsightsPopover";
+import SingleDemographicTile from "./SingleDemographicTile";
 
 const ONE_TIME_INDEX = "one_time";
 
@@ -99,10 +100,12 @@ export const CustomInsights: React.FC = () => {
     checkIsPredictorsEmpty() &&
     isOnlyCountryFilters();
 
-  const graphsToDisplay =
+  const allGraphs =
     conversation?.dataSource?.refreshType === ONE_TIME_INDEX
       ? MOCKED_GRAPHS_NO_TRENDS
       : MOCKED_GRAPHS;
+
+  const graphsToDisplay = allGraphs.filter((g) => IMPLEMENTED_CHARTS.has(g.id));
 
   return (
     <div
@@ -110,7 +113,7 @@ export const CustomInsights: React.FC = () => {
       ref={containerRef}
     >
       <div className="flex items-center justify-between mb-4 gap-4">
-        <EditInsightsPopover chartIds={graphsToDisplay.map((g) => g.id)} />
+        <EditInsightsPopover chartIds={allGraphs.map((g) => g.id)} />
 
         <div className="flex items-center gap-2">
           <Toggle label="New first" />
@@ -135,8 +138,11 @@ export const CustomInsights: React.FC = () => {
           <ChartGridItem key={graph.id} chartId={graph.id}>
             {/* Demographics uses a different API endpoint and data structure */}
             {graph.type === "demographics" ? (
-              <DemographicsTile
+              <SingleDemographicTile
                 conversation={conversation}
+                demographicType={graph.field as DemographicChartType}
+                title={graph.title}
+                description={graph.description}
                 disabled={isPublicTaxonomy}
                 chartId={graph.id}
               />

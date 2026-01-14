@@ -41,12 +41,23 @@ const CHART_LABELS: Record<string, string> = {
   "15-dashboard": "State",
 };
 
-const IMPLEMENTED_CHARTS = new Set([
+export const IMPLEMENTED_CHARTS = new Set([
   "1-dashboard",
   "2-dashboard",
   "3-dashboard",
   "4-dashboard",
   "5-dashboard",
+  "20-dashboard",
+  "21-dashboard",
+  "22-dashboard",
+  "23-dashboard",
+  "24-dashboard",
+  "25-dashboard",
+  "26-dashboard",
+  "27-dashboard",
+  "28-dashboard",
+  "29-dashboard",
+  "30-dashboard",
 ]);
 
 export default function EditInsightsPopover({
