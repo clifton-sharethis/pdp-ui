@@ -341,10 +341,6 @@ function App() {
                         }
                       />
                       <Route
-                        path="/deliveries-2"
-                        element={<Navigate to="/deliveries" replace />}
-                      />
-                      <Route
                         path="/audience"
                         element={<Navigate to="/deliveries" replace />}
                       />

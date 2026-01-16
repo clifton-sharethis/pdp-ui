@@ -364,7 +364,7 @@ const Sidebar = ({ logoSrc = "" }) => {
                   onClick={maybeClose}
                   icon={<PackageCheck size={18} />}
                 >
-                  Audience Deliveries
+                  Audience Delivery
                 </SidebarGroupItem>
               )}
 
