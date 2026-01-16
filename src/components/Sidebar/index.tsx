@@ -364,18 +364,10 @@ const Sidebar = ({ logoSrc = "" }) => {
                   onClick={maybeClose}
                   icon={<PackageCheck size={18} />}
                 >
-                  Audience Delivery
+                  Audience Deliveries
                 </SidebarGroupItem>
               )}
-              {featureFlags.audience_delivery_destination && (
-                <SidebarGroupItem
-                  href="/deliveries-2"
-                  onClick={maybeClose}
-                  icon={<PackageCheck size={18} />}
-                >
-                  Audience Delivery (New UI)
-                </SidebarGroupItem>
-              )}
+
               {organizationData?.organization?.taxonomyFeatures?.enabled && (
                 <SidebarGroupItem
                   href="/taxonomy-management"
