@@ -85,24 +85,6 @@ export const MOCKED_GRAPHS: {
     id: "14-dashboard",
   },
   {
-    question: "What are the states for this audience?",
-    field: "state",
-    metric: "overindex",
-    type: "bar",
-    title: "State",
-    description: "States for this audience",
-    id: "15-dashboard",
-  },
-  {
-    question: "What are the countries for this audience?",
-    field: "country",
-    metric: "overindex",
-    type: "bar",
-    title: "Country",
-    description: "Countries for this audience",
-    id: "16-dashboard",
-  },
-  {
     question: "What are the languages for this audience?",
     field: "language",
     metric: "overindex",
@@ -227,6 +209,26 @@ export const MOCKED_GRAPHS: {
     title: "Political Party",
     description: "Political party affiliation for this audience",
     id: "30-dashboard",
+  },
+  {
+    question: "Where are this audience's events located globally?",
+    field: "geo_iso",
+    metric: "total",
+    type: "geo_map",
+    title: "Events by Country",
+    description:
+      "Geographic distribution of events by country for this audience",
+    id: "31-dashboard",
+  },
+  {
+    question: "Which US states have the most events for this audience?",
+    field: "geo_subiso",
+    metric: "total",
+    type: "geo_map",
+    title: "Events by US State",
+    description:
+      "Geographic distribution of events across US states for this audience",
+    id: "32-dashboard",
   },
 ];
 
@@ -305,24 +307,6 @@ export const MOCKED_GRAPHS_NO_TRENDS: {
     id: "14-dashboard",
   },
   {
-    question: "What are the states for this audience?",
-    field: "state",
-    metric: "overindex",
-    type: "bar",
-    title: "State",
-    description: "States for this audience",
-    id: "15-dashboard",
-  },
-  {
-    question: "What are the countries for this audience?",
-    field: "country",
-    metric: "overindex",
-    type: "bar",
-    title: "Country",
-    description: "Countries for this audience",
-    id: "16-dashboard",
-  },
-  {
     question: "What are the languages for this audience?",
     field: "language",
     metric: "overindex",
@@ -447,5 +431,25 @@ export const MOCKED_GRAPHS_NO_TRENDS: {
     title: "Political Party",
     description: "Political party affiliation for this audience",
     id: "30-dashboard",
+  },
+  {
+    question: "Where are this audience's events located globally?",
+    field: "geo_iso",
+    metric: "total",
+    type: "geo_map",
+    title: "Events by Country",
+    description:
+      "Geographic distribution of events by country for this audience",
+    id: "31-dashboard",
+  },
+  {
+    question: "Which US states have the most events for this audience?",
+    field: "geo_subiso",
+    metric: "total",
+    type: "geo_map",
+    title: "Events by US State",
+    description:
+      "Geographic distribution of events across US states for this audience",
+    id: "32-dashboard",
   },
 ];

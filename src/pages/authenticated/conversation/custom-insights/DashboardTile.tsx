@@ -11,11 +11,15 @@ import {
   isCategoryBarGraph,
   isDataError,
   isLineGraph,
+  isSubISOGraph,
+  isWorldMapGraph,
 } from "@/models/HistoryItem/Graph";
 
 import BarGraphTile from "./BarGraphTile";
 import CategoryGraphTile from "./CategoriesGraphTile";
+import GeoMapTile from "./GeoMapTile";
 import LineGraphTile from "./LineGraphTile";
+import USStatesTile from "./USStatesTile";
 
 interface DashboardTileProps {
   field: string;
@@ -44,6 +48,8 @@ const DashboardTile = ({
 }: DashboardTileProps) => {
   const { isHidden } = useChartState(chartId);
 
+  const isGeoChart = field === "geo_iso" || field === "geo_subiso";
+
   const { data, isLoading, isError } = useQuery({
     queryKey: [
       "dashboardData",
@@ -69,6 +75,16 @@ const DashboardTile = ({
         );
         return response;
       }
+
+      if (isGeoChart) {
+        const response = await API.queryConversation(conversation._id, {
+          field,
+          metric,
+          type,
+        });
+        return { data: response, selectedData: [] };
+      }
+
       const response = await API.getEnhancedQuery(conversation._id, {
         field,
         metric,
@@ -117,6 +133,7 @@ const DashboardTile = ({
     disabled,
     chartId,
     detailView,
+    ...(field === "geo_subiso" && { geoLevel: "subiso" as const }),
   };
 
   if (isDataError(graphProps)) {
@@ -126,6 +143,14 @@ const DashboardTile = ({
         support.
       </div>
     );
+  }
+
+  if (isWorldMapGraph(graphProps)) {
+    return <GeoMapTile {...graphProps} />;
+  }
+
+  if (isSubISOGraph(graphProps)) {
+    return <USStatesTile {...graphProps} />;
   }
 
   if (isLineGraph(graphProps)) {

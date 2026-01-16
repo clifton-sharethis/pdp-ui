@@ -185,6 +185,8 @@ export const DataTypesSchema = z.union([
   BarGraphSchema.shape.data,
   CategoryBarGraphSchema.shape.data,
   LineGraphSchema.shape.data,
+  WorldMapSchema.shape.data,
+  SubISOGraphSchema.shape.data,
 ]);
 
 export type DataTypes = z.infer<typeof DataTypesSchema>;

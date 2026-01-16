@@ -21,7 +21,7 @@ const CHART_LABELS: Record<string, string> = {
   "2-dashboard": "Channel",
   "13-dashboard": "City",
   "5-dashboard": "Concepts",
-  "16-dashboard": "Country",
+  "31-dashboard": "Country",
   "3-dashboard": "Date",
   "18-dashboard": "Device Type",
   "4-dashboard": "Domain",
@@ -38,7 +38,7 @@ const CHART_LABELS: Record<string, string> = {
   "19-dashboard": "OS",
   "30-dashboard": "Political Party",
   "14-dashboard": "Postal Code",
-  "15-dashboard": "State",
+  "32-dashboard": "State",
 };
 
 export const IMPLEMENTED_CHARTS = new Set([
@@ -58,6 +58,8 @@ export const IMPLEMENTED_CHARTS = new Set([
   "28-dashboard",
   "29-dashboard",
   "30-dashboard",
+  "31-dashboard",
+  "32-dashboard",
 ]);
 
 export default function EditInsightsPopover({
@@ -92,6 +94,8 @@ export default function EditInsightsPopover({
   const chart28State = useChartState("28-dashboard");
   const chart29State = useChartState("29-dashboard");
   const chart30State = useChartState("30-dashboard");
+  const chart31State = useChartState("31-dashboard");
+  const chart32State = useChartState("32-dashboard");
 
   const chartStates = useMemo(() => {
     const allChartStates: Record<string, ReturnType<typeof useChartState>> = {
@@ -119,6 +123,8 @@ export default function EditInsightsPopover({
       "28-dashboard": chart28State,
       "29-dashboard": chart29State,
       "30-dashboard": chart30State,
+      "31-dashboard": chart31State,
+      "32-dashboard": chart32State,
     };
 
     return chartIds
@@ -154,6 +160,8 @@ export default function EditInsightsPopover({
     chart28State,
     chart29State,
     chart30State,
+    chart31State,
+    chart32State,
   ]);
 
   const prevIsOpen = useRef(false);
