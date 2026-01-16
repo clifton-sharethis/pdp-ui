@@ -79,7 +79,7 @@ export function ConversationLayout() {
       conversation.createdBy?.email !== email &&
       currentTab === "assistant"
     ) {
-      navigate(`custom-insights`);
+      navigate(`custom-insights`, { replace: true });
     }
   }, [email, conversation, currentTab, navigate]);
 
