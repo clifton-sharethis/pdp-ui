@@ -150,7 +150,7 @@ export default function EditInsightsPopover({
               Select All
             </Button>
             <Button variant="ghost" onClick={handleDeselectAll}>
-              Deselect All
+              Clear All
             </Button>
           </div>
           <div className="flex gap-2">
