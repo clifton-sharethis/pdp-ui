@@ -88,6 +88,30 @@ export default function EditInsightsPopover({
     }));
   };
 
+  const handleSelectAll = () => {
+    setLocalVisibility((prev) => {
+      const newVisibility = { ...prev };
+      chartItems.forEach(({ id }) => {
+        if (IMPLEMENTED_CHARTS.has(id)) {
+          newVisibility[id] = true;
+        }
+      });
+      return newVisibility;
+    });
+  };
+
+  const handleDeselectAll = () => {
+    setLocalVisibility((prev) => {
+      const newVisibility = { ...prev };
+      chartItems.forEach(({ id }) => {
+        if (IMPLEMENTED_CHARTS.has(id)) {
+          newVisibility[id] = false;
+        }
+      });
+      return newVisibility;
+    });
+  };
+
   const handleCancel = () => {
     setIsOpen(false);
   };
@@ -120,13 +144,23 @@ export default function EditInsightsPopover({
           ))}
         </div>
 
-        <div className="bg-neutral-600 p-3 flex justify-end gap-2">
-          <Button variant="ghost" size="default" onClick={handleCancel}>
-            Cancel
-          </Button>
-          <Button size="default" onClick={handleApply}>
-            Apply
-          </Button>
+        <div className="bg-neutral-600 p-3 flex justify-between items-center">
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={handleSelectAll}>
+              Select All
+            </Button>
+            <Button variant="ghost" onClick={handleDeselectAll}>
+              Deselect All
+            </Button>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="default" onClick={handleCancel}>
+              Cancel
+            </Button>
+            <Button size="default" onClick={handleApply}>
+              Apply
+            </Button>
+          </div>
         </div>
       </PopoverContent>
     </Popover>
