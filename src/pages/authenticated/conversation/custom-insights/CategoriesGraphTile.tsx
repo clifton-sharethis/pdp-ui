@@ -6,10 +6,10 @@ import {
   Datum as ChartDatum,
 } from "@/components/charts/HorizontalBarChart";
 import TableData from "@/components/charts/TableData";
-import { useChartState } from "@/hooks/useChartState";
 import { formatCategories } from "@/lib/categories";
 import formatMetric from "@/lib/formatMetric";
 import { CategoryBarGraph } from "@/models/HistoryItem/Graph";
+import { useChartVisibility } from "@/stores/use-insights-store";
 
 import useDashboardDataHandling from "./useDashboardDataHandling";
 import { useCategoryGraphActions } from "../assistant/atoms/CategoryBarGraphAtom";
@@ -41,8 +41,7 @@ const CategoryGraphTile = ({
   chartId,
   detailView = false,
 }: CategoryBarGraphAtom) => {
-  const { isFavorited, isHidden, toggleFavorite, remove } =
-    useChartState(chartId);
+  const { isHidden, remove } = useChartVisibility(chartId);
 
   const tableHeaders = [
     {
@@ -149,8 +148,6 @@ const CategoryGraphTile = ({
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
         disabled={disabled || !detailView}
-        isFavorited={isFavorited}
-        onToggleFavorite={detailView ? undefined : toggleFavorite}
         onRemove={detailView ? undefined : remove}
       />
       {detailView && (

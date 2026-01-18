@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
-import { useChartState } from "@/hooks/useChartState";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
 import {
@@ -14,6 +13,7 @@ import {
   isSubISOGraph,
   isWorldMapGraph,
 } from "@/models/HistoryItem/Graph";
+import { useChartVisibility } from "@/stores/use-insights-store";
 
 import BarGraphTile from "./BarGraphTile";
 import CategoryGraphTile from "./CategoriesGraphTile";
@@ -46,7 +46,7 @@ const DashboardTile = ({
   chartId,
   detailView = false,
 }: DashboardTileProps) => {
-  const { isHidden } = useChartState(chartId);
+  const { isHidden } = useChartVisibility(chartId);
 
   const isGeoChart = field === "geo_iso" || field === "geo_subiso";
 

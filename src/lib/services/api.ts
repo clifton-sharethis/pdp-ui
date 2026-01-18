@@ -541,6 +541,16 @@ export const API = {
     });
   },
 
+  async saveConversationInsights(
+    id: string,
+    insights: { value: string }[]
+  ) {
+    return request<Conversation>(`${baseUrl}/conversations/${id}/insights`, {
+      method: "PUT",
+      body: { insights },
+    });
+  },
+
   async getConversationTrainingArgumentsSchemaData() {
     return request<any>(
       `${baseUrl}/conversation_training_data/arguments-schema`,

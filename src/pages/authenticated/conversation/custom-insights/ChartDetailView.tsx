@@ -6,9 +6,12 @@ import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudience
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
 
-import { MOCKED_GRAPHS, MOCKED_GRAPHS_NO_TRENDS } from "./chartConfigs";
+import {
+  IMPLEMENTED_CHARTS,
+  MOCKED_GRAPHS,
+  MOCKED_GRAPHS_NO_TRENDS,
+} from "./chartConfigs";
 import DashboardTile from "./DashboardTile";
-import { IMPLEMENTED_CHARTS } from "./EditInsightsPopover";
 import SingleDemographicTile from "./SingleDemographicTile";
 
 const ONE_TIME_INDEX = "one_time";

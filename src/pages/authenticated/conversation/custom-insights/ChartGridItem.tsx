@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
 
-import { useChartState } from "@/hooks/useChartState";
+import { useChartVisibility } from "@/stores/use-insights-store";
 
 interface ChartGridItemProps {
   chartId: string;
@@ -11,7 +11,7 @@ export default function ChartGridItem({
   chartId,
   children,
 }: ChartGridItemProps) {
-  const { isHidden } = useChartState(chartId);
+  const { isHidden } = useChartVisibility(chartId);
   const navigate = useNavigate();
 
   if (isHidden) {

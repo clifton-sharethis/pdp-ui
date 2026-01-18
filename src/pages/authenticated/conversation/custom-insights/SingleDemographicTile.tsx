@@ -4,13 +4,13 @@ import { useState, useMemo } from "react";
 
 import BarChartComponent from "@/components/charts/BarChart";
 import TableData from "@/components/charts/TableData";
-import { useChartState } from "@/hooks/useChartState";
 import { useDemographicsData } from "@/hooks/useDemographicsData";
 import downloadCSV from "@/lib/downloadCSV";
 import formatMetric from "@/lib/formatMetric";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
+import { useChartVisibility } from "@/stores/use-insights-store";
 
 import Graph from "../assistant/atoms/Graph";
 
@@ -54,8 +54,7 @@ const SingleDemographicTile = ({
   chartId,
   detailView = false,
 }: SingleDemographicTileProps) => {
-  const { isFavorited, isHidden, toggleFavorite, remove } =
-    useChartState(chartId);
+  const { isHidden, remove } = useChartVisibility(chartId);
 
   const [viewMode, setViewMode] = useState<DemographicsMetric>("percentage");
   const [showTable, setShowTable] = useState(false);
@@ -205,8 +204,6 @@ const SingleDemographicTile = ({
         onChangeTitle={() => {}}
         onChangeDescription={() => {}}
         disabled={disabled || !detailView}
-        isFavorited={isFavorited}
-        onToggleFavorite={detailView ? undefined : toggleFavorite}
         onRemove={detailView ? undefined : remove}
       />
       {detailView && (

@@ -1,6 +1,6 @@
 import { useIsFetching } from "@tanstack/react-query";
 import { Download, Loader2 } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
@@ -9,35 +9,76 @@ import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import exportCustomInsights from "@/lib/pptx-export/exportCustomInsights";
+import { Conversation } from "@/models/Conversation";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
+import { useInsightsStore } from "@/stores/use-insights-store";
 import { useUserStore } from "@/stores/use-user-store";
 
-import { MOCKED_GRAPHS, MOCKED_GRAPHS_NO_TRENDS } from "./chartConfigs";
+import {
+  IMPLEMENTED_CHARTS,
+  MOCKED_GRAPHS,
+  MOCKED_GRAPHS_NO_TRENDS,
+} from "./chartConfigs";
 import ChartGridItem from "./ChartGridItem";
 import DashboardTile from "./DashboardTile";
-import EditInsightsPopover, { IMPLEMENTED_CHARTS } from "./EditInsightsPopover";
+import EditInsightsPopover from "./EditInsightsPopover";
 import SingleDemographicTile from "./SingleDemographicTile";
 
 const ONE_TIME_INDEX = "one_time";
 
 export const CustomInsights: React.FC = () => {
-  const user = useUserStore();
+  // MARK: resources
   const containerRef = useRef<HTMLDivElement>(null);
   const { data: conversation } = useCurrentConversation();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const featureFlags = useOrganizationFeatureFlags();
 
+  // MARK: stores
+  const user = useUserStore();
+  const initFromConversation = useInsightsStore(
+    (state) => state.initFromConversation
+  );
+
+  // MARK: queries
   const isFetching = useIsFetching({
     predicate: (query) => query.queryKey[0] === "dashboardData",
   });
 
-  if (!conversation) {
-    return null;
-  }
+  // MARK: memos
+  const isEmptyConversation = useMemo(
+    () =>
+      checkIsKeywordsEmpty(conversation) &&
+      checkIsPredictorsEmpty(conversation, featureFlags?.predictors) &&
+      checkIsOnlyCountryFilters(conversation),
+    [conversation, featureFlags?.predictors]
+  );
 
-  // TODO: Make this more scalable
+  const allGraphs = useMemo(
+    () =>
+      conversation?.dataSource?.refreshType === ONE_TIME_INDEX
+        ? MOCKED_GRAPHS_NO_TRENDS
+        : MOCKED_GRAPHS,
+    [conversation?.dataSource?.refreshType]
+  );
+
+  const graphsToDisplay = useMemo(
+    () => allGraphs.filter((g) => IMPLEMENTED_CHARTS.has(g.id)),
+    [allGraphs]
+  );
+
+  // MARK: effects
+  useEffect(
+    function initializeInsightsStore() {
+      if (conversation && user.currentOrganization?._id) {
+        initFromConversation(conversation, user.currentOrganization._id);
+      }
+    },
+    [conversation, user.currentOrganization?._id, initFromConversation]
+  );
+
+  // MARK: handlers
   const handleExportToPPTX = async () => {
-    if (!containerRef.current) {
+    if (!containerRef.current || !conversation) {
       toast.error(
         "There was a problem exporting your insights, please contact support."
       );
@@ -52,60 +93,10 @@ export const CustomInsights: React.FC = () => {
     });
   };
 
-  const checkIsKeywordsEmpty = () => {
-    if (
-      !conversation.audience.keywords ||
-      conversation.audience.keywords.length === 0
-    ) {
-      return true;
-    }
-
-    return false;
-  };
-
-  const checkIsPredictorsEmpty = () => {
-    if (featureFlags?.predictors === true) {
-      if (
-        !conversation.audience.predictors ||
-        conversation.audience.predictors.length === 0
-      ) {
-        return true;
-      }
-      return false;
-    }
-    return true;
-  };
-
-  const isOnlyCountryFilters = () => {
-    // check if filters have more thant one key
-    if (
-      conversation?.audience?.filters &&
-      Object.keys(conversation?.audience?.filters).length > 1
-    ) {
-      return false;
-    }
-    // check if filters has country key
-    if (
-      conversation?.audience?.filters &&
-      !conversation?.audience?.filters?.countries
-    ) {
-      return false;
-    }
-
-    return true;
-  };
-
-  const isEmptyConversation =
-    checkIsKeywordsEmpty() &&
-    checkIsPredictorsEmpty() &&
-    isOnlyCountryFilters();
-
-  const allGraphs =
-    conversation?.dataSource?.refreshType === ONE_TIME_INDEX
-      ? MOCKED_GRAPHS_NO_TRENDS
-      : MOCKED_GRAPHS;
-
-  const graphsToDisplay = allGraphs.filter((g) => IMPLEMENTED_CHARTS.has(g.id));
+  // MARK: render
+  if (!conversation) {
+    return null;
+  }
 
   return (
     <div
@@ -165,3 +156,36 @@ export const CustomInsights: React.FC = () => {
     </div>
   );
 };
+
+// MARK: pure functions
+function checkIsKeywordsEmpty(conversation: Conversation | undefined) {
+  return (
+    !conversation?.audience.keywords ||
+    conversation.audience.keywords.length === 0
+  );
+}
+
+function checkIsPredictorsEmpty(
+  conversation: Conversation | undefined,
+  predictorsEnabled: boolean | undefined
+) {
+  if (predictorsEnabled !== true) return true;
+
+  return (
+    !conversation?.audience.predictors ||
+    conversation.audience.predictors.length === 0
+  );
+}
+
+function checkIsOnlyCountryFilters(conversation: Conversation | undefined) {
+  const filters = conversation?.audience?.filters;
+  if (!filters) return true;
+
+  // More than one filter key means not only country filters
+  if (Object.keys(filters).length > 1) return false;
+
+  // If there's a filter but it's not countries
+  if (!filters.countries) return false;
+
+  return true;
+}

@@ -2,12 +2,12 @@ import React, { useEffect, useMemo, useState } from "react";
 
 import GeoChoroplethChart from "@/components/charts/GeoChoroplethChart";
 import TableData from "@/components/charts/TableData";
-import { useChartState } from "@/hooks/useChartState";
 import useWindowSize from "@/hooks/useWindowSize";
 import downloadCSV from "@/lib/downloadCSV";
 import formatMetric from "@/lib/formatMetric";
 import { countryIsoA2ToName, formatValue } from "@/lib/valueFormatters";
 import { WorldMapGraph } from "@/models/HistoryItem/Graph";
+import { useChartVisibility } from "@/stores/use-insights-store";
 
 import Graph from "../assistant/atoms/Graph";
 
@@ -56,8 +56,7 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
   chartId,
   detailView = false,
 }) => {
-  const { isFavorited, isHidden, toggleFavorite, remove } =
-    useChartState(chartId);
+  const { isHidden, remove } = useChartVisibility(chartId);
   const [showTable, setShowTable] = useState(false);
   const [newTitle, setNewTitle] = useState(title);
   const [newDescription, setNewDescription] = useState(description);
@@ -85,7 +84,11 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
       value.region || "",
     ]);
 
-    downloadCSV(["Country", "Size", "Percentage", "Region"], csvData, "geo-data");
+    downloadCSV(
+      ["Country", "Size", "Percentage", "Region"],
+      csvData,
+      "geo-data"
+    );
   };
 
   useEffect(() => {
@@ -103,8 +106,6 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
         disabled={disabled || !detailView}
-        isFavorited={isFavorited}
-        onToggleFavorite={detailView ? undefined : toggleFavorite}
         onRemove={detailView ? undefined : remove}
       />
       {detailView && (
@@ -147,7 +148,9 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
                       <div className="text-p text-neutral-200 mb-1 truncate">
                         {countryData.name}
                       </div>
-                      <div className="text-h5 sb">{formatValue(countryData.size)}</div>
+                      <div className="text-h5 sb">
+                        {formatValue(countryData.size)}
+                      </div>
                     </div>
                   ))}
               </div>

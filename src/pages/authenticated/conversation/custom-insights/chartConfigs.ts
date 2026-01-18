@@ -232,6 +232,61 @@ export const MOCKED_GRAPHS: {
   },
 ];
 
+// Charts that are currently implemented in the UI
+export const IMPLEMENTED_CHARTS = new Set([
+  "1-dashboard",
+  "2-dashboard",
+  "3-dashboard",
+  "4-dashboard",
+  "5-dashboard",
+  "20-dashboard",
+  "21-dashboard",
+  "22-dashboard",
+  "23-dashboard",
+  "24-dashboard",
+  "25-dashboard",
+  "26-dashboard",
+  "27-dashboard",
+  "28-dashboard",
+  "29-dashboard",
+  "30-dashboard",
+  "31-dashboard",
+  "32-dashboard",
+]);
+
+// Mapping from chart ID to semantic value (uses field name)
+export const CHART_VALUE_MAP: Record<string, string> = {
+  "1-dashboard": "categories",
+  "2-dashboard": "channel",
+  "3-dashboard": "date",
+  "4-dashboard": "domain",
+  "5-dashboard": "concepts",
+  "12-dashboard": "asn_org",
+  "13-dashboard": "city",
+  "14-dashboard": "postal_code",
+  "17-dashboard": "language",
+  "18-dashboard": "device_type",
+  "19-dashboard": "os",
+  "20-dashboard": "ages",
+  "21-dashboard": "dwelling_types",
+  "22-dashboard": "education",
+  "23-dashboard": "genders",
+  "24-dashboard": "home_owner",
+  "25-dashboard": "incomes",
+  "26-dashboard": "household_incomes",
+  "27-dashboard": "marital_statuses",
+  "28-dashboard": "net_worths",
+  "29-dashboard": "occupation_categories",
+  "30-dashboard": "political_parties",
+  "31-dashboard": "geo_iso",
+  "32-dashboard": "geo_subiso",
+};
+
+// Reverse mapping for loading from backend
+export const VALUE_TO_CHART_MAP = Object.fromEntries(
+  Object.entries(CHART_VALUE_MAP).map(([k, v]) => [v, k])
+) as Record<string, string>;
+
 export const MOCKED_GRAPHS_NO_TRENDS: {
   field: string;
   metric: GraphMetric;

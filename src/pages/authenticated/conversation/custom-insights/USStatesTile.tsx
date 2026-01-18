@@ -6,7 +6,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import * as topojson from "topojson-client";
 
 import TableData from "@/components/charts/TableData";
-import { useChartState } from "@/hooks/useChartState";
 import useWindowSize from "@/hooks/useWindowSize";
 import downloadCSV from "@/lib/downloadCSV";
 import formatMetric from "@/lib/formatMetric";
@@ -14,6 +13,7 @@ import stateAbbrs from "@/lib/us-abbr.json";
 import topology from "@/lib/usa-topo.json";
 import { SubISOGraph } from "@/models/HistoryItem/Graph";
 import { getMetricName } from "@/models/USStatesData";
+import { useChartVisibility } from "@/stores/use-insights-store";
 
 import Graph from "../assistant/atoms/Graph";
 
@@ -125,8 +125,7 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
   chartId,
   detailView = false,
 }) => {
-  const { isFavorited, isHidden, toggleFavorite, remove } =
-    useChartState(chartId);
+  const { isHidden, remove } = useChartVisibility(chartId);
   const [showTable, setShowTable] = useState(false);
   const [newTitle, setNewTitle] = useState(title);
   const [newDescription, setNewDescription] = useState(description);
@@ -138,12 +137,14 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
 
   const chartData = useMemo(() => {
     if (!data?.states) return [];
-    return Object.values(data.states as Record<string, StatesData>).map((d) => ({
-      ...d,
-      // @ts-expect-error The stateAbbrs is not typed
-      abbr: stateAbbrs[d.id],
-      key: d.id,
-    }));
+    return Object.values(data.states as Record<string, StatesData>).map(
+      (d) => ({
+        ...d,
+        // @ts-expect-error The stateAbbrs is not typed
+        abbr: stateAbbrs[d.id],
+        key: d.id,
+      })
+    );
   }, [data]);
 
   const isEmpty = chartData.length === 0;
@@ -159,7 +160,11 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
       value.percent,
     ]);
 
-    downloadCSV(["State", "Size", "Index", "Percentage"], csvData, "us-states-data");
+    downloadCSV(
+      ["State", "Size", "Index", "Percentage"],
+      csvData,
+      "us-states-data"
+    );
   };
 
   useEffect(() => {
@@ -177,8 +182,6 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
         disabled={disabled || !detailView}
-        isFavorited={isFavorited}
-        onToggleFavorite={detailView ? undefined : toggleFavorite}
         onRemove={detailView ? undefined : remove}
       />
       {detailView && (
