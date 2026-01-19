@@ -367,6 +367,7 @@ const Sidebar = ({ logoSrc = "" }) => {
                   Audience Delivery
                 </SidebarGroupItem>
               )}
+
               {organizationData?.organization?.taxonomyFeatures?.enabled && (
                 <SidebarGroupItem
                   href="/taxonomy-management"

@@ -65,6 +65,7 @@ export const AudienceSchema = z
               _id: z.string().optional(),
               name: z.string().optional(),
               node_id: z.number().optional(),
+              nodeId: z.number().optional(),
             })
             .optional()
         ),
@@ -80,9 +81,19 @@ export const AudienceSchema = z
           _id: z.string().optional(),
           name: z.string().optional(),
           node_id: z.number().optional(),
+          nodeId: z.number().optional(),
         })
         .optional()
     ),
+    createdBy: z.object({
+      email: z.string(),
+    }),
+    updatedBy: z.object({
+      email: z.string(),
+    }),
+    updatedAt: z.string(),
+    createdAt: z.string(),
+    _id: z.string(),
   })
   .passthrough();
 
