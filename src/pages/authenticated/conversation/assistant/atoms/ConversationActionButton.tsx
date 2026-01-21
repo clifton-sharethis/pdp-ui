@@ -59,6 +59,8 @@ const ConversationActionButton = ({
       actions.push("clone_taxonomy_audience");
     }
 
+    actions.push("show_insights");
+
     return actions;
   }, [
     featureFlags?.predictors,

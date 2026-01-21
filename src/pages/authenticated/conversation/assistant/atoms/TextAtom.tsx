@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Repeat } from "lucide-react";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
@@ -33,6 +34,7 @@ const TextAtom = ({
 }: Partial<CommonHistoryItem>) => {
   // MARK: resources
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { data: conversation } = useCurrentConversation();
 
   // MARK: stores
@@ -57,6 +59,11 @@ const TextAtom = ({
   // MARK: handlers
   const handleActionClick = async (action: ActionDefinition) => {
     if (!conversation) return;
+
+    if (action.name === "show_insights") {
+      navigate("../custom-insights");
+      return;
+    }
 
     setSelectedAction(action);
     setLoadingActionId(action.actionId);
