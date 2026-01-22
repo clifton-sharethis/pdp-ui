@@ -551,6 +551,16 @@ export const API = {
     });
   },
 
+  async getPromptSuggestions(conversationId: string) {
+    return request<{
+      suggestions: string[];
+      stage: "early" | "mid" | "late";
+      reason: string;
+    }>(`${baseUrl}/conversations/${conversationId}/chat/prompt-suggestions`, {
+      method: "GET",
+    });
+  },
+
   async getConversationTrainingArgumentsSchemaData() {
     return request<any>(
       `${baseUrl}/conversation_training_data/arguments-schema`,

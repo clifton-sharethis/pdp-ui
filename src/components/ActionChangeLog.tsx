@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 
+import Card from "@/components/Card";
 import SparklesCheckedIcon from "@/components/SparklesCheckedIcon";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { HistoryItem } from "@/models/HistoryItem";
@@ -92,20 +93,23 @@ export default function ActionChangeLog({
       removals: type === "removals" ? delta.removals : undefined,
     };
 
-    const titleColor =
+    const colorClass =
       type === "additions" ? "text-emerald-700" : "text-red-700";
 
     const ActionIcon = ActionNameIcons[actionType!];
 
     return (
-      <div key={type} className="flex flex-col gap-2">
-        <div className={`flex items-center gap-2 ${titleColor}`}>
-          <ActionIcon className="w-4 h-4" />
-          <span className="font-semibold text-small">
-            {getActionLabel(type)}
-          </span>
-        </div>
-
+      <Card
+        key={type}
+        variant="outer"
+        className="p-0 border-0 bg-transparent"
+        headerClassName="px-0"
+        label={getActionLabel(type)}
+        icon={<ActionIcon className="w-4 h-4" />}
+        labelClassName={colorClass}
+        iconClassName={colorClass}
+        contentClassName="gap-1 px-0"
+      >
         {actionType === "set_keywords" && (
           <KeywordsChangeDisplay delta={deltaSubset} />
         )}
@@ -121,7 +125,7 @@ export default function ActionChangeLog({
         {actionType === "set_data_source" && (
           <DataSourceChangeDisplay delta={deltaSubset} />
         )}
-      </div>
+      </Card>
     );
   };
 

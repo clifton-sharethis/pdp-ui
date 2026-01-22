@@ -19,6 +19,7 @@ import { HistoryItem } from "@/models/HistoryItem";
 import { hasDeltaContent } from "@/models/HistoryItem/Common";
 
 import { Entry } from "./Entry";
+import PromptSuggestions from "./PromptSuggestions";
 import StreamedMessage from "./StreamedMessage";
 
 interface ConversationEntriesProps {
@@ -242,6 +243,14 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
           <StreamedMessage />
         </Transition>
       </ul>
+
+      {/* TODO: Restore condition after design evaluation: conversation.history.length > 0 */}
+      <PromptSuggestions
+        className="mt-6"
+        conversation={conversation}
+        thread={thread}
+        disabled={streamedMessage.loading}
+      />
     </div>
   );
 };
