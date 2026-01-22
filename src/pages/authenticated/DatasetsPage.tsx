@@ -28,6 +28,7 @@ import {
 import { useUserStore } from "@/stores/use-user-store";
 
 import DatasetsLayout from "./DatasetsLayout";
+import DatasetDeletionDialog from "./DatasetDeletionDialog";
 
 export enum Category {
   AUDIENCE_DATA = "Audience Data",
@@ -128,6 +129,7 @@ export function DatasetsPage() {
 
   const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
     useState(false);
+  const [datasetToDelete, setDatasetToDelete] = useState<Dataset | null>(null);
 
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -187,6 +189,7 @@ export function DatasetsPage() {
         );
 
         if (!datasetDeletionRequest.deletable) {
+          setDatasetToDelete(dataSet);
           setDeletionRequestModalOpen(true);
         } else {
           confirm({
@@ -279,12 +282,17 @@ export function DatasetsPage() {
         actions={dataSetActions}
         onActionTrigger={handleDataSetActions}
       />
-      <SimpleDialog
-        open={deletionRequestModalOpen}
-        onClose={() => setDeletionRequestModalOpen(false)}
-        title="Delete Dataset"
-        description="Dataset is currently in use. Please remove associated conversations and deliveries before deletion."
-      />
+      {datasetToDelete && (
+        <DatasetDeletionDialog
+          open={deletionRequestModalOpen}
+          onOpenChange={(open) => {
+            setDeletionRequestModalOpen(open);
+            if (!open) setDatasetToDelete(null);
+          }}
+          datasetId={datasetToDelete._id}
+          datasetName={datasetToDelete.name}
+        />
+      )}
     </DatasetsLayout>
   );
 }

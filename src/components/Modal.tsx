@@ -14,7 +14,7 @@ export interface ModalProps {
   children?: React.ReactNode;
   trigger?: React.ReactNode;
   title?: string;
-  description?: string;
+  description?: React.ReactNode;
   titleAppend?: React.ReactNode;
   footer?: React.ReactNode;
   open?: boolean;
@@ -30,7 +30,7 @@ export interface ModalProps {
  * @param {React.ReactNode} [props.children] - The content to be rendered inside the modal
  * @param {React.ReactNode} [props.trigger] - Optional trigger element to open the modal
  * @param {string} [props.title] - The title displayed in the modal header
- * @param {string} [props.description] - Optional description text in the modal header
+ * @param {React.ReactNode} [props.description] - Optional description in the modal header
  * @param {boolean} [props.open] - External control for modal's open state
  * @param {string} [props.wrapperClassName] - Additional CSS classes for the modal wrapper
  * @param {string} [props.contentClassName] - Additional CSS classes for the modal content
