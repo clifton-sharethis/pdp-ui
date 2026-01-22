@@ -244,8 +244,7 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
         </Transition>
       </ul>
 
-      {/* TODO: Restore condition after design evaluation: conversation.history.length > 0 */}
-      <PromptSuggestions
+<PromptSuggestions
         className="mt-6"
         conversation={conversation}
         thread={thread}
