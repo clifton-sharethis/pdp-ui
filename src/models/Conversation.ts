@@ -81,6 +81,12 @@ export const ConversationSchema = z.object({
     .optional(),
   deliveries: z.record(z.string(), DeliverySchema).optional().default({}),
   suggestions: z.record(z.string(), ActionDeltaSchema).optional(),
+  insights: z
+    .record(
+      z.string(), // organization ID
+      z.array(z.object({ value: z.string() })) // array of visible charts
+    )
+    .optional(),
 });
 
 export const ConversationReplySchema = z.object({

@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import LineChart from "@/components/charts/LineChart";
 import TableData from "@/components/charts/TableData";
 import Select from "@/components/Select";
-import { useChartState } from "@/hooks/useChartState";
 import formatMetric from "@/lib/formatMetric";
 import { LineGraph } from "@/models/HistoryItem/Graph";
+import { useChartVisibility } from "@/stores/use-insights-store";
 
 import useDashboardDataHandling from "./useDashboardDataHandling";
 import Graph from "../assistant/atoms/Graph";
@@ -53,8 +53,7 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
   chartId,
   detailView = false,
 }) => {
-  const { isFavorited, isHidden, toggleFavorite, remove } =
-    useChartState(chartId);
+  const { isHidden, remove } = useChartVisibility(chartId);
 
   const [interval, setInterval] = useState<Interval>("weekly");
 
@@ -125,8 +124,6 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
         disabled={disabled || !detailView}
-        isFavorited={isFavorited}
-        onToggleFavorite={detailView ? undefined : toggleFavorite}
         onRemove={detailView ? undefined : remove}
       />
       {detailView && (

@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
-import { useChartState } from "@/hooks/useChartState";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
 import {
@@ -11,11 +10,16 @@ import {
   isCategoryBarGraph,
   isDataError,
   isLineGraph,
+  isSubISOGraph,
+  isWorldMapGraph,
 } from "@/models/HistoryItem/Graph";
+import { useChartVisibility } from "@/stores/use-insights-store";
 
 import BarGraphTile from "./BarGraphTile";
 import CategoryGraphTile from "./CategoriesGraphTile";
+import GeoMapTile from "./GeoMapTile";
 import LineGraphTile from "./LineGraphTile";
+import USStatesTile from "./USStatesTile";
 
 interface DashboardTileProps {
   field: string;
@@ -42,7 +46,9 @@ const DashboardTile = ({
   chartId,
   detailView = false,
 }: DashboardTileProps) => {
-  const { isHidden } = useChartState(chartId);
+  const { isHidden } = useChartVisibility(chartId);
+
+  const isGeoChart = field === "geo_iso" || field === "geo_subiso";
 
   const { data, isLoading, isError } = useQuery({
     queryKey: [
@@ -69,6 +75,16 @@ const DashboardTile = ({
         );
         return response;
       }
+
+      if (isGeoChart) {
+        const response = await API.queryConversation(conversation._id, {
+          field,
+          metric,
+          type,
+        });
+        return { data: response, selectedData: [] };
+      }
+
       const response = await API.getEnhancedQuery(conversation._id, {
         field,
         metric,
@@ -117,6 +133,7 @@ const DashboardTile = ({
     disabled,
     chartId,
     detailView,
+    ...(field === "geo_subiso" && { geoLevel: "subiso" as const }),
   };
 
   if (isDataError(graphProps)) {
@@ -126,6 +143,14 @@ const DashboardTile = ({
         support.
       </div>
     );
+  }
+
+  if (isWorldMapGraph(graphProps)) {
+    return <GeoMapTile {...graphProps} />;
+  }
+
+  if (isSubISOGraph(graphProps)) {
+    return <USStatesTile {...graphProps} />;
   }
 
   if (isLineGraph(graphProps)) {

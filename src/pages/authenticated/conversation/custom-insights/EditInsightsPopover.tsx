@@ -8,19 +8,39 @@ import {
   PopoverTrigger,
 } from "@/components/ui/Popover";
 import Button from "@/components/ui/ShadcnButton";
-import { useChartState } from "@/hooks/useChartState";
+import { useInsightsStore } from "@/stores/use-insights-store";
+
+import { IMPLEMENTED_CHARTS } from "./chartConfigs";
 
 interface EditInsightsPopoverProps {
   chartIds: string[];
 }
 
 const CHART_LABELS: Record<string, string> = {
-  "5-dashboard": "Top Topics",
-  "1-dashboard": "Top Categories",
-  "2-dashboard": "Top Channels",
-  "3-dashboard": "Interest Over Time",
-  "4-dashboard": "Top Domains",
-  "6-dashboard": "Demographics",
+  "20-dashboard": "Age",
+  "12-dashboard": "ASN Org",
+  "1-dashboard": "Categories",
+  "2-dashboard": "Channel",
+  "13-dashboard": "City",
+  "5-dashboard": "Concepts",
+  "31-dashboard": "Country",
+  "3-dashboard": "Date",
+  "18-dashboard": "Device Type",
+  "4-dashboard": "Domain",
+  "21-dashboard": "Dwelling Type",
+  "22-dashboard": "Education",
+  "23-dashboard": "Gender",
+  "24-dashboard": "Home Owner",
+  "26-dashboard": "Household Income",
+  "28-dashboard": "Household Net Worth",
+  "25-dashboard": "Income",
+  "17-dashboard": "Language",
+  "27-dashboard": "Marital Status",
+  "29-dashboard": "Occupation Category",
+  "19-dashboard": "OS",
+  "30-dashboard": "Political Party",
+  "14-dashboard": "Postal Code",
+  "32-dashboard": "State",
 };
 
 export default function EditInsightsPopover({
@@ -31,42 +51,35 @@ export default function EditInsightsPopover({
     Record<string, boolean>
   >({});
 
-  const chart1State = useChartState("1-dashboard");
-  const chart2State = useChartState("2-dashboard");
-  const chart3State = useChartState("3-dashboard");
-  const chart4State = useChartState("4-dashboard");
-  const chart5State = useChartState("5-dashboard");
-  const chart6State = useChartState("6-dashboard");
+  const { isChartHidden, applyBulkChanges } = useInsightsStore();
 
-  const chartStates = useMemo(() => {
-    const allChartStates: Record<string, ReturnType<typeof useChartState>> = {
-      "1-dashboard": chart1State,
-      "2-dashboard": chart2State,
-      "3-dashboard": chart3State,
-      "4-dashboard": chart4State,
-      "5-dashboard": chart5State,
-      "6-dashboard": chart6State,
-    };
-
-    return chartIds.map((id) => ({
-      id,
-      label: CHART_LABELS[id] || id,
-      state: allChartStates[id],
-    }));
-  }, [chartIds, chart1State, chart2State, chart3State, chart4State, chart5State, chart6State]);
+  const chartItems = useMemo(() => {
+    return chartIds
+      .map((id) => ({
+        id,
+        label: CHART_LABELS[id] || id,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [chartIds]);
 
   const prevIsOpen = useRef(false);
 
-  useEffect(function initLocalVisibility() {
-    if (isOpen && !prevIsOpen.current) {
-      const visibility: Record<string, boolean> = {};
-      chartStates.forEach(({ id, state }) => {
-        visibility[id] = !state.isHidden;
-      });
-      setLocalVisibility(visibility);
-    }
-    prevIsOpen.current = isOpen;
-  }, [isOpen, chartStates]);
+  useEffect(
+    function initLocalVisibility() {
+      if (isOpen && !prevIsOpen.current) {
+        const visibility: Record<string, boolean> = {};
+        chartItems.forEach(({ id }) => {
+          // Non-implemented charts default to false, implemented ones use store state
+          visibility[id] = IMPLEMENTED_CHARTS.has(id)
+            ? !isChartHidden(id)
+            : false;
+        });
+        setLocalVisibility(visibility);
+      }
+      prevIsOpen.current = isOpen;
+    },
+    [isOpen, chartItems, isChartHidden]
+  );
 
   const handleCheckboxChange = (chartId: string, checked: boolean) => {
     setLocalVisibility((prev) => ({
@@ -75,19 +88,36 @@ export default function EditInsightsPopover({
     }));
   };
 
+  const handleSelectAll = () => {
+    setLocalVisibility((prev) => {
+      const newVisibility = { ...prev };
+      chartItems.forEach(({ id }) => {
+        if (IMPLEMENTED_CHARTS.has(id)) {
+          newVisibility[id] = true;
+        }
+      });
+      return newVisibility;
+    });
+  };
+
+  const handleDeselectAll = () => {
+    setLocalVisibility((prev) => {
+      const newVisibility = { ...prev };
+      chartItems.forEach(({ id }) => {
+        if (IMPLEMENTED_CHARTS.has(id)) {
+          newVisibility[id] = false;
+        }
+      });
+      return newVisibility;
+    });
+  };
+
   const handleCancel = () => {
     setIsOpen(false);
   };
 
   const handleApply = () => {
-    chartStates.forEach(({ id, state }) => {
-      const shouldBeVisible = localVisibility[id];
-      if (shouldBeVisible && state.isHidden) {
-        state.restore();
-      } else if (!shouldBeVisible && !state.isHidden) {
-        state.remove();
-      }
-    });
+    applyBulkChanges(localVisibility);
     setIsOpen(false);
   };
 
@@ -95,33 +125,42 @@ export default function EditInsightsPopover({
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button
-          className="gap-2 max-sm:h-12 max-sm:w-12 max-sm:p-0"
-        >
+        <Button className="gap-2 max-sm:h-12 max-sm:w-12 max-sm:p-0">
           <span className="max-lg:hidden">Edit Insights</span>
           <ChevronDown size={16} />
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent align="end" className="w-[280px] p-0">
-        <div className="flex flex-col p-4 gap-3">
-          {chartStates.map(({ id, label }) => (
+      <PopoverContent align="start" className="w-[720px] p-0">
+        <div className="grid grid-cols-3 p-4 gap-3">
+          {chartItems.map(({ id, label }) => (
             <Checkbox
               key={id}
               label={label}
               checked={localVisibility[id] ?? true}
+              disabled={!IMPLEMENTED_CHARTS.has(id)}
               onChange={(e) => handleCheckboxChange(id, e.target.checked)}
             />
           ))}
         </div>
 
-        <div className="bg-neutral-600 p-3 flex justify-end gap-2">
-          <Button variant="ghost" size="default" onClick={handleCancel}>
-            Cancel
-          </Button>
-          <Button size="default" onClick={handleApply}>
-            Apply
-          </Button>
+        <div className="bg-neutral-600 p-3 flex justify-between items-center">
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={handleSelectAll}>
+              Select All
+            </Button>
+            <Button variant="ghost" onClick={handleDeselectAll}>
+              Clear All
+            </Button>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="default" onClick={handleCancel}>
+              Cancel
+            </Button>
+            <Button size="default" onClick={handleApply}>
+              Apply
+            </Button>
+          </div>
         </div>
       </PopoverContent>
     </Popover>

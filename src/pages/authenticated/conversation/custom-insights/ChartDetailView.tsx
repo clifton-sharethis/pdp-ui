@@ -4,10 +4,15 @@ import { useNavigate, useParams } from "react-router";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import { DemographicChartType } from "@/models/DemographicsInsightsData";
 
-import { MOCKED_GRAPHS, MOCKED_GRAPHS_NO_TRENDS } from "./chartConfigs";
+import {
+  IMPLEMENTED_CHARTS,
+  MOCKED_GRAPHS,
+  MOCKED_GRAPHS_NO_TRENDS,
+} from "./chartConfigs";
 import DashboardTile from "./DashboardTile";
-import DemographicsTile from "./DemographicsTile";
+import SingleDemographicTile from "./SingleDemographicTile";
 
 const ONE_TIME_INDEX = "one_time";
 
@@ -22,12 +27,14 @@ export function ChartDetailView() {
     return null;
   }
 
-  const graphsToDisplay =
+  const allGraphs =
     conversation?.dataSource?.refreshType === ONE_TIME_INDEX
       ? MOCKED_GRAPHS_NO_TRENDS
       : MOCKED_GRAPHS;
 
-  const chartConfig = graphsToDisplay.find((g) => g.id === chartId);
+  const chartConfig = allGraphs.find(
+    (g) => g.id === chartId && IMPLEMENTED_CHARTS.has(g.id)
+  );
 
   if (!chartConfig) {
     return (
@@ -111,8 +118,11 @@ export function ChartDetailView() {
       <div className="flex-1 p-4">
         <div className="max-w-7xl mx-auto">
           {chartConfig.type === "demographics" ? (
-            <DemographicsTile
+            <SingleDemographicTile
               conversation={conversation}
+              demographicType={chartConfig.field as DemographicChartType}
+              title={chartConfig.title}
+              description={chartConfig.description}
               disabled={isPublicTaxonomy}
               chartId={chartConfig.id}
               detailView={true}
