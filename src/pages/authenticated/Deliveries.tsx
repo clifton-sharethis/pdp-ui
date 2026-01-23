@@ -1,711 +1,710 @@
-import { useQuery } from "@tanstack/react-query";
-import dayjs from "dayjs";
-import RelativeTime from "dayjs/plugin/relativeTime";
-import { decamelize } from "humps";
-import { Edit2, ListFilterPlus, PackageCheck } from "lucide-react";
-import { useMemo, useState } from "react";
-import { useNavigate } from "react-router";
-import { toast } from "sonner";
-import { twMerge } from "tailwind-merge";
-
-import { Badge } from "@/components/Badge";
-import CustomFieldsSearchPopover from "@/components/CustomFieldsSearchPopover";
-import ListViewPageLayout from "@/components/ListViewPageLayout";
+import { useEffect, useMemo, useState, Component, type ReactNode } from "react";
+import type { ErrorInfo } from "react";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { API } from "@/lib/services/api";
+import { useTaxonomiesQuery } from "@/queries/taxonomy";
+import { Taxonomy } from "@/models/Taxonomy";
+import Navbar from "@/components/Navbar";
 import { SearchInput } from "@/components/SearchInput";
-import Select from "@/components/Select";
-import SimplePagination from "@/components/SimplePagination";
-import SimpleTable, { Column, SortBy } from "@/components/SimpleTable";
-import SimpleTooltip from "@/components/SimpleTooltip";
 import Button from "@/components/ui/ShadcnButton";
-import useCrudQuery, { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
+import {
+  AlertCircle,
+  ArrowUpDown,
+  Download,
+  Loader2,
+  Plus,
+  X,
+} from "lucide-react";
+import SimplePagination from "@/components/SimplePagination";
+import SimpleTooltip from "@/components/SimpleTooltip";
+import dayjs from "dayjs";
+import { Audience } from "@/models/Audience";
+import { formatHumanReadableNumber } from "@/lib/valueFormatters";
+import { decamelize } from "humps";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { exportToCSV } from "@/lib/csv-export";
-import { API } from "@/lib/services/api";
-import { cn } from "@/lib/utils";
-import { truncateArray } from "@/lib/utils/truncateArray";
-import { formatHumanReadableNumber } from "@/lib/valueFormatters";
-import { Audience } from "@/models/Audience";
-import { DeliveryCustomField } from "@/models/Organization";
-import { useTaxonomiesQuery } from "@/queries/taxonomy";
-import { useUserStore } from "@/stores/use-user-store";
+import { toast } from "sonner";
 
-dayjs.extend(RelativeTime);
+type Option = { label: string; value: string };
 
-type Tag = { label: string; value: string } | string;
+// Static filter maps/constants
+export const STATUS_OPTIONS: ReadonlyArray<Option> = [
+  { label: "All", value: "" },
+  { label: "Approved", value: "approved" },
+  { label: "Processed", value: "processed" },
+  { label: "Archived", value: "archived" },
+  { label: "Deleted", value: "deleted" },
+] as const;
 
-const csvConfig = [
-  {
-    key: "name",
-    label: "Name",
-  },
-  {
-    key: "destinations",
-    label: "Segment Ids",
-    explode: true,
-    render: (row: Audience) =>
-      row.destinations?.map((d) => `${d.name || ""}: ${d.external_id || ""}`) ??
-      "-",
-  },
-  {
-    key: "destination_sizes",
-    label: "Estimated Sizes",
-    explode: true,
-    render: (row: Audience) =>
-      row.destinations
-        ?.map((dest) => {
-          const size = row.destination_sizes?.[dest.slug];
-          return size
-            ? `${dest.name}: ${formatHumanReadableNumber(size)}`
-            : null;
-        })
-        .filter((dest): dest is string => dest !== null) ?? "-",
-  },
-  {
-    key: "status",
-    label: "Status",
-    render: (row: Audience) => {
-      const statusLabelMap: Record<string, string> = {
-        draft: "Draft",
-        approved: "Approved",
-        archived: "Archived",
-        processed: "Processed",
-        deleted: "Deleted",
-      };
-      return statusLabelMap[row.status ?? ""] || row.status;
-    },
-  },
-  {
-    key: "apa.taxonomy._id",
-    label: "Type",
-    render: (row: Audience) => {
-      const taxonomyId = row?.apa?.taxonomy?._id;
-      if (taxonomyId) {
-        return "Taxonomy";
-      }
-      return "Custom";
-    },
-  },
-  {
-    key: "apa.tags",
-    label: "Tags",
-    render: (row: Audience) =>
-      row.apa?.tags
-        ?.map((tag: Tag) =>
-          typeof tag === "string" ? tag : (tag.label ?? tag.value)
-        )
-        .join(", ") ?? "-",
-  },
-  {
-    key: "created_by.email",
-    label: "Created By",
-  },
-  {
-    key: "updated_at",
-    label: "Updated At",
-    render: (row: Audience) => dayjs(row.updated_at).format("YYYY-MM-DD"),
-  },
-];
+// Helpers
+function mapStringsToOptions(values: string[] = []): Option[] {
+  return values.map((v) => ({ label: v, value: v }));
+}
 
-const columns: Column<Audience>[] = [
-  {
-    key: "name",
-    label: "Name",
-    sortable: true,
-    headClassName: "w-full",
-    cellClassName: "w-full",
-    render: (_, __, row: Audience) => {
-      const conversationId =
-        // @ts-expect-error: conversationId/covnersation_id may exist depending on backend response
-        row.apa?.conversationId || row.apa?.conversation_id;
-      const isClickable = !!conversationId && !row.apa?.conversation_deleted;
+function mapTaxonomiesToOptions(values: Taxonomy[] = []): Option[] {
+  return values.map((t) => ({ label: t.name, value: t._id }));
+}
 
-      return (
-        <div className="flex flex-row items-center gap-2 w-full">
-          <div className={isClickable ? "group-hover/row:underline" : ""}>
-            {row.name}
-          </div>
-        </div>
-      );
+// Dedicated query methods for filters
+export function useCreatedByOptions() {
+  return useQuery<Option[]>({
+    queryKey: ["audiences", "createdByOptions"],
+    queryFn: async () => {
+      const result = await API.getAudienceCreatedByOptions();
+      return mapStringsToOptions(result);
     },
-  },
-  {
-    key: "destinations",
-    label: "Segment Id",
-    headClassName: "w-full",
-    cellClassName: "w-full",
-    render: (_value: unknown, _formatted: string, row: Audience) => {
-      const destinations = row?.destinations;
-      if (destinations?.length) {
-        return destinations.map((dest, index) => (
-          <div key={index}>
-            <span>{dest.name}</span>:{" "}
-            {(dest?.external_id?.length ?? 0) > 20 ? (
-              <SimpleTooltip value={dest.external_id || ""} side="bottom">
-                <span className="truncate align-middle cursor-pointer">
-                  {(dest.external_id ?? "").slice(0, 20) + " …"}
-                </span>
-              </SimpleTooltip>
-            ) : (
-              <span>{dest.external_id}</span>
-            )}
-          </div>
-        ));
-      }
-
-      return <div>"-"</div>;
-    },
-  },
-  {
-    key: "destination_sizes",
-    label: "Estimated Size",
-    headClassName: "w-full",
-    cellClassName: "w-full",
-    render: (_value: unknown, _formatted: string, row: Audience) => {
-      const destinationSizes = row?.destination_sizes;
-      const destinations = row?.destinations;
-      if (destinationSizes && Object.keys(destinationSizes).length > 0) {
-        return Object.entries(destinationSizes).map(([name, value], index) => {
-          const matchedDestination = destinations?.find(
-            (dest) => dest.slug === name
-          );
-          const displayName = matchedDestination
-            ? matchedDestination?.name
-            : name;
-          return (
-            <div key={index}>
-              <span>{displayName}</span>:{" "}
-              <span>{formatHumanReadableNumber(value)}</span>
-            </div>
-          );
-        });
-      }
-      return <div>-</div>;
-    },
-  },
-  {
-    key: "status",
-    label: "Status",
-    sortable: true,
-    cellClassName: "w-[150px]",
-    format: (value) => {
-      const statusLabelMap: Record<string, string> = {
-        draft: "Draft",
-        approved: "Approved",
-        archived: "Archived",
-        processed: "Processed",
-        deleted: "Deleted",
-      };
-      return statusLabelMap[`${value}`] || `${value}`;
-    },
-    render: (status, label: string) => {
-      return (
-        <Badge
-          variant="outline"
-          className={twMerge(
-            "rounded-md p-1.5 font-semibold w-24 justify-center",
-            status === "draft" && "bg-neutral-600 text-neutral-100",
-            status === "approved" && "bg-yellow-500 text-white",
-            status === "processed" && "bg-green-600 text-white",
-            status === "archived" &&
-              "bg-transparent border border-red-500 text-red-500",
-            status === "deleted" && "bg-transparent bg-red-500 text-white"
-          )}
-        >
-          {label}
-        </Badge>
-      );
-    },
-  },
-  {
-    key: "apa.taxonomy._id",
-    label: "Type",
-    headClassName: "w-24",
-    cellClassName: "w-24",
-    render: () => {
-      return "Taxonomy";
-    },
-    noValueRender: () => {
-      return "Custom";
-    },
-  },
-  {
-    key: "apa",
-    label: "Tags",
-    headClassName: "w-48",
-    cellClassName: "w-48",
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    render: (apa: any) => {
-      const tags = apa.tags;
-      if (!tags?.length) {
-        return null;
-      }
-
-      const truncatedTags = truncateArray<Tag>(tags, 3);
-
-      return (
-        <div className="flex flex-wrap gap-1 w-48">
-          {truncatedTags.items.map((tag) => (
-            <Badge
-              key={typeof tag === "string" ? tag : tag.value}
-              variant="gray"
-            >
-              {typeof tag === "string" ? tag : tag.label || tag.value}
-            </Badge>
-          ))}
-          {truncatedTags.remaining !== null && (
-            <Badge variant="gray">+{truncatedTags.remaining} more</Badge>
-          )}
-        </div>
-      );
-    },
-  },
-  {
-    key: "created_by.email",
-    label: "Created By",
-    sortable: true,
-  },
-  {
-    label: "Updated At",
-    key: "updated_at",
-    headClassName: "whitespace-nowrap w-[150px]",
-    cellClassName: "w-[150px]",
-    sortable: true,
-    format: (value) => {
-      return dayjs(`${value}`).format("YYYY-MM-DD");
-    },
-  },
-];
-
-const actions = [
-  {
-    id: "go-audience-delivery",
-    icon: <Edit2 />,
-    tooltip: "Edit Delivery",
-  },
-];
-
-export function Deliveries() {
-  const navigate = useNavigate();
-  const { data: organizationData } = useCurrentOrganization();
-  const { _id: userId, currentOrganization } = useUserStore();
-  const [deliveryFilters, setDeliveryFilters] = useState<
-    Record<string, string> | undefined
-  >({});
-  const [deliverySearch, setDeliverySearch] = useState<string>("");
-
-  const [deliverySortBy, setDeliverySortBy] = useState<SortBy | undefined>({
-    key: "updatedAt",
-    direction: "desc",
   });
+}
 
-  const columnsWithCustomDeliveryFields = useMemo(
-    () =>
-      organizationData?.organization?.audienceDeliveryFields?.map((field) => ({
-        label: field.label,
-        key: `pdp_audience_delivery_fields`,
-        render: (_value: unknown, _formatted: string, row: Audience) => {
-          const fieldName = field.label.toLowerCase().replace(/\s+/g, "_");
-          const value =
-            row.pdp_audience_delivery_fields &&
-            (row.pdp_audience_delivery_fields as Record<string, unknown>)[
-              fieldName
-            ];
-          return value ? (
-            <span>{String(value)}</span>
-          ) : (
-            <span className="text-sm text-neutral-300 italic">—</span>
-          );
-        },
-      })) || [],
-    [organizationData?.organization?.audienceDeliveryFields]
-  );
-
-  const allColumns = useMemo(
-    () => [...columns, ...columnsWithCustomDeliveryFields],
-    [columnsWithCustomDeliveryFields]
-  );
-
-  const {
-    query: audiences,
-    sortBy,
-    setSortBy,
-    page,
-    setPage,
-    filters,
-    setFilters,
-    search,
-    setSearch,
-  } = useCrudQuery<Audience>(
-    "organizations/audiences",
-    {
-      sortBy: {
-        key: "updatedAt",
-        direction: "desc",
-      },
-      fields: [
-        ...allColumns
-          .map((col) => decamelize(col.key))
-          .filter((field) => field !== "apa.taxonomy._id"),
-      ],
-    },
-    { transformPayload: false }
-  );
-
-  const createdByOptionsQuery = useQuery({
-    queryKey: ["audiences", "createdByOptions", userId, currentOrganization],
-    queryFn: () => API.getAudienceCreatedByOptions(),
-  });
-
+export function useTaxonomyOptions() {
   const publicTaxonomiesQuery = useQuery({
     queryKey: ["taxonomies", "public"],
     queryFn: () => API.getPublicTaxonomies(),
   });
 
-  const { query: organizationTaxonomiesQuery } = useTaxonomiesQuery();
+  const { query: orgTaxonomiesQuery } = useTaxonomiesQuery();
 
-  const taxonomyOptions = useMemo(() => {
-    const publicTaxonomies = publicTaxonomiesQuery.data || [];
-    const orgTaxonomies = organizationTaxonomiesQuery.data?.items || [];
+  const combined = useMemo(() => {
+    const publicItems = publicTaxonomiesQuery.data ?? [];
+    const orgItems = orgTaxonomiesQuery.data?.items ?? [];
+    return mapTaxonomiesToOptions([...publicItems, ...orgItems]);
+  }, [publicTaxonomiesQuery.data, orgTaxonomiesQuery.data?.items]);
 
-    const allTaxonomies = [...publicTaxonomies, ...orgTaxonomies];
+  const isLoading =
+    publicTaxonomiesQuery.isLoading || orgTaxonomiesQuery.isLoading;
+  const isError = publicTaxonomiesQuery.isError || orgTaxonomiesQuery.isError;
 
-    return allTaxonomies.map((taxonomy) => ({
-      label: taxonomy.name,
-      value: taxonomy._id,
-    }));
-  }, [publicTaxonomiesQuery.data, organizationTaxonomiesQuery.data?.items]);
+  return { options: combined, isLoading, isError };
+}
 
-  const statusOptions = [
-    { label: "All", value: "" },
-    { label: "Approved", value: "approved" },
-    { label: "Processed", value: "processed" },
-    { label: "Archived", value: "archived" },
-    { label: "Deleted", value: "deleted" },
+// Dedicated query method for main content (paginated)
+function useAudiencesContent({
+  page,
+  limit,
+  search,
+  filters,
+  sort,
+}: {
+  page: number;
+  limit: number;
+  search?: string;
+  filters?: AudienceListFilters;
+  sort: AudienceSort;
+}) {
+  return useQuery<{ items: any[]; count: number }>({
+    queryKey: ["audiences", "list", { page, limit, search, filters, sort }],
+    queryFn: async () => {
+      const response = await fetchAudiences({
+        filters: filters ?? {},
+        search: search ?? "",
+        sort,
+        page,
+        limit,
+        transformPayload: true,
+      });
+      return response as { items: any[]; count: number };
+    },
+    placeholderData: keepPreviousData,
+    select: (data) => data,
+  });
+}
+
+// Projection fields used by both cards and CSV
+const AUDIENCE_FIELDS_CAMEL = [
+  "name",
+  "destinations",
+  "destinationSizes",
+  "status",
+  "apa",
+  "createdBy.email",
+  "updatedAt",
+  "countries",
+  "pdpAudienceDeliveryFields",
+] as const;
+
+type FetchArgs = {
+  filters: AudienceListFilters;
+  search: string;
+  sort: AudienceSort;
+  page?: number;
+  limit?: number;
+  transformPayload: boolean;
+};
+
+function buildAudienceApiParams({
+  filters,
+  search,
+  sort,
+  page,
+  limit,
+}: Omit<FetchArgs, "transformPayload">) {
+  const params: Record<string, string | string[] | number | undefined> = {
+    q: search || undefined,
+    sort: decamelize(`${sort.key},${sort.direction}`),
+    fields: AUDIENCE_FIELDS_CAMEL.map((f) => decamelize(f)),
+    "apa.taxonomy._id": filters?.taxonomyIds?.length
+      ? filters?.taxonomyIds?.join(",")
+      : undefined,
+    "created_by.email": filters?.createdBy?.length
+      ? filters?.createdBy?.join(",")
+      : undefined,
+    status: filters?.statuses?.length
+      ? filters?.statuses?.join(",")
+      : undefined,
+    "destinations.external_id": filters?.destinations?.length
+      ? filters?.destinations?.join(",")
+      : undefined,
+    "apa.tags": filters?.tags?.length ? filters?.tags?.join(",") : undefined,
+  };
+
+  // Pagination if provided
+  if (page !== undefined && limit !== undefined) {
+    params.limit = limit;
+    params.skip = (page - 1) * limit;
+  }
+
+  // Custom fields (free-form)
+  const customFieldParams = Object.entries(filters?.customFields ?? {}).reduce<
+    Record<string, string>
+  >((acc, [key, val]) => {
+    if (val) acc[`pdp_audience_delivery_fields.${key}`] = val;
+    return acc;
+  }, {});
+
+  Object.assign(params, customFieldParams);
+  return params;
+}
+
+async function fetchAudiences({
+  filters,
+  search,
+  sort,
+  page,
+  limit,
+  transformPayload,
+}: FetchArgs) {
+  const apiParams = buildAudienceApiParams({
+    filters,
+    search,
+    sort,
+    page,
+    limit,
+  });
+  return API.getCrud<Audience>(
+    "organizations/audiences",
+    apiParams,
+    transformPayload
+  );
+}
+
+function mapAudienceToCardProps(audience: Audience): AudienceDeliveryCardProps {
+  // Build "Segment ID" display from destinations list
+  const segmentDisplay = audience?.destinations
+    ?.map(
+      (d: any) => `${d?.name ?? ""}: ${d?.externalId ?? d?.external_id ?? ""}`
+    )
+    .join(", ");
+
+  const isTaxonomy = Boolean(audience?.apa?.taxonomy?._id);
+  const typeLabel = isTaxonomy ? "Taxonomy" : "Custom";
+
+  // Estimated sizes: match destinationSizes keys to destination slugs (robust matching)
+  const destinationSizes = (audience as any)?.destinationSizes ?? {};
+  const estimatedSizes: string[] = (() => {
+    if (!audience?.destinations || !destinationSizes) return [];
+    const normalize = (val?: string) =>
+      String(val ?? "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+    const entries = Object.entries(destinationSizes) as Array<[string, number]>;
+    return entries.map(([key, value]) => {
+      const matched = audience.destinations?.find(
+        (dest: any) =>
+          normalize(dest?.slug) === normalize(key) || // slug vs key
+          normalize(dest?.name) === normalize(key) // name vs key as fallback
+      );
+      const displayName = matched?.name ?? key;
+      return `${displayName}: ${formatHumanReadableNumber(value)}`;
+    });
+  })();
+
+  const link = isTaxonomy
+    ? `/taxonomy-management/${audience?.apa?.taxonomy?._id}/audience/${audience?.apa?.taxonomy?.nodeId}/audience-delivery`
+    : `/conversations/${audience?.apa?.conversationId}/audience-delivery`;
+
+  return {
+    id: audience?._id,
+    name: audience?.name ?? "",
+    updatedAt: audience?.updatedAt
+      ? dayjs(audience.updatedAt).format("YYYY-MM-DD")
+      : "-",
+    segmentDisplay,
+    createdByEmail: audience.createdBy?.email ?? "",
+    tags: audience?.apa?.tags ?? [],
+    status: audience?.status as AudienceDeliveryCardProps["status"],
+    typeLabel,
+    estimatedSizes,
+    country:
+      Array.isArray(audience?.countries) && audience.countries.length > 0
+        ? audience.countries.join(", ")
+        : "—",
+    link,
+    customFields: (() => {
+      const raw = (audience as any)?.pdpAudienceDeliveryFields ?? {};
+      const toLabel = (k: string) =>
+        k
+          .replace(/[_\-]+/g, " ")
+          .replace(/([a-z])([A-Z])/g, "$1 $2")
+          .replace(/\s+/g, " ")
+          .trim()
+          .replace(/^./, (s) => s.toUpperCase());
+      return Object.entries(raw)
+        .filter(
+          ([_, v]) => v !== undefined && v !== null && String(v).length > 0
+        )
+        .map(([k, v]) => ({ label: toLabel(k), value: String(v) }));
+    })(),
+  };
+}
+
+async function downloadAudiencesCsv(args: {
+  filters: AudienceListFilters;
+  search: string;
+  sort: AudienceSort;
+  audienceDeliveryFields?: { label: string }[];
+  organizationName?: string;
+}) {
+  const { filters, search, sort, audienceDeliveryFields, organizationName } =
+    args;
+
+  const response = await fetchAudiences({
+    filters,
+    search,
+    sort,
+    transformPayload: false,
+  });
+
+  // CSV config
+  const csvConfig = [
+    { key: "name", label: "Name" },
+    {
+      key: "destinations",
+      label: "Segment Ids",
+      explode: true,
+      render: (row: any) =>
+        row.destinations?.map(
+          (d: any) =>
+            `${d?.name || ""}: ${d?.external_id || d?.externalId || ""}`
+        ) ?? "-",
+    },
+    {
+      key: "destination_sizes",
+      label: "Estimated Sizes",
+      explode: true,
+      render: (row: any) =>
+        row.destinations
+          ?.map((dest: any) => {
+            const size = row.destination_sizes?.[dest.slug];
+            return size
+              ? `${dest.name}: ${formatHumanReadableNumber(size)}`
+              : null;
+          })
+          .filter((x: any) => x !== null) ?? "-",
+    },
+    { key: "status", label: "Status" },
+    {
+      key: "apa.taxonomy._id",
+      label: "Type",
+      render: (row: any) => (row?.apa?.taxonomy?._id ? "Taxonomy" : "Custom"),
+    },
+    {
+      key: "apa.tags",
+      label: "Tags",
+      render: (row: any) =>
+        row.apa?.tags
+          ?.map((t: any) =>
+            typeof t === "string" ? t : (t?.label ?? t?.value)
+          )
+          .join(", ") ?? "-",
+    },
+    { key: "created_by.email", label: "Created By" },
+    {
+      key: "updated_at",
+      label: "Updated At",
+      render: (row: any) => dayjs(row.updated_at).format("YYYY-MM-DD"),
+    },
   ];
 
-  const totalPages = audiences.data?.numPages || 1;
+  // Dynamic custom fields
+  const csvConfigsWithCustomDeliveryFields =
+    audienceDeliveryFields?.map((field) => ({
+      label: field.label,
+      key: "pdp_audience_delivery_fields",
+      render: (row: any) => {
+        const fieldName = field.label.toLowerCase().replace(/\s+/g, "_");
+        const value =
+          row.pdp_audience_delivery_fields &&
+          (row.pdp_audience_delivery_fields as Record<string, unknown>)[
+            fieldName
+          ];
+        return value ? String(value) : "";
+      },
+    })) || [];
 
-  const handleDownloadAsCSV = async () => {
-    try {
-      const apiParams = {
-        ...Object.entries(deliveryFilters || []).reduce(
-          (result, [key, value]) => ({ ...result, [decamelize(key)]: value }),
-          {}
-        ),
-        fields: allColumns
-          .map((col) => decamelize(col.key))
-          .filter((field) => field !== "apa.taxonomy._id"),
-        q: deliverySearch,
-        sort: deliverySortBy?.key
-          ? decamelize(
-              `${deliverySortBy.key},${deliverySortBy.direction === "desc" ? -1 : 1}`
-            )
-          : undefined,
-      };
-      const response = await API.getCrud<Audience>(
-        "organizations/audiences",
-        apiParams,
-        false
+  exportToCSV(
+    response?.items || [],
+    [...csvConfig, ...csvConfigsWithCustomDeliveryFields],
+    `${organizationName ?? "organization"}-${dayjs().format(
+      "MM-D-YYYY"
+    )}-audiences.csv`
+  );
+}
+
+class CardErrorBoundary extends Component<
+  { audienceId?: string; children: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { audienceId?: string; children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+  componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Intentionally no-op. We only need a per-card fallback UI.
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-sm"
+        >
+          <div className="font-semibold">Unable to display this audience.</div>
+          <div>ID: {String(this.props.audienceId ?? "unknown")}</div>
+        </div>
       );
-
-      // Dynamically create CSV config for custom delivery fields
-      const csvConfigsWithCustomDeliveryFields =
-        organizationData?.organization?.audienceDeliveryFields?.map(
-          (field) => ({
-            label: field.label,
-            key: "pdp_audience_delivery_fields",
-            render: (row: Audience) => {
-              const fieldName = field.label.toLowerCase().replace(/\s+/g, "_");
-              const value =
-                row.pdp_audience_delivery_fields &&
-                (row.pdp_audience_delivery_fields as Record<string, unknown>)[
-                  fieldName
-                ];
-              return value ? String(value) : "";
-            },
-          })
-        ) || [];
-
-      const allCSVConfig = [
-        ...csvConfig,
-        ...csvConfigsWithCustomDeliveryFields,
-      ];
-
-      exportToCSV(
-        response?.items || [],
-        allCSVConfig,
-        `${currentOrganization?.name}-${dayjs().format("MM-D-YYYY")}-deliveries.csv`
-      );
-    } catch (error) {
-      toast.error("Error while downloading deliveries as CSV");
-      console.error("Error while downloading deliveries as CSV:", error);
     }
-  };
-
-  function handleSortByChange(sortBy: SortBy) {
-    setSortBy(sortBy);
-    setDeliverySortBy(sortBy);
+    return this.props.children;
   }
+}
 
-  function handlePageChange(page: number) {
-    setPage(page);
-  }
-
-  function handleSearchClear() {
-    setSearch("");
-    setDeliverySearch("");
-  }
-
-  const updateFilters = (value: string, field: string) => {
-    if (value) {
-      setFilters((filters) => ({
-        ...filters,
-        [field]: value,
-      }));
-      setDeliveryFilters({
-        ...deliveryFilters,
-        [field]: value,
-      });
-    } else {
-      setFilters((filters) => {
-        const newFilters = { ...filters };
-        delete newFilters[field];
-        return newFilters;
-      });
-      setDeliveryFilters(() => {
-        const newFilters = { ...deliveryFilters };
-        delete newFilters[field];
-        return newFilters;
-      });
-    }
-  };
-
-  const handleRowAction = (actionId: string, audience: Audience) => {
-    if (actionId === "go-audience-delivery") {
-      handleRowClick(audience);
-    }
-  };
-
-  const handleRowClick = (audience: Audience) => {
-    const conversationId =
-      // @ts-expect-error: conversationId/covnersation_id may exist depending on backend response
-      audience.apa?.conversationId || audience.apa?.conversation_id;
-
-    if (conversationId) {
-      // Check if the delivery is linked to a taxonomy
-      const taxonomyId = audience.apa?.taxonomy?._id;
-      const nodeId = audience.apa?.taxonomy?.node_id;
-
-      if (taxonomyId && nodeId) {
-        // Route to taxonomy-based audience delivery
-        navigate(
-          `/taxonomy-management/${taxonomyId}/audience/${nodeId}/audience-delivery`
-        );
-      } else if (audience?.apa?.conversation_deleted !== true) {
-        // Keep the current route for non-taxonomy deliveries
-        navigate(`/conversations/${conversationId}/audience-delivery`);
-      }
-    }
-  };
-
+function BrokenAudiencePlaceholder({ audienceId }: { audienceId?: string }) {
   return (
-    <ListViewPageLayout
-      header={
-        <div className="flex flex-row items-center justify-between gap-4 w-full">
+    <div
+      role="alert"
+      className="rounded-lg border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-sm"
+    >
+      <div className="font-semibold">Unable to display this audience.</div>
+      <div>ID: {String(audienceId ?? "unknown")}</div>
+    </div>
+  );
+}
+
+import AudienceDeliveryCard, {
+  AudienceDeliveryCardProps,
+} from "@/components/AudienceDeliveryCard";
+import AudienceFiltersPopover, {
+  AudienceListFilters,
+} from "@/components/AudienceFiltersPopover";
+import AudienceSortPopover, {
+  AudienceSort,
+} from "@/components/AudienceSortPopover";
+
+import { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
+
+export function Deliveries() {
+  const [page, setPage] = useState<number>(1);
+  const limit = ROWS_PER_PAGE;
+  const [search, setSearch] = useState<string>("");
+  const [filters, setFilters] = useState<AudienceListFilters>({});
+  const [sort, setSort] = useState<AudienceSort>({
+    key: "updatedAt",
+    direction: -1, // new first
+  });
+  const { data: organizationData } = useCurrentOrganization();
+  const audiencesQuery = useAudiencesContent({
+    page,
+    limit,
+    search,
+    filters,
+    sort,
+  });
+  const taxonomyOptionsQ = useTaxonomyOptions();
+  const createdByOptionsQ = useCreatedByOptions();
+
+  const items: Audience[] = audiencesQuery.data?.items ?? [];
+  const totalCount = audiencesQuery.data?.count ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalCount / limit));
+
+  const cardEntries = items.map((audience) => {
+    const audienceId =
+      (audience as any)?._id ?? (audience as any)?.id ?? undefined;
+    try {
+      const props = mapAudienceToCardProps(audience);
+      return {
+        kind: "ok" as const,
+        audienceId: props.id ?? audienceId,
+        props,
+      };
+    } catch (_err) {
+      return {
+        kind: "error" as const,
+        audienceId,
+      };
+    }
+  });
+
+  useEffect(() => {
+    setPage(1);
+  }, [filters, sort]);
+
+  const chips = useMemo(() => {
+    const result: {
+      key: keyof AudienceListFilters;
+      value: string;
+      label: string;
+      source: string;
+    }[] = [];
+    (filters.taxonomyIds ?? []).forEach((v) => {
+      const label =
+        taxonomyOptionsQ.options.find((o) => o.value === v)?.label ?? v;
+      result.push({ key: "taxonomyIds", value: v, label, source: "Taxonomy" });
+    });
+    (filters.createdBy ?? []).forEach((v) => {
+      const label =
+        createdByOptionsQ.data?.find((o) => o.value === v)?.label ?? v;
+      result.push({ key: "createdBy", value: v, label, source: "Created By" });
+    });
+    (filters.statuses ?? []).forEach((v) => {
+      const label = STATUS_OPTIONS.find((o) => o.value === v)?.label ?? v;
+      result.push({ key: "statuses", value: v, label, source: "Status" });
+    });
+    (filters.tags ?? []).forEach((v) => {
+      result.push({ key: "tags", value: v, label: v, source: "Tag" });
+    });
+    // Custom fields chips (value is the typed input, tooltip shows field label)
+    const fieldLabelByKey = new Map<string, string>();
+    organizationData?.organization?.audienceDeliveryFields?.forEach((f) => {
+      const k = f.label.toLowerCase().replace(/\s+/g, "_");
+      fieldLabelByKey.set(k, f.label);
+    });
+    Object.entries(filters.customFields ?? {}).forEach(([k, v]) => {
+      if (v) {
+        const src = fieldLabelByKey.get(k) ?? "Custom Field";
+        result.push({
+          key: "customFields",
+          value: k, // used for removal
+          label: String(v),
+          source: src,
+        });
+      }
+    });
+    return result;
+  }, [
+    filters,
+    taxonomyOptionsQ.options,
+    createdByOptionsQ.data,
+    organizationData?.organization?.audienceDeliveryFields,
+  ]);
+
+  function removeChip(key: keyof AudienceListFilters, value: string) {
+    setFilters((prev) => {
+      const next = { ...prev };
+      const current = (next as any)[key];
+      if (Array.isArray(current)) {
+        const arr = (current as string[]).filter((v: string) => v !== value);
+        if (arr.length === 0) {
+          delete (next as any)[key];
+        } else {
+          (next as any)[key] = arr;
+        }
+      } else if (key === "customFields") {
+        const map = { ...(next.customFields ?? {}) };
+        delete map[value];
+        if (Object.keys(map).length === 0) {
+          delete (next as any).customFields;
+        } else {
+          (next as any).customFields = map;
+        }
+      }
+      return next;
+    });
+  }
+
+  async function handleDownloadAsCSV() {
+    try {
+      await downloadAudiencesCsv({
+        filters,
+        search,
+        sort,
+        audienceDeliveryFields:
+          organizationData?.organization?.audienceDeliveryFields,
+        organizationName: organizationData?.organization?.name,
+      });
+      toast.success("CSV download started");
+    } catch (_err) {
+      toast.error("Failed to generate CSV. Please try again.");
+    }
+  }
+  return (
+    <>
+      <Navbar className="sticky top-0 left-0 z-30">
+        <div className="flex items-center justify-between w-full gap-4">
           <h2 className="text-h5 sb flex flex-row items-center gap-2">
-            <PackageCheck />
             Audiences
           </h2>
-        </div>
-      }
-      footer={
-        totalPages > 1 && (
-          <SimplePagination
-            totalPages={totalPages}
-            currentPage={page}
-            onPageChange={handlePageChange}
-          />
-        )
-      }
-    >
-      <div className="my-4 px-4 flex flex-col sm:flex-row gap-2 w-full items-center justify-end [&>*:first-child]:flex-1">
-        <div className="flex flex-col gap-1 flex-1">
-          <label className="text-xs font-medium text-gray-600 invisible">
-            Search
-          </label>
-          <SearchInput
-            placeholder="Search audiences..."
-            value={search || ""}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setDeliverySearch(e.target.value);
-            }}
-            onClear={handleSearchClear}
-          />
-        </div>
-
-        <div className="flex flex-row gap-2 sm:flex-nowrap flex-wrap">
-          {organizationData?.organization?.taxonomyFeatures?.enabled && (
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-gray-600">
-                Filter by Taxonomy
-              </label>
-              <Select
-                className="border border-neutral-200 !rounded-md text-sm"
-                placeholder="Select..."
-                options={[{ label: "All", value: "" }, ...taxonomyOptions]}
-                value={
-                  filters?.["apa.taxonomy._id"]
-                    ? [{ label: "All", value: "" }, ...taxonomyOptions]?.find(
-                        (opt) => opt.value === filters?.["apa.taxonomy._id"]
-                      )
-                    : null
-                }
-                onChange={({ value }: { value: string }) =>
-                  updateFilters(value, "apa.taxonomy._id")
-                }
+          <div className="flex flex-row items-center gap-2 min-w-0">
+            <div className="w-[280px] max-w-[40vw]">
+              <SearchInput
+                placeholder="Search audiences..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onClear={() => setSearch("")}
               />
             </div>
-          )}
-
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-600">
-              Filter by Status
-            </label>
-            <Select
-              className="border border-neutral-200 !rounded-md text-sm"
-              placeholder="Select..."
-              options={statusOptions}
-              value={
-                filters?.["status"]
-                  ? statusOptions?.find(
-                      (opt) => opt.value === filters?.["status"]
-                    )
-                  : null
-              }
-              onChange={({ value }: { value: string }) =>
-                updateFilters(value, "status")
-              }
-            />
+            <SimpleTooltip value="Download CSV" side="bottom">
+              <Button
+                variant="outline"
+                className="flex items-center gap-2"
+                onClick={handleDownloadAsCSV}
+                title="Download CSV"
+                aria-label="Download CSV"
+              >
+                <Download size={16} />
+                <span className="hidden sm:inline">Download CSV</span>
+              </Button>
+            </SimpleTooltip>
           </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-600">
-              Filter by Created By
-            </label>
-            <Select
-              className="border border-neutral-200 !rounded-md text-sm"
-              placeholder="Select..."
-              options={[
-                { label: "All", value: "" },
-                ...(createdByOptionsQuery.data || []).map((option) => ({
-                  label: option,
-                  value: option,
-                })),
-              ]}
-              value={
-                filters?.["createdBy.email"]
-                  ? [
-                      { label: "All", value: "" },
-                      ...(createdByOptionsQuery.data || []).map((option) => ({
-                        label: option,
-                        value: option,
-                      })),
-                    ]?.find((opt) => opt.value === filters?.["createdBy.email"])
-                  : null
-              }
-              onChange={({ value }: { value: string }) =>
-                updateFilters(value, "createdBy.email")
-              }
-              menu={{ width: "max-content", right: 0, left: "auto" }}
-              autosize={true}
-            />
-          </div>
-          {organizationData?.organization?.audienceDeliveryFields?.length ? (
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-gray-600">
-                Filter by Custom Fields
-              </label>
-              <CustomFieldsSearchPopover
-                className="max-h-[250px] rounded-md"
-                trigger={
-                  <Button className="border-[1px] rounded-[6px]" variant="outline">
-                    Enter Custom Fields
-                    <div
-                      className={cn(
-                        "ml-2 rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center"
-                      )}
-                    >
-                      {
-                        organizationData.organization.audienceDeliveryFields.filter(
-                          (field: DeliveryCustomField) => {
-                            const fieldName = field.label
-                              .toLowerCase()
-                              .replace(/\s+/g, "_");
-                            const value =
-                              filters?.[
-                                `pdp_audience_delivery_fields.${fieldName}`
-                              ];
-                            return value && value.length > 0;
-                          }
-                        ).length
-                      }
-                    </div>
-                    <span className="ml-2">
-                      {" "}
-                      <ListFilterPlus size={16} />
-                    </span>
-                  </Button>
-                }
-                schema={organizationData.organization.audienceDeliveryFields.map(
-                  (field: DeliveryCustomField) => {
-                    const fieldName = field.label
-                      .toLowerCase()
-                      .replace(/\s+/g, "_");
-                    return {
-                      label: field.label,
-                      value:
-                        filters?.[
-                          `pdp_audience_delivery_fields.${fieldName}`
-                        ] || "",
-                      onchange: (inputValue: string) => {
-                        updateFilters(
-                          inputValue,
-                          `pdp_audience_delivery_fields.${fieldName}`
-                        );
-                      },
-                    };
-                  }
-                )}
-              />
-            </div>
-          ) : null}
-          <Button
-            type="submit"
-            className="self-end py-2"
-            onClick={handleDownloadAsCSV}
+        </div>
+      </Navbar>
+      <div className="mx-4 my-2">
+        <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-3 py-2 pb-0">
+          <div
+            className="flex items-center gap-2 flex-wrap"
+            style={{ minHeight: "40px" }}
           >
-            Download as CSV
-          </Button>
+            <AudienceSortPopover
+              trigger={
+                <Button
+                  variant="ghost"
+                  className="rounded-lg h-8 w-8 p-0 grid place-items-center hover:bg-royal/90 hover:text-white text-royal"
+                  title="Sort"
+                  aria-label="Sort"
+                >
+                  <ArrowUpDown size={16} />
+                </Button>
+              }
+              value={sort}
+              onChange={setSort}
+            />
+            <AudienceFiltersPopover
+              trigger={
+                <Button className="rounded-lg h-8 px-3 py-0 bg-royal hover:bg-royal/90 text-white flex items-center gap-1.5 text-sm">
+                  <span>Filter</span>
+                  <Plus size={14} />
+                </Button>
+              }
+              value={filters}
+              onChange={(v) => setFilters(v ?? {})}
+              statusOptions={STATUS_OPTIONS.filter((o) => o.value)}
+            />
+            {chips.map((chip, idx) => (
+              <SimpleTooltip
+                key={`${chip.key}-${chip.value}-${idx}`}
+                value={chip.source}
+                side="bottom"
+              >
+                <span className="inline-flex items-center gap-2 h-8 px-3 rounded-lg bg-royal/10 text-royal text-sm">
+                  <span className="font-semibold">{chip.label}</span>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${chip.label}`}
+                    className="text-royal hover:text-royal/80"
+                    onClick={() => removeChip(chip.key, chip.value)}
+                  >
+                    <X size={16} />
+                  </button>
+                </span>
+              </SimpleTooltip>
+            ))}
+          </div>
+          <div className="mt-2 lg:mt-0">
+            {totalPages > 1 && (
+              <SimplePagination
+                totalPages={totalPages}
+                currentPage={page}
+                onPageChange={(newPage) => setPage(newPage)}
+              />
+            )}
+          </div>
         </div>
       </div>
-
-      <SimpleTable<Audience>
-        headerClassName="sticky top-[54px] z-10"
-        loading={audiences.isLoading}
-        loadingSkeletonCount={ROWS_PER_PAGE}
-        error={
-          audiences.isError
-            ? "An error occuurred while fetching audiences"
-            : undefined
-        }
-        data={audiences.data?.items}
-        sortedBy={sortBy}
-        columns={allColumns}
-        actions={actions}
-        onActionTrigger={handleRowAction}
-        onRowClick={handleRowClick}
-        onSortedByChange={handleSortByChange}
-      />
-    </ListViewPageLayout>
+      <div className="px-4 py-3 pt-0 space-y-3">
+        {audiencesQuery.isLoading && (
+          <div className="flex items-center justify-center min-h-[220px]">
+            <div className="flex flex-col items-center gap-3">
+              <Loader2 className="animate-spin" size={28} />
+              <div className="text-base font-medium">Loading audiences</div>
+            </div>
+          </div>
+        )}
+        {audiencesQuery.isError && (
+          <div className="flex items-center justify-center min-h-[220px]">
+            <div className="flex flex-col items-center gap-3">
+              <AlertCircle size={28} />
+              <div className="text-base font-semibold">
+                We couldn’t load audiences
+              </div>
+              <div className="text-sm">Please try again in a moment.</div>
+              <Button
+                variant="outline"
+                className="mt-1"
+                onClick={() => audiencesQuery.refetch()}
+              >
+                Retry
+              </Button>
+            </div>
+          </div>
+        )}
+        {!audiencesQuery.isLoading &&
+          !audiencesQuery.isError &&
+          items.length === 0 && (
+            <div className="flex items-center justify-center min-h-[220px]">
+              <div className="flex flex-col items-center gap-2">
+                <div className="text-base font-semibold">
+                  No audiences found
+                </div>
+                <div className="text-sm text-center">
+                  Try adjusting filters or your search terms.
+                </div>
+              </div>
+            </div>
+          )}
+        {!audiencesQuery.isLoading &&
+          !audiencesQuery.isError &&
+          items.length > 0 &&
+          cardEntries.map((entry, idx) => {
+            if (entry.kind === "error") {
+              return (
+                <BrokenAudiencePlaceholder
+                  key={`broken-${entry.audienceId ?? idx}`}
+                  audienceId={entry.audienceId}
+                />
+              );
+            }
+            const card = entry.props;
+            return (
+              <CardErrorBoundary
+                key={card.id ?? card.name ?? idx}
+                audienceId={entry.audienceId ?? card.id}
+              >
+                <AudienceDeliveryCard {...card} />
+              </CardErrorBoundary>
+            );
+          })}
+      </div>
+    </>
   );
 }
