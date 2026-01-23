@@ -6,19 +6,15 @@ import { Conversation } from "@/models/Conversation";
 interface UsePromptSuggestionsOptions {
   conversation: Conversation;
   enabled?: boolean;
-}
-
-export interface PromptSuggestionsResponse {
-  suggestions: string[];
-  stage: "early" | "mid" | "late";
-  reason: string;
+  isStreaming?: boolean;
 }
 
 export function usePromptSuggestions({
   conversation,
   enabled = true,
+  isStreaming = false,
 }: UsePromptSuggestionsOptions) {
-  return useQuery<PromptSuggestionsResponse>({
+  return useQuery<string[]>({
     queryKey: [
       "promptSuggestions",
       conversation._id,
@@ -28,7 +24,8 @@ export function usePromptSuggestions({
       const response = await API.getPromptSuggestions(conversation._id);
       return response;
     },
-    enabled: enabled && !!conversation._id && conversation.history.length > 0,
+    // Only fetch when NOT streaming and other conditions met
+    enabled: enabled && !isStreaming && !!conversation._id && conversation.history.length > 0,
     refetchOnWindowFocus: false,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });

@@ -244,8 +244,7 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
         </Transition>
       </ul>
 
-<PromptSuggestions
-        className="mt-6"
+      <PromptSuggestions
         conversation={conversation}
         thread={thread}
         disabled={streamedMessage.loading}

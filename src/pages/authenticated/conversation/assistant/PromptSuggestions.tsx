@@ -22,9 +22,15 @@ const PromptSuggestions: React.FC<PromptSuggestionsProps> = ({
   thread = "main",
   disabled = false,
 }) => {
+  // Hide suggestions when streaming/disabled
+  if (disabled) {
+    return null;
+  }
+
   const { data, isLoading, error } = usePromptSuggestions({
     conversation,
     enabled: conversation.history.length > 0,
+    isStreaming: disabled,
   });
   const { onReply } = useReplyMessage(conversation);
 
@@ -33,14 +39,16 @@ const PromptSuggestions: React.FC<PromptSuggestionsProps> = ({
     onReply(suggestion, thread);
   };
 
-  const suggestions = data?.suggestions;
+  const suggestions = data;
 
   if (isLoading) {
     return (
-      <div className={cn("px-2 py-3", className)}>
-        <div className="flex items-center gap-2 text-royal">
-          <Loader2 className="w-4 h-4 animate-spin" />
-          <span className="text-small">Loading suggestions...</span>
+      <div className={cn("flex justify-start items-start gap-6 max-md:px-4", className)}>
+        <div className="shrink-0 w-[39px] h-[39px] grid place-items-center">
+          <Loader2 className="animate-spin text-royal" />
+        </div>
+        <div className="px-4 py-3 rounded-md bg-neutral-600 text-neutral-200">
+          <span className="animate-pulse">Loading suggestions...</span>
         </div>
       </div>
     );
@@ -56,7 +64,7 @@ const PromptSuggestions: React.FC<PromptSuggestionsProps> = ({
   }
 
   return (
-    <div className={cn("flex justify-start items-start gap-6 pl-2 max-md:px-4", className)}>
+    <div className={cn("flex justify-start items-start gap-6 max-md:px-4", className)}>
       <div className="shrink-0 w-[39px] h-[39px] grid place-items-center">
         <SparklesCheckedIcon className="text-royal" />
       </div>

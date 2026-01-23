@@ -552,11 +552,7 @@ export const API = {
   },
 
   async getPromptSuggestions(conversationId: string) {
-    return request<{
-      suggestions: string[];
-      stage: "early" | "mid" | "late";
-      reason: string;
-    }>(`${baseUrl}/conversations/${conversationId}/chat/prompt-suggestions`, {
+    return request<string[]>(`${baseUrl}/conversations/${conversationId}/chat/prompt-suggestions`, {
       method: "GET",
     });
   },
