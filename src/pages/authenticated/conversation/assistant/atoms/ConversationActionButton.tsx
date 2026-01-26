@@ -60,6 +60,7 @@ const ConversationActionButton = ({
     }
 
     actions.push("show_insights");
+    actions.push("deliver_audience");
 
     return actions;
   }, [

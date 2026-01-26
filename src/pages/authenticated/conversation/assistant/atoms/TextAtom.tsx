@@ -65,6 +65,11 @@ const TextAtom = ({
       return;
     }
 
+    if (action.name === "deliver_audience") {
+      navigate("../audience-delivery");
+      return;
+    }
+
     setSelectedAction(action);
     setLoadingActionId(action.actionId);
 
