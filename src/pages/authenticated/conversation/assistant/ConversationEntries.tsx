@@ -220,7 +220,7 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
           <Loader2 className="animate-spin text-royal" />
         </div>
       )}
-      <ul className={classNames("flex flex-col gap-4 mb-4 w-full pt-1")}>
+      <ul className={classNames("flex flex-col gap-6 w-full pt-1")}>
         {groupedEntries.map((item) =>
           Array.isArray(item) ? (
             <StackedChangeLogs
@@ -242,13 +242,13 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
         >
           <StreamedMessage />
         </Transition>
-      </ul>
 
-      <PromptSuggestions
-        conversation={conversation}
-        thread={thread}
-        disabled={streamedMessage.loading}
-      />
+        <PromptSuggestions
+          conversation={conversation}
+          thread={thread}
+          disabled={streamedMessage.loading}
+        />
+      </ul>
     </div>
   );
 };

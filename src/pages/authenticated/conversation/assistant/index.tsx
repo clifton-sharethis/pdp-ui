@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useOutletContext } from "react-router";
 import { toast } from "sonner";
 
 import ConversationActionModal from "@/components/ConversationActionModal";
@@ -13,6 +14,8 @@ import useSchema from "@/hooks/useSchema";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import { ActionDelta } from "@/models/HistoryItem/Common";
+import { ConversationOutletContext } from "@/pages/authenticated/conversation/layout";
+import AudienceDefinition from "@/pages/authenticated/conversation/layout/AudienceDefinition";
 import { getConversationQueryKey } from "@/queries/conversation";
 
 import ConversationInitialState from "./ConversationInitialState";
@@ -23,6 +26,7 @@ const AssistantContent: React.FC = () => {
   const { data: conversation } = useCurrentConversation();
   const { streamedMessage } = useConversationUIStore();
   const { selectedAction, modalOpen, setModalOpen } = useConversationAction();
+  const { onUpdateAudience } = useOutletContext<ConversationOutletContext>();
 
   if (!conversation) {
     return null;
@@ -67,17 +71,25 @@ const AssistantContent: React.FC = () => {
 
   return (
     <>
-      <div className="flex flex-col flex-1 h-full">
-        {showInitialState && (
-          <ConversationInitialState conversation={conversation} />
-        )}
+      <div className="flex flex-row flex-1 h-full">
+        <div className="flex-0 w-80 lg:w-[36rem] h-full max-md:hidden">
+          <AudienceDefinition
+            conversation={conversation}
+            onUpdateAudience={onUpdateAudience}
+          />
+        </div>
+        <div className="flex flex-col flex-1 h-full min-w-0">
+          {showInitialState && (
+            <ConversationInitialState conversation={conversation} />
+          )}
 
-        <ConversationChatUI
-          className={cn("pl-4 pb-2", !showInitialState && "h-full")}
-          conversation={conversation}
-          thread="main"
-          hideEntries={showInitialState}
-        />
+          <ConversationChatUI
+            className={cn("pl-4 pb-2", !showInitialState && "h-full")}
+            conversation={conversation}
+            thread="main"
+            hideEntries={showInitialState}
+          />
+        </div>
       </div>
       {selectedAction && (
         <ConversationActionModal

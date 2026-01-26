@@ -182,7 +182,7 @@ export function Entry(entry: HistoryItem) {
       <Transition
         show
         appear
-        className="flex flex-col gap-4 mt-2"
+        className="flex flex-col gap-4"
         {...scaleOpacitySlow}
       >
         {entry.contentType === "change_log"
@@ -194,7 +194,7 @@ export function Entry(entry: HistoryItem) {
   }
 
   return (
-    <li className="flex flex-col gap-4 mt-2">
+    <li className="flex flex-col gap-4">
       {entry.contentType === "change_log"
         ? ChangeLogComponent
         : MessageComponent}

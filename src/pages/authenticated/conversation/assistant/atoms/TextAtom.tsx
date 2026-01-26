@@ -65,6 +65,11 @@ const TextAtom = ({
       return;
     }
 
+    if (action.name === "deliver_audience") {
+      navigate("../audience-delivery");
+      return;
+    }
+
     setSelectedAction(action);
     setLoadingActionId(action.actionId);
 
@@ -232,7 +237,7 @@ const TextAtom = ({
 
   return (
     <div className="flex justify-start items-start gap-6 max-md:px-4">
-      <div className="flex-col items-center gap-1 flex">
+      <div className="flex-col items-center flex">
         <div className="mt-1 w-[39px] h-[39px] p-1 border-2 border-neutral-100 rounded-full grid place-items-center uppercase text-xs">
           {getInitials(name || "")}
         </div>
