@@ -22,17 +22,17 @@ const PromptSuggestions: React.FC<PromptSuggestionsProps> = ({
   thread = "main",
   disabled = false,
 }) => {
-  // Hide suggestions when streaming/disabled
-  if (disabled) {
-    return null;
-  }
-
   const { data, isLoading, error } = usePromptSuggestions({
     conversation,
     enabled: conversation.history.length > 0,
     isStreaming: disabled,
   });
   const { onReply } = useReplyMessage(conversation);
+
+  // Hide suggestions when streaming/disabled
+  if (disabled) {
+    return null;
+  }
 
   const handleSuggestionClick = (suggestion: string) => {
     if (disabled) return;
