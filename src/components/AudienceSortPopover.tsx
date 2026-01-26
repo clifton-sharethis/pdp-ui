@@ -46,7 +46,7 @@ export default function AudienceSortPopover({
         >
           Updated Recently
         </Button>
-        {/* <Button
+        <Button
           variant="ghost"
           className={cn(
             "justify-start h-9 rounded-lg text-sm",
@@ -57,7 +57,7 @@ export default function AudienceSortPopover({
           onClick={() => apply({ key: "updatedAt", direction: 1 })}
         >
           Updated Earlier
-        </Button> */}
+        </Button>
         <Button
           variant="ghost"
           className={cn(
