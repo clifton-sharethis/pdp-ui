@@ -8,7 +8,6 @@ import { toast } from "sonner";
 
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
-import SimpleDialog from "@/components/SimpleDialog";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
   type Column,
