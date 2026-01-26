@@ -1,24 +1,23 @@
 import { Loader2 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 
 import Navbar from "@/components/Navbar";
 import { ConversationUIStoreProvider } from "@/contexts/Conversation";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
-import useWindowSize from "@/hooks/useWindowSize";
-import { cn } from "@/lib/utils";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 import { useUserStore } from "@/stores/use-user-store";
 
-import AudienceDefinition from "./AudienceDefinition";
 import ConversationNavbar from "./ConversationNavbar";
 import { TTab, Tabs } from "./Tabs";
 
+export interface ConversationOutletContext {
+  onUpdateAudience: () => void;
+}
+
 export function ConversationLayout() {
-  const size = useWindowSize();
   const { mode, setMode } = useSidebarStore();
-  const [definitionOpen, setDefinitionOpen] = useState(false);
   const navigate = useNavigate();
 
   const pathname = useLocation().pathname;
@@ -136,14 +135,8 @@ export function ConversationLayout() {
     </div>;
   }
 
-  const handleToggleDefinitionOpen = (
-    e:
-      | React.MouseEvent<HTMLDivElement | HTMLButtonElement, MouseEvent>
-      | React.TouchEvent<HTMLDivElement | HTMLButtonElement>
-  ) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDefinitionOpen((prev) => !prev);
+  const outletContext: ConversationOutletContext = {
+    onUpdateAudience: handleOnUpdateAudience,
   };
 
   return (
@@ -153,20 +146,7 @@ export function ConversationLayout() {
           conversation={conversation}
           onUpdateAudience={handleOnUpdateAudience}
         />
-        <div
-          className={cn(
-            "flex flex-1 min-h-0 overflow-hidden",
-            currentTab === "assistant" && "max-md:pb-[55px]"
-          )}
-        >
-          {currentTab === "assistant" && (
-            <div className="flex-0 w-80 lg:w-[36rem] h-full max-md:hidden">
-              <AudienceDefinition
-                conversation={conversation}
-                onUpdateAudience={handleOnUpdateAudience}
-              />
-            </div>
-          )}
+        <div className="flex flex-1 min-h-0 overflow-hidden">
           <div className="flex flex-col flex-1 h-full min-w-0 relative overflow-hidden">
             <Tabs
               tabs={tabs}
@@ -174,44 +154,11 @@ export function ConversationLayout() {
               notificationTab={notificationTab}
             />
             <div className="flex-1 min-h-0 h-full">
-              <Outlet />
+              <Outlet context={outletContext} />
             </div>
           </div>
         </div>
       </div>
-      {size.width < 768 && currentTab === "assistant" && (
-        <div
-          data-headlessui-state={definitionOpen ? "open" : "not-open"}
-          className="fixed bottom-0 left-0 right-0 transition-all translate-y-[calc(100%-20vh-55px)] ui-open:translate-y-0 duration-300"
-          id="audience-definition-mobile"
-        >
-          <div
-            className={cn(
-              "bg-black/20 rounded-t-[24px] w-full h-[20vh] blur-lg",
-              {
-                "pointer-events-none opacity-0": !definitionOpen,
-              }
-            )}
-            onTouchEnd={handleToggleDefinitionOpen}
-            onMouseDown={handleToggleDefinitionOpen}
-          />
-
-          <div
-            className="bg-neutral-500 rounded-t-[24px] pt-2 relative z-20 border-t border-neutral-400 h-[calc(80vh)]"
-            onTouchEnd={
-              !definitionOpen ? handleToggleDefinitionOpen : undefined
-            }
-            onMouseDown={
-              !definitionOpen ? handleToggleDefinitionOpen : undefined
-            }
-          >
-            <AudienceDefinition
-              conversation={conversation}
-              onUpdateAudience={handleOnUpdateAudience}
-            />
-          </div>
-        </div>
-      )}
     </ConversationUIStoreProvider>
   );
 }
