@@ -49,10 +49,6 @@ const DataSourceMergeSuggestions: React.FC<DataSourceMergeSuggestionsProps> = ({
     return suggestion;
   }, [currentAdditions, selectedSuggestionId]);
 
-  const hasPreview = useMemo(
-    () => !!selectedSuggestionId,
-    [selectedSuggestionId]
-  );
 
   // MARK: queries
   const datasourceSizeQuery = useQuery({
@@ -77,9 +73,8 @@ const DataSourceMergeSuggestions: React.FC<DataSourceMergeSuggestionsProps> = ({
     <MergeSuggestionsLayout
       hasAdditions={hasAdditions}
       hasRemovals={false}
-      hasPreview={hasPreview}
       additionsCount={currentAdditions.length}
-      previewCount={hasPreview ? 1 : 0}
+      previewCount={hasAdditions ? 1 : 0}
       additionsLabel="Suggested"
       additions={
         <>

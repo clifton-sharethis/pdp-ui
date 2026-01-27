@@ -66,7 +66,8 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
       return;
     }
 
-    const savedInsights = conversation.insights?.[orgId];
+    const savedInsights =
+      conversation.insights?.[orgId] ?? conversation.insights?.["default"];
 
     let visibleCharts: Set<string>;
 

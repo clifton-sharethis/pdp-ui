@@ -121,17 +121,6 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
     );
   }, [removals, originalDelta.removals, hasRemovals]);
 
-  const hasPreview = useMemo(() => {
-    const current = toStringArray(currentKeywords);
-
-    // If current is empty and we only have additions, preview is redundant
-    if (current.length === 0 && hasAdditions && !hasRemovals) {
-      return false;
-    }
-
-    // Check if preview differs from current
-    return JSON.stringify(current) !== JSON.stringify(preview);
-  }, [currentKeywords, preview, hasAdditions, hasRemovals]);
 
   const previewMetadata = useMemo(() => {
     const current = toStringArray(currentKeywords);
@@ -213,7 +202,6 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
     <MergeSuggestionsLayout
       hasAdditions={hasAdditions}
       hasRemovals={hasRemovals}
-      hasPreview={hasPreview}
       additionsCount={additions.length}
       removalsCount={removals.length}
       previewCount={preview.length}

@@ -61,10 +61,6 @@ const TaxonomyAudienceMergeSuggestions: React.FC<
     return suggestion;
   }, [currentAdditions, selectedSuggestionId]);
 
-  const hasPreview = useMemo(
-    () => !!selectedSuggestionId,
-    [selectedSuggestionId]
-  );
 
   // MARK: queries
   const taxonomyConversationQuery = useQuery({
@@ -125,9 +121,8 @@ const TaxonomyAudienceMergeSuggestions: React.FC<
     <MergeSuggestionsLayout
       hasAdditions={hasAdditions}
       hasRemovals={false}
-      hasPreview={hasPreview}
       additionsCount={currentAdditions.length}
-      previewCount={hasPreviewData ? 1 : 0}
+      previewCount={hasAdditions ? 1 : 0}
       additionsLabel="Suggested"
       additions={
         <>

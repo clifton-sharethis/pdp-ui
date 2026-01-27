@@ -551,10 +551,11 @@ export const API = {
     });
   },
 
-  async getPromptSuggestions(conversationId: string) {
-    return request<string[]>(`${baseUrl}/conversations/${conversationId}/chat/prompt-suggestions`, {
-      method: "GET",
-    });
+  async getPromptSuggestions(conversationId: string, thread: string = "main") {
+    return request<string[]>(
+      `${baseUrl}/conversations/${conversationId}/chat/prompt-suggestions?thread=${encodeURIComponent(thread)}`,
+      { method: "GET" }
+    );
   },
 
   async getConversationTrainingArgumentsSchemaData() {
