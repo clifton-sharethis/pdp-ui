@@ -145,6 +145,12 @@ const DashboardTile = ({
     );
   }
 
+  // Use field/type check for geo charts since graphProps has extra properties
+  // that cause Zod validation to fail (selectedData, disabled, chartId, detailView)
+  if (field === "geo_iso" && type === "geo_map") {
+    return <GeoMapTile {...(graphProps as any)} />;
+  }
+
   if (isWorldMapGraph(graphProps)) {
     return <GeoMapTile {...graphProps} />;
   }
