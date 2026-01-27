@@ -54,6 +54,16 @@ export function useReplyMessage(conversation: Conversation) {
   const handleReply = async (content: string, thread: string = "main") => {
     if (!conversation) return;
 
+    // Set streaming state FIRST (before history changes)
+    // This prevents suggestions from reloading prematurely
+    updateStreamedMessage(
+      {
+        message: "Sending message",
+        status: "success",
+      },
+      thread
+    );
+
     const newUserHistoryItem: CommonHistoryItem = {
       content,
       role: "user",
@@ -74,14 +84,6 @@ export function useReplyMessage(conversation: Conversation) {
     queryClient.setQueryData(queryKey, () => {
       return optimisticUpdatedConversation;
     });
-
-    updateStreamedMessage(
-      {
-        message: "Sending message",
-        status: "success",
-      },
-      thread
-    );
 
     try {
       await API.replyConversation(
