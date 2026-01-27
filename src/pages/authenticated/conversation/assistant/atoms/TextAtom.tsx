@@ -94,7 +94,12 @@ const TextAtom = ({
           thread: action.thread,
         },
         {
-          onData: updateStreamedMessage,
+          onData: (data) => {
+            if (data.status === "error") {
+              toast.error(data.message);
+            }
+            updateStreamedMessage(data);
+          },
           onEnd: async (updatedConversation: Conversation) => {
             // Update conversation in cache
             queryClient.setQueryData(

@@ -90,7 +90,12 @@ export function useReplyMessage(conversation: Conversation) {
         conversation._id,
         { content, thread },
         {
-          onData: (data) => updateStreamedMessage(data, thread),
+          onData: (data) => {
+            if (data.status === "error") {
+              toast.error(data.message);
+            }
+            updateStreamedMessage(data, thread);
+          },
           onEnd: async () => {
             try {
               const newConversation = isTaxonomyRoute
