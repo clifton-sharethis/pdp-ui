@@ -5,12 +5,14 @@ import { Conversation } from "@/models/Conversation";
 
 interface UsePromptSuggestionsOptions {
   conversation: Conversation;
+  thread?: string;
   enabled?: boolean;
   isStreaming?: boolean;
 }
 
 export function usePromptSuggestions({
   conversation,
+  thread = "main",
   enabled = true,
   isStreaming = false,
 }: UsePromptSuggestionsOptions) {
@@ -18,10 +20,11 @@ export function usePromptSuggestions({
     queryKey: [
       "promptSuggestions",
       conversation._id,
+      thread,
       conversation.history.length,
     ],
     queryFn: async () => {
-      const response = await API.getPromptSuggestions(conversation._id);
+      const response = await API.getPromptSuggestions(conversation._id, thread);
       return response;
     },
     // Only fetch when NOT streaming and other conditions met

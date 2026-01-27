@@ -24,6 +24,7 @@ const PromptSuggestions: React.FC<PromptSuggestionsProps> = ({
 }) => {
   const { data, isLoading, error } = usePromptSuggestions({
     conversation,
+    thread,
     enabled: conversation.history.length > 0,
     isStreaming: disabled,
   });
