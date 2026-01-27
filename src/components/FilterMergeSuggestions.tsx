@@ -180,17 +180,6 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
     );
   }, [removals, originalDelta.removals, hasRemovals]);
 
-  const hasPreview = useMemo(() => {
-    const currentKeys = Object.keys(currentFilters);
-
-    // If current is empty and we only have additions, preview is redundant
-    if (currentKeys.length === 0 && hasAdditions && !hasRemovals) {
-      return false;
-    }
-
-    // Check if preview differs from current - compare structure and values
-    return JSON.stringify(currentFilters) !== JSON.stringify(preview.result);
-  }, [currentFilters, preview, hasAdditions, hasRemovals]);
 
   const previewMetadata = useMemo(() => {
     const metadata: Record<
@@ -386,7 +375,6 @@ const FilterMergeSuggestions: React.FC<FilterMergeSuggestionsProps> = ({
     <MergeSuggestionsLayout
       hasAdditions={hasAdditions}
       hasRemovals={hasRemovals}
-      hasPreview={hasPreview}
       additionsCount={Object.keys(additions).length}
       removalsCount={Object.keys(removals).length}
       previewCount={Object.keys(preview).length}

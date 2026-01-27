@@ -1,5 +1,5 @@
 import { MessagesSquare, Undo2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/Badge";
 import {
@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils";
 export interface MergeSuggestionsLayoutProps {
   hasAdditions?: boolean;
   hasRemovals?: boolean;
-  hasPreview?: boolean;
   additions?: React.ReactNode;
   removals?: React.ReactNode;
   preview?: React.ReactNode;
@@ -82,7 +81,6 @@ const SuggestionPanel: React.FC<SuggestionPanelProps> = ({
 const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
   hasAdditions = false,
   hasRemovals = false,
-  hasPreview = false,
   additions,
   removals,
   preview,
@@ -100,15 +98,14 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
   const [openSections, setOpenSections] = useState<string[]>([]);
 
   // MARK: memos
-  const hasAnySectionDefined = useMemo(
-    () => hasAdditions || hasRemovals || hasPreview,
-    [hasAdditions, hasRemovals, hasPreview]
-  );
+  const hasSuggestions = hasAdditions || hasRemovals;
+  const hasPreview = previewCount > 0;
 
   // MARK: effects
   useEffect(
     function syncOpenSectionsWithAvailableSections() {
       const availableSections = [
+        !hasSuggestions && hasPreview && "suggestions",
         hasAdditions && "additions",
         hasRemovals && "removals",
         hasPreview && "preview",
@@ -117,10 +114,10 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
       // Open all available sections
       setOpenSections(availableSections);
     },
-    [hasAdditions, hasRemovals, hasPreview]
+    [hasAdditions, hasRemovals, hasPreview, hasSuggestions]
   );
 
-  if (!hasAnySectionDefined) {
+  if (!hasPreview) {
     return (
       <div className="h-full flex flex-col items-center justify-center text-neutral-300 max-w-sm mx-auto gap-3">
         <MessagesSquare className="w-12 h-12 opacity-50" />
@@ -141,6 +138,19 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
         onValueChange={setOpenSections}
         className="w-full"
       >
+        {/* NO suggestions: Show "Suggestions" panel with message */}
+        {!hasSuggestions && (
+          <SuggestionPanel value="suggestions" label="Suggestions" count={0}>
+            <div className="flex items-center gap-2 text-neutral-400">
+              <MessagesSquare className="w-5 h-5" />
+              <span className="text-sm">
+                No suggestions available. Use the chat to ask for changes.
+              </span>
+            </div>
+          </SuggestionPanel>
+        )}
+
+        {/* HAS suggestions: Show Additions and Removals panels */}
         {hasAdditions && (
           <SuggestionPanel
             value="additions"
@@ -165,6 +175,7 @@ const MergeSuggestionsLayout: React.FC<MergeSuggestionsLayoutProps> = ({
           </SuggestionPanel>
         )}
 
+        {/* Preview section */}
         {hasPreview && (
           <SuggestionPanel
             value="preview"
