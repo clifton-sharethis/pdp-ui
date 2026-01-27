@@ -53,20 +53,29 @@ const SuggestionPanel: React.FC<SuggestionPanelProps> = ({
             <Badge>{count}</Badge>
           </div>
           {onUndo && (
-            <button
+            <div
+              role="button"
+              tabIndex={canUndo ? 0 : -1}
               onClick={(e) => {
                 e.stopPropagation();
-                onUndo();
+                if (canUndo) onUndo();
               }}
-              disabled={!canUndo}
+              onKeyDown={(e) => {
+                if ((e.key === "Enter" || e.key === " ") && canUndo) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onUndo();
+                }
+              }}
               className={cn(
                 "p-1.5 rounded hover:bg-neutral-100 transition-colors",
-                !canUndo && "opacity-50 cursor-not-allowed"
+                canUndo ? "cursor-pointer" : "opacity-50 cursor-not-allowed"
               )}
               title="Undo changes"
+              aria-disabled={!canUndo}
             >
               <Undo2 className="w-4 h-4" />
-            </button>
+            </div>
           )}
         </div>
       </AccordionTrigger>

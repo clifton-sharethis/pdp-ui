@@ -170,7 +170,7 @@ const CommonSchema = z
     // chatbot v2
     actions: z.array(ActionDefinitionSchema).optional(),
     thread: z.string().optional(),
-    delta: ActionDeltaSchema,
+    delta: ActionDeltaSchema.optional(),
     contentType: z.enum(["change_log"]).optional(),
     actionId: z.string().optional(),
     displayThreads: z.array(z.string()).optional(),

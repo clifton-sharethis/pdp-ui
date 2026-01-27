@@ -1,5 +1,3 @@
-import { toast } from "sonner";
-
 import { API } from "@/lib/services/api";
 import { create } from "@/lib/zustand-wrappers";
 import { Conversation } from "@/models/Conversation";
@@ -116,7 +114,6 @@ const createConversationUIStore = (id: string) =>
         }
 
         if (data.status === "error") {
-          toast.error(data.message);
           return state;
         }
 

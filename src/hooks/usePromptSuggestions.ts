@@ -16,19 +16,27 @@ export function usePromptSuggestions({
   enabled = true,
   isStreaming = false,
 }: UsePromptSuggestionsOptions) {
+  // Count assistant messages in this thread - only changes when bot responds
+  const assistantMessageCount = conversation.history.filter(
+    (item) =>
+      item.role === "assistant" &&
+      (item.thread === thread || (!item.thread && thread === "main"))
+  ).length;
+
   return useQuery<string[]>({
     queryKey: [
       "promptSuggestions",
       conversation._id,
       thread,
-      conversation.history.length,
+      assistantMessageCount,
     ],
     queryFn: async () => {
       const response = await API.getPromptSuggestions(conversation._id, thread);
       return response;
     },
-    // Only fetch when NOT streaming and other conditions met
-    enabled: enabled && !isStreaming && !!conversation._id && conversation.history.length > 0,
+    // Only fetch when NOT streaming and bot has responded at least once
+    enabled:
+      enabled && !isStreaming && !!conversation._id && assistantMessageCount > 0,
     refetchOnWindowFocus: false,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });

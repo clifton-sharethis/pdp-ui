@@ -54,6 +54,16 @@ export function useReplyMessage(conversation: Conversation) {
   const handleReply = async (content: string, thread: string = "main") => {
     if (!conversation) return;
 
+    // Set streaming state FIRST (before history changes)
+    // This prevents suggestions from reloading prematurely
+    updateStreamedMessage(
+      {
+        message: "Sending message",
+        status: "success",
+      },
+      thread
+    );
+
     const newUserHistoryItem: CommonHistoryItem = {
       content,
       role: "user",
@@ -75,20 +85,17 @@ export function useReplyMessage(conversation: Conversation) {
       return optimisticUpdatedConversation;
     });
 
-    updateStreamedMessage(
-      {
-        message: "Sending message",
-        status: "success",
-      },
-      thread
-    );
-
     try {
       await API.replyConversation(
         conversation._id,
         { content, thread },
         {
-          onData: (data) => updateStreamedMessage(data, thread),
+          onData: (data) => {
+            if (data.status === "error") {
+              toast.error(data.message);
+            }
+            updateStreamedMessage(data, thread);
+          },
           onEnd: async () => {
             try {
               const newConversation = isTaxonomyRoute

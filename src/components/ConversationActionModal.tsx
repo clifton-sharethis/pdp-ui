@@ -1,5 +1,5 @@
 import { MessagesSquare } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import ConversationChatUI from "@/components/ConversationChatUI";
 import DataSourceMergeSuggestions from "@/components/DataSourceMergeSuggestions";
@@ -50,6 +50,9 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
 }) => {
   // MARK: stores
   const { resetStreamedMessage } = useConversationUIStore();
+
+  // MARK: refs
+  const hasInitialized = useRef(false);
 
   // MARK: queries
   const { data: conversation } = useCurrentConversation();
@@ -130,7 +133,14 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     function syncDeltaWithBackendSuggestions() {
       if (open) {
         setDelta(suggestionsDelta);
-        resetStreamedMessage();
+        // Only reset streamed message on initial open, not on every conversation update
+        if (!hasInitialized.current) {
+          resetStreamedMessage();
+          hasInitialized.current = true;
+        }
+      } else {
+        // Reset flag when modal closes
+        hasInitialized.current = false;
       }
     },
     [suggestionsDelta, open, resetStreamedMessage]
