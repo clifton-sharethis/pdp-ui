@@ -267,7 +267,7 @@ export const CHART_VALUE_MAP: Record<string, string> = {
   "17-dashboard": "language",
   "18-dashboard": "device_type",
   "19-dashboard": "os",
-  "20-dashboard": "ages",
+  "20-dashboard": "age",
   "21-dashboard": "dwelling_types",
   "22-dashboard": "education",
   "23-dashboard": "genders",
