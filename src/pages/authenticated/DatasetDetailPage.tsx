@@ -239,10 +239,10 @@ const copyToClipboard = (text: string) => {
 const TaxonomyTable = ({ data }: { data: Dataset["taxonomyData"] }) => {
   if (!data) return null;
   const columns: Column<NonNullable<Dataset["taxonomyData"]>[number]>[] = [
-    { key: "taxonomy", label: "Taxonomy" },
-    { key: "segmentName", label: "Segment Name", headClassName: "col-span-3" },
-    { key: "segmentId", label: "Segment_ID" },
-    { key: "size", label: "Size" },
+    { key: "taxonomy", label: "taxonomy" },
+    { key: "modelName", label: "model_name", headClassName: "col-span-3" },
+    { key: "seedId", label: "seed_id" },
+    { key: "size", label: "size" },
   ];
   return <SimpleTable columns={columns} data={data} />;
 };
