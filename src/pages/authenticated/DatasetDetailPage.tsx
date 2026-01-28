@@ -31,7 +31,6 @@ import Select from "@/components/Select";
 import SimpleDialog from "@/components/SimpleDialog";
 import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
-import SingleHandleSlider from "@/components/SingleHandleSlider";
 import StorageUsageBadge from "@/components/StorageUsageBadge";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
@@ -108,24 +107,21 @@ const emptyDataset: Dataset = {
 const TAXONOMY_UPLOAD_FORMAT_EXAMPLE = [
   {
     taxonomy: "Taxonomy 1",
-    segmentName: "Predactiv > Org Name > Modeled Audiences > Sports Modeled",
-    segmentId: "10001",
-    size: "10000000",
-    attributeName: "Sports",
+    modelName: "Predactiv > Org Name > Modeled Audiences > Sports Modeled",
+    seedId: "10001",
+    size: "10000000"
   },
   {
     taxonomy: "Taxonomy 1",
-    segmentName: "Predactiv > Org Name > Modeled Audiences > Auto Modeled",
-    segmentId: "10002",
-    size: "10000000",
-    attributeName: "Auto",
+    modelName: "Predactiv > Org Name > Modeled Audiences > Auto Modeled",
+    seedId: "10002",
+    size: "10000000"
   },
   {
     taxonomy: "Taxonomy 1",
-    segmentName: "Predactiv > Org Name > Modeled Audiences > Health Modeled",
-    segmentId: "10003",
-    size: "10000000",
-    attributeName: "Health",
+    modelName: "Predactiv > Org Name > Modeled Audiences > Health Modeled",
+    seedId: "10003",
+    size: "10000000"
   },
 ];
 
@@ -806,8 +802,8 @@ const DatasetDetailPage: React.FC = () => {
                                   Metadata File Upload
                                 </span>
                                 <span className="text-small text-gray-500">
-                                  Metadata File should contain the
-                                  Custom Attribute Names and sizes
+                                  Metadata file should contain the
+                                  model names and sizes
                                 </span>
                               </div>
                               <div className="flex items-center gap-2">
