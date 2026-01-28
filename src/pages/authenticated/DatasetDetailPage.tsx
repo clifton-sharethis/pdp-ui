@@ -67,19 +67,12 @@ import {
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
 
-// Base used to translate propensity (0-100%) into an absolute expected size
-const PROPENSITY_BASE = 250000000;
-
 type ModelReportRow = {
   seedId: string;
   customAttribute: string;
   attributeKey: string;
   actions: string;
 };
-
-function clamp01(n: number) {
-  return Math.max(0, Math.min(1, n));
-}
 
 const emptyDataset: Dataset = {
   _id: "",
@@ -318,13 +311,6 @@ const DatasetDetailPage: React.FC = () => {
     return !!dataset?.sourcePartner;
   };
 
-  // Keep slider in sync with the saved expected size
-  useEffect(() => {
-    const size = form.customAttributeSize ?? 0;
-    const ratio = size <= 0 ? 0 : clamp01(size / PROPENSITY_BASE);
-    setRange(ratio);
-  }, [form.customAttributeSize]);
-
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
       API.updateDataset(datasetId, newDataset),
@@ -471,21 +457,6 @@ const DatasetDetailPage: React.FC = () => {
 
   function handleInputChange(event: ChangeEvent<HTMLInputElement>): void {
     const { name, value } = event.target;
-    // Special handling for numeric expected size to ensure integer and keep slider synced
-    if (name === "customAttributeSize") {
-      const digitsOnly = value.replace(/[^0-9]/g, "");
-      const parsed =
-        digitsOnly === ""
-          ? undefined
-          : Math.min(PROPENSITY_BASE, Math.max(0, parseInt(digitsOnly, 10)));
-      setForm((prev) => ({ ...prev, customAttributeSize: parsed }));
-      const ratio =
-        parsed === undefined
-          ? 0
-          : clamp01((parsed as number) / PROPENSITY_BASE);
-      setRange(ratio);
-      return;
-    }
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
@@ -523,16 +494,6 @@ const DatasetDetailPage: React.FC = () => {
   function handleEditDescriptionsCancel(): void {
     setDatasetColumns(dataset?.columns || []);
     setIsEditingDescription(false);
-  }
-
-  function handleSliderChange(ratio: number) {
-    const clamped = clamp01(ratio);
-    setRange(clamped);
-    const nextSize = Math.round(clamped * PROPENSITY_BASE);
-    setForm((prev) => ({
-      ...prev,
-      customAttributeSize: nextSize,
-    }));
   }
 
   const datasetColumnsPropertyColumns = [
