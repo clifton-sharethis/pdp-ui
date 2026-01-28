@@ -37,10 +37,11 @@ export const DatasetSchema = z.object({
     .array(
       z.object({
         taxonomy: z.string(),
-        segmentName: z.string(),
-        segmentId: z.string(),
-        size: z.string(),
-        attributeName: z.string(),
+        modelName: z.string(),
+        seedId: z.string(),
+        segmentName: z.string(), // deprecated
+        segmentId: z.string(), // deprecated
+        size: z.string()
       })
     )
     .optional(),
