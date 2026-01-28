@@ -802,10 +802,10 @@ const DatasetDetailPage: React.FC = () => {
                             <div className="flex justify-between">
                               <div className="flex flex-col gap-2">
                                 <span className="text-small">
-                                  Taxonomy File Upload
+                                  Metadata File Upload
                                 </span>
                                 <span className="text-small text-gray-500">
-                                  Taxonomy File(Metadata) should contain the
+                                  Metadata File should contain the
                                   Custom Attribute Names and sizes
                                 </span>
                               </div>
@@ -992,8 +992,8 @@ const DatasetDetailPage: React.FC = () => {
                 <Modal
                   open={taxonomyDataModalOpen}
                   onOpenChange={setTaxonomyDataModalOpen}
-                  title="Uploaded Taxonomy Data"
-                  description="This is your last uploaded taxonomy data, new uploads will overwrite this data."
+                  title="Uploaded Metadata"
+                  description="This is your last uploaded metadata, new uploads will overwrite this data."
                 >
                   <div className="flex flex-col gap-2">
                     <TaxonomyTable data={dataset?.taxonomyData || []} />
