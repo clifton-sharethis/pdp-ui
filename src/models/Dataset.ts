@@ -6,9 +6,10 @@ export const DatasetSchema = z.object({
   description: z.string().optional(),
   category: z.string(),
   scoringDataset: z.string().optional(),
-  customAttributeName: z.string().optional(),
+  customAttributeName: z.string().optional(), // deprecated
+  modelName: z.string().optional(),
   suppressSeed: z.boolean().optional(),
-  customAttributeSize: z.number().optional(),
+  customAttributeSize: z.number().optional(), // deprecated
   columns: z.array(
     z.object({
       name: z.string(),

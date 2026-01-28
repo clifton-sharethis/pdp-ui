@@ -88,8 +88,9 @@ const emptyDataset: Dataset = {
   description: "",
   category: "",
   scoringDataset: undefined,
-  customAttributeName: undefined,
-  customAttributeSize: undefined,
+  customAttributeName: undefined, // deprecated
+  customAttributeSize: undefined, // deprecated
+  modelName: undefined,
   suppressSeed: true,
   columns: [],
   history: [],
@@ -748,13 +749,13 @@ const DatasetDetailPage: React.FC = () => {
                             <>
                               <label className="flex flex-col gap-2">
                                 <span className="text-small">
-                                  Custom Attribute Name
+                                  Model Name
                                 </span>
                                 <Input
                                   type="text"
-                                  placeholder="Enter custom attribute name..."
-                                  name="customAttributeName"
-                                  value={form.customAttributeName || ""}
+                                  placeholder="Enter model name..."
+                                  name="modelName"
+                                  value={form.modelName || ""}
                                   onChange={handleInputChange}
                                 />
                               </label>
