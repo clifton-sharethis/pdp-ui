@@ -183,12 +183,26 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
 
       const currentKeywords = conversation?.audience.keywords || [];
       const newKeywords = mergeKeywords(currentKeywords, pastedKeywords);
-      const addedCount = newKeywords.length - currentKeywords.length;
+      const addedKeywords = pastedKeywords.filter(
+        (kw) => !currentKeywords.includes(kw)
+      );
 
-      if (addedCount > 0) {
+      if (addedKeywords.length > 0) {
+        // Call /apply with additions for manual changes (fire-and-forget)
+        if (conversation?._id) {
+          API.applyConversationAction(conversation._id, {
+            thread: "keywords",
+            delta: {
+              additions: addedKeywords,
+            },
+          }).catch((error) => {
+            console.error("Failed to apply keyword additions:", error);
+          });
+        }
+
         handleEdit("keywords", newKeywords);
         toast.success(
-          `Added ${addedCount} keyword${addedCount > 1 ? "s" : ""}`
+          `Added ${addedKeywords.length} keyword${addedKeywords.length > 1 ? "s" : ""}`
         );
       } else {
         toast.info("All keywords already exist");
@@ -212,13 +226,15 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       onConfirm: () => {
         const currentKeywords = conversation?.audience.keywords || [];
 
-        // Notify backend about all removals (fire-and-forget)
+        // Call /apply with removals for manual changes (fire-and-forget)
         if (currentKeywords.length > 0 && conversation?._id) {
-          API.updateConversationSuggestions(conversation._id, {
-            removals: currentKeywords,
-            thread: "keyword_suggestions",
+          API.applyConversationAction(conversation._id, {
+            thread: "keywords",
+            delta: {
+              removals: currentKeywords,
+            },
           }).catch((error) => {
-            console.error("Failed to notify backend of keyword removals:", error);
+            console.error("Failed to apply keyword removals:", error);
           });
         }
 
@@ -241,12 +257,26 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
 
       const currentKeywords = conversation?.audience.keywords || [];
       const newKeywords = mergeKeywords(currentKeywords, uploadedKeywords);
-      const addedCount = newKeywords.length - currentKeywords.length;
+      const addedKeywords = uploadedKeywords.filter(
+        (kw) => !currentKeywords.includes(kw)
+      );
 
-      if (addedCount > 0) {
+      if (addedKeywords.length > 0) {
+        // Call /apply with additions for manual changes (fire-and-forget)
+        if (conversation?._id) {
+          API.applyConversationAction(conversation._id, {
+            thread: "keywords",
+            delta: {
+              additions: addedKeywords,
+            },
+          }).catch((error) => {
+            console.error("Failed to apply keyword additions:", error);
+          });
+        }
+
         handleEdit("keywords", newKeywords);
         toast.success(
-          `Added ${addedCount} keyword${addedCount > 1 ? "s" : ""} from file`
+          `Added ${addedKeywords.length} keyword${addedKeywords.length > 1 ? "s" : ""} from file`
         );
       } else {
         toast.info("All keywords from file already exist");
@@ -318,20 +348,26 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
           onAppliedChange={(items) => {
             const newKeywords = items?.map((item) => String(item.value)) || [];
             const deduplicatedKeywords = mergeKeywords(newKeywords, []);
-
-            // Calculate removed keywords
             const currentKeywords = conversation?.audience.keywords || [];
+
+            // Calculate delta for manual changes
+            const addedKeywords = deduplicatedKeywords.filter(
+              (kw) => !currentKeywords.includes(kw)
+            );
             const removedKeywords = currentKeywords.filter(
               (kw) => !deduplicatedKeywords.includes(kw)
             );
 
-            // Notify backend about removals (fire-and-forget)
-            if (removedKeywords.length > 0 && conversation?._id) {
-              API.updateConversationSuggestions(conversation._id, {
-                removals: removedKeywords,
-                thread: "keyword_suggestions",
+            // Call /apply with delta for manual changes (fire-and-forget)
+            if ((addedKeywords.length > 0 || removedKeywords.length > 0) && conversation?._id) {
+              API.applyConversationAction(conversation._id, {
+                thread: "keywords",
+                delta: {
+                  ...(addedKeywords.length > 0 && { additions: addedKeywords }),
+                  ...(removedKeywords.length > 0 && { removals: removedKeywords }),
+                },
               }).catch((error) => {
-                console.error("Failed to notify backend of keyword removals:", error);
+                console.error("Failed to apply keyword changes:", error);
               });
             }
 
