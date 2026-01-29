@@ -44,8 +44,8 @@ const MinimalSelect: React.FC<MinimalSelectProps> = ({
           width: "100%",
           height: "1.75rem",
           borderRadius: "0.375rem",
-          border: bordered ? "1px solid" : "none",
-          borderColor: bordered ? (state.isFocused ? "#9445C8" : "#A4A4B8") : undefined,
+          border: bordered ? "1px solid #CCCCDD" : "none",
+          borderColor: state.isFocused ? "#9445C8" : undefined,
           backgroundColor: bordered ? "white" : "transparent",
           padding: "0 0.5rem",
           fontSize: "0.875rem",
@@ -53,8 +53,8 @@ const MinimalSelect: React.FC<MinimalSelectProps> = ({
           boxShadow: state.isFocused ? "0 0 0 2px #F3E9F9" : "none",
           minHeight: "1.75rem",
           "&:hover": {
-            border: bordered ? "1px solid" : "none",
-            borderColor: bordered ? (state.isFocused ? "#9445C8" : "#A4A4B8") : undefined,
+            border: bordered ? "1px solid #CCCCDD" : "none",
+            borderColor: state.isFocused ? "#9445C8" : undefined,
           },
         }),
         valueContainer: (base: unknown) => ({
