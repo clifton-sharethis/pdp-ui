@@ -13,7 +13,7 @@ import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudience
 import { useKeywordSizes } from "@/hooks/useKeywordSizes";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { parseLines } from "@/lib/csvParser";
-import { filterKeywordsBySize, mergeKeywords, prettifyKeyword } from "@/lib/keywordUtils";
+import { mergeKeywords, prettifyKeyword, separateKeywordsBySize } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 
 import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
@@ -93,8 +93,32 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
 
   const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
 
-  const suggestedKeywords = useMemo(() => {
-    return filterKeywordsBySize(unfilteredSuggestedKeywords, keywordSizes, loadingSizes);
+  const { validAppliedKeywords, excludedAppliedKeywords, pendingAppliedCount, appliedSizesReady } = useMemo(() => {
+    const { valid, excluded, pending, isReady } = separateKeywordsBySize(
+      appliedKeywords,
+      keywordSizes,
+      loadingSizes
+    );
+    return {
+      validAppliedKeywords: valid,
+      excludedAppliedKeywords: excluded,
+      pendingAppliedCount: pending?.length ?? 0,
+      appliedSizesReady: isReady,
+    };
+  }, [appliedKeywords, keywordSizes, loadingSizes]);
+
+  const { suggestedKeywords, excludedKeywords, pendingSuggestedCount, suggestedSizesReady } = useMemo(() => {
+    const { valid, excluded, pending, isReady } = separateKeywordsBySize(
+      unfilteredSuggestedKeywords,
+      keywordSizes,
+      loadingSizes
+    );
+    return {
+      suggestedKeywords: valid,
+      excludedKeywords: excluded,
+      pendingSuggestedCount: pending?.length ?? 0,
+      suggestedSizesReady: isReady,
+    };
   }, [unfilteredSuggestedKeywords, keywordSizes, loadingSizes]);
 
   const closedText = useMemo(
@@ -186,6 +210,18 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       description:
         "Are you sure you want to clear all keywords? This action cannot be undone.",
       onConfirm: () => {
+        const currentKeywords = conversation?.audience.keywords || [];
+
+        // Notify backend about all removals (fire-and-forget)
+        if (currentKeywords.length > 0 && conversation?._id) {
+          API.updateConversationSuggestions(conversation._id, {
+            removals: currentKeywords,
+            thread: "keyword_suggestions",
+          }).catch((error) => {
+            console.error("Failed to notify backend of keyword removals:", error);
+          });
+        }
+
         handleEdit("keywords", []);
         toast.success("All keywords cleared");
       },
@@ -269,14 +305,36 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         <AppliedSuggestedPanel
           sufix="keywords"
           prettifier={prettifyKeyword}
-          applied={appliedKeywords}
+          applied={validAppliedKeywords}
+          excludedApplied={excludedAppliedKeywords}
+          appliedLoading={!appliedSizesReady && pendingAppliedCount === 0}
+          pendingAppliedCount={pendingAppliedCount}
           appliedDisabled={isPublicTaxonomy}
           suggested={suggestedKeywords}
-          suggestedLoading={similarKeywordsLoading}
+          excluded={excludedKeywords}
+          suggestedLoading={similarKeywordsLoading || (!suggestedSizesReady && pendingSuggestedCount === 0)}
+          pendingSuggestedCount={pendingSuggestedCount}
           suggestedDisabled={isPublicTaxonomy}
           onAppliedChange={(items) => {
-            const keywords = items?.map((item) => String(item.value)) || [];
-            const deduplicatedKeywords = mergeKeywords(keywords, []);
+            const newKeywords = items?.map((item) => String(item.value)) || [];
+            const deduplicatedKeywords = mergeKeywords(newKeywords, []);
+
+            // Calculate removed keywords
+            const currentKeywords = conversation?.audience.keywords || [];
+            const removedKeywords = currentKeywords.filter(
+              (kw) => !deduplicatedKeywords.includes(kw)
+            );
+
+            // Notify backend about removals (fire-and-forget)
+            if (removedKeywords.length > 0 && conversation?._id) {
+              API.updateConversationSuggestions(conversation._id, {
+                removals: removedKeywords,
+                thread: "keyword_suggestions",
+              }).catch((error) => {
+                console.error("Failed to notify backend of keyword removals:", error);
+              });
+            }
+
             handleEdit("keywords", deduplicatedKeywords);
           }}
           onClearAll={handleClearAll}
