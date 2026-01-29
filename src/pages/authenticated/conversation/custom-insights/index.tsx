@@ -1,6 +1,7 @@
 import { useIsFetching } from "@tanstack/react-query";
 import { Download, Loader2 } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useOutletContext } from "react-router";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
@@ -11,9 +12,14 @@ import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import exportCustomInsights from "@/lib/pptx-export/exportCustomInsights";
 import { Conversation } from "@/models/Conversation";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
+import { ConversationOutletContext } from "@/pages/authenticated/conversation/layout";
 import { useInsightsStore } from "@/stores/use-insights-store";
 import { useUserStore } from "@/stores/use-user-store";
 
+import {
+  AudienceDefinitionSidePanel,
+  AudienceDefinitionToggleButton,
+} from "./AudienceDefinitionPanel";
 import {
   IMPLEMENTED_CHARTS,
   MOCKED_GRAPHS,
@@ -32,6 +38,10 @@ export const CustomInsights: React.FC = () => {
   const { data: conversation } = useCurrentConversation();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const featureFlags = useOrganizationFeatureFlags();
+  const { onUpdateAudience } = useOutletContext<ConversationOutletContext>();
+
+  // MARK: state
+  const [isAudiencePanelOpen, setIsAudiencePanelOpen] = useState(false);
 
   // MARK: stores
   const user = useUserStore();
@@ -99,59 +109,72 @@ export const CustomInsights: React.FC = () => {
   }
 
   return (
-    <div
-      className="flex flex-col flex-1 min-h-0 overflow-auto custom-scrollbar h-full p-4"
-      ref={containerRef}
-    >
-      <div className="flex items-center justify-between mb-4 gap-4">
-        <EditInsightsPopover chartIds={allGraphs.map((g) => g.id)} />
+    <div className="flex flex-row flex-1 h-full min-h-0">
+      <AudienceDefinitionSidePanel
+        conversation={conversation}
+        onUpdateAudience={onUpdateAudience}
+        isOpen={isAudiencePanelOpen}
+      />
+      <div
+        className="flex flex-col flex-1 min-h-0 overflow-auto custom-scrollbar h-full p-4"
+        ref={containerRef}
+      >
+        <div className="flex items-center justify-between mb-4 gap-4">
+          <div className="flex items-center gap-2">
+            <AudienceDefinitionToggleButton
+              isOpen={isAudiencePanelOpen}
+              onToggle={() => setIsAudiencePanelOpen(!isAudiencePanelOpen)}
+            />
+            <EditInsightsPopover chartIds={allGraphs.map((g) => g.id)} />
+          </div>
 
-        <div className="flex items-center gap-2">
-          <Toggle label="New first" />
-          <Button
-            preset="gray"
-            onClick={handleExportToPPTX}
-            className="gap-2 border border-gray-300 bg-white max-sm:h-12 max-sm:w-12 max-sm:p-0"
-            disabled={!!isFetching}
-            data-testid="download-pptx"
-          >
-            {isFetching ? (
-              <Loader2 size={24} className="animate-spin" />
-            ) : (
-              <Download size={24} />
-            )}
-            <span className="max-lg:hidden">Export to PPTX</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Toggle label="New first" />
+            <Button
+              preset="gray"
+              onClick={handleExportToPPTX}
+              className="gap-2 border border-gray-300 bg-white max-sm:h-12 max-sm:w-12 max-sm:p-0"
+              disabled={!!isFetching}
+              data-testid="download-pptx"
+            >
+              {isFetching ? (
+                <Loader2 size={24} className="animate-spin" />
+              ) : (
+                <Download size={24} />
+              )}
+              <span className="max-lg:hidden">Export to PPTX</span>
+            </Button>
+          </div>
         </div>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {graphsToDisplay.map((graph) => (
-          <ChartGridItem key={graph.id} chartId={graph.id}>
-            {/* Demographics uses a different API endpoint and data structure */}
-            {graph.type === "demographics" ? (
-              <SingleDemographicTile
-                conversation={conversation}
-                demographicType={graph.field as DemographicChartType}
-                title={graph.title}
-                description={graph.description}
-                disabled={isPublicTaxonomy}
-                chartId={graph.id}
-              />
-            ) : (
-              <DashboardTile
-                field={graph.field}
-                metric={graph.metric}
-                type={graph.type}
-                title={graph.title}
-                description={graph.description}
-                conversation={conversation}
-                isEmptyConversation={isEmptyConversation}
-                disabled={isPublicTaxonomy}
-                chartId={graph.id}
-              />
-            )}
-          </ChartGridItem>
-        ))}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {graphsToDisplay.map((graph) => (
+            <ChartGridItem key={graph.id} chartId={graph.id}>
+              {/* Demographics uses a different API endpoint and data structure */}
+              {graph.type === "demographics" ? (
+                <SingleDemographicTile
+                  conversation={conversation}
+                  demographicType={graph.field as DemographicChartType}
+                  title={graph.title}
+                  description={graph.description}
+                  disabled={isPublicTaxonomy}
+                  chartId={graph.id}
+                />
+              ) : (
+                <DashboardTile
+                  field={graph.field}
+                  metric={graph.metric}
+                  type={graph.type}
+                  title={graph.title}
+                  description={graph.description}
+                  conversation={conversation}
+                  isEmptyConversation={isEmptyConversation}
+                  disabled={isPublicTaxonomy}
+                  chartId={graph.id}
+                />
+              )}
+            </ChartGridItem>
+          ))}
+        </div>
       </div>
     </div>
   );
