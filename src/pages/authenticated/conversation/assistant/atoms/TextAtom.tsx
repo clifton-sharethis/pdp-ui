@@ -8,6 +8,7 @@ import IconButton from "@/components/IconButton";
 import { useConversationUIStore } from "@/contexts/Conversation";
 import { useConversationAction } from "@/contexts/ConversationAction";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import { useTaxonomyRouteContext } from "@/hooks/useTaxonomyRouteContext";
 import { snakeCaseToCamelCase } from "@/lib/caseUtils";
 import { getInitials } from "@/lib/getInitials";
 import { areKeywordsEqual } from "@/lib/keywordUtils";
@@ -19,7 +20,6 @@ import {
   ActionDefinition,
   Suggestion,
 } from "@/models/HistoryItem/Common";
-import { getConversationQueryKey } from "@/queries/conversation";
 import { useUserStore } from "@/stores/use-user-store";
 
 import MessageActions from "../MessageActions";
@@ -37,6 +37,7 @@ const TextAtom = ({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { data: conversation } = useCurrentConversation();
+  const { getQueryKey, loadConversation } = useTaxonomyRouteContext();
 
   // MARK: stores
   const { name, currentOrganization } = useUserStore();
@@ -111,7 +112,7 @@ const TextAtom = ({
           onEnd: async (updatedConversation: Conversation) => {
             // Update conversation in cache
             queryClient.setQueryData(
-              getConversationQueryKey(conversation._id),
+              getQueryKey(conversation._id),
               () => updatedConversation
             );
 
@@ -149,10 +150,10 @@ const TextAtom = ({
         auto_apply: true,
       });
 
-      // TODO: Refresh conversation data (change this later)
-      const updatedConversation = await API.loadConversation(conversation._id);
+      // Refresh conversation data using appropriate API for taxonomy vs regular routes
+      const updatedConversation = await loadConversation(conversation._id);
       queryClient.setQueryData(
-        getConversationQueryKey(conversation._id),
+        getQueryKey(conversation._id),
         () => updatedConversation
       );
 
