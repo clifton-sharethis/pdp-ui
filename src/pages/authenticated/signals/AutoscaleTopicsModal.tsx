@@ -16,7 +16,6 @@ import { Progress } from "@/components/ui/Progress";
 import Button from "@/components/ui/ShadcnButton";
 import UsersSize from "@/components/UsersSize";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
-import useAudienceSize from "@/hooks/useAudienceSize";
 import useDatasourceSize from "@/hooks/useDatasourceSize";
 import { mergeKeywords } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
@@ -28,6 +27,9 @@ interface AutoscaleTopicsModalProps extends Omit<ModalProps, "children"> {
   conversation?: Conversation;
   onApply: (topics: string[]) => void;
 }
+
+const DEFAULT_PREFERRED_SIZE = 10_000_000; // 10 million
+const MAX_PREFERRED_SIZE = 50_000_000; // 50 million
 
 const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   conversation,
@@ -43,8 +45,6 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   const confirm = useConfirmDialog();
 
   // MARK: queries
-  const { size: audienceSize, isSizeLoading: isLoadingAudienceSize } =
-    useAudienceSize({ requireHistory: false });
   const { size: datasourceSize, isSizeLoading: isLoadingDatasourceSize } =
     useDatasourceSize({ requireHistory: false });
 
@@ -73,7 +73,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
 
   // MARK: state
   const [description, setDescription] = useState("");
-  const [sizePercentage, setSizePercentage] = useState<number>(0);
+  const [preferredSize, setPreferredSize] = useState<number>(DEFAULT_PREFERRED_SIZE);
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [availableTopics, setAvailableTopics] = useState<
     { label: string; value: string }[]
@@ -82,26 +82,18 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   const [progress, setProgress] = useState<number | null>(null);
 
   // MARK: memos
-  const isLoadingSizes = useMemo(
-    () => isLoadingAudienceSize || isLoadingDatasourceSize,
-    [isLoadingAudienceSize, isLoadingDatasourceSize]
-  );
-
-  const increasedSize = useMemo(() => {
-    if (!audienceSize?.value || !datasourceSize?.value) return 0;
-    return (
-      (audienceSize?.value ?? 0) +
-      (sizePercentage / 100) *
-        ((datasourceSize?.value ?? 0) - (audienceSize?.value ?? 0))
-    );
-  }, [audienceSize?.value, datasourceSize?.value, sizePercentage]);
+  // Convert UI value (0-50M) to proportional backend value based on datasource size
+  const calculatedSize = useMemo(() => {
+    if (!datasourceSize?.value) return 0;
+    return (preferredSize / MAX_PREFERRED_SIZE) * datasourceSize.value;
+  }, [datasourceSize?.value, preferredSize]);
 
   const hasChanges = useMemo(
     () =>
       description.trim() !== "" ||
-      sizePercentage !== 0 ||
+      preferredSize !== DEFAULT_PREFERRED_SIZE ||
       selectedTopics.length > 0,
-    [description, sizePercentage, selectedTopics.length]
+    [description, preferredSize, selectedTopics.length]
   );
 
   const allTopicsSelected = useMemo(
@@ -114,7 +106,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     function resetInitialState() {
       if (!open) {
         setDescription("");
-        setSizePercentage(0);
+        setPreferredSize(DEFAULT_PREFERRED_SIZE);
         setSelectedTopics([]);
         setAvailableTopics([]);
         setProcessId(null);
@@ -152,20 +144,14 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   };
 
   const handleGenerateKeywords = async () => {
-    if (
-      !sizePercentage ||
-      !conversation ||
-      !datasourceSize?.value ||
-      !audienceSize?.value
-    )
-      return;
+    if (!preferredSize || !conversation || !datasourceSize?.value) return;
 
     setAvailableTopics([]);
 
     try {
       setProgress(0);
       const response = await API.processAutoscaling({
-        size: increasedSize,
+        size: calculatedSize,
         conversation,
         description: description.trim(),
       });
@@ -239,7 +225,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
         onConfirm: () => {
           pendingConfirmation.current = false;
           setDescription("");
-          setSizePercentage(0);
+          setPreferredSize(DEFAULT_PREFERRED_SIZE);
           setSelectedTopics([]);
           onOpenChange?.(false);
         },
@@ -341,29 +327,30 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             Preferred Size
             <InfoTooltip tooltip="Select the preferred audience size for your campaign targeting" />
             <div className="ml-2 flex flex-row gap-2 items-center bg-neutral-500 text-royal-100 rounded-full px-2 py-0.5 text-xs font-normal">
-              <UsersSize value={increasedSize} loading={isLoadingSizes} />
+              <UsersSize value={preferredSize} loading={isLoadingDatasourceSize} />
             </div>
           </legend>
           <div className="flex flex-row gap-4">
             <div className="w-full flex flex-row items-center gap-2 text-sm font-medium text-neutral-200 my-1">
               <span className={cn({ "text-neutral-300": processId !== null })}>
-                0%
+                0
               </span>
               <Slider
                 disabled={processId !== null}
-                value={[sizePercentage]}
-                onValueChange={(newValue) => setSizePercentage(newValue[0])}
+                value={[preferredSize]}
+                onValueChange={(newValue) => setPreferredSize(newValue[0])}
                 min={0}
-                max={100}
+                max={MAX_PREFERRED_SIZE}
+                step={100_000}
               />
               <span className={cn({ "text-neutral-300": processId !== null })}>
-                100%
+                50M
               </span>
             </div>
             <Button
               className="ml-auto"
               onClick={handleGenerateKeywords}
-              disabled={!sizePercentage || processId !== null}
+              disabled={!preferredSize || !datasourceSize?.value || processId !== null}
               loading={processId !== null}
             >
               {processId !== null ? "Generating..." : "Generate"}
