@@ -264,7 +264,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
       title="Autoscale Topics"
       titleAppend={
         <div className="ml-2 flex flex-row gap-2 items-center bg-gray-300 rounded-full px-2 py-0.5 text-xs font-normal">
-          Datasource Size:
+          Data Source Size:
           <DatasourceSize iconSize={12} />
         </div>
       }

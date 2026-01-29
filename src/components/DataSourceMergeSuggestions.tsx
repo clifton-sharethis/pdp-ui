@@ -102,7 +102,7 @@ const DataSourceMergeSuggestions: React.FC<DataSourceMergeSuggestionsProps> = ({
           </div>
         ) : !selectedSuggestion ? (
           <div className="text-sm text-red-400 px-2">
-            Error: Selected datasource not found in suggestions.
+            Error: Selected Data Source not found in suggestions.
           </div>
         ) : (
           <div className="flex flex-col gap-3 px-2">
