@@ -8,6 +8,7 @@ import AsyncSize from "./AsyncSize";
 import ExcludedKeywordsSection from "./ExcludedKeywordsSection";
 import { Input } from "./Input";
 import MinimalSelect from "./MinimalSelect";
+import ShowMorePanel from "./ShowMorePanel";
 import { Skeleton } from "./Skeleton";
 import Button from "./ui/ShadcnButton";
 
@@ -413,8 +414,9 @@ const AppliedSection = ({
         </p>
       ) : (
         <>
-          <div className="flex gap-1.5 flex-wrap">
-            {allDisplayedItems.map((item) => {
+          <ShowMorePanel
+            items={allDisplayedItems}
+            renderItem={(item) => {
               const isNew = !initialValues?.find(
                 ({ value }) => value === item.value
               );
@@ -442,16 +444,19 @@ const AppliedSection = ({
                   {item.label || item.value}
                 </ActionBadge>
               );
-            })}
-            {/* Show skeletons for pending keywords */}
-            {!!pendingCount &&
-              Array.from({ length: pendingCount }).map((_, index) => (
+            }}
+          />
+          {/* Show capped skeletons for pending keywords (max 6) */}
+          {!!pendingCount && (
+            <div className="flex gap-1.5 flex-wrap">
+              {Array.from({ length: Math.min(pendingCount, 6) }).map((_, index) => (
                 <Skeleton
                   key={`pending-${index}`}
                   className={`h-7 ${DEFAULT_BADGE_WIDTHS[index % DEFAULT_BADGE_WIDTHS.length]}`}
                 />
               ))}
-          </div>
+            </div>
+          )}
           {excluded && excluded.length > 0 && (
             <ExcludedKeywordsSection
               excluded={excluded}
@@ -546,7 +551,6 @@ const TooNicheEmptyState: React.FC = () => (
   </div>
 );
 
-
 const SuggestedSection = ({
   className,
   placeholder = "No suggestions yet",
@@ -608,13 +612,23 @@ const SuggestedSection = ({
       </div>
       {loading && !values?.length ? (
         <BadgeSkeletons
-          widths={["w-20", "w-32", "w-24", "w-36", "w-24", "w-28", "w-32", "w-20"]}
+          widths={[
+            "w-20",
+            "w-32",
+            "w-24",
+            "w-36",
+            "w-24",
+            "w-28",
+            "w-32",
+            "w-20",
+          ]}
         />
       ) : values?.length ? (
         // Case A: Has valid keywords
         <>
-          <div className="flex gap-1.5 flex-wrap">
-            {values.map((item) => {
+          <ShowMorePanel
+            items={values}
+            renderItem={(item) => {
               const keywordValue = String(item.value);
               const size = keywordSizes?.[keywordValue];
 
@@ -636,16 +650,8 @@ const SuggestedSection = ({
                   {item.label || item.value}
                 </ActionBadge>
               );
-            })}
-            {/* Show skeletons for pending keywords */}
-            {!!pendingCount &&
-              Array.from({ length: pendingCount }).map((_, index) => (
-                <Skeleton
-                  key={`pending-${index}`}
-                  className={`h-7 ${DEFAULT_BADGE_WIDTHS[index % DEFAULT_BADGE_WIDTHS.length]}`}
-                />
-              ))}
-          </div>
+            }}
+          />
           {visibleExcluded && visibleExcluded.length > 0 && (
             <ExcludedKeywordsSection
               excluded={visibleExcluded}
@@ -657,14 +663,16 @@ const SuggestedSection = ({
           )}
         </>
       ) : pendingCount ? (
-        // Case: Only pending keywords (sizes still loading)
+        // Case: Only pending keywords (sizes still loading) - cap at 30 skeletons
         <div className="flex gap-1.5 flex-wrap">
-          {Array.from({ length: pendingCount }).map((_, index) => (
-            <Skeleton
-              key={`pending-${index}`}
-              className={`h-7 ${DEFAULT_BADGE_WIDTHS[index % DEFAULT_BADGE_WIDTHS.length]}`}
-            />
-          ))}
+          {Array.from({ length: Math.min(pendingCount, 30) }).map(
+            (_, index) => (
+              <Skeleton
+                key={`pending-${index}`}
+                className={`h-7 ${DEFAULT_BADGE_WIDTHS[index % DEFAULT_BADGE_WIDTHS.length]}`}
+              />
+            )
+          )}
         </div>
       ) : visibleExcluded && visibleExcluded.length > 0 ? (
         // Case B: All keywords have 0 users

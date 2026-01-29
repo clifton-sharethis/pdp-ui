@@ -352,7 +352,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
           prettifier={prettifyKeyword}
           applied={validAppliedKeywords}
           excludedApplied={excludedAppliedKeywords}
-          appliedLoading={!appliedSizesReady && pendingAppliedCount === 0}
+          appliedLoading={!appliedSizesReady && !validAppliedKeywords?.length}
           pendingAppliedCount={pendingAppliedCount}
           appliedDisabled={isPublicTaxonomy}
           suggested={suggestedKeywords}
