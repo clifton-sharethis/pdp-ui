@@ -107,17 +107,32 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     };
   }, [appliedKeywords, keywordSizes, loadingSizes]);
 
-  const { suggestedKeywords, excludedKeywords, pendingSuggestedCount, suggestedSizesReady } = useMemo(() => {
-    const { valid, excluded, pending, isReady } = separateKeywordsBySize(
-      unfilteredSuggestedKeywords,
-      keywordSizes,
-      loadingSizes
-    );
+  // For suggested keywords, show all of them directly - AsyncSize handles per-keyword loading
+  const { suggestedKeywords, excludedKeywords } = useMemo(() => {
+    if (!unfilteredSuggestedKeywords?.length) {
+      return { suggestedKeywords: undefined, excludedKeywords: undefined };
+    }
+
+    // Only separate by size when sizes are available (not loading)
+    if (loadingSizes) {
+      return { suggestedKeywords: unfilteredSuggestedKeywords, excludedKeywords: undefined };
+    }
+
+    const valid: typeof unfilteredSuggestedKeywords = [];
+    const excluded: typeof unfilteredSuggestedKeywords = [];
+
+    unfilteredSuggestedKeywords.forEach((item) => {
+      const size = keywordSizes[String(item.value)];
+      if (size === undefined || size > 0) {
+        valid.push(item);
+      } else {
+        excluded.push(item);
+      }
+    });
+
     return {
-      suggestedKeywords: valid,
-      excludedKeywords: excluded,
-      pendingSuggestedCount: pending?.length ?? 0,
-      suggestedSizesReady: isReady,
+      suggestedKeywords: valid.length > 0 ? valid : undefined,
+      excludedKeywords: excluded.length > 0 ? excluded : undefined,
     };
   }, [unfilteredSuggestedKeywords, keywordSizes, loadingSizes]);
 
@@ -342,8 +357,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
           appliedDisabled={isPublicTaxonomy}
           suggested={suggestedKeywords}
           excluded={excludedKeywords}
-          suggestedLoading={similarKeywordsLoading || (!suggestedSizesReady && pendingSuggestedCount === 0)}
-          pendingSuggestedCount={pendingSuggestedCount}
+          suggestedLoading={similarKeywordsLoading}
           suggestedDisabled={isPublicTaxonomy}
           onAppliedChange={(items) => {
             const newKeywords = items?.map((item) => String(item.value)) || [];
