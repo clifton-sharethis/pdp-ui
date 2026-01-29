@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from "react";
 
+import ExcludedKeywordsSection from "@/components/ExcludedKeywordsSection";
 import InstantKeywordsEditor, {
   KeywordValue,
 } from "@/components/InstantKeywordsEditor";
@@ -57,17 +58,26 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
 
   const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
 
-  const additions = useMemo(() => {
+  const { additions, excludedAdditions } = useMemo(() => {
     // Only filter when sizes are loaded and available
     if (loadingSizes || !keywordSizes) {
-      return rawAdditions;
+      return { additions: rawAdditions, excludedAdditions: [] };
     }
 
-    // Filter out keywords with size 0
-    return rawAdditions.filter((keyword) => {
+    // Separate keywords into valid (size > 0) and excluded (size = 0)
+    const valid: string[] = [];
+    const excluded: string[] = [];
+
+    rawAdditions.forEach((keyword) => {
       const size = keywordSizes[keyword];
-      return size === undefined || size > 0;
+      if (size === 0) {
+        excluded.push(keyword);
+      } else {
+        valid.push(keyword);
+      }
     });
+
+    return { additions: valid, excludedAdditions: excluded };
   }, [rawAdditions, keywordSizes, loadingSizes]);
 
   const preview = rawPreview;
@@ -209,13 +219,25 @@ const KeywordMergeSuggestions: React.FC<KeywordMergeSuggestionsProps> = ({
       canUndoAdditions={canUndoAdditions}
       canUndoRemovals={canUndoRemovals}
       additions={
-        <InstantKeywordsEditor
-          keywords={additions}
-          onChange={handleAdditionsChange}
-          prettifier={prettifier}
-          keywordSizes={keywordSizes}
-          loadingSizes={loadingSizes}
-        />
+        <>
+          <InstantKeywordsEditor
+            keywords={additions}
+            onChange={handleAdditionsChange}
+            prettifier={prettifier}
+            keywordSizes={keywordSizes}
+            loadingSizes={loadingSizes}
+          />
+          {excludedAdditions.length > 0 && (
+            <div className="mt-3">
+              <ExcludedKeywordsSection
+                excluded={excludedAdditions.map((value) => ({ value }))}
+                prettifier={prettifier}
+                keywordSizes={keywordSizes}
+                loadingSizes={loadingSizes}
+              />
+            </div>
+          )}
+        </>
       }
       removals={
         <InstantKeywordsEditor

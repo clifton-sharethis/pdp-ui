@@ -10,6 +10,7 @@ import { useConversationAction } from "@/contexts/ConversationAction";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { snakeCaseToCamelCase } from "@/lib/caseUtils";
 import { getInitials } from "@/lib/getInitials";
+import { areKeywordsEqual } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import { Conversation } from "@/models/Conversation";
@@ -52,6 +53,8 @@ const TextAtom = ({
     loadingActionId,
     applyingActionId,
     modalOpen,
+    setLastKeywordsForThread,
+    getLastKeywordsForThread,
   } = useConversationAction();
 
   if (!content) return null;
@@ -73,8 +76,13 @@ const TextAtom = ({
     setSelectedAction(action);
     setLoadingActionId(action.actionId);
 
-    if (hasSuggestionsForThread(conversation, action)) {
-      // Suggestions already exist, just open the modal
+    // Check if keywords have changed since last chat/reply call for this thread
+    const currentKeywords = conversation.audience.keywords || [];
+    const lastKeywords = getLastKeywordsForThread(action.thread);
+    const keywordsChanged = !areKeywordsEqual(currentKeywords, lastKeywords);
+
+    if (hasSuggestionsForThread(conversation, action) && !keywordsChanged) {
+      // Suggestions already exist and keywords haven't changed, just open the modal
       setLoadingActionId(null);
       setModalOpen(true);
       return;
@@ -105,6 +113,12 @@ const TextAtom = ({
             queryClient.setQueryData(
               getConversationQueryKey(conversation._id),
               () => updatedConversation
+            );
+
+            // Store the keywords used for this chat/reply call
+            setLastKeywordsForThread(
+              action.thread,
+              currentKeywords
             );
 
             // Reset streaming message and loading state
