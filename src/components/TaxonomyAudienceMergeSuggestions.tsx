@@ -6,6 +6,7 @@ import MergeSuggestionsLayout from "@/components/MergeSuggestionsLayout";
 import SectionHeader from "@/components/SectionHeader";
 import ShowMorePanel from "@/components/ShowMorePanel";
 import SingleFilterEditor from "@/components/SingleFilterEditor";
+import SimpleTooltip from "@/components/SimpleTooltip";
 import Button from "@/components/ui/ShadcnButton";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { calculateMergePreview } from "@/lib/audienceMergeUtils";
@@ -125,23 +126,31 @@ const TaxonomyAudienceMergeSuggestions: React.FC<
       previewCount={hasAdditions ? 1 : 0}
       additionsLabel="Suggested"
       additions={
-        <>
-          <div className="flex flex-col gap-1 px-2 items-start">
-            {currentAdditions.map((suggestion) => (
+        <div className="flex flex-col gap-1 px-2 w-full">
+          {currentAdditions.map((suggestion) => (
+            <SimpleTooltip
+              key={suggestion._id}
+              value={suggestion.name}
+              side="right"
+            >
               <Button
-                key={suggestion._id}
                 variant="ghost"
                 className={cn(
-                  "justify-start w-fit",
+                  "justify-start w-full",
                   selectedSuggestionId === suggestion._id && "bg-accent"
                 )}
                 onClick={() => handleSuggestionSelect(suggestion._id)}
               >
-                {suggestion.name}
+                <span
+                  className="block truncate w-full text-left"
+                  style={{ direction: "rtl" }}
+                >
+                  {suggestion.name}
+                </span>
               </Button>
-            ))}
-          </div>
-        </>
+            </SimpleTooltip>
+          ))}
+        </div>
       }
       preview={
         !selectedSuggestionId ? (
