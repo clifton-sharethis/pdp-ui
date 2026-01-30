@@ -7,8 +7,8 @@ import { twMerge } from "tailwind-merge";
 import IconButton from "@/components/IconButton";
 import { useConversationUIStore } from "@/contexts/Conversation";
 import { useConversationAction } from "@/contexts/ConversationAction";
+import { useConversationRoute } from "@/hooks/useConversationRoute";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
-import { useTaxonomyRouteContext } from "@/hooks/useTaxonomyRouteContext";
 import { snakeCaseToCamelCase } from "@/lib/caseUtils";
 import { getInitials } from "@/lib/getInitials";
 import { areKeywordsEqual } from "@/lib/keywordUtils";
@@ -37,7 +37,7 @@ const TextAtom = ({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { data: conversation } = useCurrentConversation();
-  const { getQueryKey, loadConversation } = useTaxonomyRouteContext();
+  const { getQueryKey, loadConversation } = useConversationRoute();
 
   // MARK: stores
   const { name, currentOrganization } = useUserStore();

@@ -9,9 +9,9 @@ import {
   ConversationActionProvider,
   useConversationAction,
 } from "@/contexts/ConversationAction";
+import { useConversationRoute } from "@/hooks/useConversationRoute";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useSchema from "@/hooks/useSchema";
-import { useTaxonomyRouteContext } from "@/hooks/useTaxonomyRouteContext";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import { ActionDelta } from "@/models/HistoryItem/Common";
@@ -24,7 +24,7 @@ const AssistantContent: React.FC = () => {
   useSchema();
   const queryClient = useQueryClient();
   const { data: conversation } = useCurrentConversation();
-  const { getQueryKey, loadConversation } = useTaxonomyRouteContext();
+  const { getQueryKey, loadConversation } = useConversationRoute();
   const { streamedMessage } = useConversationUIStore();
   const { selectedAction, modalOpen, setModalOpen } = useConversationAction();
   const { onUpdateAudience } = useOutletContext<ConversationOutletContext>();
