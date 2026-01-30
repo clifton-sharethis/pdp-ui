@@ -258,45 +258,9 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       title: "Clear all keywords",
       description:
         "Are you sure you want to clear all keywords? This action cannot be undone.",
-      onConfirm: async () => {
-        // Use ref to get the latest conversation value (avoids stale closure)
-        const currentConversation = conversationRef.current;
-        const currentKeywords = currentConversation?.audience.keywords || [];
-
-        if (!currentKeywords.length || !currentConversation?._id) {
-          toast.info("No keywords to clear");
-          return;
-        }
-
-        try {
-          const updatedConversation = await API.applyConversationAction(
-            currentConversation._id,
-            {
-              thread: "keywords",
-              delta: {
-                removals: currentKeywords,
-              },
-            }
-          );
-
-          // Update cache with the server response
-          queryClient.setQueryData(
-            getQueryKey(currentConversation._id),
-            updatedConversation
-          );
-
-          queryClient.invalidateQueries({
-            queryKey: ["audienceSize", currentConversation._id],
-          });
-          queryClient.invalidateQueries({
-            queryKey: ["keywordSizes", currentConversation._id],
-          });
-
-          toast.success("All keywords cleared");
-        } catch (error) {
-          console.error("Failed to clear keywords:", error);
-          toast.error("Failed to clear keywords. Please try again.");
-        }
+      onConfirm: () => {
+        handleEdit("keywords", []);
+        toast.success("All keywords cleared");
       },
     });
   };
