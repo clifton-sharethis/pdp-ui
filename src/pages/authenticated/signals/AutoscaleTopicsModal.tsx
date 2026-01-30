@@ -29,7 +29,7 @@ interface AutoscaleTopicsModalProps extends Omit<ModalProps, "children"> {
 }
 
 const DEFAULT_PREFERRED_SIZE = 10_000_000; // 10 million
-const MAX_PREFERRED_SIZE = 50_000_000; // 50 million
+const MAX_PREFERRED_SIZE = 300_000_000; // 300 million
 
 const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   conversation,
@@ -73,7 +73,9 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
 
   // MARK: state
   const [description, setDescription] = useState("");
-  const [preferredSize, setPreferredSize] = useState<number>(DEFAULT_PREFERRED_SIZE);
+  const [preferredSize, setPreferredSize] = useState<number>(
+    DEFAULT_PREFERRED_SIZE
+  );
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [availableTopics, setAvailableTopics] = useState<
     { label: string; value: string }[]
@@ -327,7 +329,10 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             Preferred Size
             <InfoTooltip tooltip="Select the preferred audience size for your campaign targeting" />
             <div className="ml-2 flex flex-row gap-2 items-center bg-neutral-500 text-royal-100 rounded-full px-2 py-0.5 text-xs font-normal">
-              <UsersSize value={preferredSize} loading={isLoadingDatasourceSize} />
+              <UsersSize
+                value={preferredSize}
+                loading={isLoadingDatasourceSize}
+              />
             </div>
           </legend>
           <div className="flex flex-row gap-4">
@@ -344,13 +349,15 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
                 step={100_000}
               />
               <span className={cn({ "text-neutral-300": processId !== null })}>
-                50M
+                {formatHumanReadableNumber(MAX_PREFERRED_SIZE)}
               </span>
             </div>
             <Button
               className="ml-auto"
               onClick={handleGenerateKeywords}
-              disabled={!preferredSize || !datasourceSize?.value || processId !== null}
+              disabled={
+                !preferredSize || !datasourceSize?.value || processId !== null
+              }
               loading={processId !== null}
             >
               {processId !== null ? "Generating..." : "Generate"}
