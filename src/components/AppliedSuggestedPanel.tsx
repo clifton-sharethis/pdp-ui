@@ -445,18 +445,19 @@ const AppliedSection = ({
                 </ActionBadge>
               );
             }}
+            suffix={
+              loadingSizes || pendingCount
+                ? Array.from({ length: Math.min(pendingCount ?? 0, 6) }).map(
+                    (_, index) => (
+                      <Skeleton
+                        key={`pending-${index}`}
+                        className={`h-7 ${DEFAULT_BADGE_WIDTHS[index % DEFAULT_BADGE_WIDTHS.length]}`}
+                      />
+                    )
+                  )
+                : null
+            }
           />
-          {/* Show capped skeletons for pending keywords (max 6) */}
-          {!!pendingCount && (
-            <div className="flex gap-1.5 flex-wrap">
-              {Array.from({ length: Math.min(pendingCount, 6) }).map((_, index) => (
-                <Skeleton
-                  key={`pending-${index}`}
-                  className={`h-7 ${DEFAULT_BADGE_WIDTHS[index % DEFAULT_BADGE_WIDTHS.length]}`}
-                />
-              ))}
-            </div>
-          )}
           {excluded && excluded.length > 0 && (
             <ExcludedKeywordsSection
               excluded={excluded}
