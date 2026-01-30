@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ClipboardPaste, Copy, Upload } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -7,7 +7,6 @@ import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
 import UploadModal from "@/components/UploadModal";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
-import { useConversationRoute } from "@/hooks/useConversationRoute";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
@@ -26,10 +25,6 @@ import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
 const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   props
 ) => {
-  // MARK: resources
-  const queryClient = useQueryClient();
-  const { getQueryKey } = useConversationRoute();
-
   // MARK: stores
   const featureFlags = useOrganizationFeatureFlags();
   const confirm = useConfirmDialog();
@@ -258,45 +253,9 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       title: "Clear all keywords",
       description:
         "Are you sure you want to clear all keywords? This action cannot be undone.",
-      onConfirm: async () => {
-        // Use ref to get the latest conversation value (avoids stale closure)
-        const currentConversation = conversationRef.current;
-        const currentKeywords = currentConversation?.audience.keywords || [];
-
-        if (!currentKeywords.length || !currentConversation?._id) {
-          toast.info("No keywords to clear");
-          return;
-        }
-
-        try {
-          const updatedConversation = await API.applyConversationAction(
-            currentConversation._id,
-            {
-              thread: "keywords",
-              delta: {
-                removals: currentKeywords,
-              },
-            }
-          );
-
-          // Update cache with the server response
-          queryClient.setQueryData(
-            getQueryKey(currentConversation._id),
-            updatedConversation
-          );
-
-          queryClient.invalidateQueries({
-            queryKey: ["audienceSize", currentConversation._id],
-          });
-          queryClient.invalidateQueries({
-            queryKey: ["keywordSizes", currentConversation._id],
-          });
-
-          toast.success("All keywords cleared");
-        } catch (error) {
-          console.error("Failed to clear keywords:", error);
-          toast.error("Failed to clear keywords. Please try again.");
-        }
+      onConfirm: () => {
+        handleEdit("keywords", []);
+        toast.success("All keywords cleared");
       },
     });
   };
