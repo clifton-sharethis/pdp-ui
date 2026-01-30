@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ClipboardPaste, Copy, Upload } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -7,7 +7,6 @@ import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
 import UploadModal from "@/components/UploadModal";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
-import { useConversationRoute } from "@/hooks/useConversationRoute";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
@@ -26,10 +25,6 @@ import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
 const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   props
 ) => {
-  // MARK: resources
-  const queryClient = useQueryClient();
-  const { getQueryKey } = useConversationRoute();
-
   // MARK: stores
   const featureFlags = useOrganizationFeatureFlags();
   const confirm = useConfirmDialog();
