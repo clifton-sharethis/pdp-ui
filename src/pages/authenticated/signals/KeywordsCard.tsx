@@ -10,14 +10,9 @@ import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
-import { useKeywordSizes } from "@/hooks/useKeywordSizes";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { parseLines } from "@/lib/csvParser";
-import {
-  mergeKeywords,
-  prettifyKeyword,
-  separateKeywordsBySize,
-} from "@/lib/keywordUtils";
+import { prettifyKeyword } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 
 import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
@@ -25,17 +20,14 @@ import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
 const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   props
 ) => {
-  // MARK: stores
   const featureFlags = useOrganizationFeatureFlags();
+
+  const { data: conversation } = useCurrentConversation();
+
+  const { mutate } = useCurrentConversationMutation();
+  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const confirm = useConfirmDialog();
 
-  // MARK: state
-  const [autoscaleModalOpen, setAutoscaleModalOpen] = useState(false);
-  const [uploadModalOpen, setUploadModalOpen] = useState(false);
-
-  // MARK: queries
-  const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
-  const { data: conversation } = useCurrentConversation();
   const { data: similarKeywords, isLoading: similarKeywordsLoading } = useQuery(
     {
       queryKey: ["similarKeywords", conversation!.audience.keywords],
@@ -45,123 +37,57 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     }
   );
 
-  // Ref to get fresh conversation data in callbacks (avoids stale closures)
-  const conversationRef = React.useRef(conversation);
-  conversationRef.current = conversation;
+  const [autoscaleModalOpen, setAutoscaleModalOpen] = useState(false);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
 
-  // MARK: memos
-  const appliedKeywords = useMemo(() => {
-    const keywords = conversation?.audience.keywords || [];
-    const uniqueKeywords = Array.from(new Set(keywords));
-    return uniqueKeywords.map((value) => ({ value }));
-  }, [conversation?.audience.keywords]);
+  const appliedKeywords = useMemo(
+    () =>
+      conversation?.audience.keywords?.map((value) => ({
+        value,
+      })),
+    [conversation?.audience.keywords]
+  );
 
-  const unfilteredSuggestedKeywords = useMemo(() => {
-    const suggestedFromConversation =
-      conversation?.audience.suggested_keywords || [];
-    const uniqueSuggestedFromConversation = Array.from(
-      new Set(suggestedFromConversation)
+  const suggestedKeywords = useMemo(() => {
+    const suggested = conversation?.audience.suggested_keywords?.map(
+      (value) => ({
+        value,
+      })
     );
 
-    if (uniqueSuggestedFromConversation.length > 0) {
-      const filteredSuggested = uniqueSuggestedFromConversation
-        .map((value) => ({ value }))
-        .filter(
-          (item) =>
-            !appliedKeywords?.find((applied) => applied.value === item.value)
-        );
+    if (suggested?.length) {
+      const filteredSuggested = suggested.filter(
+        (item) =>
+          !appliedKeywords?.find((applied) => applied.value === item.value)
+      );
 
       if (filteredSuggested.length > 0) {
         return filteredSuggested;
       }
     }
 
-    const uniqueSimilarKeywords = Array.from(new Set(similarKeywords || []));
-    return uniqueSimilarKeywords
-      .map((value) => ({ value }))
-      .filter(
-        (item) =>
-          !appliedKeywords?.find((applied) => applied.value === item.value)
-      );
+    return (
+      similarKeywords
+        ?.map((value) => ({
+          value,
+        }))
+        .filter(
+          (item) =>
+            !appliedKeywords?.find((applied) => applied.value === item.value)
+        ) || []
+    );
   }, [
     conversation?.audience.suggested_keywords,
     similarKeywords,
     appliedKeywords,
   ]);
 
-  const allKeywords = useMemo(() => {
-    const applied = appliedKeywords?.map((item) => String(item.value)) || [];
-    const suggested =
-      unfilteredSuggestedKeywords?.map((item) => String(item.value)) || [];
-    return Array.from(new Set([...applied, ...suggested]));
-  }, [appliedKeywords, unfilteredSuggestedKeywords]);
-
-  // Query depends on allKeywords memo
-  const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
-
-  const {
-    validAppliedKeywords,
-    excludedAppliedKeywords,
-    pendingAppliedCount,
-    appliedSizesReady,
-  } = useMemo(() => {
-    const { valid, excluded, pending, isReady } = separateKeywordsBySize(
-      appliedKeywords,
-      keywordSizes,
-      loadingSizes
-    );
-    return {
-      validAppliedKeywords: valid,
-      excludedAppliedKeywords: excluded,
-      pendingAppliedCount: pending?.length ?? 0,
-      appliedSizesReady: isReady,
-    };
-  }, [appliedKeywords, keywordSizes, loadingSizes]);
-
-  const { suggestedKeywords, excludedKeywords } = useMemo(() => {
-    if (!unfilteredSuggestedKeywords?.length) {
-      return { suggestedKeywords: undefined, excludedKeywords: undefined };
-    }
-
-    if (loadingSizes) {
-      return {
-        suggestedKeywords: unfilteredSuggestedKeywords,
-        excludedKeywords: undefined,
-      };
-    }
-
-    const valid: typeof unfilteredSuggestedKeywords = [];
-    const excluded: typeof unfilteredSuggestedKeywords = [];
-
-    unfilteredSuggestedKeywords.forEach((item) => {
-      const size = keywordSizes[String(item.value)];
-      if (size === undefined || size > 0) {
-        valid.push(item);
-      } else {
-        excluded.push(item);
-      }
-    });
-
-    return {
-      suggestedKeywords: valid.length > 0 ? valid : undefined,
-      excludedKeywords: excluded.length > 0 ? excluded : undefined,
-    };
-  }, [unfilteredSuggestedKeywords, keywordSizes, loadingSizes]);
-
-  const closedText = useMemo(
-    () =>
-      appliedKeywords?.length
-        ? `${appliedKeywords.length} applied`
-        : "No keywords yet",
-    [appliedKeywords?.length]
-  );
-
-  // MARK: mutations
-  const { mutate } = useCurrentConversationMutation();
+  const closedText = appliedKeywords?.length
+    ? `${appliedKeywords.length} applied`
+    : "No keywords yet";
 
   if (!conversation) return null;
 
-  // MARK: handlers
   const handleEdit = async (
     key: string,
     value: string | string[] | boolean
@@ -212,27 +138,20 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       }
 
       const currentKeywords = conversation?.audience.keywords || [];
-      const newKeywords = mergeKeywords(currentKeywords, pastedKeywords);
-      const addedKeywords = pastedKeywords.filter(
-        (kw) => !currentKeywords.includes(kw)
-      );
+      const newKeywords = [...currentKeywords];
+      let addedCount = 0;
 
-      if (addedKeywords.length > 0) {
-        // Call /apply with additions for manual changes (fire-and-forget)
-        if (conversation?._id) {
-          API.applyConversationAction(conversation._id, {
-            thread: "keywords",
-            delta: {
-              additions: addedKeywords,
-            },
-          }).catch((error) => {
-            console.error("Failed to apply keyword additions:", error);
-          });
+      pastedKeywords.forEach((keyword) => {
+        if (!newKeywords.includes(keyword)) {
+          newKeywords.push(keyword);
+          addedCount++;
         }
+      });
 
+      if (addedCount > 0) {
         handleEdit("keywords", newKeywords);
         toast.success(
-          `Added ${addedKeywords.length} keyword${addedKeywords.length > 1 ? "s" : ""}`
+          `Added ${addedCount} keyword${addedCount > 1 ? "s" : ""}`
         );
       } else {
         toast.info("All keywords already exist");
@@ -272,27 +191,20 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       }
 
       const currentKeywords = conversation?.audience.keywords || [];
-      const newKeywords = mergeKeywords(currentKeywords, uploadedKeywords);
-      const addedKeywords = uploadedKeywords.filter(
-        (kw) => !currentKeywords.includes(kw)
-      );
+      const newKeywords = [...currentKeywords];
+      let addedCount = 0;
 
-      if (addedKeywords.length > 0) {
-        // Call /apply with additions for manual changes (fire-and-forget)
-        if (conversation?._id) {
-          API.applyConversationAction(conversation._id, {
-            thread: "keywords",
-            delta: {
-              additions: addedKeywords,
-            },
-          }).catch((error) => {
-            console.error("Failed to apply keyword additions:", error);
-          });
+      uploadedKeywords.forEach((keyword) => {
+        if (!newKeywords.includes(keyword)) {
+          newKeywords.push(keyword);
+          addedCount++;
         }
+      });
 
+      if (addedCount > 0) {
         handleEdit("keywords", newKeywords);
         toast.success(
-          `Added ${addedKeywords.length} keyword${addedKeywords.length > 1 ? "s" : ""} from file`
+          `Added ${addedCount} keyword${addedCount > 1 ? "s" : ""} from file`
         );
       } else {
         toast.info("All keywords from file already exist");
@@ -303,7 +215,6 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     }
   };
 
-  // MARK: render
   return (
     <>
       <Card
@@ -351,59 +262,26 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         <AppliedSuggestedPanel
           sufix="keywords"
           prettifier={prettifyKeyword}
-          applied={validAppliedKeywords}
-          excludedApplied={excludedAppliedKeywords}
-          appliedLoading={!appliedSizesReady && !validAppliedKeywords?.length}
-          pendingAppliedCount={pendingAppliedCount}
+          applied={appliedKeywords}
           appliedDisabled={isPublicTaxonomy}
           suggested={suggestedKeywords}
-          excluded={excludedKeywords}
           suggestedLoading={similarKeywordsLoading}
           suggestedDisabled={isPublicTaxonomy}
           onAppliedChange={(items) => {
-            const newKeywords = items?.map((item) => String(item.value)) || [];
-            const deduplicatedKeywords = mergeKeywords(newKeywords, []);
-            const currentKeywords = conversation?.audience.keywords || [];
-
-            // Calculate delta for manual changes
-            const addedKeywords = deduplicatedKeywords.filter(
-              (kw) => !currentKeywords.includes(kw)
+            handleEdit(
+              "keywords",
+              items?.map((item) => String(item.value)) || []
             );
-            const removedKeywords = currentKeywords.filter(
-              (kw) => !deduplicatedKeywords.includes(kw)
-            );
-
-            // Call /apply with delta for manual changes (fire-and-forget)
-            if (
-              (addedKeywords.length > 0 || removedKeywords.length > 0) &&
-              conversation?._id
-            ) {
-              API.applyConversationAction(conversation._id, {
-                thread: "keywords",
-                delta: {
-                  ...(addedKeywords.length > 0 && { additions: addedKeywords }),
-                  ...(removedKeywords.length > 0 && {
-                    removals: removedKeywords,
-                  }),
-                },
-              }).catch((error) => {
-                console.error("Failed to apply keyword changes:", error);
-              });
-            }
-
-            handleEdit("keywords", deduplicatedKeywords);
           }}
           onClearAll={handleClearAll}
-          keywordSizes={keywordSizes}
-          loadingSizes={loadingSizes}
         />
         <AutoscaleTopicsModal
           open={autoscaleModalOpen}
           onOpenChange={setAutoscaleModalOpen}
           conversation={conversation}
           onApply={(keywords) => {
-            const currentKeywords = conversation.audience.keywords ?? [];
-            const newKeywords = mergeKeywords(currentKeywords, keywords);
+            const currentKeywords = [...(conversation.audience.keywords ?? [])];
+            const newKeywords = [...currentKeywords, ...keywords];
             handleEdit("keywords", newKeywords);
             setAutoscaleModalOpen(false);
           }}

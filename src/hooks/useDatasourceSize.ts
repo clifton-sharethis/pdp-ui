@@ -7,27 +7,9 @@ import { useUserStore } from "@/stores/use-user-store";
 
 import { useCurrentConversation } from "./useCurrentConversation";
 
-interface UseDatasourceSizeOptions {
-  /**
-   * Whether to show toast error messages
-   * @default true
-   */
-  showToast?: boolean;
-  /**
-   * Whether to require conversation history to be present
-   * @default true
-   */
-  requireHistory?: boolean;
-}
-
-export default function useDatasourceSize(options?: UseDatasourceSizeOptions) {
-  const { showToast = true, requireHistory = true } = options || {};
-
-  // MARK: stores
-  const { currentOrganization } = useUserStore();
+export default function useDatasourceSize() {
+  const { _id: userId, currentOrganization } = useUserStore();
   const { data: conversation } = useCurrentConversation();
-
-  // MARK: queries
   const conversationId = conversation?._id;
 
   const {
@@ -35,37 +17,34 @@ export default function useDatasourceSize(options?: UseDatasourceSizeOptions) {
     isError: isSizeError,
     isFetched: isSizeFetched,
   } = useQuery({
+    // TODO: query keys should be reviewed
     queryKey: [
-      "datasourceSize",
+      "organizations",
+      "current",
+      userId,
       currentOrganization?._id,
-      conversation?.dataSource?._id,
+      "datasource",
+      "size",
     ],
     queryFn: () =>
       API.getDatasourceSize(
         currentOrganization!._id,
         conversation!.dataSource!._id!
       ),
-    enabled: requireHistory
-      ? !!conversationId &&
-        !!conversation?.history.length &&
-        !!conversation!.dataSource!._id &&
-        !!currentOrganization!._id
-      : !!conversationId &&
-        !!conversation?.dataSource?._id &&
-        !!currentOrganization?._id,
+    enabled:
+      !!conversationId &&
+      !!conversation?.history.length &&
+      !!conversation!.dataSource!._id &&
+      !!currentOrganization!._id,
   });
 
-  // MARK: effects
-  useEffect(
-    function showToastOnError() {
-      if (isSizeError && showToast) {
-        toast.error(
-          "There was an issue fetching the audience size. Please reload the page or contact support."
-        );
-      }
-    },
-    [isSizeError, showToast]
-  );
+  useEffect(() => {
+    if (isSizeError) {
+      toast.error(
+        "There was an issue fetching the audience size. Please reload the page or contact support."
+      );
+    }
+  }, [isSizeError]);
 
   return { size, isSizeError, isSizeLoading: !isSizeFetched };
 }

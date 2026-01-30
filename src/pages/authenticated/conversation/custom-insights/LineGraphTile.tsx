@@ -6,7 +6,6 @@ import TableData from "@/components/charts/TableData";
 import Select from "@/components/Select";
 import formatMetric from "@/lib/formatMetric";
 import { LineGraph } from "@/models/HistoryItem/Graph";
-import { useChartVisibility } from "@/stores/use-insights-store";
 
 import useDashboardDataHandling from "./useDashboardDataHandling";
 import Graph from "../assistant/atoms/Graph";
@@ -14,8 +13,6 @@ import Graph from "../assistant/atoms/Graph";
 type LineGraphAtomProps = {
   historyIndex?: string;
   disabled?: boolean;
-  chartId: string;
-  detailView?: boolean;
 } & LineGraph;
 
 type Interval = "daily" | "weekly" | "monthly";
@@ -50,11 +47,7 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
   description,
   data,
   disabled = false,
-  chartId,
-  detailView = false,
 }) => {
-  const { isHidden, remove } = useChartVisibility(chartId);
-
   const [interval, setInterval] = useState<Interval>("weekly");
 
   const tableHeaders = [
@@ -112,10 +105,6 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
     setNewDescription(description);
   }, [title, description]);
 
-  if (isHidden) {
-    return null;
-  }
-
   return (
     <Graph>
       <Graph.Header
@@ -123,35 +112,32 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
         description={newDescription || ""}
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
-        disabled={disabled || !detailView}
-        onRemove={detailView ? undefined : remove}
+        disabled={disabled}
       />
-      {detailView && (
-        <Graph.Actions className="justify-end">
-          <Graph.CapturePNG />
-          <Graph.DownloadCSV onClick={onDownloadCSV} />
-          {selectedKeys.length > 0 && (
-            <Graph.ClearFilters onClick={onClearFilters} />
-          )}
-          <div className="flex-0 w-[200px]">
-            {/* TODO: Create a good select component */}
-            <Select
-              isSearchable={false}
-              withContainer
-              options={INTERVAL_OPTIONS}
-              value={getIntervalObject(interval)}
-              onChange={(newVal: { value: Interval }) => {
-                setInterval(newVal.value);
-              }}
-              className="border border-neutral-400 rounded-md bg-white"
-            />
-          </div>
-          <Graph.ToggleTable
-            show={showTable}
-            onToggle={() => setShowTable(!showTable)}
+      <Graph.Actions className="justify-end">
+        <Graph.CapturePNG />
+        <Graph.DownloadCSV onClick={onDownloadCSV} />
+        {selectedKeys.length > 0 && (
+          <Graph.ClearFilters onClick={onClearFilters} />
+        )}
+        <div className="flex-0 w-[200px]">
+          {/* TODO: Create a good select component */}
+          <Select
+            isSearchable={false}
+            withContainer
+            options={INTERVAL_OPTIONS}
+            value={getIntervalObject(interval)}
+            onChange={(newVal: { value: Interval }) => {
+              setInterval(newVal.value);
+            }}
+            className="border border-neutral-400 rounded-md bg-white"
           />
-        </Graph.Actions>
-      )}
+        </div>
+        <Graph.ToggleTable
+          show={showTable}
+          onToggle={() => setShowTable(!showTable)}
+        />
+      </Graph.Actions>
       <Graph.Content>
         {({ width, height }) =>
           showTable ? (

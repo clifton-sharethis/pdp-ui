@@ -4,24 +4,18 @@ import { useState, useMemo } from "react";
 
 import BarChartComponent from "@/components/charts/BarChart";
 import TableData from "@/components/charts/TableData";
-import { useDemographicsData } from "@/hooks/useDemographicsData";
+import Select from "@/components/Select";
 import downloadCSV from "@/lib/downloadCSV";
 import formatMetric from "@/lib/formatMetric";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
-import { useChartVisibility } from "@/stores/use-insights-store";
 
 import Graph from "../assistant/atoms/Graph";
 
-interface SingleDemographicTileProps {
+interface DemographicsTileProps {
   conversation: Conversation;
-  demographicType: DemographicChartType;
-  title: string;
-  description: string;
   disabled?: boolean;
-  chartId: string;
-  detailView?: boolean;
 }
 
 type DemographicsMetric = "percentage" | "total" | "overindex";
@@ -40,22 +34,55 @@ const CHART_TYPE_LABELS: Record<DemographicChartType, string> = {
   political_parties: "Political Party",
 };
 
+const HORIZONTAL_CHART_TYPES: DemographicChartType[] = [
+  // "dwelling_types",
+  // "education",
+  // "home_owner",
+  // "incomes",
+  // "net_worths",
+  // "occupation_categories",
+];
+
+const HORIZONTAL_CHART_MARGINS: Partial<
+  Record<DemographicChartType, { left: number }>
+> = {
+  dwelling_types: { left: 220 },
+  education: { left: 220 },
+  home_owner: { left: 170 },
+  incomes: { left: 150 },
+  net_worths: { left: 150 },
+  occupation_categories: { left: 160 },
+};
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isEmpty(obj: any) {
   if (!obj) return true;
   return Object.values(obj).every((v) => typeof v === "undefined");
 }
 
-const SingleDemographicTile = ({
-  conversation,
-  demographicType,
-  title,
-  disabled = false,
-  chartId,
-  detailView = false,
-}: SingleDemographicTileProps) => {
-  const { isHidden, remove } = useChartVisibility(chartId);
+const demographicTypeOptions: Array<{
+  label: string;
+  value: DemographicChartType;
+}> = [
+  { label: "Age", value: "ages" },
+  { label: "Dwelling Type", value: "dwelling_types" },
+  { label: "Education", value: "education" },
+  { label: "Gender", value: "genders" },
+  { label: "Home Ownership", value: "home_owner" },
+  { label: "Household Income", value: "household_incomes" },
+  { label: "Income", value: "incomes" },
+  { label: "Marital Status", value: "marital_statuses" },
+  { label: "Net Worth", value: "net_worths" },
+  { label: "Occupation", value: "occupation_categories" },
+  { label: "Political Party", value: "political_parties" },
+];
 
+const DemographicsTile = ({
+  conversation,
+  disabled = false,
+}: DemographicsTileProps) => {
+  const [selectedChartType, setSelectedChartType] =
+    useState<DemographicChartType>("ages");
   const [viewMode, setViewMode] = useState<DemographicsMetric>("percentage");
   const [showTable, setShowTable] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
@@ -65,28 +92,44 @@ const SingleDemographicTile = ({
     queryFn: () => API.getAudienceFiltersSchema(),
   });
 
-  const { data, isLoading, isError } = useDemographicsData({
-    conversation,
-    enabled: !isHidden,
+  const { data, isLoading, isError } = useQuery({
+    queryKey: [
+      "dashboardData",
+      "demographics",
+      conversation._id,
+      conversation?.audience.keywords,
+      conversation?.audience.countries,
+      conversation?.dataSource,
+      conversation?.name,
+      conversation?.updatedAt,
+    ],
+    queryFn: async () => {
+      const response = await API.getDemographics(conversation._id);
+      return response;
+    },
+    enabled: !!conversation._id && !!conversation?.audience,
+    refetchOnWindowFocus: false,
   });
 
   const chartData = useMemo(() => {
     if (!data) return {};
-    return data[demographicType] || {};
-  }, [data, demographicType]);
+    return data[selectedChartType] || {};
+  }, [data, selectedChartType]);
 
   const chartOrder = useMemo(() => {
     if (!data || !chartData) return undefined;
 
     const chartDataKeys = Object.keys(chartData);
 
-    if (audienceFiltersSchema && audienceFiltersSchema[demographicType]) {
-      const schemaOrder = audienceFiltersSchema[demographicType];
+    if (audienceFiltersSchema && audienceFiltersSchema[selectedChartType]) {
+      const schemaOrder = audienceFiltersSchema[selectedChartType];
+
       return schemaOrder.filter((key) => chartDataKeys.includes(key));
     }
 
+    // Fallback: return keys in the order they appear in chartData
     return chartDataKeys;
-  }, [chartData, demographicType, data, audienceFiltersSchema]);
+  }, [chartData, selectedChartType, data, audienceFiltersSchema]);
 
   const filteredChartData = useMemo(() => {
     if (!chartData || isEmpty(chartData)) return {};
@@ -95,6 +138,7 @@ const SingleDemographicTile = ({
       return chartData;
     }
 
+    // If items are selected, show only selected items
     return Object.fromEntries(
       selectedKeys
         .filter((key) => chartData[key])
@@ -103,13 +147,14 @@ const SingleDemographicTile = ({
   }, [chartData, selectedKeys]);
 
   const chartTitle = useMemo(() => {
-    return `${title} for ${conversation.name}`;
-  }, [title, conversation.name]);
+    const chartLabel = CHART_TYPE_LABELS[selectedChartType];
+    return `${chartLabel} Distribution for ${conversation.name}`;
+  }, [selectedChartType, conversation.name]);
 
   const chartDescription = useMemo(() => {
-    const chartLabel = CHART_TYPE_LABELS[demographicType];
+    const chartLabel = CHART_TYPE_LABELS[selectedChartType];
     return `This chart shows the distribution of ${chartLabel} among people interested in ${conversation.name}.`;
-  }, [demographicType, conversation.name]);
+  }, [selectedChartType, conversation.name]);
 
   const tableData = useMemo(() => {
     if (!chartData || isEmpty(chartData)) return [];
@@ -147,7 +192,12 @@ const SingleDemographicTile = ({
   ];
 
   const handleViewChange = (metric: DemographicsMetric) => {
-    setViewMode(metric);
+    setViewMode(metric as DemographicsMetric);
+  };
+
+  const handleChartTypeChange = (value: DemographicChartType) => {
+    setSelectedChartType(value);
+    setSelectedKeys([]);
   };
 
   const handleSelectKeys = (keys: string[]) => {
@@ -171,13 +221,9 @@ const SingleDemographicTile = ({
       chartData[key].overindex,
     ]);
 
-    const chartLabel = CHART_TYPE_LABELS[demographicType];
+    const chartLabel = CHART_TYPE_LABELS[selectedChartType];
     downloadCSV(csvHeaders, csvData, `${chartLabel} - ${conversation.name}`);
   };
-
-  if (isHidden) {
-    return null;
-  }
 
   if (isLoading) {
     return (
@@ -203,11 +249,25 @@ const SingleDemographicTile = ({
         description={chartDescription}
         onChangeTitle={() => {}}
         onChangeDescription={() => {}}
-        disabled={disabled || !detailView}
-        onRemove={detailView ? undefined : remove}
+        disabled={disabled}
       />
-      {detailView && (
-        <Graph.Actions className="justify-end">
+      <Graph.Actions className="justify-between">
+        <div className="flex gap-2 items-center">
+          <div className="flex-0 w-[240px]">
+            <Select
+              withContainer
+              value={demographicTypeOptions.find(
+                (opt) => opt.value === selectedChartType
+              )}
+              onChange={(option: { value: DemographicChartType }) =>
+                handleChartTypeChange(option.value)
+              }
+              options={demographicTypeOptions}
+              className="border border-neutral-400 rounded-md bg-white"
+            />
+          </div>
+        </div>
+        <div className="flex gap-2 items-center">
           <Graph.CapturePNG />
           <Graph.DownloadCSV onClick={handleDownloadCSV} />
           {selectedKeys.length > 0 && (
@@ -226,8 +286,8 @@ const SingleDemographicTile = ({
             show={showTable}
             onToggle={() => setShowTable(!showTable)}
           />
-        </Graph.Actions>
-      )}
+        </div>
+      </Graph.Actions>
       <Graph.Content>
         {({ width }) =>
           showTable ? (
@@ -250,7 +310,8 @@ const SingleDemographicTile = ({
                       <p className="text-p text-center">
                         No data available for{" "}
                         {(
-                          CHART_TYPE_LABELS[demographicType] || demographicType
+                          CHART_TYPE_LABELS[selectedChartType] ||
+                          selectedChartType
                         ).toLowerCase()}{" "}
                         in this audience, try changing your keywords.
                       </p>
@@ -260,8 +321,12 @@ const SingleDemographicTile = ({
                       <BarChartComponent
                         data={filteredChartData}
                         metric={viewMode}
-                        xAxisLabel={CHART_TYPE_LABELS[demographicType]}
+                        xAxisLabel={CHART_TYPE_LABELS[selectedChartType]}
                         order={chartOrder}
+                        horizontal={HORIZONTAL_CHART_TYPES.includes(
+                          selectedChartType
+                        )}
+                        margin={HORIZONTAL_CHART_MARGINS[selectedChartType]}
                       />
                     </div>
                   )}
@@ -275,4 +340,4 @@ const SingleDemographicTile = ({
   );
 };
 
-export default SingleDemographicTile;
+export default DemographicsTile;

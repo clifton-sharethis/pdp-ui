@@ -21,15 +21,11 @@ import useRecentConversations from "@/hooks/useRecentConversations";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
 import { CommonHistoryItem } from "@/models/HistoryItem/Common";
-import {
-  getConversationQueryKey,
-  getTaxonomyConversationQueryKey,
-} from "@/queries/conversation";
+import { getConversationQueryKey, getTaxonomyConversationQueryKey } from "@/queries/conversation";
 
 interface ConversationPrompt {
   className?: string;
   conversation: Conversation;
-  thread?: string;
 }
 
 const placeholders = [
@@ -46,30 +42,19 @@ export function useReplyMessage(conversation: Conversation) {
   const queryClient = useQueryClient();
   const params = useParams();
   const pathname = useLocation().pathname;
-
+  
   const taxonomyId = params.id as string;
   const audienceId = params.audienceId as string;
-  const isTaxonomyRoute = pathname.includes("/taxonomy-management/");
+  const isTaxonomyRoute = pathname.includes('/taxonomy-management/');
 
-  const handleReply = async (content: string, thread: string = "main") => {
+  const handleReply = async (content: string) => {
     if (!conversation) return;
 
-    // Set streaming state FIRST (before history changes)
-    // This prevents suggestions from reloading prematurely
-    updateStreamedMessage(
-      {
-        message: "Sending message",
-        status: "success",
-      },
-      thread
-    );
-
+    const gptVersion = localStorage.getItem("@apa/gpt-version");
     const newUserHistoryItem: CommonHistoryItem = {
       content,
       role: "user",
       historyIndex: `${conversation.history.length}`,
-      thread,
-      delta: {},
     };
 
     const optimisticUpdatedConversation = {
@@ -77,38 +62,34 @@ export function useReplyMessage(conversation: Conversation) {
       history: [...conversation.history, newUserHistoryItem],
     };
 
-    const queryKey = isTaxonomyRoute
-      ? getTaxonomyConversationQueryKey(taxonomyId, audienceId)
-      : getConversationQueryKey(conversation._id);
-
-    queryClient.setQueryData(queryKey, () => {
+    queryClient.setQueryData(getConversationQueryKey(conversation._id), () => {
       return optimisticUpdatedConversation;
+    });
+
+    updateStreamedMessage({
+      message: "Sending message",
+      status: "success",
     });
 
     try {
       await API.replyConversation(
         conversation._id,
-        { content, thread },
         {
-          onData: (data) => {
-            if (data.status === "error") {
-              toast.error(data.message);
-            }
-            updateStreamedMessage(data, thread);
-          },
+          reply: { content },
+          gptVersion: gptVersion || "3.5",
+        },
+        {
+          onData: updateStreamedMessage,
           onEnd: async () => {
             try {
               const newConversation = isTaxonomyRoute
-                ? await API.getConversationFromTaxonomyNode(
-                    taxonomyId,
-                    audienceId
-                  )
+                ? await API.getConversationFromTaxonomyNode(taxonomyId, audienceId)
                 : await API.loadConversation(conversation._id);
-
-              const queryKey = isTaxonomyRoute
+              
+              const queryKey = isTaxonomyRoute 
                 ? getTaxonomyConversationQueryKey(taxonomyId, audienceId)
                 : getConversationQueryKey(conversation._id);
-
+                
               queryClient.setQueryData(queryKey, () => {
                 return newConversation;
               });
@@ -123,18 +104,17 @@ export function useReplyMessage(conversation: Conversation) {
       toast.error(
         "There was an error sending your message, pelase try again later"
       );
-      queryClient.setQueryData(queryKey, () => {
-        const updatedHistory = [...optimisticUpdatedConversation.history];
-        const lastIndex = updatedHistory.length - 1;
-        updatedHistory[lastIndex] = {
-          ...updatedHistory[lastIndex],
-          failed: true,
-        };
-        return {
-          ...optimisticUpdatedConversation,
-          history: updatedHistory,
-        };
-      });
+      queryClient.setQueryData(
+        getConversationQueryKey(conversation._id),
+        () => {
+          const lastEntry =
+            optimisticUpdatedConversation.history[
+              optimisticUpdatedConversation.history.length - 1
+            ];
+          lastEntry.failed = true;
+          return { ...optimisticUpdatedConversation };
+        }
+      );
       resetStreamedMessage();
     }
   };
@@ -149,11 +129,7 @@ export function useReplyMessage(conversation: Conversation) {
       ),
     };
 
-    const queryKey = isTaxonomyRoute
-      ? getTaxonomyConversationQueryKey(taxonomyId, audienceId)
-      : getConversationQueryKey(conversation._id);
-
-    queryClient.setQueryData(queryKey, () => {
+    queryClient.setQueryData(getConversationQueryKey(conversation._id), () => {
       return optimisticUpdatedConversation;
     });
 
@@ -166,7 +142,6 @@ export function useReplyMessage(conversation: Conversation) {
 const ConversationPrompt: React.FC<ConversationPrompt> = ({
   className,
   conversation,
-  thread = "main",
 }) => {
   const promptInput = useRef<HTMLInputElement>(null);
   const [prompt, setPrompt] = useState<string>("");
@@ -176,8 +151,7 @@ const ConversationPrompt: React.FC<ConversationPrompt> = ({
   const { onReply } = useReplyMessage(conversation!);
 
   const handleSubmitReply = async () => {
-    if (!prompt.trim()) return;
-    onReply(prompt, thread);
+    onReply(prompt);
     setPrompt("");
   };
 
@@ -188,9 +162,7 @@ const ConversationPrompt: React.FC<ConversationPrompt> = ({
   const handleKeyDown: KeyboardEventHandler = (e) => {
     if (!e.shiftKey && e.key === "Enter") {
       e.preventDefault();
-      if (prompt.trim()) {
-        handleSubmitReply();
-      }
+      handleSubmitReply();
     }
   };
 
@@ -215,7 +187,7 @@ const ConversationPrompt: React.FC<ConversationPrompt> = ({
     <Fragment>
       <div
         className={twMerge(
-          "relative pl-4 md:pl-6 rounded-[24px] lg:rounded-[32px] border-2 border-neutral-200 bg-white  flex items-center mx-2 mb-2",
+          "relative pl-4 md:pl-6 rounded-[24px] lg:rounded-[32px] border-2 border-neutral-200 bg-white w-full flex items-center",
           className
         )}
       >

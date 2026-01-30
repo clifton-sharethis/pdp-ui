@@ -45,8 +45,8 @@ const Toggle = ({ label, className, ...props }: ToggleProps) => {
         )}
       ></div>
       {label && (
-        <span className="whitespace-nowrap ms-3 text-sm font-medium text-gray-900">
-          {label}
+        <span className="whitespace-nowrap ms-3 text-sm font-medium text-gray-900 dark:text-gray-300">
+          Toggle me
         </span>
       )}
     </label>

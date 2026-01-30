@@ -162,7 +162,7 @@ export const isDemographicsGraphData = createTypeGuard(
 
 const ShowGraphSchema = z
   .object({
-    action: z.literal("SHOW_GRAPH").optional(),
+    action: z.literal("SHOW_GRAPH"),
     graph: z.union([
       CategoryBarGraphSchema,
       CategoryPieGraphSchema,
@@ -185,8 +185,6 @@ export const DataTypesSchema = z.union([
   BarGraphSchema.shape.data,
   CategoryBarGraphSchema.shape.data,
   LineGraphSchema.shape.data,
-  WorldMapSchema.shape.data,
-  SubISOGraphSchema.shape.data,
 ]);
 
 export type DataTypes = z.infer<typeof DataTypesSchema>;

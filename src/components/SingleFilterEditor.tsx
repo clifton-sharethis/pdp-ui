@@ -18,15 +18,9 @@ interface SingleFilterSchema {
  * Render a button that displays a single filter label and value and allows
  * the user to edit the filter values by a popover menu.
  *
- * @param popoverClassName - Additional CSS classes for the popover container.
  * @param schema - The filter schema defining the available options and label.
  * @param value - An array of selected filter values.
  * @param onChange - Callback function triggered when filter values change.
- * @param emptyText - Text to display when no values are selected.
- * @param skipConfirmation - Skip confirmation dialog when clearing or changing values.
- * @param disabled - Disables the filter editor with visual styling (grayed out, cursor-not-allowed). Takes precedence over readOnly.
- * @param readOnly - Prevents editing but maintains normal visual appearance (no pointer cursor, no disabled styling).
- * @param variant - Visual variant of the filter: "default" for standard styling, "addition" for green border highlighting, "removal" for red border highlighting.
  */
 export interface SingleFilterEditorProps {
   popoverClassName?: string;
@@ -36,8 +30,6 @@ export interface SingleFilterEditorProps {
   emptyText?: string;
   skipConfirmation?: boolean;
   disabled?: boolean;
-  readOnly?: boolean;
-  variant?: "default" | "addition" | "removal";
 }
 
 const OPTIONS_LIMIT = 10;
@@ -50,8 +42,6 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
   emptyText = "Unknown filter",
   skipConfirmation,
   disabled,
-  readOnly,
-  variant = "default",
 }) => {
   const labelOptions =
     schema?.options?.filter((option) => value?.includes(option.value)) || [];
@@ -59,14 +49,10 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
   const button = (
     <Button
       className={cn(
-        "rounded-md text-xs flex flex-row flex-wrap items-start justify-start gap-2 p-1.5 pr-2 h-auto whitespace-normal text-left border-2",
+        "rounded-md text-xs flex flex-row flex-wrap items-start justify-start gap-2 p-1.5 pr-2 h-auto whitespace-normal text-left",
         disabled
-          ? "bg-gray-200 text-gray-600 cursor-not-allowed hover:bg-gray-200 border-transparent"
-          : "bg-[#EFEFF3] text-[#6B6A8D] hover:bg-[#EFEFF3]",
-        readOnly && !disabled && "cursor-default",
-        variant === "addition" && "border-green-500",
-        variant === "removal" && "border-red-500",
-        variant === "default" && "border-transparent"
+          ? "bg-gray-200 text-gray-600 cursor-not-allowed hover:bg-gray-200"
+          : "bg-[#EFEFF3] text-[#6B6A8D] hover:bg-[#EFEFF3]"
       )}
       disabled={disabled}
     >
@@ -106,7 +92,7 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
     </Button>
   );
 
-  if (!schema?.options?.length || readOnly || disabled) {
+  if (!schema?.options?.length || disabled) {
     return button;
   }
 

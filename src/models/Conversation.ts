@@ -2,7 +2,16 @@ import { z } from "zod";
 
 import { AudienceSchema } from "./Audience";
 import { HistoryItemSchema } from "./HistoryItem";
-import { ActionDeltaSchema } from "./HistoryItem/Common";
+
+// Stage got deprecated
+const StageSchema = z.object({
+  stageId: z.string(),
+  stageName: z.string(),
+  summary: z.any(),
+  history: z.array(HistoryItemSchema),
+});
+
+export type Stage = z.infer<typeof StageSchema>;
 
 export const dataSourceSchema = z
   .object({
@@ -70,6 +79,7 @@ export const ConversationSchema = z.object({
       .optional()
   ),
   history: z.array(HistoryItemSchema).optional().default([]),
+  stages: z.array(StageSchema).optional(),
   userCookie: z.string().optional().default(""),
   dataSource: dataSourceSchema.optional(),
   createdBy: z
@@ -80,19 +90,6 @@ export const ConversationSchema = z.object({
     })
     .optional(),
   deliveries: z.record(z.string(), DeliverySchema).optional().default({}),
-  suggestions: z.record(z.string(), ActionDeltaSchema).optional(),
-  insights: z
-    .record(
-      z.string(), // organization ID
-      z.array(z.object({ value: z.string() })) // array of visible charts
-    )
-    .optional(),
-});
-
-export const ConversationReplySchema = z.object({
-  content: z.string().optional(),
-  thread: z.string().optional(),
 });
 
 export type Conversation = z.infer<typeof ConversationSchema>;
-export type ConversationReply = z.infer<typeof ConversationReplySchema>;

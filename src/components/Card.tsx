@@ -11,9 +11,7 @@ export interface CardProps {
   headerClassName?: string;
   contentClassName?: string;
   label?: string;
-  labelClassName?: string;
   icon?: React.ReactNode;
-  iconClassName?: string;
   tooltip?: string;
   actions?: SectionHeaderAction[];
   actionsFloating?: boolean;
@@ -30,9 +28,7 @@ const Card: React.FC<CardProps> = ({
   headerClassName,
   contentClassName,
   icon,
-  iconClassName,
   label,
-  labelClassName,
   tooltip,
   actions,
   actionsFloating = false,
@@ -60,9 +56,7 @@ const Card: React.FC<CardProps> = ({
               variant="primary"
               className="w-full"
               label={label}
-              labelClassName={labelClassName}
               icon={icon}
-              iconClassName={iconClassName}
               tooltip={tooltip}
               statusText={closedText}
               hideStatus={open}
@@ -125,9 +119,7 @@ const Card: React.FC<CardProps> = ({
             variant="secondary"
             className="w-full"
             label={label}
-            labelClassName={labelClassName}
             icon={icon}
-            iconClassName={iconClassName}
             tooltip={tooltip}
             statusText={closedText}
             hideStatus={open}

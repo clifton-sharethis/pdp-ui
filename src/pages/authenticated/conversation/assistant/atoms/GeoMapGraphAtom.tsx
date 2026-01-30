@@ -136,7 +136,7 @@ const GeoMapGraphAtom = ({
                   />
                   <TopDataInfoPanel className="absolute top-0 right-2 bottom-0 w-[220px] h-full max-sm:block max-sm:static max-sm:w-full">
                     {[...dataIterator]
-                      .sort((c1, c2) => (c1.size > c2.size ? -1 : 1))
+                      .sort((c1, c2) => (c1.size > c2.size ? 1 : 1))
                       .slice(0, isSm ? 4 : 10)
                       .map((countryData) => (
                         <TopDataInfoPanelItem

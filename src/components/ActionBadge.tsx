@@ -10,12 +10,8 @@ interface ActionBadgeProps {
   selected?: "to-remove" | "to-add";
   /** Disabled state - makes badge non-interactive with muted styling */
   disabled?: boolean;
-  /** Read-only state - makes badge non-interactive while maintaining normal styling */
-  readOnly?: boolean;
   /** Function to transform the display value of children */
   prettifier?: (value: React.ReactNode) => React.ReactNode;
-  /** Optional suffix content displayed after the main text (e.g., audience size, count) */
-  suffix?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
   onClick?: () => void;
@@ -77,13 +73,9 @@ const ActionBadge: React.FC<ActionBadgeProps> = ({
   children,
   selected,
   disabled,
-  readOnly,
   prettifier,
-  suffix,
   ...props
 }) => {
-  const isInteractive = !disabled && !readOnly;
-
   return (
     <button
       className={cn(
@@ -91,25 +83,23 @@ const ActionBadge: React.FC<ActionBadgeProps> = ({
         className,
         {
           "bg-yellow-200 hover:bg-yellow-100/50 text-neutral-800":
-            variant === "suggested" && isInteractive,
+            variant === "suggested" && !disabled,
           "bg-gray-200 hover:bg-gray-300 text-neutral-100":
-            variant === "applied" && isInteractive,
+            variant === "applied" && !disabled,
           "bg-gray-200 text-gray-600 cursor-not-allowed": disabled,
-          "bg-gray-200 text-gray-600 cursor-default": readOnly,
-          "border-green-500": selected === "to-add",
-          "border-red-500": selected === "to-remove",
+          "border-green-500 text-gray-950": selected === "to-add" && !disabled,
+          "border-red-500 text-gray-500": selected === "to-remove" && !disabled,
         }
       )}
-      disabled={disabled || readOnly}
-      {...props}
-      onClick={isInteractive ? props.onClick : undefined}
+      disabled={disabled}
+      onClick={disabled ? undefined : props.onClick}
+      {...(disabled ? {} : props)}
     >
       <span className="font-medium text-xs text-left leading-5 flex-1">
         {prettifier ? prettifier(children) : children}
       </span>
-      <span className="font-medium">{suffix}</span>
-      {variant === "applied" && isInteractive && <X size={12} />}
-      {variant === "suggested" && isInteractive && <Plus size={14} />}
+      {variant === "applied" && !disabled && <X size={12} />}
+      {variant === "suggested" && !disabled && <Plus size={14} />}
     </button>
   );
 };

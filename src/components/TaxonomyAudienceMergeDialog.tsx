@@ -1,11 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-import { calculateMergePreview } from "@/lib/audienceMergeUtils";
-import {
-  createFilterOptions,
-  getFilterDisplayValues,
-  getFilterLabel,
-} from "@/lib/filterUtils";
+import { createFilterOptions, getFilterLabel } from "@/lib/filterUtils";
 import { prettifyKeyword } from "@/lib/keywordUtils";
 import { Audience, AudienceFilters, CustomAttributeFilter } from "@/models/Audience";
 
@@ -27,6 +22,11 @@ interface TaxonomyAudienceMergeDialogProps
   isLoading?: boolean;
 }
 
+interface MergePreview {
+  newKeywords: string[];
+  newFilters: AudienceFilters;
+}
+
 const TaxonomyAudienceMergeDialog: React.FC<
   TaxonomyAudienceMergeDialogProps
 > = ({
@@ -37,35 +37,59 @@ const TaxonomyAudienceMergeDialog: React.FC<
   isLoading,
   ...props
 }) => {
-  // MARK: state
   const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
   const [selectedFilters, setSelectedFilters] = useState<AudienceFilters>({});
 
-  // MARK: memos
-  const mergePreview = useMemo(
-    () => calculateMergePreview(currentAudience, taxonomyAudience),
-    [currentAudience, taxonomyAudience]
-  );
+  const mergePreview = useMemo((): MergePreview => {
+    const currentKeywords = new Set(currentAudience.keywords || []);
+    const taxonomyKeywords = taxonomyAudience.keywords || [];
+    const newKeywords = taxonomyKeywords.filter(
+      (keyword) => !currentKeywords.has(keyword)
+    );
 
-  const hasChanges = useMemo(
-    () =>
-      selectedKeywords.length > 0 ||
-      Object.values(selectedFilters).some(
-        (filterValues) => filterValues.length > 0
-      ),
-    [selectedKeywords, selectedFilters]
-  );
+    const currentFilters = currentAudience.filters || {};
+    const taxonomyFilters = taxonomyAudience.filters || {};
 
-  // MARK: effects
-  useEffect(
-    function initializeSelectionsFromMergePreview() {
-      setSelectedKeywords(mergePreview.newKeywords);
-      setSelectedFilters(mergePreview.newFilters);
-    },
-    [mergePreview.newKeywords, mergePreview.newFilters]
-  );
+    const newFilters: AudienceFilters = {};
 
-  // MARK: handlers
+    Object.entries(taxonomyFilters).forEach(([filterKey, filterValues]) => {
+      if (filterKey === "custom_attributes") {
+        const currentCustomAttrs = (currentFilters.custom_attributes ||
+          []) as CustomAttributeFilter[];
+        const taxonomyCustomAttrs = filterValues as CustomAttributeFilter[];
+        const currentKeys = new Set(
+          currentCustomAttrs.map((attr) => attr.key)
+        );
+        const newCustomAttrs = taxonomyCustomAttrs.filter(
+          (attr) => !currentKeys.has(attr.key)
+        );
+        if (newCustomAttrs.length > 0) {
+          newFilters.custom_attributes = newCustomAttrs;
+        }
+      } else {
+        const currentValues = new Set(
+          (currentFilters[filterKey] || []) as string[]
+        );
+        const newValues = (filterValues as string[]).filter(
+          (value) => !currentValues.has(value)
+        );
+        if (newValues.length > 0) {
+          newFilters[filterKey] = newValues;
+        }
+      }
+    });
+
+    return {
+      newKeywords,
+      newFilters,
+    };
+  }, [currentAudience, taxonomyAudience]);
+
+  useEffect(() => {
+    setSelectedKeywords(mergePreview.newKeywords);
+    setSelectedFilters(mergePreview.newFilters);
+  }, [mergePreview.newKeywords, mergePreview.newFilters]);
+
   const handleKeywordToggle = (keyword: string) => {
     setSelectedKeywords((prev) =>
       prev.includes(keyword)
@@ -73,6 +97,12 @@ const TaxonomyAudienceMergeDialog: React.FC<
         : [...prev, keyword]
     );
   };
+
+  const hasChanges =
+    selectedKeywords.length > 0 ||
+    Object.values(selectedFilters).some(
+      (filterValues) => filterValues.length > 0
+    );
 
   const handleApply = () => {
     onSubmit(selectedKeywords, selectedFilters);
@@ -167,18 +197,20 @@ const TaxonomyAudienceMergeDialog: React.FC<
                   {Object.entries(mergePreview.newFilters).map(
                     ([filterKey, values]) => {
                       const isCustomAttributes = filterKey === "custom_attributes";
-                      const displayValues = getFilterDisplayValues(
-                        filterKey,
-                        values as string[] | CustomAttributeFilter[]
-                      );
+                      const displayValues = isCustomAttributes
+                        ? (values as CustomAttributeFilter[]).map(
+                            (attr) => attr.key
+                          )
+                        : (values as string[]);
                       const selectedDisplayValues =
                         selectedFilters[filterKey] !== undefined
-                          ? getFilterDisplayValues(
-                              filterKey,
-                              selectedFilters[filterKey] as
-                                | string[]
-                                | CustomAttributeFilter[]
-                            )
+                          ? isCustomAttributes
+                            ? (
+                                selectedFilters[
+                                  filterKey
+                                ] as CustomAttributeFilter[]
+                              ).map((attr) => attr.key)
+                            : (selectedFilters[filterKey] as string[])
                           : displayValues;
 
                       return (
@@ -189,7 +221,7 @@ const TaxonomyAudienceMergeDialog: React.FC<
                             label: getFilterLabel(filterKey),
                             options: createFilterOptions(
                               filterKey,
-                              values as string[] | CustomAttributeFilter[]
+                              displayValues
                             ),
                           }}
                           value={selectedDisplayValues}
