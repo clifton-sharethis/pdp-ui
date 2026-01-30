@@ -1,5 +1,3 @@
-import { CustomAttributeFilter } from "@/models/Audience";
-
 import { countryIsoA2ToName } from "./valueFormatters";
 
 export const filterLabels = {
@@ -59,54 +57,18 @@ export function getFilterValueLabel(key: string, value: string): string {
 /**
  * Create filter schema options with proper labels
  * @param key - The filter key
- * @param values - Array of filter values (can be string[] or CustomAttributeFilter[] for custom_attributes)
+ * @param values - Array of filter values
  * @param disabled - Whether the options should be disabled
  * @returns Array of option objects with label and value
  */
 export function createFilterOptions(
   key: string,
-  values: string[] | CustomAttributeFilter[],
+  values: string[],
   disabled: boolean = false
 ) {
-  // Handle custom attributes specially
-  if (
-    key === "custom_attributes" &&
-    Array.isArray(values) &&
-    values.length > 0 &&
-    typeof values[0] === "object"
-  ) {
-    return (values as CustomAttributeFilter[]).map((attr) => ({
-      value: attr.key,
-      label: attr.name,
-      disabled,
-    }));
-  }
-
-  // Handle all other filters
-  return (values as string[]).map((value) => ({
+  return values.map((value) => ({
     label: getFilterValueLabel(key, value),
     value,
     disabled,
   }));
-}
-
-/**
- * Extract display values (keys) from filter values, handling custom attributes
- * @param filterKey - The filter key
- * @param values - The filter values (can be string[] or CustomAttributeFilter[])
- * @returns Array of display values (keys for custom attributes, values for others)
- */
-export function getFilterDisplayValues(
-  filterKey: string,
-  values: string[] | CustomAttributeFilter[]
-): string[] {
-  if (
-    filterKey === "custom_attributes" &&
-    Array.isArray(values) &&
-    values.length > 0 &&
-    typeof values[0] === "object"
-  ) {
-    return (values as CustomAttributeFilter[]).map((attr) => attr.key);
-  }
-  return values as string[];
 }

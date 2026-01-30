@@ -1,3 +1,5 @@
+import { toast } from "sonner";
+
 import { API } from "@/lib/services/api";
 import { create } from "@/lib/zustand-wrappers";
 import { Conversation } from "@/models/Conversation";
@@ -15,7 +17,6 @@ interface StreamedStep {
 interface StreamedMessage {
   steps: StreamedStep[];
   loading: boolean;
-  thread?: string;
 }
 
 interface ConversationState {
@@ -33,7 +34,7 @@ interface ConversationActions {
   loadConversation: () => Promise<void>;
   updateConversation: (conversation: Conversation) => Promise<void>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  updateStreamedMessage: (data: any, thread?: string) => void;
+  updateStreamedMessage: (data: any) => void;
   resetStreamedMessage: () => void;
   updateEntryGraph: <T extends ShowGraph>(
     historyIndex: string,
@@ -103,7 +104,7 @@ const createConversationUIStore = (id: string) =>
       get().refreshConversation(conversation);
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    updateStreamedMessage: (data: any, thread?: string) => {
+    updateStreamedMessage: (data: any) => {
       set((state) => {
         if (data.historyItem !== undefined) {
           return state;
@@ -114,6 +115,7 @@ const createConversationUIStore = (id: string) =>
         }
 
         if (data.status === "error") {
+          toast.error(data.message);
           return state;
         }
 
@@ -127,7 +129,6 @@ const createConversationUIStore = (id: string) =>
           streamedMessage: {
             steps: newSteps,
             loading: newStep.status === "success",
-            thread: thread || state.streamedMessage.thread,
           },
         };
       });
@@ -137,7 +138,6 @@ const createConversationUIStore = (id: string) =>
         streamedMessage: {
           steps: [],
           loading: false,
-          thread: undefined,
         },
       });
     },

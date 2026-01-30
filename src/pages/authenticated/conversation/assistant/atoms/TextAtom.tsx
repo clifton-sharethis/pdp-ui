@@ -1,29 +1,13 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { Repeat } from "lucide-react";
-import { useNavigate } from "react-router";
-import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
 import IconButton from "@/components/IconButton";
-import { useConversationUIStore } from "@/contexts/Conversation";
-import { useConversationAction } from "@/contexts/ConversationAction";
-import { useConversationRoute } from "@/hooks/useConversationRoute";
-import { useCurrentConversation } from "@/hooks/useCurrentConversation";
-import { snakeCaseToCamelCase } from "@/lib/caseUtils";
 import { getInitials } from "@/lib/getInitials";
-import { areKeywordsEqual } from "@/lib/keywordUtils";
-import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
-import { Conversation } from "@/models/Conversation";
-import {
-  CommonHistoryItem,
-  ActionDefinition,
-  Suggestion,
-} from "@/models/HistoryItem/Common";
+import { CommonHistoryItem } from "@/models/HistoryItem/Common";
 import { useUserStore } from "@/stores/use-user-store";
 
 import MessageActions from "../MessageActions";
-import ConversationActionButton from "./ConversationActionButton";
 
 const TextAtom = ({
   content,
@@ -31,143 +15,11 @@ const TextAtom = ({
   feedback,
   historyIndex,
   failed,
-  actions,
 }: Partial<CommonHistoryItem>) => {
-  // MARK: resources
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-  const { data: conversation } = useCurrentConversation();
-  const { getQueryKey, loadConversation } = useConversationRoute();
-
-  // MARK: stores
   const { name, currentOrganization } = useUserStore();
-  const { updateStreamedMessage, resetStreamedMessage } =
-    useConversationUIStore();
   const feedbackDisabled = currentOrganization?.name !== "Predactiv";
 
-  // MARK: context
-  const {
-    setSelectedAction,
-    setModalOpen,
-    setLoadingActionId,
-    setApplyingActionId,
-    loadingActionId,
-    applyingActionId,
-    modalOpen,
-    setLastKeywordsForThread,
-    getLastKeywordsForThread,
-  } = useConversationAction();
-
   if (!content) return null;
-
-  // MARK: handlers
-  const handleActionClick = async (action: ActionDefinition) => {
-    if (!conversation) return;
-
-    if (action.name === "show_insights") {
-      navigate("../custom-insights");
-      return;
-    }
-
-    if (action.name === "deliver_audience") {
-      navigate("../audience-delivery");
-      return;
-    }
-
-    setSelectedAction(action);
-    setLoadingActionId(action.actionId);
-
-    // Check if keywords have changed since last chat/reply call for this thread
-    const currentKeywords = conversation.audience.keywords || [];
-    const lastKeywords = getLastKeywordsForThread(action.thread);
-    const keywordsChanged = !areKeywordsEqual(currentKeywords, lastKeywords);
-
-    if (hasSuggestionsForThread(conversation, action) && !keywordsChanged) {
-      // Suggestions already exist and keywords haven't changed, just open the modal
-      setLoadingActionId(null);
-      setModalOpen(true);
-      return;
-    }
-
-    // Show streaming message while generating suggestions
-    updateStreamedMessage({
-      message: "Generating suggestions",
-      status: "success",
-    });
-
-    try {
-      // Initialize the thread and wait for suggestions
-      await API.replyConversation(
-        conversation._id,
-        {
-          thread: action.thread,
-        },
-        {
-          onData: (data) => {
-            if (data.status === "error") {
-              toast.error(data.message);
-            }
-            updateStreamedMessage(data);
-          },
-          onEnd: async (updatedConversation: Conversation) => {
-            // Update conversation in cache
-            queryClient.setQueryData(
-              getQueryKey(conversation._id),
-              () => updatedConversation
-            );
-
-            // Store the keywords used for this chat/reply call
-            setLastKeywordsForThread(
-              action.thread,
-              currentKeywords
-            );
-
-            // Reset streaming message and loading state
-            resetStreamedMessage();
-            setLoadingActionId(null);
-
-            setModalOpen(true);
-          },
-        }
-      );
-    } catch (error) {
-      console.warn("Failed to initialize thread:", error);
-      toast.error("Failed to generate suggestions. Please try again.");
-      resetStreamedMessage();
-      setLoadingActionId(null);
-    }
-  };
-
-  const handleApplyClick = async (action: ActionDefinition) => {
-    if (!conversation) return;
-
-    setApplyingActionId(action.actionId);
-
-    try {
-      await API.applyConversationAction(conversation._id, {
-        thread: action.thread,
-        action_id: action.actionId,
-        auto_apply: true,
-      });
-
-      // Refresh conversation data using appropriate API for taxonomy vs regular routes
-      const updatedConversation = await loadConversation(conversation._id);
-      queryClient.setQueryData(
-        getQueryKey(conversation._id),
-        () => updatedConversation
-      );
-
-      queryClient.invalidateQueries({
-        queryKey: ["audienceSize", conversation._id],
-      });
-
-      toast.success("Action applied successfully");
-    } catch {
-      toast.error("Failed to apply action. Please try again.");
-    } finally {
-      setApplyingActionId(null);
-    }
-  };
 
   if (role === "assistant") {
     return (
@@ -224,25 +76,6 @@ const TextAtom = ({
           </svg>
 
           <p className="text-p leading-5">{content}</p>
-          {actions && actions.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-3">
-              {actions.map((action) => (
-                <ConversationActionButton
-                  key={action.actionId}
-                  action={action}
-                  onActionClick={handleActionClick}
-                  onApplyClick={handleApplyClick}
-                  loading={loadingActionId === action.actionId}
-                  applyLoading={applyingActionId === action.actionId}
-                  disabled={
-                    modalOpen ||
-                    loadingActionId !== null ||
-                    applyingActionId !== null
-                  }
-                />
-              ))}
-            </div>
-          )}
           {feedbackDisabled === false && (
             <MessageActions
               className="bg-neutral-600 border border-neutral-400 rounded-lg absolute top-0 left-full translate-x-2 max-md:flex-col"
@@ -257,7 +90,7 @@ const TextAtom = ({
 
   return (
     <div className="flex justify-start items-start gap-6 max-md:px-4">
-      <div className="flex-col items-center flex">
+      <div className="flex-col items-center gap-1 flex">
         <div className="mt-1 w-[39px] h-[39px] p-1 border-2 border-neutral-100 rounded-full grid place-items-center uppercase text-xs">
           {getInitials(name || "")}
         </div>
@@ -303,34 +136,6 @@ const TextAtom = ({
       )}
     </div>
   );
-};
-
-const hasSuggestionsForThread = (
-  conversation: Conversation,
-  action: ActionDefinition
-) => {
-  // Convert thread name to camelCase to match the key in conversation.suggestions
-  const threadKey = snakeCaseToCamelCase(action.thread);
-  const threadSuggestions = conversation.suggestions?.[threadKey];
-  return (
-    !!threadSuggestions &&
-    (hasEntries(threadSuggestions.additions) ||
-      hasEntries(threadSuggestions.removals))
-  );
-};
-
-const hasEntries = (value: Suggestion | undefined) => {
-  if (!value) return false;
-
-  // Handle arrays (KeywordsSuggestion or TaxonomyAudiencesSuggestion)
-  if (Array.isArray(value)) return value.length > 0;
-
-  // Handle objects (FiltersSuggestion - Record<string, string[] | CustomAttributeFilter[]>)
-  if (typeof value === "object") {
-    return Object.keys(value).length > 0;
-  }
-
-  return false;
 };
 
 export default TextAtom;

@@ -10,16 +10,11 @@ import {
   isCategoryBarGraph,
   isDataError,
   isLineGraph,
-  isSubISOGraph,
-  isWorldMapGraph,
 } from "@/models/HistoryItem/Graph";
-import { useChartVisibility } from "@/stores/use-insights-store";
 
 import BarGraphTile from "./BarGraphTile";
 import CategoryGraphTile from "./CategoriesGraphTile";
-import GeoMapTile from "./GeoMapTile";
 import LineGraphTile from "./LineGraphTile";
-import USStatesTile from "./USStatesTile";
 
 interface DashboardTileProps {
   field: string;
@@ -30,8 +25,6 @@ interface DashboardTileProps {
   conversation: Conversation;
   isEmptyConversation?: boolean;
   disabled?: boolean;
-  chartId: string;
-  detailView?: boolean;
 }
 
 const DashboardTile = ({
@@ -43,13 +36,7 @@ const DashboardTile = ({
   conversation,
   isEmptyConversation = true,
   disabled = false,
-  chartId,
-  detailView = false,
 }: DashboardTileProps) => {
-  const { isHidden } = useChartVisibility(chartId);
-
-  const isGeoChart = field === "geo_iso" || field === "geo_subiso";
-
   const { data, isLoading, isError } = useQuery({
     queryKey: [
       "dashboardData",
@@ -75,16 +62,6 @@ const DashboardTile = ({
         );
         return response;
       }
-
-      if (isGeoChart) {
-        const response = await API.queryConversation(conversation._id, {
-          field,
-          metric,
-          type,
-        });
-        return { data: response, selectedData: [] };
-      }
-
       const response = await API.getEnhancedQuery(conversation._id, {
         field,
         metric,
@@ -93,17 +70,9 @@ const DashboardTile = ({
       return response;
     },
     enabled:
-      !isHidden &&
-      !!conversation._id &&
-      !!field &&
-      !!type &&
-      !!conversation?.audience,
+      !!conversation._id && !!field && !!type && !!conversation?.audience,
     refetchOnWindowFocus: false,
   });
-
-  if (isHidden) {
-    return null;
-  }
 
   if (isLoading) {
     return (
@@ -131,9 +100,6 @@ const DashboardTile = ({
     title: data.title || title,
     description: data.description || description,
     disabled,
-    chartId,
-    detailView,
-    ...(field === "geo_subiso" && { geoLevel: "subiso" as const }),
   };
 
   if (isDataError(graphProps)) {
@@ -143,20 +109,6 @@ const DashboardTile = ({
         support.
       </div>
     );
-  }
-
-  // Use field/type check for geo charts since graphProps has extra properties
-  // that cause Zod validation to fail (selectedData, disabled, chartId, detailView)
-  if (field === "geo_iso" && type === "geo_map") {
-    return <GeoMapTile {...(graphProps as any)} />;
-  }
-
-  if (isWorldMapGraph(graphProps)) {
-    return <GeoMapTile {...graphProps} />;
-  }
-
-  if (isSubISOGraph(graphProps)) {
-    return <USStatesTile {...graphProps} />;
   }
 
   if (isLineGraph(graphProps)) {

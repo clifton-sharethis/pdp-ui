@@ -18,7 +18,6 @@ import { ResetPassword } from "./pages/auth/ResetPassword";
 import { Assistant } from "./pages/authenticated/conversation/assistant";
 import { AudienceDelivery } from "./pages/authenticated/conversation/audience-delivery";
 import { CustomInsights } from "./pages/authenticated/conversation/custom-insights";
-import { ChartDetailView } from "./pages/authenticated/conversation/custom-insights/ChartDetailView";
 import { ConversationLayout } from "./pages/authenticated/conversation/layout";
 import { Conversations } from "./pages/authenticated/Conversations";
 import DatasetDetailPage from "./pages/authenticated/DatasetDetailPage";
@@ -254,23 +253,10 @@ function App() {
                               <>
                                 <Helmet>
                                   <title>
-                                    Predactiv Data Platform - Insights
+                                    Predactiv Data Platform - Custom Insights
                                   </title>
                                 </Helmet>
                                 <CustomInsights />
-                              </>
-                            }
-                          />
-                          <Route
-                            path="/conversations/:id/custom-insights/:chartId"
-                            element={
-                              <>
-                                <Helmet>
-                                  <title>
-                                    Predactiv Data Platform - Chart Detail
-                                  </title>
-                                </Helmet>
-                                <ChartDetailView />
                               </>
                             }
                           />
@@ -430,7 +416,7 @@ function App() {
                             <>
                               <Helmet>
                                 <title>
-                                  Predactiv Data Platform - Insights
+                                  Predactiv Data Platform - Custom Insights
                                 </title>
                               </Helmet>
                               <CustomInsights />

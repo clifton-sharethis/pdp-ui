@@ -16,18 +16,8 @@ export const useCurrentConversationMutation = (onUpdateAudience?: () => void) =>
   const isTaxonomyRoute = pathname.includes('/taxonomy-management/');
 
   return useMutation({
-    mutationFn: (newConversation: Conversation) => {
-      // Clear suggestions when audience changes to force regeneration on next "Manage" click
-      const conversationWithClearedSuggestions = {
-        ...newConversation,
-        suggestions: undefined,
-      };
-
-      return API.updateConversation(
-        newConversation._id,
-        conversationWithClearedSuggestions
-      );
-    },
+    mutationFn: (newConversation: Conversation) =>
+      API.updateConversation(newConversation._id, newConversation),
 
     mutationKey: isTaxonomyRoute 
       ? ["taxonomy-conversation-mutation", taxonomyId, audienceId]
@@ -66,9 +56,6 @@ export const useCurrentConversationMutation = (onUpdateAudience?: () => void) =>
       });
       queryClient.invalidateQueries({
         queryKey: ["suggested-predictors", conversationId],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["keywordSizes", conversationId],
       });
 
       if (onUpdateAudience) {

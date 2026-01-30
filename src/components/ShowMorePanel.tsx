@@ -9,7 +9,6 @@ interface ShowMorePanelProps<T> {
   increment?: number;
   maxLimit?: number;
   className?: string;
-  suffix?: React.ReactNode;
 }
 
 const INITIAL_LIMIT = 30;
@@ -21,7 +20,6 @@ const ShowMorePanel = <T,>({
   initialLimit = INITIAL_LIMIT,
   increment = INCREMENT,
   className = "flex gap-1.5 flex-wrap",
-  suffix,
 }: ShowMorePanelProps<T>) => {
   const [visibleCount, setVisibleCount] = useState(initialLimit);
 
@@ -53,7 +51,6 @@ const ShowMorePanel = <T,>({
   return (
     <div className={className}>
       {displayedItems.map(renderItem)}
-      {suffix}
       {(hasMoreItems || canShowAll || canShowLess) && (
         <div className="flex gap-1 mt-1 text-blue-900">
           {hasMoreItems && (

@@ -20,7 +20,6 @@ export interface SectionHeaderAction {
 interface SectionHeaderProps {
   label?: string;
   icon?: React.ReactNode;
-  iconClassName?: string;
   tooltip?: string;
   statusText?: string;
   hideStatus?: boolean;
@@ -54,7 +53,6 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
   variant = "primary",
   className,
   labelClassName,
-  iconClassName,
   label,
   icon,
   tooltip,
@@ -75,7 +73,7 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
     >
       <div className={actionsFloating ? "" : "flex-1 my-1"}>
         <span className="flex items-center gap-1 text-p font-normal">
-          {icon && <span className={cn("flex items-center text-royal", iconClassName)}>{icon}</span>}
+          {icon && <span className="flex items-center text-royal">{icon}</span>}
           {label && (
             <span
               className={cn(

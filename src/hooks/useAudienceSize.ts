@@ -6,26 +6,9 @@ import { API } from "@/lib/services/api";
 
 import { useCurrentConversation } from "./useCurrentConversation";
 
-interface UseAudienceSizeOptions {
-  /**
-   * Whether to show toast error messages
-   * @default true
-   */
-  showToast?: boolean;
-  /**
-   * Whether to require conversation history to be present
-   * @default true
-   */
-  requireHistory?: boolean;
-}
-
-export default function useAudienceSize(options?: UseAudienceSizeOptions) {
-  const { showToast = true, requireHistory = true } = options || {};
-
-  // MARK: stores
+export default function useAudienceSize() {
   const { data: conversation } = useCurrentConversation();
 
-  // MARK: queries
   const conversationId = conversation?._id;
 
   const {
@@ -33,24 +16,31 @@ export default function useAudienceSize(options?: UseAudienceSizeOptions) {
     isError: isSizeError,
     isFetched: isSizeFetched,
   } = useQuery({
-    queryKey: ["audienceSize", conversationId],
+    queryKey: [
+      "audienceSize",
+      conversationId,
+      // Update scale whenever conversation updates keywords
+      conversation?.history?.reduce(
+        (acc, cur) =>
+          cur.keywordsDiff &&
+          (cur.keywordsDiff.added.length > 0 ||
+            cur.keywordsDiff.removed.length > 0)
+            ? acc + 1
+            : acc,
+        0 as number
+      ) || 0,
+    ],
     queryFn: () => API.getScale(conversationId!),
-    enabled: requireHistory
-      ? !!conversationId && !!conversation?.history?.length
-      : !!conversationId,
+    enabled: !!conversationId && !!conversation?.history?.length,
   });
 
-  // MARK: effects
-  useEffect(
-    function showToastOnError() {
-      if (isSizeError && showToast) {
-        toast.error(
-          "There was an issue fetching the audience size. Please reload the page or contact support."
-        );
-      }
-    },
-    [isSizeError, showToast]
-  );
+  useEffect(() => {
+    if (isSizeError) {
+      toast.error(
+        "There was an issue fetching the audience size. Please reload the page or contact support."
+      );
+    }
+  }, [isSizeError]);
 
   return { size, isSizeLoading: !isSizeFetched, isSizeError };
 }

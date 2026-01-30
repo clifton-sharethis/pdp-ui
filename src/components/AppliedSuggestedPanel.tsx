@@ -1,35 +1,13 @@
-import { Info } from "lucide-react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 import ActionBadge from "./ActionBadge";
-import AsyncSize from "./AsyncSize";
-import ExcludedKeywordsSection from "./ExcludedKeywordsSection";
 import { Input } from "./Input";
 import MinimalSelect from "./MinimalSelect";
 import ShowMorePanel from "./ShowMorePanel";
 import { Skeleton } from "./Skeleton";
 import Button from "./ui/ShadcnButton";
-
-const DEFAULT_BADGE_WIDTHS = ["w-20", "w-32", "w-24", "w-36", "w-24", "w-28"];
-
-const BadgeSkeletons: React.FC<{ widths?: string[]; count?: number }> = ({
-  widths = DEFAULT_BADGE_WIDTHS,
-  count,
-}) => {
-  const skeletonCount = count ?? widths.length;
-  return (
-    <div className="flex gap-1.5 flex-wrap">
-      {Array.from({ length: skeletonCount }).map((_, index) => (
-        <Skeleton
-          key={index}
-          className={`h-7 ${widths[index % widths.length]}`}
-        />
-      ))}
-    </div>
-  );
-};
 
 export interface AppliedSuggestedPanelProps {
   //styling
@@ -43,25 +21,14 @@ export interface AppliedSuggestedPanelProps {
 
   // applied items
   applied?: Item[];
-  excludedApplied?: Item[];
   appliedOptions?: Item[];
-  appliedLoading?: boolean;
   appliedDisabled?: boolean;
-  pendingAppliedCount?: number;
 
   // suggested items
   suggested?: Item[];
   suggestedOptions?: Item[];
   suggestedLoading?: boolean;
   suggestedDisabled?: boolean;
-  pendingSuggestedCount?: number;
-
-  // excluded items (0-count keywords)
-  excluded?: Item[];
-
-  // keyword sizes
-  keywordSizes?: Record<string, number>;
-  loadingSizes?: boolean;
 
   // callbacks
   onAppliedChange?: (applied?: Item[]) => void;
@@ -81,19 +48,12 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
   sufix,
   prettifier,
   applied,
-  excludedApplied,
   appliedOptions,
-  appliedLoading,
   appliedDisabled,
-  pendingAppliedCount,
   suggested,
   suggestedOptions,
   suggestedLoading,
   suggestedDisabled,
-  pendingSuggestedCount,
-  excluded,
-  keywordSizes,
-  loadingSizes,
   onAppliedChange,
   onClearAll,
 }) => {
@@ -123,13 +83,8 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
         sufix={sufix}
         prettifier={prettifier}
         values={applied}
-        excluded={excludedApplied}
         appliedOptions={appliedOptions}
-        loading={appliedLoading}
         appliedDisabled={appliedDisabled}
-        pendingCount={pendingAppliedCount}
-        keywordSizes={keywordSizes}
-        loadingSizes={loadingSizes}
         onChange={onAppliedChange}
         onClearAll={onClearAll}
       />
@@ -141,12 +96,8 @@ const AppliedSuggestedPanel: React.FC<AppliedSuggestedPanelProps> = ({
             sufix={sufix}
             prettifier={prettifier}
             values={filteredSuggested}
-            excluded={excluded}
             options={suggestedOptions}
             loading={suggestedLoading}
-            pendingCount={pendingSuggestedCount}
-            keywordSizes={keywordSizes}
-            loadingSizes={loadingSizes}
             onAdd={handleSuggestedAdd}
           />
         </>
@@ -161,13 +112,8 @@ const AppliedSection = ({
   sufix,
   prettifier,
   values: initialValues,
-  excluded,
   appliedOptions,
-  loading,
   appliedDisabled,
-  pendingCount,
-  keywordSizes,
-  loadingSizes,
   onChange,
   onClearAll,
 }: {
@@ -176,13 +122,8 @@ const AppliedSection = ({
   sufix?: string;
   prettifier?: (value: React.ReactNode) => React.ReactNode;
   values: Item[] | undefined;
-  excluded?: Item[];
   appliedOptions?: Item[];
-  loading?: boolean;
   appliedDisabled?: boolean;
-  pendingCount?: number;
-  keywordSizes?: Record<string, number>;
-  loadingSizes?: boolean;
   onChange?: (values: Item[] | undefined) => void;
   onClearAll?: () => void;
 }) => {
@@ -406,76 +347,39 @@ const AppliedSection = ({
           )}
         </div>
       </div>
-      {loading && !allDisplayedItems.length ? (
-        <BadgeSkeletons />
-      ) : appliedDisabled && !allDisplayedItems.length ? (
+      {appliedDisabled && !allDisplayedItems.length ? (
         <p className="text-sm text-gray-400">
           No {sufix || "items"} applied yet
         </p>
       ) : (
-        <>
-          <ShowMorePanel
-            items={allDisplayedItems}
-            renderItem={(item) => {
-              const isNew = !initialValues?.find(
-                ({ value }) => value === item.value
-              );
-              const isToRemove =
-                !isNew &&
-                values &&
-                !values.find(({ value }) => value === item.value);
+        <ShowMorePanel
+          items={allDisplayedItems}
+          renderItem={(item) => {
+            const isNew = !initialValues?.find(
+              ({ value }) => value === item.value
+            );
+            const isToRemove =
+              !isNew &&
+              values &&
+              !values.find(({ value }) => value === item.value);
 
-              const keywordValue = String(item.value);
-              const size = keywordSizes?.[keywordValue];
-
-              return (
-                <ActionBadge
-                  key={item.value}
-                  variant="applied"
-                  className={className}
-                  selected={
-                    isToRemove ? "to-remove" : isNew ? "to-add" : undefined
-                  }
-                  disabled={appliedDisabled}
-                  prettifier={prettifier}
-                  suffix={<AsyncSize size={size} loading={loadingSizes} />}
-                  onClick={() => handleToggleItem(item)}
-                >
-                  {item.label || item.value}
-                </ActionBadge>
-              );
-            }}
-            suffix={
-              loadingSizes || pendingCount
-                ? Array.from({ length: Math.min(pendingCount ?? 0, 6) }).map(
-                    (_, index) => (
-                      <Skeleton
-                        key={`pending-${index}`}
-                        className={`h-7 ${DEFAULT_BADGE_WIDTHS[index % DEFAULT_BADGE_WIDTHS.length]}`}
-                      />
-                    )
-                  )
-                : null
-            }
-          />
-          {excluded && excluded.length > 0 && (
-            <ExcludedKeywordsSection
-              excluded={excluded}
-              prettifier={prettifier}
-              keywordSizes={keywordSizes}
-              loadingSizes={loadingSizes}
-              onClearAll={() => {
-                const excludedValues = new Set(
-                  excluded.map((item) => item.value)
-                );
-                const remaining = initialValues?.filter(
-                  (item) => !excludedValues.has(item.value)
-                );
-                onChange?.(remaining);
-              }}
-            />
-          )}
-        </>
+            return (
+              <ActionBadge
+                key={item.value}
+                variant="applied"
+                className={className}
+                selected={
+                  isToRemove ? "to-remove" : isNew ? "to-add" : undefined
+                }
+                disabled={appliedDisabled}
+                prettifier={prettifier}
+                onClick={() => handleToggleItem(item)}
+              >
+                {item.label || item.value}
+              </ActionBadge>
+            );
+          }}
+        />
       )}
       <div className="flex gap-1.5 flex-wrap">
         {!appliedDisabled && (
@@ -489,12 +393,11 @@ const AppliedSection = ({
                 placeholder="Add new..."
                 options={availableOptions}
                 onSelect={handleSelectAdd}
-                bordered
               />
             ) : (
               <Input
                 className={cn(
-                  "h-7 flex-1 min-w-fit flex-shrink-0",
+                  "border-none h-7 flex-1 min-w-fit flex-shrink-0",
                   controlClassName
                 )}
                 placeholder="Add new..."
@@ -537,32 +440,13 @@ const AppliedSection = ({
   );
 };
 
-const TooNicheEmptyState: React.FC = () => (
-  <div className="flex flex-col items-center justify-center gap-3 py-6 px-4 text-center">
-    <Info size={40} className="text-neutral-300" />
-    <div className="max-w-sm">
-      <h4 className="text-sm font-semibold text-neutral-200 mb-1">
-        Insufficient Data Signals
-      </h4>
-      <p className="text-sm text-neutral-300">
-        We don't have enough signals in our data related to this topic. Try
-        broadening your topic or using more general terms.
-      </p>
-    </div>
-  </div>
-);
-
 const SuggestedSection = ({
   className,
   placeholder = "No suggestions yet",
   sufix,
   prettifier,
   values,
-  excluded,
   loading,
-  pendingCount,
-  keywordSizes,
-  loadingSizes,
   onAdd,
 }: {
   className?: string;
@@ -570,16 +454,11 @@ const SuggestedSection = ({
   sufix?: string;
   prettifier?: (value: React.ReactNode) => React.ReactNode;
   values: Item[] | undefined;
-  excluded?: Item[];
   options: Item[] | undefined;
   loading?: boolean;
-  pendingCount?: number;
-  keywordSizes?: Record<string, number>;
-  loadingSizes?: boolean;
   onAdd?: (value: Item[] | undefined) => void;
 }) => {
   const [toAdd, setToAdd] = useState<Item[]>([]);
-  const [excludedHidden, setExcludedHidden] = useState(false);
 
   const handleApply = () => {
     onAdd?.(toAdd);
@@ -593,8 +472,6 @@ const SuggestedSection = ({
       setToAdd([...toAdd, item]);
     }
   };
-
-  const visibleExcluded = excludedHidden ? undefined : excluded;
 
   return (
     <div className="flex flex-col gap-3 select-none">
@@ -611,82 +488,34 @@ const SuggestedSection = ({
           Apply
         </Button>
       </div>
-      {loading && !values?.length ? (
-        <BadgeSkeletons
-          widths={[
-            "w-20",
-            "w-32",
-            "w-24",
-            "w-36",
-            "w-24",
-            "w-28",
-            "w-32",
-            "w-20",
-          ]}
-        />
-      ) : values?.length ? (
-        // Case A: Has valid keywords
-        <>
-          <ShowMorePanel
-            items={values}
-            renderItem={(item) => {
-              const keywordValue = String(item.value);
-              const size = keywordSizes?.[keywordValue];
-
-              return (
-                <ActionBadge
-                  key={item.value}
-                  variant="suggested"
-                  selected={
-                    toAdd.find((toAddItem) => toAddItem.value === item.value)
-                      ? "to-add"
-                      : undefined
-                  }
-                  disabled={loading}
-                  className={className}
-                  prettifier={prettifier}
-                  suffix={<AsyncSize size={size} loading={loadingSizes} />}
-                  onClick={() => handleClick(item)}
-                >
-                  {item.label || item.value}
-                </ActionBadge>
-              );
-            }}
-          />
-          {visibleExcluded && visibleExcluded.length > 0 && (
-            <ExcludedKeywordsSection
-              excluded={visibleExcluded}
-              prettifier={prettifier}
-              keywordSizes={keywordSizes}
-              loadingSizes={loadingSizes}
-              onClearAll={() => setExcludedHidden(true)}
-            />
-          )}
-        </>
-      ) : pendingCount ? (
-        // Case: Only pending keywords (sizes still loading) - cap at 30 skeletons
+      {loading ? (
         <div className="flex gap-1.5 flex-wrap">
-          {Array.from({ length: Math.min(pendingCount, 30) }).map(
-            (_, index) => (
-              <Skeleton
-                key={`pending-${index}`}
-                className={`h-7 ${DEFAULT_BADGE_WIDTHS[index % DEFAULT_BADGE_WIDTHS.length]}`}
-              />
+          {["w-20", "w-32", "w-24", "w-36", "w-24", "w-28", "w-32", "w-20"].map(
+            (width, index) => (
+              <Skeleton key={index} className={`h-7 ${width}`} />
             )
           )}
         </div>
-      ) : visibleExcluded && visibleExcluded.length > 0 ? (
-        // Case B: All keywords have 0 users
-        <>
-          <TooNicheEmptyState />
-          <ExcludedKeywordsSection
-            excluded={visibleExcluded}
-            prettifier={prettifier}
-            keywordSizes={keywordSizes}
-            loadingSizes={loadingSizes}
-            onClearAll={() => setExcludedHidden(true)}
-          />
-        </>
+      ) : values?.length ? (
+        <div className="flex gap-1.5 flex-wrap">
+          {values?.map((item) => (
+            <ActionBadge
+              key={item.value}
+              variant="suggested"
+              selected={
+                toAdd.find((toAddItem) => toAddItem.value === item.value)
+                  ? "to-add"
+                  : undefined
+              }
+              disabled={loading}
+              className={className}
+              prettifier={prettifier}
+              onClick={() => handleClick(item)}
+            >
+              {item.label || item.value}
+            </ActionBadge>
+          ))}
+        </div>
       ) : (
         <p className="ml-2 text-sm text-gray-400">{placeholder}</p>
       )}

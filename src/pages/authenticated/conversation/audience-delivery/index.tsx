@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ListFilterPlus } from "lucide-react";
 import { FormEventHandler, useState, useEffect, useMemo } from "react";
-import { useOutletContext, useParams } from "react-router";
+import { useParams } from "react-router";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
@@ -20,8 +20,6 @@ import { uppercaseFirstLetter } from "@/lib/valueFormatters";
 import { Audience } from "@/models/Audience";
 import { Conversation } from "@/models/Conversation";
 import { Destination } from "@/models/Destination";
-import { ConversationOutletContext } from "@/pages/authenticated/conversation/layout";
-import AudienceDefinition from "@/pages/authenticated/conversation/layout/AudienceDefinition";
 import { getConversationQueryKey } from "@/queries/conversation";
 
 import { TaxonomyAudienceDelivery } from "../taxonomy-audience-delivery";
@@ -49,7 +47,6 @@ const CustomAudienceDelivery = () => {
   const conversationId = params.id as string;
   const { data: conversation } = useCurrentConversation();
   const { data: currentOrganization } = useCurrentOrganization();
-  const { onUpdateAudience } = useOutletContext<ConversationOutletContext>();
   const audience = conversation?.audience;
   const destinations = useOrganizationDestinations();
 
@@ -335,227 +332,206 @@ const CustomAudienceDelivery = () => {
   }
 
   return (
-    <div className="flex flex-row flex-1 h-full">
-      <div className="flex-0 w-80 lg:w-[36rem] h-full max-md:hidden">
-        <AudienceDefinition
-          conversation={conversation}
-          onUpdateAudience={onUpdateAudience}
-        />
-      </div>
-      <div className="flex-1 overflow-y-auto">
-        <div className="max-w-7xl mx-auto p-4">
-          <Badge
-            className={twMerge(
-              "rounded-md text-xs font-normal mb-4",
-              !audience.status || audience.status === "draft"
-                ? "bg-neutral-400 text-neutral-100"
-                : "",
-              audience.status === "approved" && "bg-yellow-500 text-white",
-              audience.status === "processed" && "bg-green-600 text-white",
-              audience.status === "archived" &&
-                "bg-transparent border border-red-500 text-red-500"
-            )}
-          >
-            {uppercaseFirstLetter(audience.status || "draft")}
-          </Badge>
+    <div className="max-w-7xl mx-auto p-4">
+      <Badge
+        className={twMerge(
+          "rounded-md text-xs font-normal mb-4",
+          !audience.status || audience.status === "draft"
+            ? "bg-neutral-400 text-neutral-100"
+            : "",
+          audience.status === "approved" && "bg-yellow-500 text-white",
+          audience.status === "processed" && "bg-green-600 text-white",
+          audience.status === "archived" &&
+            "bg-transparent border border-red-500 text-red-500"
+        )}
+      >
+        {uppercaseFirstLetter(audience.status || "draft")}
+      </Badge>
 
-          <form className="grid gap-4" onSubmit={handleSubmit}>
-            <label className="flex flex-col gap-2">
-              <span className="text-small sb">Audience Name</span>
-              <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
-                {audience.name_prefix && (
-                  <div className="flex h-10 bg-white whitespace-nowrap text-black border border-gray-400 rounded-md px-3 py-1 items-center">
-                    {audience.name_prefix}
-                  </div>
-                )}
-                <Input
-                  type="text"
-                  placeholder="Type here"
-                  name="name"
-                  value={form.name || ""}
-                  onChange={handleInputChange}
-                  required
+      <form className="grid gap-4" onSubmit={handleSubmit}>
+        <label className="flex flex-col gap-2">
+          <span className="text-small sb">Audience Name</span>
+          <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
+            {audience.name_prefix && (
+              <div className="flex h-10 bg-white whitespace-nowrap text-black border border-gray-400 rounded-md px-3 py-1 items-center">
+                {audience.name_prefix}
+              </div>
+            )}
+            <Input
+              type="text"
+              placeholder="Type here"
+              name="name"
+              value={form.name || ""}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+
+          {errors.name !== null && <ErrorMessage>{errors.name}</ErrorMessage>}
+        </label>
+
+        <div className="flex  gap-4 items-center">
+          {Object.entries(deliveryCustomFields)?.length > 0 ? (
+            <label className="flex flex-col">
+              <span className="text-small sb">Custom Fields</span>
+              <div className="">
+                <CustomFieldsSearchPopover
+                  className="max-h-[250px]"
+                  trigger={
+                    <Button
+                      className="mt-2 border-[1px] rounded-[6px]"
+                      variant="outline"
+                    >
+                      Enter Custom Fields
+                      <div
+                        className={cn(
+                          "ml-2 rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center"
+                        )}
+                      >
+                        {
+                          Object.entries(deliveryCustomFields).filter(
+                            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                            ([_, field]) =>
+                              field.value && field.value.length > 0
+                          ).length
+                        }
+                      </div>
+                      <span className="ml-2">
+                        {" "}
+                        <ListFilterPlus size={16} />
+                      </span>
+                    </Button>
+                  }
+                  schema={Object.entries(deliveryCustomFields).map(
+                    ([key, field]) => {
+                      return {
+                        label: field.label,
+                        value: field.value || "",
+                        onchange: (inputValue: string) => {
+                          handleDeliveryCustomFieldFieldChange(key, inputValue);
+                        },
+                      };
+                    }
+                  )}
                 />
               </div>
-
-              {errors.name !== null && (
-                <ErrorMessage>{errors.name}</ErrorMessage>
-              )}
             </label>
+          ) : null}
 
-            <div className="flex  gap-4 items-center">
-              {Object.entries(deliveryCustomFields)?.length > 0 ? (
-                <label className="flex flex-col">
-                  <span className="text-small sb">Custom Fields</span>
-                  <div className="">
-                    <CustomFieldsSearchPopover
-                      className="max-h-[250px]"
-                      trigger={
-                        <Button
-                          className="mt-2 border-[1px] rounded-[6px]"
-                          variant="outline"
-                        >
-                          Enter Custom Fields
-                          <div
-                            className={cn(
-                              "ml-2 rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center"
-                            )}
-                          >
-                            {
-                              Object.entries(deliveryCustomFields).filter(
-                                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                                ([_, field]) =>
-                                  field.value && field.value.length > 0
-                              ).length
-                            }
-                          </div>
-                          <span className="ml-2">
-                            {" "}
-                            <ListFilterPlus size={16} />
-                          </span>
-                        </Button>
-                      }
-                      schema={Object.entries(deliveryCustomFields).map(
-                        ([key, field]) => {
-                          return {
-                            label: field.label,
-                            value: field.value || "",
-                            onchange: (inputValue: string) => {
-                              handleDeliveryCustomFieldFieldChange(
-                                key,
-                                inputValue
-                              );
-                            },
-                          };
-                        }
-                      )}
-                    />
-                  </div>
-                </label>
-              ) : null}
-
-              <label className="flex flex-col gap-2 w-full">
-                <span className="text-small sb">Tags</span>
-                <div className="input p-0 h-auto min-h-10">
-                  <Select
-                    name="tags"
-                    freeform
-                    isMulti
-                    value={form.tags}
-                    onChange={handleSelectChange("tags")}
-                    options={tagOptions}
-                    isLoading={isTagsLoading}
-                    menu={{ width: "100%" }}
-                  />
-                </div>
-                {errors.tags !== null && (
-                  <ErrorMessage>{errors.tags}</ErrorMessage>
-                )}
-              </label>
+          <label className="flex flex-col gap-2 w-full">
+            <span className="text-small sb">Tags</span>
+            <div className="input p-0 h-auto min-h-10">
+              <Select
+                name="tags"
+                freeform
+                isMulti
+                value={form.tags}
+                onChange={handleSelectChange("tags")}
+                options={tagOptions}
+                isLoading={isTagsLoading}
+                menu={{ width: "100%" }}
+              />
             </div>
+            {errors.tags !== null && <ErrorMessage>{errors.tags}</ErrorMessage>}
+          </label>
+        </div>
 
-            <label
-              className={twMerge(
-                "flex flex-col gap-2",
+        <label
+          className={twMerge(
+            "flex flex-col gap-2",
+            !!audience.status &&
+              audience.status !== "draft" &&
+              audience.status !== "archived" &&
+              "opacity-50 pointer-events-none"
+          )}
+        >
+          <span className="text-small sb">Destinations</span>
+          <div className="input p-0 h-auto min-h-10">
+            <Select
+              name="destinations"
+              isMulti
+              value={form.destinations}
+              onChange={handleSelectChange("destinations")}
+              options={destinations}
+              getOptionLabel={(data: Destination) => {
+                return data.name;
+              }}
+              getOptionValue={(data: Destination) => {
+                return data._id;
+              }}
+              isSearchable
+              disabled={
                 !!audience.status &&
-                  audience.status !== "draft" &&
-                  audience.status !== "archived" &&
-                  "opacity-50 pointer-events-none"
-              )}
-            >
-              <span className="text-small sb">Destinations</span>
-              <div className="input p-0 h-auto min-h-10">
-                <Select
-                  name="destinations"
-                  isMulti
-                  value={form.destinations}
-                  onChange={handleSelectChange("destinations")}
-                  options={destinations}
-                  getOptionLabel={(data: Destination) => {
-                    return data.name;
-                  }}
-                  getOptionValue={(data: Destination) => {
-                    return data._id;
-                  }}
-                  isSearchable
+                audience.status !== "draft" &&
+                audience.status !== "archived"
+              }
+            />
+          </div>
+          {errors.destinations !== null && (
+            <ErrorMessage>{errors.destinations}</ErrorMessage>
+          )}
+        </label>
+
+        {destinationFields.length > 0 && (
+          <div
+            className={twMerge(
+              "flex flex-wrap gap-2",
+              !!audience.status &&
+                audience.status !== "draft" &&
+                audience.status !== "archived" &&
+                "opacity-50 pointer-events-none"
+            )}
+          >
+            {destinationFields.map((field) => (
+              <label
+                key={field.field}
+                className="flex flex-col flex-1 gap-2 min-w-[100px] relative"
+              >
+                <span className="text-small sb">{field.name}</span>
+                <Input
+                  type={field.type === "number" ? "number" : "text"}
+                  name={field.field}
+                  value={fields[field.field] || ""}
+                  onChange={handleFieldChange}
+                  required
                   disabled={
                     !!audience.status &&
                     audience.status !== "draft" &&
                     audience.status !== "archived"
                   }
                 />
-              </div>
-              {errors.destinations !== null && (
-                <ErrorMessage>{errors.destinations}</ErrorMessage>
-              )}
-            </label>
-
-            {destinationFields.length > 0 && (
-              <div
-                className={twMerge(
-                  "flex flex-wrap gap-2",
-                  !!audience.status &&
-                    audience.status !== "draft" &&
-                    audience.status !== "archived" &&
-                    "opacity-50 pointer-events-none"
+                {errors[field.name] !== null && (
+                  <ErrorMessage className="absolute top-full left-0 translate-y-2">
+                    {errors[field.name]}
+                  </ErrorMessage>
                 )}
-              >
-                {destinationFields.map((field) => (
-                  <label
-                    key={field.field}
-                    className="flex flex-col flex-1 gap-2 min-w-[100px] relative"
-                  >
-                    <span className="text-small sb">{field.name}</span>
-                    <Input
-                      type={field.type === "number" ? "number" : "text"}
-                      name={field.field}
-                      value={fields[field.field] || ""}
-                      onChange={handleFieldChange}
-                      required
-                      disabled={
-                        !!audience.status &&
-                        audience.status !== "draft" &&
-                        audience.status !== "archived"
-                      }
-                    />
-                    {errors[field.name] !== null && (
-                      <ErrorMessage className="absolute top-full left-0 translate-y-2">
-                        {errors[field.name]}
-                      </ErrorMessage>
-                    )}
-                  </label>
-                ))}
-              </div>
-            )}
+              </label>
+            ))}
+          </div>
+        )}
 
-            <div className="flex justify-end gap-2 items-center">
-              {!!audience.status &&
-                audience.status !== "draft" &&
-                audience.status !== "archived" && (
-                  <Button
-                    type="button"
-                    onClick={handleArchive}
-                    className="bg-white text-red-600 border-red-600 border hover:bg-red-50"
-                    loading={isArchiveLoading}
-                  >
-                    Archive
-                  </Button>
-                )}
+        <div className="flex justify-end gap-2 items-center">
+          {!!audience.status &&
+            audience.status !== "draft" &&
+            audience.status !== "archived" && (
               <Button
-                type="submit"
-                disabled={isSubmitting}
-                loading={isSubmitting}
+                type="button"
+                onClick={handleArchive}
+                className="bg-white text-red-600 border-red-600 border hover:bg-red-50"
+                loading={isArchiveLoading}
               >
-                {!!audience.status &&
-                audience.status !== "draft" &&
-                audience.status !== "archived"
-                  ? "Save"
-                  : "Submit"}
+                Archive
               </Button>
-            </div>
-          </form>
+            )}
+          <Button type="submit" disabled={isSubmitting} loading={isSubmitting}>
+            {!!audience.status &&
+            audience.status !== "draft" &&
+            audience.status !== "archived"
+              ? "Save"
+              : "Submit"}
+          </Button>
         </div>
-      </div>
+      </form>
     </div>
   );
 };

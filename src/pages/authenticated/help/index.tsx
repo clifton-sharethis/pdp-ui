@@ -127,7 +127,7 @@ const GuidePage = () => {
       </div>
       <ol>
         <li>
-          To export the entire <strong>Insights</strong>, click the{" "}
+          To export the entire <strong>Custom Insights</strong>, click the{" "}
           <strong>Export to PPTX</strong> button located in the top-right
           corner.
         </li>
