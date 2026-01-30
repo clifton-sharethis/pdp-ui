@@ -168,7 +168,7 @@ const MLIntelligentFieldContainer = ({
             )}
           </div>
         </div>
-        <hr className="mt-2 mb-1 border-t border-neutral-400 mb-2" />
+        <hr className="mt-2 border-t border-neutral-400 mb-2" />
         <div
           className={`flex flex-col ${isFetchingTopCategories ? "pointer-events-none opacity-50" : ""}`}
         >

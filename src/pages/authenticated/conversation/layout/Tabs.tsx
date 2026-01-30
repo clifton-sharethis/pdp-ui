@@ -6,7 +6,6 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
-import InfoTooltip from "@/components/InfoTooltip";
 
 export type TTab = "assistant" | "custom-insights" | "audience-delivery";
 
@@ -28,15 +27,13 @@ export function Tabs({
     assistant: (
       <span className="flex items-center gap-2 transition-all">
         <MessagesSquare size={24} />
-        AI Assistant
-        <InfoTooltip tooltip="Let AI craft your insights" />
+        Audience Targeting
       </span>
     ),
     "custom-insights": (
       <span className="flex items-center gap-2 transition-all relative">
         <BarChartHorizontalBig size={24} />
-        Custom Insights
-        <InfoTooltip tooltip="Customized insights just for you" />
+        Audience Insights
         <span className="hidden h-2 w-2 relative ui-active:flex ">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-royal-100 opacity-75"></span>
           <span className="relative inline-flex rounded-full h-2 w-2 bg-gradient-to-br from-royal-200 to bg-royal-100"></span>
@@ -47,7 +44,6 @@ export function Tabs({
       <span className="flex items-center gap-2 transition-all">
         <PackageCheck size={24} />
         Audience Delivery
-        <InfoTooltip tooltip="Setup the delivery of your data" />
       </span>
     ),
   };
@@ -59,9 +55,9 @@ export function Tabs({
     if (activeButton) {
       // Plus left icon width + padding
       setActiveBarPosition(activeButton.offsetLeft + 40);
-      // Minus sum of paddings + icons widths
+      // Minus sum of paddings + icon width
       setActiveBarLength(
-        activeButton.offsetWidth - 72 - (active === notificationTab ? 8 : 0)
+        activeButton.offsetWidth - 48 - (active === notificationTab ? 8 : 0)
       );
     }
   }, [active, notificationTab, tabs]);
