@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClipboardPaste, Copy, Upload } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -7,13 +7,18 @@ import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
 import UploadModal from "@/components/UploadModal";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import { useConversationRoute } from "@/hooks/useConversationRoute";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import { useKeywordSizes } from "@/hooks/useKeywordSizes";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { parseLines } from "@/lib/csvParser";
-import { mergeKeywords, prettifyKeyword, separateKeywordsBySize } from "@/lib/keywordUtils";
+import {
+  mergeKeywords,
+  prettifyKeyword,
+  separateKeywordsBySize,
+} from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 
 import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
@@ -21,6 +26,10 @@ import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
 const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   props
 ) => {
+  // MARK: resources
+  const queryClient = useQueryClient();
+  const { getQueryKey } = useConversationRoute();
+
   // MARK: stores
   const featureFlags = useOrganizationFeatureFlags();
   const confirm = useConfirmDialog();
@@ -32,7 +41,6 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   // MARK: queries
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const { data: conversation } = useCurrentConversation();
-
   const { data: similarKeywords, isLoading: similarKeywordsLoading } = useQuery(
     {
       queryKey: ["similarKeywords", conversation!.audience.keywords],
@@ -42,8 +50,9 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     }
   );
 
-  // MARK: mutations
-  const { mutate } = useCurrentConversationMutation();
+  // Ref to get fresh conversation data in callbacks (avoids stale closures)
+  const conversationRef = React.useRef(conversation);
+  conversationRef.current = conversation;
 
   // MARK: memos
   const appliedKeywords = useMemo(() => {
@@ -87,13 +96,20 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
 
   const allKeywords = useMemo(() => {
     const applied = appliedKeywords?.map((item) => String(item.value)) || [];
-    const suggested = unfilteredSuggestedKeywords?.map((item) => String(item.value)) || [];
+    const suggested =
+      unfilteredSuggestedKeywords?.map((item) => String(item.value)) || [];
     return Array.from(new Set([...applied, ...suggested]));
   }, [appliedKeywords, unfilteredSuggestedKeywords]);
 
+  // Query depends on allKeywords memo
   const { keywordSizes, loadingSizes } = useKeywordSizes(allKeywords);
 
-  const { validAppliedKeywords, excludedAppliedKeywords, pendingAppliedCount, appliedSizesReady } = useMemo(() => {
+  const {
+    validAppliedKeywords,
+    excludedAppliedKeywords,
+    pendingAppliedCount,
+    appliedSizesReady,
+  } = useMemo(() => {
     const { valid, excluded, pending, isReady } = separateKeywordsBySize(
       appliedKeywords,
       keywordSizes,
@@ -107,15 +123,16 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     };
   }, [appliedKeywords, keywordSizes, loadingSizes]);
 
-  // For suggested keywords, show all of them directly - AsyncSize handles per-keyword loading
   const { suggestedKeywords, excludedKeywords } = useMemo(() => {
     if (!unfilteredSuggestedKeywords?.length) {
       return { suggestedKeywords: undefined, excludedKeywords: undefined };
     }
 
-    // Only separate by size when sizes are available (not loading)
     if (loadingSizes) {
-      return { suggestedKeywords: unfilteredSuggestedKeywords, excludedKeywords: undefined };
+      return {
+        suggestedKeywords: unfilteredSuggestedKeywords,
+        excludedKeywords: undefined,
+      };
     }
 
     const valid: typeof unfilteredSuggestedKeywords = [];
@@ -143,6 +160,9 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
         : "No keywords yet",
     [appliedKeywords?.length]
   );
+
+  // MARK: mutations
+  const { mutate } = useCurrentConversationMutation();
 
   if (!conversation) return null;
 
@@ -239,20 +259,6 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       description:
         "Are you sure you want to clear all keywords? This action cannot be undone.",
       onConfirm: () => {
-        const currentKeywords = conversation?.audience.keywords || [];
-
-        // Call /apply with removals for manual changes (fire-and-forget)
-        if (currentKeywords.length > 0 && conversation?._id) {
-          API.applyConversationAction(conversation._id, {
-            thread: "keywords",
-            delta: {
-              removals: currentKeywords,
-            },
-          }).catch((error) => {
-            console.error("Failed to apply keyword removals:", error);
-          });
-        }
-
         handleEdit("keywords", []);
         toast.success("All keywords cleared");
       },
@@ -373,12 +379,17 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
             );
 
             // Call /apply with delta for manual changes (fire-and-forget)
-            if ((addedKeywords.length > 0 || removedKeywords.length > 0) && conversation?._id) {
+            if (
+              (addedKeywords.length > 0 || removedKeywords.length > 0) &&
+              conversation?._id
+            ) {
               API.applyConversationAction(conversation._id, {
                 thread: "keywords",
                 delta: {
                   ...(addedKeywords.length > 0 && { additions: addedKeywords }),
-                  ...(removedKeywords.length > 0 && { removals: removedKeywords }),
+                  ...(removedKeywords.length > 0 && {
+                    removals: removedKeywords,
+                  }),
                 },
               }).catch((error) => {
                 console.error("Failed to apply keyword changes:", error);
