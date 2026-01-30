@@ -212,8 +212,13 @@ jobs:
       - name: Deploy to S3
         id: deploy-s3
         run: |
-          echo "Deploying to production environment..."
+          echo "Deploying to production environment - us-east-1..."
           if ! aws s3 sync dist/ s3://platform-prod.predactiv.com --delete; then
+            echo "Failed to sync to S3"
+            exit 1
+          fi
+          echo "Deploying to production environment - us-west-2..."
+          if ! aws s3 sync dist/ s3://platform-prod-us-west-2.predactiv.com --delete; then
             echo "Failed to sync to S3"
             exit 1
           fi
