@@ -62,8 +62,11 @@ const GeoChoroplethChart: React.FC<GeoChartProps> = ({
   useEffect(() => {
     async function fetchGeoData() {
       const file = "/geo/world-110m.json";
-      const response = await (await fetch(file)).json();
-      setGeoData(response);
+      const response = await fetch(file);
+      if (response.ok) {
+        const json = await response.json();
+        setGeoData(json);
+      }
     }
 
     fetchGeoData();

@@ -1,0 +1,322 @@
+import { AlbersUsa } from "@visx/geo";
+import { ParentSize } from "@visx/responsive";
+import { geoCentroid } from "d3-geo";
+import { scaleQuantize } from "d3-scale";
+import React, { useEffect, useMemo, useState } from "react";
+import * as topojson from "topojson-client";
+
+import TableData from "@/components/charts/TableData";
+import useWindowSize from "@/hooks/useWindowSize";
+import downloadCSV from "@/lib/downloadCSV";
+import formatMetric from "@/lib/formatMetric";
+import stateAbbrs from "@/lib/us-abbr.json";
+import topology from "@/lib/usa-topo.json";
+import { SubISOGraph } from "@/models/HistoryItem/Graph";
+import { getMetricName } from "@/models/USStatesData";
+import { useChartVisibility } from "@/stores/use-insights-store";
+
+import Graph from "../assistant/atoms/Graph";
+
+interface FeatureShape {
+  type: "Feature";
+  id: string;
+  geometry: { coordinates: [number, number][][]; type: "Polygon" };
+  properties: { name: string };
+}
+
+// @ts-expect-error The topology is not typed
+const { features: unitedStates } = topojson.feature(
+  // @ts-expect-error The topology is not typed
+  topology,
+  topology.objects.states
+) as {
+  type: "FeatureCollection";
+  features: FeatureShape[];
+};
+
+const colors: string[] = [
+  "#C0B4E1",
+  "#B4A5DC",
+  "#9C88D0",
+  "#846BC4",
+  "#6B4DB9",
+  "#593F9F",
+  "#493382",
+];
+
+const coordOffsets: Record<string, number[]> = {
+  FL: [11, 3],
+  AK: [0, -4],
+  CA: [-7, 0],
+  NY: [5, 0],
+  MI: [13, 20],
+  LA: [-10, -3],
+  HI: [-10, 10],
+  ID: [0, 10],
+  WV: [-2, 4],
+  KY: [10, 0],
+  TN: [0, 4],
+};
+
+const ignoredStates = [
+  "VT",
+  "NH",
+  "MA",
+  "RI",
+  "CT",
+  "NJ",
+  "DE",
+  "MD",
+  "WI",
+  "AS",
+  "GU",
+  "MP",
+  "PR",
+  "VI",
+];
+
+interface StatesData {
+  id: string;
+  name: string;
+  size: number;
+  index_score: number;
+  percent: number;
+}
+
+interface Datum extends StatesData {
+  key: string;
+}
+
+const tableHeaders = [
+  {
+    key: "name" as const,
+    label: "State",
+  },
+  {
+    key: "size" as const,
+    label: "Size",
+    format: (value: number) => formatMetric(value, "total"),
+  },
+  {
+    key: "index_score" as const,
+    label: "Index",
+    format: (value: number) => formatMetric(value, "overindex"),
+  },
+  {
+    key: "percent" as const,
+    label: "Percentage",
+    format: (value: number) => formatMetric(value, "percentage"),
+  },
+];
+
+type USStatesTileProps = {
+  selectedData?: string[];
+  disabled?: boolean;
+  chartId: string;
+  detailView?: boolean;
+} & SubISOGraph;
+
+const USStatesTile: React.FC<USStatesTileProps> = ({
+  data,
+  title,
+  description,
+  metric = "total",
+  disabled = false,
+  chartId,
+  detailView = false,
+}) => {
+  const { isHidden, remove } = useChartVisibility(chartId);
+  const [showTable, setShowTable] = useState(false);
+  const [newTitle, setNewTitle] = useState(title);
+  const [newDescription, setNewDescription] = useState(description);
+
+  const window = useWindowSize();
+  const isSm = window.width < 640;
+
+  const normalizedMetric = getMetricName(metric);
+
+  const chartData = useMemo(() => {
+    if (!data?.states) return [];
+    return Object.values(data.states as Record<string, StatesData>).map(
+      (d) => ({
+        ...d,
+        // @ts-expect-error The stateAbbrs is not typed
+        abbr: stateAbbrs[d.id],
+        key: d.id,
+      })
+    );
+  }, [data]);
+
+  const isEmpty = chartData.length === 0;
+
+  const maxValue = chartData.map((d) => d[normalizedMetric]);
+  const colorScale = scaleQuantize<string>([0, Math.max(...maxValue)], colors);
+
+  const handleDownloadCSV = () => {
+    const csvData = chartData.map((value) => [
+      value.name,
+      value.size,
+      value.index_score,
+      value.percent,
+    ]);
+
+    downloadCSV(
+      ["State", "Size", "Index", "Percentage"],
+      csvData,
+      "us-states-data"
+    );
+  };
+
+  useEffect(() => {
+    setNewTitle(title);
+    setNewDescription(description);
+  }, [title, description]);
+
+  if (isHidden) return null;
+
+  return (
+    <Graph>
+      <Graph.Header
+        title={newTitle || "Events by US State"}
+        description={newDescription || ""}
+        onChangeTitle={setNewTitle}
+        onChangeDescription={setNewDescription}
+        disabled={disabled || !detailView}
+        onRemove={detailView ? undefined : remove}
+      />
+      {detailView && (
+        <Graph.Actions className="justify-end">
+          <Graph.CapturePNG />
+          <Graph.DownloadCSV onClick={handleDownloadCSV} />
+          <Graph.ToggleTable
+            show={showTable}
+            onToggle={() => setShowTable(!showTable)}
+          />
+        </Graph.Actions>
+      )}
+      <Graph.Content>
+        {() =>
+          showTable ? (
+            <TableData<Datum>
+              width="100%"
+              height={500}
+              data={chartData}
+              headers={tableHeaders}
+              selectedKeys={[]}
+              onSelectKeys={() => {}}
+            />
+          ) : isEmpty ? (
+            <Graph.EmptyMessage />
+          ) : (
+            <div className="flex flex-col gap-4 mt-4 px-2 w-full">
+              <div className="w-full">
+                <ParentSize>
+                  {({ width }) => {
+                    const height = width / 2;
+                    const centerX = width / 2;
+                    const centerY = height / 2;
+                    const scale = (width + height) / 1.5;
+
+                    return width < 10 ? null : (
+                      <svg
+                        width="100%"
+                        height={height}
+                        viewBox={`6 -10 ${width} ${height}`}
+                      >
+                        <AlbersUsa<FeatureShape>
+                          data={unitedStates}
+                          scale={scale}
+                          translate={[centerX, centerY - 25]}
+                        >
+                          {({ features }) =>
+                            features.map(({ feature, path, projection }, i) => {
+                              const coords: [number, number] | null =
+                                projection(geoCentroid(feature));
+                              // @ts-expect-error The stateAbbrs is not typed
+                              const abbr: string = stateAbbrs[feature.id];
+                              const hasData = chartData.find(
+                                (d) => d.id === feature.id
+                              );
+
+                              const color =
+                                hasData && hasData[normalizedMetric]
+                                  ? colorScale(hasData[normalizedMetric] || 0)
+                                  : "#CCC";
+
+                              if (coordOffsets[abbr] && coords) {
+                                coords[0] += coordOffsets[abbr][0];
+                                coords[1] += coordOffsets[abbr][1];
+                              }
+
+                              const stylesObj = {
+                                fill:
+                                  colors.findIndex((c) => c === color) > 2
+                                    ? "#fff"
+                                    : "#303053",
+                                fontFamily: "sans-serif",
+                                cursor: "default",
+                              };
+
+                              if (abbr === "HI" || !hasData) {
+                                stylesObj.fill = "#303053";
+                              }
+
+                              return (
+                                <React.Fragment key={`map-feature-${i}`}>
+                                  <path
+                                    key={`map-feature-${i}`}
+                                    d={path || ""}
+                                    fill={color}
+                                    stroke={"white"}
+                                    strokeWidth={0.5}
+                                  />
+                                  {!ignoredStates.includes(abbr) && (
+                                    <text
+                                      transform={
+                                        coords
+                                          ? `translate(${coords})`
+                                          : undefined
+                                      }
+                                      fontSize={Math.max(width / 75, 9)}
+                                      style={stylesObj}
+                                      textAnchor="middle"
+                                    >
+                                      {abbr}
+                                    </text>
+                                  )}
+                                </React.Fragment>
+                              );
+                            })
+                          }
+                        </AlbersUsa>
+                      </svg>
+                    );
+                  }}
+                </ParentSize>
+              </div>
+              <div className="grid grid-cols-3 gap-2 w-full bg-neutral-600 rounded-xl p-4">
+                {[...chartData]
+                  .sort((c1, c2) =>
+                    c1[normalizedMetric] > c2[normalizedMetric] ? -1 : 1
+                  )
+                  .slice(0, isSm ? 6 : 9)
+                  .map((d) => (
+                    <div key={d.id} className="text-center">
+                      <div className="text-p text-neutral-200 mb-1 truncate">
+                        {d.name}
+                      </div>
+                      <div className="text-h5 sb">
+                        {formatMetric(d[normalizedMetric], metric)}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )
+        }
+      </Graph.Content>
+    </Graph>
+  );
+};
+
+export default USStatesTile;

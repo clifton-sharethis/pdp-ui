@@ -6,7 +6,7 @@ const DataValueSchema = z.object({
   overindex: z.number(),
 });
 
-// Schema for Custom Insights Demographics with dynamic keys
+// Schema for Insights Demographics with dynamic keys
 export const DemographicsInsightsDataSchema = z.object({
   ages: z.record(z.string(), DataValueSchema).optional(),
   genders: z.record(z.string(), DataValueSchema).optional(),
