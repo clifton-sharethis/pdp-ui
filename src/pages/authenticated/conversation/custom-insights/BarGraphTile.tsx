@@ -10,6 +10,7 @@ import { formatCategories } from "@/lib/categories";
 import { createLabelFormatter } from "@/lib/chartUtils";
 import formatMetric from "@/lib/formatMetric";
 import { BarGraph } from "@/models/HistoryItem/Graph";
+import { useChartVisibility } from "@/stores/use-insights-store";
 
 import useDashboardDataHandling from "./useDashboardDataHandling";
 import Graph from "../assistant/atoms/Graph";
@@ -17,6 +18,8 @@ import Graph from "../assistant/atoms/Graph";
 type BarGraphAtomProps = {
   selectedData: string[];
   disabled?: boolean;
+  chartId: string;
+  detailView?: boolean;
 } & BarGraph;
 
 interface Datum {
@@ -35,9 +38,13 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   field,
   metric,
   disabled = false,
+  chartId,
+  detailView = false,
 }) => {
   const { data: conversation } = useCurrentConversation();
   const { mutate } = useCurrentConversationMutation();
+
+  const { isHidden, remove } = useChartVisibility(chartId);
 
   const shouldFormatLabels = !(field === "domain" || field === "url");
   const tableHeaders = [
@@ -131,7 +138,8 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   const createTopicLabelFormatter = (width: number) =>
     createLabelFormatter<Datum>({
       width,
-      formatLabel: (name) => (shouldFormatLabels ? formatCategories(name) : name),
+      formatLabel: (name) =>
+        shouldFormatLabels ? formatCategories(name) : name,
       actions: [
         {
           icon: <Plus className="text-purple-700" size={18} />,
@@ -141,6 +149,10 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
       ],
     });
 
+  if (isHidden) {
+    return null;
+  }
+
   return (
     <Graph>
       <Graph.Header
@@ -148,26 +160,29 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
         description={newDescription || ""}
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
-        disabled={disabled}
+        disabled={disabled || !detailView}
+        onRemove={detailView ? undefined : remove}
       />
-      <Graph.Actions className="justify-end">
-        <Graph.CapturePNG />
-        <Graph.DownloadCSV onClick={onDownloadCSV} />
-        {selectedKeys.length > 0 && (
-          <Graph.ClearFilters onClick={onClearFilters} />
-        )}
-        {!showTable && (
-          <Graph.SelectMetric
-            metric={selectedMetric}
-            metrics={["total", "percentage", "overindex"]}
-            onChange={onChangeMetric}
+      {detailView && (
+        <Graph.Actions className="justify-end">
+          <Graph.CapturePNG />
+          <Graph.DownloadCSV onClick={onDownloadCSV} />
+          {selectedKeys.length > 0 && (
+            <Graph.ClearFilters onClick={onClearFilters} />
+          )}
+          {!showTable && (
+            <Graph.SelectMetric
+              metric={selectedMetric}
+              metrics={["total", "percentage", "overindex"]}
+              onChange={onChangeMetric}
+            />
+          )}
+          <Graph.ToggleTable
+            show={showTable}
+            onToggle={() => setShowTable(!showTable)}
           />
-        )}
-        <Graph.ToggleTable
-          show={showTable}
-          onToggle={() => setShowTable(!showTable)}
-        />
-      </Graph.Actions>
+        </Graph.Actions>
+      )}
       <Graph.Content>
         {({ width }) =>
           showTable ? (
@@ -189,7 +204,9 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
               metric={selectedMetric}
               shouldFormatLabels={shouldFormatLabels}
               labelFormatter={
-                field === "concepts" ? createTopicLabelFormatter(width) : undefined
+                field === "concepts"
+                  ? createTopicLabelFormatter(width)
+                  : undefined
               }
             />
           )

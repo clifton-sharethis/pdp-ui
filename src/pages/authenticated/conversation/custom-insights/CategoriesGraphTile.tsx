@@ -9,6 +9,7 @@ import TableData from "@/components/charts/TableData";
 import { formatCategories } from "@/lib/categories";
 import formatMetric from "@/lib/formatMetric";
 import { CategoryBarGraph } from "@/models/HistoryItem/Graph";
+import { useChartVisibility } from "@/stores/use-insights-store";
 
 import useDashboardDataHandling from "./useDashboardDataHandling";
 import { useCategoryGraphActions } from "../assistant/atoms/CategoryBarGraphAtom";
@@ -18,6 +19,8 @@ type CategoryBarGraphAtom = {
   className?: string;
   selectedData: string[];
   disabled?: boolean;
+  chartId: string;
+  detailView?: boolean;
 } & CategoryBarGraph;
 
 export const categoryColors = ["#590094", "#CE4789", "#2F82C4"];
@@ -35,7 +38,11 @@ const CategoryGraphTile = ({
   description,
   metric,
   disabled = false,
+  chartId,
+  detailView = false,
 }: CategoryBarGraphAtom) => {
+  const { isHidden, remove } = useChartVisibility(chartId);
+
   const tableHeaders = [
     {
       label: "Name",
@@ -129,6 +136,10 @@ const CategoryGraphTile = ({
     setNewDescription(description);
   }, [title, description]);
 
+  if (isHidden) {
+    return null;
+  }
+
   return (
     <Graph>
       <Graph.Header
@@ -136,33 +147,36 @@ const CategoryGraphTile = ({
         description={newDescription || ""}
         onChangeTitle={setNewTitle}
         onChangeDescription={setNewDescription}
-        disabled={disabled}
+        disabled={disabled || !detailView}
+        onRemove={detailView ? undefined : remove}
       />
-      <Graph.Actions>
-        {Actions}
-        <div className="ml-auto flex items-center gap-2 flex-wrap justify-end">
-          <Graph.CapturePNG />
-          {view === null && (
-            <>
-              <Graph.DownloadCSV onClick={onDownloadCSV} />
-              {selectedKeys.length > 0 && (
-                <Graph.ClearFilters onClick={onClearFilters} />
-              )}
-              {!showTable && (
-                <Graph.SelectMetric
-                  metric={selectedMetric}
-                  metrics={["total", "percentage", "overindex"]}
-                  onChange={onChangeMetric}
+      {detailView && (
+        <Graph.Actions>
+          {Actions}
+          <div className="ml-auto flex items-center gap-2 flex-wrap justify-end">
+            <Graph.CapturePNG />
+            {view === null && (
+              <>
+                <Graph.DownloadCSV onClick={onDownloadCSV} />
+                {selectedKeys.length > 0 && (
+                  <Graph.ClearFilters onClick={onClearFilters} />
+                )}
+                {!showTable && (
+                  <Graph.SelectMetric
+                    metric={selectedMetric}
+                    metrics={["total", "percentage", "overindex"]}
+                    onChange={onChangeMetric}
+                  />
+                )}
+                <Graph.ToggleTable
+                  show={showTable}
+                  onToggle={() => setShowTable(!showTable)}
                 />
-              )}
-              <Graph.ToggleTable
-                show={showTable}
-                onToggle={() => setShowTable(!showTable)}
-              />
-            </>
-          )}
-        </div>
-      </Graph.Actions>
+              </>
+            )}
+          </div>
+        </Graph.Actions>
+      )}
       <Graph.Content>
         {({ width }) =>
           showTable ? (

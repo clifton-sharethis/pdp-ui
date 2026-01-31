@@ -16,8 +16,8 @@ import { Progress } from "@/components/ui/Progress";
 import Button from "@/components/ui/ShadcnButton";
 import UsersSize from "@/components/UsersSize";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
-import useAudienceSize from "@/hooks/useAudienceSize";
 import useDatasourceSize from "@/hooks/useDatasourceSize";
+import { mergeKeywords } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
@@ -28,6 +28,9 @@ interface AutoscaleTopicsModalProps extends Omit<ModalProps, "children"> {
   onApply: (topics: string[]) => void;
 }
 
+const DEFAULT_PREFERRED_SIZE = 10_000_000; // 10 million
+const MAX_PREFERRED_SIZE = 300_000_000; // 300 million
+
 const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   conversation,
   open,
@@ -35,38 +38,30 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   onOpenChange,
   ...props
 }) => {
-  const [description, setDescription] = useState("");
-  const [sizePercentage, setSizePercentage] = useState<number>(0);
-  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
-  const [availableTopics, setAvailableTopics] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const [processId, setProcessId] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
-
-  const confirm = useConfirmDialog();
+  // MARK: resources
   const pendingConfirmation = useRef(false);
 
-  const { size: audienceSize } = useAudienceSize();
-  const { size: datasourceSize } = useDatasourceSize();
+  // MARK: stores
+  const confirm = useConfirmDialog();
 
-  const conversationHash = useMemo(
-    () =>
-      conversation
-        ? hash({
-            history: conversation.history,
-            audience: conversation.audience,
-          })
-        : null,
-    [conversation]
-  );
+  // MARK: queries
+  const { size: datasourceSize, isSizeLoading: isLoadingDatasourceSize } =
+    useDatasourceSize({ requireHistory: false });
 
   const {
     data: generatedDescriptionData,
     isLoading: isGeneratingDescription,
     isError: descriptionError,
   } = useQuery({
-    queryKey: ["autoscaling-description", conversationHash],
+    queryKey: [
+      "autoscaling-description",
+      conversation
+        ? hash({
+            history: conversation.history,
+            audience: conversation.audience,
+          })
+        : null,
+    ],
     queryFn: () => {
       if (!conversation) throw new Error("Conversation is required");
       return API.getAutoscallingDescription(conversation);
@@ -76,20 +71,44 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     refetchOnWindowFocus: false,
   });
 
-  const increasedSize = useMemo(() => {
-    if (!audienceSize?.value || !datasourceSize?.value) return 0;
-    return (
-      (audienceSize?.value ?? 0) +
-      (sizePercentage / 100) *
-        ((datasourceSize?.value ?? 0) - (audienceSize?.value ?? 0))
-    );
-  }, [audienceSize, datasourceSize, sizePercentage]);
+  // MARK: state
+  const [description, setDescription] = useState("");
+  const [preferredSize, setPreferredSize] = useState<number>(
+    DEFAULT_PREFERRED_SIZE
+  );
+  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
+  const [availableTopics, setAvailableTopics] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [processId, setProcessId] = useState<string | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
 
+  // MARK: memos
+  // Convert UI value (0-50M) to proportional backend value based on datasource size
+  const calculatedSize = useMemo(() => {
+    if (!datasourceSize?.value) return 0;
+    return (preferredSize / MAX_PREFERRED_SIZE) * datasourceSize.value;
+  }, [datasourceSize?.value, preferredSize]);
+
+  const hasChanges = useMemo(
+    () =>
+      description.trim() !== "" ||
+      preferredSize !== DEFAULT_PREFERRED_SIZE ||
+      selectedTopics.length > 0,
+    [description, preferredSize, selectedTopics.length]
+  );
+
+  const allTopicsSelected = useMemo(
+    () => selectedTopics.length === availableTopics.length,
+    [selectedTopics.length, availableTopics.length]
+  );
+
+  // MARK: effects
   useEffect(
     function resetInitialState() {
       if (!open) {
         setDescription("");
-        setSizePercentage(0);
+        setPreferredSize(DEFAULT_PREFERRED_SIZE);
         setSelectedTopics([]);
         setAvailableTopics([]);
         setProcessId(null);
@@ -119,11 +138,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     [descriptionError]
   );
 
-  const hasChanges =
-    description.trim() !== "" ||
-    sizePercentage !== 0 ||
-    selectedTopics.length > 0;
-
+  // MARK: handlers
   const handleTopicToggle = (topic: string) => {
     setSelectedTopics((prev) =>
       prev.includes(topic) ? prev.filter((t) => t !== topic) : [...prev, topic]
@@ -131,20 +146,14 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   };
 
   const handleGenerateKeywords = async () => {
-    if (
-      !sizePercentage ||
-      !conversation ||
-      !datasourceSize?.value ||
-      !audienceSize?.value
-    )
-      return;
+    if (!preferredSize || !conversation || !datasourceSize?.value) return;
 
     setAvailableTopics([]);
 
     try {
       setProgress(0);
       const response = await API.processAutoscaling({
-        size: increasedSize,
+        size: calculatedSize,
         conversation,
         description: description.trim(),
       });
@@ -170,7 +179,20 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
                 };
               }
             );
-            setAvailableTopics(transformedKeywords);
+
+            const uniqueValues = mergeKeywords(
+              transformedKeywords.map((t) => t.value),
+              []
+            );
+            const deduplicatedTopics = uniqueValues
+              .map((value) =>
+                transformedKeywords.find((t) => t.value === value)
+              )
+              .filter(
+                (t): t is { label: string; value: string } => t !== undefined
+              );
+
+            setAvailableTopics(deduplicatedTopics);
             setProcessId(null);
             setProgress(null);
             clearInterval(intervalId);
@@ -195,8 +217,6 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     setSelectedTopics(availableTopics.map(({ value }) => value));
   };
 
-  const allTopicsSelected = selectedTopics.length === availableTopics.length;
-
   const handleCancel = () => {
     if (hasChanges) {
       pendingConfirmation.current = true;
@@ -207,7 +227,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
         onConfirm: () => {
           pendingConfirmation.current = false;
           setDescription("");
-          setSizePercentage(0);
+          setPreferredSize(DEFAULT_PREFERRED_SIZE);
           setSelectedTopics([]);
           onOpenChange?.(false);
         },
@@ -232,7 +252,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
       title="Autoscale Topics"
       titleAppend={
         <div className="ml-2 flex flex-row gap-2 items-center bg-gray-300 rounded-full px-2 py-0.5 text-xs font-normal">
-          Datasource Size:
+          Data Source Size:
           <DatasourceSize iconSize={12} />
         </div>
       }
@@ -309,29 +329,35 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             Preferred Size
             <InfoTooltip tooltip="Select the preferred audience size for your campaign targeting" />
             <div className="ml-2 flex flex-row gap-2 items-center bg-neutral-500 text-royal-100 rounded-full px-2 py-0.5 text-xs font-normal">
-              <UsersSize value={increasedSize} />
+              <UsersSize
+                value={preferredSize}
+                loading={isLoadingDatasourceSize}
+              />
             </div>
           </legend>
           <div className="flex flex-row gap-4">
             <div className="w-full flex flex-row items-center gap-2 text-sm font-medium text-neutral-200 my-1">
               <span className={cn({ "text-neutral-300": processId !== null })}>
-                0%
+                0
               </span>
               <Slider
                 disabled={processId !== null}
-                value={[sizePercentage]}
-                onValueChange={(newValue) => setSizePercentage(newValue[0])}
+                value={[preferredSize]}
+                onValueChange={(newValue) => setPreferredSize(newValue[0])}
                 min={0}
-                max={100}
+                max={MAX_PREFERRED_SIZE}
+                step={100_000}
               />
               <span className={cn({ "text-neutral-300": processId !== null })}>
-                100%
+                {formatHumanReadableNumber(MAX_PREFERRED_SIZE)}
               </span>
             </div>
             <Button
               className="ml-auto"
               onClick={handleGenerateKeywords}
-              disabled={!sizePercentage || processId !== null}
+              disabled={
+                !preferredSize || !datasourceSize?.value || processId !== null
+              }
               loading={processId !== null}
             >
               {processId !== null ? "Generating..." : "Generate"}

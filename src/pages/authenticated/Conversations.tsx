@@ -355,7 +355,7 @@ export function Conversations() {
             {
               id: "go-custom-insights",
               icon: <PieChart />,
-              tooltip: "Go to Custom Insights",
+              tooltip: "Go to Insights",
             },
           ]
         : []),

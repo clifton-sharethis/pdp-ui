@@ -57,6 +57,8 @@ export const AudienceSchema = z
     apa: z
       .object({
         conversationId: z.string(),
+        conversation_deleted: z.boolean().optional(),
+        conversationDeleted: z.boolean().optional(),
         tags: z.array(z.string()).optional(),
         taxonomy: z.preprocess(
           (val) => (val === "" || val === null ? undefined : val),
@@ -85,15 +87,19 @@ export const AudienceSchema = z
         })
         .optional()
     ),
-    createdBy: z.object({
-      email: z.string(),
-    }),
-    updatedBy: z.object({
-      email: z.string(),
-    }),
-    updatedAt: z.string(),
-    createdAt: z.string(),
-    _id: z.string(),
+    createdBy: z
+      .object({
+        email: z.string(),
+      })
+      .optional(),
+    updatedBy: z
+      .object({
+        email: z.string(),
+      })
+      .optional(),
+    updatedAt: z.string().optional(),
+    createdAt: z.string().optional(),
+    _id: z.string().optional(),
   })
   .passthrough();
 

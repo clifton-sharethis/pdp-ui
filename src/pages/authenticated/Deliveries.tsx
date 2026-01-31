@@ -239,7 +239,7 @@ function mapAudienceToCardProps(audience: Audience): AudienceDeliveryCardProps {
       ? dayjs(audience.updatedAt).format("YYYY-MM-DD")
       : "-",
     segmentDisplay,
-    createdByEmail: audience.createdBy.email,
+    createdByEmail: audience.createdBy?.email ?? "",
     tags: audience?.apa?.tags ?? [],
     status: audience?.status as AudienceDeliveryCardProps["status"],
     typeLabel,
