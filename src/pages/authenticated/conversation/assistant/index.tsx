@@ -9,6 +9,7 @@ import {
   ConversationActionProvider,
   useConversationAction,
 } from "@/contexts/ConversationAction";
+import { useConversationRoute } from "@/hooks/useConversationRoute";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useSchema from "@/hooks/useSchema";
 import { API } from "@/lib/services/api";
@@ -16,7 +17,6 @@ import { cn } from "@/lib/utils";
 import { ActionDelta } from "@/models/HistoryItem/Common";
 import { ConversationOutletContext } from "@/pages/authenticated/conversation/layout";
 import AudienceDefinition from "@/pages/authenticated/conversation/layout/AudienceDefinition";
-import { getConversationQueryKey } from "@/queries/conversation";
 
 import ConversationInitialState from "./ConversationInitialState";
 
@@ -24,6 +24,7 @@ const AssistantContent: React.FC = () => {
   useSchema();
   const queryClient = useQueryClient();
   const { data: conversation } = useCurrentConversation();
+  const { getQueryKey, loadConversation } = useConversationRoute();
   const { streamedMessage } = useConversationUIStore();
   const { selectedAction, modalOpen, setModalOpen } = useConversationAction();
   const { onUpdateAudience } = useOutletContext<ConversationOutletContext>();
@@ -52,9 +53,9 @@ const AssistantContent: React.FC = () => {
         ...(dataSourceId && { data_source_id: dataSourceId }),
       });
 
-      const updatedConversation = await API.loadConversation(conversation._id);
+      const updatedConversation = await loadConversation(conversation._id);
       queryClient.setQueryData(
-        getConversationQueryKey(conversation._id),
+        getQueryKey(conversation._id),
         () => updatedConversation
       );
 

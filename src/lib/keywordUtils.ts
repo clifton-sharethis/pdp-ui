@@ -177,3 +177,95 @@ export const filterKeywordsBySize = (
     return size === undefined || size > 0;
   });
 };
+
+export interface SeparatedKeywords {
+  valid: Item[] | undefined;
+  excluded: Item[] | undefined;
+  pending: Item[] | undefined; // Keywords without sizes yet
+  isReady: boolean; // True when no keywords are pending
+}
+
+/**
+ * Separates keywords into valid (size > 0), excluded (size = 0), and pending (no size yet) groups.
+ * Returns existing keywords immediately while showing skeletons for pending ones.
+ *
+ * @param keywords - Array of keyword items to separate
+ * @param keywordSizes - Map of keyword values to their sizes
+ * @param loadingSizes - Whether keyword sizes are still loading
+ * @returns Object with valid, excluded, and pending keyword arrays, plus isReady flag
+ */
+export const separateKeywordsBySize = (
+  keywords: Item[] | undefined,
+  keywordSizes?: Record<string, number>,
+  loadingSizes?: boolean
+): SeparatedKeywords => {
+  // Initial loading - all keywords are pending
+  if (loadingSizes || !keywordSizes) {
+    return {
+      valid: undefined,
+      excluded: undefined,
+      pending: keywords,
+      isReady: false,
+    };
+  }
+
+  const valid: Item[] = [];
+  const excluded: Item[] = [];
+  const pending: Item[] = [];
+
+  keywords?.forEach((item) => {
+    const keywordValue = String(item.value);
+    const size = keywordSizes[keywordValue];
+
+    if (size === undefined) {
+      // Size not loaded yet - show as pending skeleton
+      pending.push(item);
+    } else if (size > 0) {
+      valid.push(item);
+    } else {
+      excluded.push(item);
+    }
+  });
+
+  return {
+    valid: valid.length > 0 ? valid : undefined,
+    excluded: excluded.length > 0 ? excluded : undefined,
+    pending: pending.length > 0 ? pending : undefined,
+    isReady: pending.length === 0,
+  };
+};
+
+/**
+ * Compares two keyword arrays for equality.
+ * Comparison is done by sorting both arrays and comparing element-by-element.
+ * Handles undefined/null arrays and normalizes comparison by sorting.
+ *
+ * @param keywords1 - First array of keywords (or undefined)
+ * @param keywords2 - Second array of keywords (or undefined)
+ * @returns true if arrays contain the same keywords (regardless of order)
+ *
+ * @example
+ * areKeywordsEqual(["a", "b", "c"], ["c", "a", "b"]) // true
+ * areKeywordsEqual(["a", "b"], ["a", "b", "c"]) // false
+ * areKeywordsEqual(undefined, undefined) // true
+ * areKeywordsEqual([], undefined) // false
+ */
+export const areKeywordsEqual = (
+  keywords1: string[] | undefined,
+  keywords2: string[] | undefined
+): boolean => {
+  // Both undefined or both null
+  if (keywords1 === keywords2) return true;
+
+  // One is undefined/null and the other isn't
+  if (!keywords1 || !keywords2) return false;
+
+  // Different lengths
+  if (keywords1.length !== keywords2.length) return false;
+
+  // Sort both arrays and compare
+  const sorted1 = [...keywords1].sort();
+  const sorted2 = [...keywords2].sort();
+
+  return sorted1.every((keyword, index) => keyword === sorted2[index]);
+};

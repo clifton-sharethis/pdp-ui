@@ -7,9 +7,11 @@ import { twMerge } from "tailwind-merge";
 import IconButton from "@/components/IconButton";
 import { useConversationUIStore } from "@/contexts/Conversation";
 import { useConversationAction } from "@/contexts/ConversationAction";
+import { useConversationRoute } from "@/hooks/useConversationRoute";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { snakeCaseToCamelCase } from "@/lib/caseUtils";
 import { getInitials } from "@/lib/getInitials";
+import { areKeywordsEqual } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import { Conversation } from "@/models/Conversation";
@@ -18,7 +20,6 @@ import {
   ActionDefinition,
   Suggestion,
 } from "@/models/HistoryItem/Common";
-import { getConversationQueryKey } from "@/queries/conversation";
 import { useUserStore } from "@/stores/use-user-store";
 
 import MessageActions from "../MessageActions";
@@ -36,6 +37,7 @@ const TextAtom = ({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { data: conversation } = useCurrentConversation();
+  const { getQueryKey, loadConversation } = useConversationRoute();
 
   // MARK: stores
   const { name, currentOrganization } = useUserStore();
@@ -52,6 +54,8 @@ const TextAtom = ({
     loadingActionId,
     applyingActionId,
     modalOpen,
+    setLastKeywordsForThread,
+    getLastKeywordsForThread,
   } = useConversationAction();
 
   if (!content) return null;
@@ -73,8 +77,13 @@ const TextAtom = ({
     setSelectedAction(action);
     setLoadingActionId(action.actionId);
 
-    if (hasSuggestionsForThread(conversation, action)) {
-      // Suggestions already exist, just open the modal
+    // Check if keywords have changed since last chat/reply call for this thread
+    const currentKeywords = conversation.audience.keywords || [];
+    const lastKeywords = getLastKeywordsForThread(action.thread);
+    const keywordsChanged = !areKeywordsEqual(currentKeywords, lastKeywords);
+
+    if (hasSuggestionsForThread(conversation, action) && !keywordsChanged) {
+      // Suggestions already exist and keywords haven't changed, just open the modal
       setLoadingActionId(null);
       setModalOpen(true);
       return;
@@ -103,8 +112,14 @@ const TextAtom = ({
           onEnd: async (updatedConversation: Conversation) => {
             // Update conversation in cache
             queryClient.setQueryData(
-              getConversationQueryKey(conversation._id),
+              getQueryKey(conversation._id),
               () => updatedConversation
+            );
+
+            // Store the keywords used for this chat/reply call
+            setLastKeywordsForThread(
+              action.thread,
+              currentKeywords
             );
 
             // Reset streaming message and loading state
@@ -135,10 +150,10 @@ const TextAtom = ({
         auto_apply: true,
       });
 
-      // TODO: Refresh conversation data (change this later)
-      const updatedConversation = await API.loadConversation(conversation._id);
+      // Refresh conversation data using appropriate API for taxonomy vs regular routes
+      const updatedConversation = await loadConversation(conversation._id);
       queryClient.setQueryData(
-        getConversationQueryKey(conversation._id),
+        getQueryKey(conversation._id),
         () => updatedConversation
       );
 

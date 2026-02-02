@@ -89,8 +89,8 @@ export default function ActionChangeLog({
 
   const renderSection = (type: "additions" | "removals") => {
     const deltaSubset = {
-      additions: type === "additions" ? delta.additions : undefined,
-      removals: type === "removals" ? delta.removals : undefined,
+      additions: type === "additions" ? delta?.additions : undefined,
+      removals: type === "removals" ? delta?.removals : undefined,
     };
 
     const colorClass =

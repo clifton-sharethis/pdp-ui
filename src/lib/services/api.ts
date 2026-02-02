@@ -513,7 +513,7 @@ export const API = {
     id: string,
     payload: {
       thread: string;
-      action_id: string;
+      action_id?: string;
       delta?: ActionDelta;
       source_conversation_id?: string;
       data_source_id?: string;
