@@ -220,6 +220,18 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
                       [model.key]: newVal,
                     }));  
                   }}
+                  onValueCommit={([committedVal]) => {
+                    const toSetValue = value.map((v) => {
+                      if (v.key === model.key) {
+                        return {
+                          ...v,
+                          percentile: committedVal,
+                        };
+                      }
+                      return v;
+                    });
+                    onChange?.(toSetValue);
+                  }}
                   labels={THRESHOLD_LABELS}
                   max={50}
                 />

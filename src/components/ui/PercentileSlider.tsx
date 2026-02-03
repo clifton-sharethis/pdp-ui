@@ -4,17 +4,19 @@ import * as SliderPrimitive from "@radix-ui/react-slider";
 interface PercentileSliderProps {
   value: number[];
   onValueChange: (val: number[]) => void;
+  onValueCommit?: (val: number[]) => void;
   labels: string[]; // New prop
-  max?: number;     // Optional: allow changing the scale limit
-  min?: number;     // Optional: allow changing the scale start
+  max?: number; // Optional: allow changing the scale limit
+  min?: number; // Optional: allow changing the scale start
 }
 
-const PercentileSlider = ({ 
-  value, 
-  onValueChange, 
-  labels, 
-  max = 50, 
-  min = 1 
+const PercentileSlider = ({
+  value,
+  onValueChange,
+  labels,
+  max = 50,
+  min = 1,
+  onValueCommit,
 }: PercentileSliderProps) => {
   return (
     <div className="w-full space-y-2">
@@ -25,6 +27,7 @@ const PercentileSlider = ({
         min={min}
         step={1}
         onValueChange={onValueChange}
+        onValueCommit={onValueCommit}
       >
         {/* The Track (Background) */}
         <SliderPrimitive.Track className="bg-royal/20 relative grow rounded-full h-1.5">
@@ -42,8 +45,8 @@ const PercentileSlider = ({
       {/* Dynamic Tick Marks & Labels */}
       <div className="flex justify-between px-1">
         {labels.map((label) => (
-          <span 
-            key={label} 
+          <span
+            key={label}
             className="text-[10px] font-medium uppercase tracking-tighter"
           >
             {label}
