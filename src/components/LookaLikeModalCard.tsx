@@ -101,7 +101,7 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
   return (
     <Card
       {...editorCardProps}
-      label="Look-ALike Models"
+      label="Models"
       icon={<Filter size={16} />}
       tooltip="Add look-alike model your audience"
       actions={[
