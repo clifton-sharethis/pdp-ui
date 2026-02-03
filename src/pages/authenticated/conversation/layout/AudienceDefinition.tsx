@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import AudienceSize from "@/components/AudienceSize";
 import Card from "@/components/Card";
 import FilterCard from "@/components/FilterCard";
+import LookaLikeModalCard from "@/components/LookaLikeModalCard";
 import Select from "@/components/Select";
 import SmartDefinitionToggle from "@/components/SmartDefinitionToggle";
 import TaxonomyAudienceMergeDialog from "@/components/TaxonomyAudienceMergeDialog";
@@ -16,7 +17,7 @@ import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudience
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
-import { Audience, AudienceFilters } from "@/models/Audience";
+import { Audience, AudienceFilters, LookaLikeModel } from "@/models/Audience";
 import { Conversation } from "@/models/Conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 
@@ -165,6 +166,15 @@ const AudienceDefinition = ({
     mutate(newConversation);
   }
 
+  function handleLookalikeModelChange(newModels?: LookaLikeModel[]) {
+    const newConversation = {
+      ...conversation,
+      audience: { ...conversation.audience, models: newModels },
+    };
+    
+    mutate(newConversation);
+  }
+
   useEffect(
     function autoscrollToBottomWhenFiltersChange() {
       if (scrollContainerRef.current) {
@@ -281,13 +291,17 @@ const AudienceDefinition = ({
             className="h-full overflow-y-auto custom-scrollbar px-4 pr-2 pb-12 scrollbar-none sm:custom-scrollbar space-y-2 pt-2"
           >
             <SignalsCard />
-
+             <LookaLikeModalCard
+              value={conversation.audience.models as LookaLikeModel[]}
+              onChange={handleLookalikeModelChange}
+            />
             <FilterCard
               value={conversation.audience.filters}
               onChange={handleFilterChange}
             />
           </div>
         </div>
+      
       </div>
     </>
   );
