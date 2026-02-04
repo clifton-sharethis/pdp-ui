@@ -176,6 +176,7 @@ export const API = {
       "data_sources",
       "custom_attributes",
       "audience_insights",
+      "models"
     ];
 
     const queryParams = new URLSearchParams({

@@ -65,7 +65,6 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
   const { data: { organization: currentOrganization } = {} } =
     useCurrentOrganizationUntransformed();
 
-  console.log("Current Organization Models:", currentOrganization);
   const lookaLikeModelsSchema = useMemo(() => {
     if (!currentOrganization?.models || !conversationQuery.data) return null;
 
