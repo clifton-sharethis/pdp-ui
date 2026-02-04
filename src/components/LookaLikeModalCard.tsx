@@ -178,7 +178,7 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
                   <span className="text-royal-100 text-sm tracking-wide">
                     {`${model.name} model`}
                   </span>
-                  <HelpCircle className="w-3.5 h-3.5 text-neutral-400" />
+                  <HelpCircle className="w-3.5 h-3.5" />
                 </div>
 
                 <div className="flex items-center gap-3">
