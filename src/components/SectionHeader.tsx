@@ -99,7 +99,7 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
       {actions && !hideActions && (
         <div
           className={cn(
-            "flex items-center gap-2",
+            "flex items-center gap-3",
             actionsFloating && "absolute top-0 right-0"
           )}
         >
