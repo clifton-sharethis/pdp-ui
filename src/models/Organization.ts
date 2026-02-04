@@ -84,6 +84,20 @@ export const OrganizationSchema = z.object({
       })
     )
     .optional(),
+  models: z
+    .record(
+      z.string(),
+      z.object({
+        datasetId: z.string(),
+        expectedSize: z.number(),
+        key: z.string(),
+        name: z.string(),
+        orgId: z.string(),
+        orgName: z.string(),
+        seedId: z.string(),
+      })
+    )
+    .optional(),
 });
 
 export const OrganizationRoleSchema = z.object({

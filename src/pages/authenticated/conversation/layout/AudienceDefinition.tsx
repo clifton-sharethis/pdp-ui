@@ -291,10 +291,13 @@ const AudienceDefinition = ({
             className="h-full overflow-y-auto custom-scrollbar px-4 pr-2 pb-12 scrollbar-none sm:custom-scrollbar space-y-2 pt-2"
           >
             <SignalsCard />
-             <LookaLikeModalCard
+            {
+              organizationData?.organization?.models ?  <LookaLikeModalCard
               value={conversation.audience.models as LookaLikeModel[]}
               onChange={handleLookalikeModelChange}
-            />
+            /> : null
+            }
+            
             <FilterCard
               value={conversation.audience.filters}
               onChange={handleFilterChange}

@@ -175,6 +175,7 @@ export const API = {
       "default_data_source",
       "data_sources",
       "custom_attributes",
+      "models"
     ];
 
     const queryParams = new URLSearchParams({
