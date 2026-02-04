@@ -1,4 +1,3 @@
-import * as React from "react";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 
 interface PercentileSliderProps {
@@ -14,7 +13,7 @@ const PercentileSlider = ({
   value,
   onValueChange,
   labels,
-  max = 50,
+  max = 100,
   min = 1,
   onValueCommit,
 }: PercentileSliderProps) => {

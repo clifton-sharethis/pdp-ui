@@ -148,6 +148,18 @@ export interface OrganizationUntransformed {
       seed_id: string;
     }
   >;
+  models?: Record<
+    string,
+    {
+      dataset_id: string;
+      expected_size: number;
+      key: string;
+      name: string;
+      org_id: string;
+      org_name: string;
+      seed_id: string;
+    }
+  >;
 }
 
 export interface OrganizationInvitationCreate {

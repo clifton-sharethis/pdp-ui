@@ -1,9 +1,19 @@
-import { Filter, HelpCircle, ListFilterPlus } from "lucide-react";
-import { X } from "lucide-react";
+import {
+  ChevronDown,
+  Filter,
+  HelpCircle,
+  ListFilterPlus,
+  Trash2,
+} from "lucide-react";
 import React, { useEffect, useMemo } from "react";
 import { toast } from "sonner";
 
 import Card, { CardProps } from "@/components/Card";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/Collapsible";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
@@ -39,33 +49,32 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
   const conversationQuery = useCurrentConversation();
   const confirm = useConfirmDialog();
 
-  const [percentileValues, setPercentileValues] = React.useState<Record<string, number>>({});
-
+  const [percentileValues, setPercentileValues] = React.useState<
+    Record<string, number>
+  >({});
 
   useEffect(() => {
-    if (!value || value.length ===0 ) return;
+    if (!value || value.length === 0) return;
     const newPercentileValues: Record<string, number> = {};
     value.forEach((model) => {
-      newPercentileValues[model.key] = model.percentile || 0;
+      newPercentileValues[model.key] = model.percentile ? 100 - model.percentile : 0;
     });
     setPercentileValues(newPercentileValues);
-  }, [value])
+  }, [value]);
 
   const { data: { organization: currentOrganization } = {} } =
     useCurrentOrganizationUntransformed();
 
+  console.log("Current Organization Models:", currentOrganization);
   const lookaLikeModelsSchema = useMemo(() => {
-    if (!currentOrganization?.custom_attributes || !conversationQuery.data)
-      return null;
+    if (!currentOrganization?.models || !conversationQuery.data) return null;
 
-    const customAttributeValues = Object.values(
-      currentOrganization.custom_attributes
-    );
+    const customAttributeValues = Object.values(currentOrganization.models);
     if (customAttributeValues.length === 0) return null;
 
     return {
-      key: "custom_attributes",
-      label: "Custom Attributes",
+      key: "looka_like_models",
+      label: "Look-a-Like Models",
       options: customAttributeValues.map((attr) => ({
         value: attr.key,
         label: attr.name,
@@ -74,22 +83,22 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
       disabled: false,
       sortOptions: true,
     };
-  }, [currentOrganization?.custom_attributes, conversationQuery]);
+  }, [currentOrganization?.models, conversationQuery]);
 
   const handleClearAll = () => {
     if (!value || value?.length === 0) {
-      toast.info("No filters to clear");
+      toast.info("No models to clear");
       return;
     }
 
     confirm({
-      title: "Clear all models",
+      title: "Clear all Models",
       description:
-        "Are you sure you want to clear all models? This action cannot be undone.",
+        "Are you sure you want to clear all Models? This action cannot be undone.",
       onConfirm: () => {
         // Preserve Global for countries as a special case
         onChange?.([]);
-        toast.success("All models cleared");
+        toast.success("All Models cleared");
       },
     });
   };
@@ -103,7 +112,7 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
       {...editorCardProps}
       label="Models"
       icon={<Filter size={16} />}
-      tooltip="Add look-alike model your audience"
+      tooltip="Add look-a-like model to your audience"
       actions={[
         ...(hasFilters
           ? ([
@@ -147,9 +156,7 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
                       seed_id: attr.seed_id,
                     };
                   })
-                  .filter(
-                    (attr): attr is LookaLikeModel => attr !== null
-                  );
+                  .filter((attr): attr is LookaLikeModel => attr !== null);
 
                 onChange?.(toSetValue);
               }}
@@ -162,71 +169,81 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
       {value && value.length > 0 ? (
         <div className="flex flex-col gap-4">
           {value.map((model) => (
-            /* 1. Container for each model's Tag + Slider */
-            <div
+            <Collapsible
               key={model.key}
-              className="flex flex-col gap-4 p-4 border border-neutral-500 rounded-xl bg-white shadow-sm"
+              className="group bg-neutral-600 rounded-xl shadow-sm overflow-hidden"
             >
-              {/* 2. The Model Tag (Your existing code) */}
-              <div className="flex items-center justify-between">
-                <span className="inline-flex w-fit items-center gap-2 h-8 px-3 rounded-xl bg-neutral-500 text-royal text-sm">
-                  <span className="font-semibold">{model.name}</span>
+              {/* Row 1: Trigger area (Model Name and Action Icons) */}
+              <CollapsibleTrigger className="w-full flex items-center justify-between p-4 border-b border-white/10">
+                <div className="flex items-center gap-2">
+                  <span className="text-royal-100 text-sm tracking-wide">
+                    {`${model.name} model`}
+                  </span>
+                  <HelpCircle className="w-3.5 h-3.5 text-neutral-400" />
+                </div>
+
+                <div className="flex items-center gap-3">
+                  {/* Delete Icon Button */}
                   <button
                     type="button"
-                    className="text-royal hover:text-royal/80"
-                    onClick={() => {
-                      // Your existing removal logic
+                    aria-label="Delete model"
+                    className="hover:text-red-400 transition-colors p-1"
+                    onClick={(e) => {
+                      // Prevents the collapsible from toggling when clicking delete
+                      e.stopPropagation();
                       const toSetValue = value.filter(
                         (v) => v.key !== model.key
                       );
                       onChange?.(toSetValue);
                     }}
                   >
-                    <X size={16} />
+                    <Trash2 size={18} />
                   </button>
-                </span>
-              </div>
 
-              {/* 3. The Threshold UI Block */}
-              <div className="space-y-4 bg-neutral-600 p-4 rounded-xl">
-                <div className="flex items-center justify-between">
+                  {/* Collapsible Arrow (Now at the end) */}
+                  <ChevronDown
+                    size={16}
+                    className="text-royal transition-transform duration-200 group-data-[state=open]:rotate-180"
+                  />
+                </div>
+              </CollapsibleTrigger>
+
+              {/* Row 2: Content area (Title, Numeric Display, and Slider) */}
+              <CollapsibleContent className="p-4 space-y-4 text-neutral-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
+                <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold">
-                      Percentile Thresholds
-                    </span>
-                    <HelpCircle className="w-3 h-3 text-neutral-400" />
+                    <span className="text-sm font-semibold">Top</span>
                   </div>
 
-                  {/* Numeric Display Box - Linked to model value */}
-                  <div className="flex bg-white items-center gap-1  px-3 py-1 rounded border border-neutral-500">
-                    <span className="text-sm font-bold text-neutral-700">
-                      {/* Fallback to 26 if threshold isn't set yet */}
-                      {percentileValues[model.key] !== undefined ? percentileValues[model.key] : 0}
+                  <div className="flex bg-white items-center gap-1 px-3 py-1 rounded-xl border border-neutral-500">
+                    <span className="text-sm font-bold ">
+                      {percentileValues[model.key] !== undefined
+                        ? percentileValues[model.key]
+                        : 0}
                     </span>
                     <span className="text-xs text-neutral-400">%</span>
                   </div>
                 </div>
-                <p className="text-xs ">
+
+                <p className="text-xs text-neutral-200 leading-relaxed">
                   To capture the most valuable customer segments. Maximum
                   threshold is 50%.
                 </p>
-                {/* Slider updates only this specific model in the array */}
 
                 <PercentileSlider
-                  value={[percentileValues[model.key] || 0]} // Get the current model's threshold value
+                  value={[percentileValues[model.key] || 0]}
                   onValueChange={([newVal]) => {
+                    // Updates UI immediately
                     setPercentileValues((prev) => ({
                       ...prev,
                       [model.key]: newVal,
-                    }));  
+                    }));
                   }}
                   onValueCommit={([committedVal]) => {
+                    // Only triggers on pointer release
                     const toSetValue = value.map((v) => {
                       if (v.key === model.key) {
-                        return {
-                          ...v,
-                          percentile: committedVal,
-                        };
+                        return { ...v, percentile: 100 - committedVal };
                       }
                       return v;
                     });
@@ -235,12 +252,14 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
                   labels={THRESHOLD_LABELS}
                   max={50}
                 />
-              </div>
-            </div>
+              </CollapsibleContent>
+            </Collapsible>
           ))}
         </div>
       ) : (
-        <p className="text-sm text-gray-500 select-none">No Models</p>
+        <p className="text-sm text-gray-500 select-none text-center py-4">
+          No Models
+        </p>
       )}
     </Card>
   );
