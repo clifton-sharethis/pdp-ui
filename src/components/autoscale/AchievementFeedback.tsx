@@ -1,5 +1,10 @@
-import { AlertTriangle, CheckCircle2, Lightbulb } from "lucide-react";
-import React from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
@@ -17,9 +22,37 @@ const AchievementFeedback: React.FC<AchievementFeedbackProps> = ({
   preferredSize,
   className,
 }) => {
+  // MARK: resources
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // MARK: state
+  const [showTips, setShowTips] = useState(false);
+
   // MARK: memos
   const styles = variant === "warning" ? WARNING_STYLES : SUCCESS_STYLES;
   const Icon = variant === "warning" ? AlertTriangle : CheckCircle2;
+
+  // MARK: effects
+  useEffect(
+    function scrollToBottomWhenTipsExpand() {
+      if (showTips && containerRef.current) {
+        // Find the scrollable parent (modal content)
+        let parent = containerRef.current.parentElement;
+        while (parent) {
+          const { overflowY } = getComputedStyle(parent);
+          if (overflowY === "auto" || overflowY === "scroll") {
+            parent.scrollTo({
+              top: parent.scrollHeight,
+              behavior: "smooth",
+            });
+            break;
+          }
+          parent = parent.parentElement;
+        }
+      }
+    },
+    [showTips]
+  );
 
   // MARK: render
   if (variant === "success") {
@@ -44,6 +77,7 @@ const AchievementFeedback: React.FC<AchievementFeedbackProps> = ({
 
   return (
     <div
+      ref={containerRef}
       className={cn(
         "rounded-lg border p-4 space-y-3",
         styles.container,
@@ -65,13 +99,18 @@ const AchievementFeedback: React.FC<AchievementFeedbackProps> = ({
         </div>
       </div>
 
-      <div className="flex items-start gap-2 pl-8">
-        <Lightbulb className="w-4 h-4 flex-shrink-0 mt-0.5" />
-        <div>
-          <h5 className="font-medium text-sm">
-            How to expand your audience size:
-          </h5>
-          <ul className="text-sm mt-1.5 space-y-1 list-disc list-inside">
+      <div className="pl-8">
+        <button
+          type="button"
+          className="flex items-center gap-1 text-sm text-royal hover:underline"
+          onClick={() => setShowTips(!showTips)}
+        >
+          How to expand your audience size
+          {showTips ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+        </button>
+
+        {showTips && (
+          <ul className="text-sm mt-2 space-y-1 list-disc list-inside">
             <li>
               Add more related topics and keywords in your description above
             </li>
@@ -80,7 +119,7 @@ const AchievementFeedback: React.FC<AchievementFeedbackProps> = ({
             </li>
             <li>Use a larger datasource, ex. Predactiv Data</li>
           </ul>
-        </div>
+        )}
       </div>
     </div>
   );

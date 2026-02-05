@@ -15,6 +15,7 @@ interface PreferredSizeInputProps {
   datasourceSize: number;
   currentAudienceSize: number;
   disabled?: boolean;
+  className?: string;
 }
 
 const PreferredSizeInput: React.FC<PreferredSizeInputProps> = ({
@@ -23,6 +24,7 @@ const PreferredSizeInput: React.FC<PreferredSizeInputProps> = ({
   datasourceSize,
   currentAudienceSize,
   disabled = false,
+  className,
 }) => {
   // MARK: memos
   const exceedsDatasource = value > datasourceSize;
@@ -41,26 +43,13 @@ const PreferredSizeInput: React.FC<PreferredSizeInputProps> = ({
 
   // MARK: render
   return (
-    <fieldset className="border-0 p-0">
+    <fieldset className={cn("border-0 p-0", className)}>
       <legend className="text-sm font-medium flex items-center gap-1 pb-2">
         Preferred Audience Size
         <InfoTooltip tooltip="Enter your desired audience size for targeting" />
       </legend>
 
       <div className="flex flex-row gap-2 items-center">
-        <div className="flex-1">
-          <Input
-            type="text"
-            value={value.toLocaleString()}
-            onChange={handleInputChange}
-            disabled={disabled}
-            className={cn("w-full", {
-              "border-yellow-400 focus:border-yellow-400": exceedsDatasource,
-            })}
-            placeholder="Enter size..."
-          />
-        </div>
-
         <div className="flex gap-1">
           {QUICK_SELECT_OPTIONS.map((option) => (
             <Button
@@ -77,6 +66,19 @@ const PreferredSizeInput: React.FC<PreferredSizeInputProps> = ({
               {option.label}
             </Button>
           ))}
+        </div>
+
+        <div className="flex-1">
+          <Input
+            type="text"
+            value={value.toLocaleString()}
+            onChange={handleInputChange}
+            disabled={disabled}
+            className={cn("w-full", {
+              "border-yellow-400 focus:border-yellow-400": exceedsDatasource,
+            })}
+            placeholder="Enter size..."
+          />
         </div>
       </div>
 
