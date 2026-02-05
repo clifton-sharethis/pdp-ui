@@ -3,13 +3,14 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Info,
 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 
-type FeedbackVariant = "warning" | "success";
+type FeedbackVariant = "warning" | "success" | "info";
 
 interface AchievementFeedbackProps {
   variant: FeedbackVariant;
@@ -29,8 +30,14 @@ const AchievementFeedback: React.FC<AchievementFeedbackProps> = ({
   const [showTips, setShowTips] = useState(false);
 
   // MARK: memos
-  const styles = variant === "warning" ? WARNING_STYLES : SUCCESS_STYLES;
-  const Icon = variant === "warning" ? AlertTriangle : CheckCircle2;
+  const styles =
+    variant === "warning"
+      ? WARNING_STYLES
+      : variant === "info"
+        ? INFO_STYLES
+        : SUCCESS_STYLES;
+  const Icon =
+    variant === "warning" ? AlertTriangle : variant === "info" ? Info : CheckCircle2;
 
   // MARK: effects
   useEffect(
@@ -55,6 +62,27 @@ const AchievementFeedback: React.FC<AchievementFeedbackProps> = ({
   );
 
   // MARK: render
+  if (variant === "info") {
+    return (
+      <div
+        className={cn("rounded-lg border p-4", styles.container, className)}
+      >
+        <div className="flex items-start gap-3">
+          <Icon className={cn("w-5 h-5 flex-shrink-0 mt-0.5", styles.icon)} />
+          <div>
+            <h4 className={cn("font-semibold", styles.title)}>
+              No Topics Selected
+            </h4>
+            <p className="text-sm mt-1">
+              Select one or more topics above to see how they impact your
+              audience size.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (variant === "success") {
     return (
       <div
@@ -138,4 +166,10 @@ const SUCCESS_STYLES = {
   container: "bg-[#FFFCF3] border-neutral-400 text-neutral-700",
   icon: "text-emerald-700",
   title: "text-emerald-700",
+};
+
+const INFO_STYLES = {
+  container: "bg-[#FFFCF3] border-neutral-400 text-neutral-700",
+  icon: "text-red-700",
+  title: "text-red-700",
 };

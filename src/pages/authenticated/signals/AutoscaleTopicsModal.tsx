@@ -123,14 +123,26 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     { debounceMs: 300 }
   );
 
+  // MARK: derived memos
+  const effectiveFinalSize = useMemo(
+    () =>
+      selectedTopics.length > 0 ? finalSize : (currentAudienceSize?.value || 0),
+    [selectedTopics.length, finalSize, currentAudienceSize?.value]
+  );
+
   const achievementRate = useMemo(() => {
     if (preferredSize === 0) return 0;
-    return (finalSize / preferredSize) * 100;
-  }, [finalSize, preferredSize]);
+    return (effectiveFinalSize / preferredSize) * 100;
+  }, [effectiveFinalSize, preferredSize]);
 
   const feedbackVariant = useMemo(
-    () => (achievementRate >= 70 ? "success" : "warning"),
-    [achievementRate]
+    () =>
+      selectedTopics.length === 0
+        ? "info"
+        : achievementRate >= 70 && effectiveFinalSize > (currentAudienceSize?.value || 0) * 1.01
+          ? "success"
+          : "warning",
+    [selectedTopics.length, achievementRate, effectiveFinalSize, currentAudienceSize?.value]
   );
 
   // MARK: effects
@@ -258,12 +270,19 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
               transformedKeywords.map((t) => t.value),
               []
             );
+            const existingKeywords = new Set(
+              (conversation?.audience?.keywords || []).map((k) =>
+                k.toLowerCase().replace(/_/g, " ").trim()
+              )
+            );
             const deduplicatedTopics = uniqueValues
               .map((value) =>
                 transformedKeywords.find((t) => t.value === value)
               )
-              .filter((t): t is TopicWithSize => t !== undefined);
+              .filter((t): t is TopicWithSize => t !== undefined)
+              .filter((t) => !existingKeywords.has(t.value.toLowerCase().trim()));
 
+            deduplicatedTopics.sort((a, b) => b.size - a.size);
             setAvailableTopics(deduplicatedTopics);
             setSelectedTopics(deduplicatedTopics.map((t) => t.value));
             setProcessId(null);
@@ -499,7 +518,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           <>
             <SizeComparisonDisplay
               currentSize={currentAudienceSize?.value || 0}
-              finalSize={finalSize}
+              finalSize={effectiveFinalSize}
               preferredSize={preferredSize}
               isCalculating={isCalculatingSize}
               className="mx-4 mb-4 p-4 bg-neutral-600 rounded-lg"

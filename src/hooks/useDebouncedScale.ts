@@ -26,16 +26,22 @@ export default function useDebouncedScale(
 
   // MARK: resources
   const requestIdRef = useRef(0);
+  const conversationRef = useRef(conversation);
+  conversationRef.current = conversation;
 
   // MARK: state
   const [finalSize, setFinalSize] = useState<number>(0);
   const [isCalculating, setIsCalculating] = useState(false);
   const [isError, setIsError] = useState(false);
 
+  // MARK: memos
+  const topicsKey = selectedTopics.join(",");
+  const dataSourceId = conversation?.dataSource?._id;
+
   // MARK: effects
   useEffect(
     function calculateSizeDebounced() {
-      if (!selectedTopics.length || !conversation?.dataSource?._id) {
+      if (!topicsKey || !dataSourceId) {
         setFinalSize(0);
         setIsCalculating(false);
         return;
@@ -45,20 +51,22 @@ export default function useDebouncedScale(
       setIsError(false);
 
       const currentRequestId = ++requestIdRef.current;
+      const topics = topicsKey.split(",");
 
       const timeoutId = setTimeout(async () => {
         try {
+          const conv = conversationRef.current;
           const mergedAudience = {
-            ...conversation.audience,
+            ...conv?.audience,
             keywords: [
-              ...(conversation.audience?.keywords || []),
-              ...selectedTopics,
+              ...(conv?.audience?.keywords || []),
+              ...topics,
             ],
           };
 
           const result = await API.calculateScale({
             audience: mergedAudience,
-            data_source: conversation.dataSource!._id!,
+            data_source: dataSourceId,
           });
 
           if (currentRequestId === requestIdRef.current) {
@@ -83,9 +91,8 @@ export default function useDebouncedScale(
       };
     },
     [
-      selectedTopics,
-      conversation?.audience,
-      conversation?.dataSource,
+      topicsKey,
+      dataSourceId,
       debounceMs,
       showToast,
     ]
