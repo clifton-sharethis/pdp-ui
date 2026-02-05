@@ -47,6 +47,9 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
 }) => {
   // MARK: resources
   const pendingConfirmation = useRef(false);
+  const initialDescriptionRef = useRef<string>("");
+  const initialPreferredSizeRef = useRef<number>(DEFAULT_PREFERRED_SIZE);
+  const feedbackRef = useRef<HTMLDivElement>(null);
 
   // MARK: stores
   const confirm = useConfirmDialog();
@@ -65,8 +68,8 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   // MARK: memos
   const hasChanges = useMemo(
     () =>
-      description.trim() !== "" ||
-      preferredSize !== DEFAULT_PREFERRED_SIZE ||
+      description.trim() !== initialDescriptionRef.current.trim() ||
+      preferredSize !== initialPreferredSizeRef.current ||
       selectedTopics.length > 0,
     [description, preferredSize, selectedTopics.length]
   );
@@ -141,6 +144,8 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
         setProcessId(null);
         setProgress(null);
         setHasGenerated(false);
+        initialDescriptionRef.current = "";
+        initialPreferredSizeRef.current = DEFAULT_PREFERRED_SIZE;
       }
     },
     [open]
@@ -150,6 +155,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     function populateGeneratedDescription() {
       if (open && generatedDescriptionData?.description) {
         setDescription(generatedDescriptionData.description);
+        initialDescriptionRef.current = generatedDescriptionData.description;
       }
     },
     [generatedDescriptionData, open]
@@ -170,25 +176,38 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     function setSmartDefaultPreferredSize() {
       if (!open || !currentAudienceSize?.value) return;
 
+      let smartDefault = DEFAULT_PREFERRED_SIZE;
+
       // If audience is smaller than 5M, default to 5M
       if (currentAudienceSize.value < DEFAULT_PREFERRED_SIZE) {
-        setPreferredSize(DEFAULT_PREFERRED_SIZE);
-        return;
-      }
-
-      // Otherwise, find the first option bigger than current audience
-      const closestBigger = QUICK_SELECT_OPTIONS.find(
-        (opt) => opt.value > currentAudienceSize.value
-      );
-
-      if (closestBigger) {
-        setPreferredSize(closestBigger.value);
+        smartDefault = DEFAULT_PREFERRED_SIZE;
       } else {
-        // Fallback to largest option if audience is already very large
-        setPreferredSize(QUICK_SELECT_OPTIONS[QUICK_SELECT_OPTIONS.length - 1].value);
+        // Otherwise, find the first option bigger than current audience
+        const closestBigger = QUICK_SELECT_OPTIONS.find(
+          (opt) => opt.value > currentAudienceSize.value
+        );
+
+        if (closestBigger) {
+          smartDefault = closestBigger.value;
+        } else {
+          // Fallback to largest option if audience is already very large
+          smartDefault = QUICK_SELECT_OPTIONS[QUICK_SELECT_OPTIONS.length - 1].value;
+        }
       }
+
+      setPreferredSize(smartDefault);
+      initialPreferredSizeRef.current = smartDefault;
     },
     [open, currentAudienceSize?.value]
+  );
+
+  useEffect(
+    function scrollToFeedbackAfterGeneration() {
+      if (hasGenerated && availableTopics.length > 0) {
+        feedbackRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      }
+    },
+    [hasGenerated, availableTopics.length]
   );
 
   // MARK: handlers
@@ -309,7 +328,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   // MARK: render
   return (
     <Modal
-      wrapperClassName="max-w-4xl overflow-hidden sm:max-h-[calc(100vh-4rem)]"
+      wrapperClassName="max-w-4xl overflow-hidden sm:my-4 sm:max-h-[calc(100vh-2rem)]"
       contentClassName="flex flex-col gap-4 overflow-y-auto overscroll-contain px-0"
       title="AutoScale Topics"
       titleAppend={
@@ -401,24 +420,26 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           />
         </label>
 
-        <PreferredSizeInput
-          value={preferredSize}
-          onChange={setPreferredSize}
-          datasourceSize={datasourceSize?.value || 0}
-          currentAudienceSize={currentAudienceSize?.value || 0}
-          disabled={processId !== null}
-        />
+        <div className="flex items-end gap-4">
+          <PreferredSizeInput
+            className="flex-1"
+            value={preferredSize}
+            onChange={setPreferredSize}
+            datasourceSize={datasourceSize?.value || 0}
+            currentAudienceSize={currentAudienceSize?.value || 0}
+            disabled={processId !== null}
+          />
 
-        <Button
-          className="w-full"
-          onClick={handleGenerateKeywords}
-          disabled={
-            !preferredSize || !datasourceSize?.value || processId !== null
-          }
-          loading={processId !== null}
-        >
-          {processId !== null ? "Generating Topics..." : "Generate Topics"}
-        </Button>
+          <Button
+            onClick={handleGenerateKeywords}
+            disabled={
+              !preferredSize || !datasourceSize?.value || processId !== null
+            }
+            loading={processId !== null}
+          >
+            {processId !== null ? "Generating Topics..." : "Generate Topics"}
+          </Button>
+        </div>
 
         {progress !== null && <Progress className="w-full" value={progress} />}
       </div>
@@ -448,14 +469,15 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             },
           ]}
         />
-        <div className="flex flex-wrap gap-1.5 overflow-y-auto max-h-48 px-4 mb-2">
+        <div className="flex flex-wrap gap-1.5 px-4 mb-2">
           {progress !== null ? (
-            Array(6)
-              .fill(["w-20", "w-32", "w-24", "w-36", "w-24", "w-28", "w-32"])
-              .flat()
-              .map((width, index) => (
-                <Skeleton key={index} className={`h-7 ${width}`} />
-              ))
+            [
+              "w-24", "w-36", "w-20", "w-32", "w-28", "w-20", "w-36", "w-24",
+              "w-32", "w-20", "w-28", "w-36", "w-24", "w-32", "w-20", "w-28",
+              "w-36", "w-24", "w-20", "w-32", "w-28", "w-36", "w-24", "w-20",
+            ].map((width, index) => (
+              <Skeleton key={index} className={`h-7 ${width}`} />
+            ))
           ) : availableTopics?.length ? (
             availableTopics.map(({ value, label }) => (
               <ActionBadge
@@ -483,7 +505,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
               className="mx-4 mb-4 p-4 bg-neutral-600 rounded-lg"
             />
 
-            <div className="px-4 pb-4">
+            <div ref={feedbackRef} className="px-4 pb-4">
               <AchievementFeedback
                 variant={feedbackVariant}
                 preferredSize={preferredSize}

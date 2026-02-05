@@ -22,10 +22,10 @@ const EmptyTopicsState: React.FC<EmptyTopicsStateProps> = ({ className }) => {
         </div>
       </div>
 
-      <h3 className="text-base font-medium text-neutral-200 mb-2">
+      <h3 className="text-base font-medium text-gray-700 mb-2">
         No topics generated yet
       </h3>
-      <p className="text-sm text-neutral-400 max-w-md">
+      <p className="text-sm text-gray-500 max-w-xl">
         Click &quot;Generate Topics&quot; to get AI-powered topic suggestions
         based on your description. Our system will analyze your audience and
         recommend the most relevant topics to expand your reach.
