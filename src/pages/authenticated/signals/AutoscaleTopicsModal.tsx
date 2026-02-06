@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Database, Info, Users } from "lucide-react";
+import { AlertTriangle, Database, Info, Users } from "lucide-react";
 import hash from "object-hash";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -24,6 +24,7 @@ import useDatasourceSize from "@/hooks/useDatasourceSize";
 import useDebouncedScale from "@/hooks/useDebouncedScale";
 import { mergeKeywords } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
+import { cn } from "@/lib/utils";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Conversation } from "@/models/Conversation";
 
@@ -50,6 +51,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   const initialDescriptionRef = useRef<string>("");
   const initialPreferredSizeRef = useRef<number>(DEFAULT_PREFERRED_SIZE);
   const feedbackRef = useRef<HTMLDivElement>(null);
+  const generatedForSizeRef = useRef<number>(0);
 
   // MARK: stores
   const confirm = useConfirmDialog();
@@ -64,6 +66,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   const [processId, setProcessId] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [hasGenerated, setHasGenerated] = useState(false);
+  const [stableFeedbackVariant, setStableFeedbackVariant] = useState<"info" | "success" | "warning">("info");
 
   // MARK: memos
   const hasChanges = useMemo(
@@ -85,6 +88,9 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     () => selectedTopics.length === 0,
     [selectedTopics.length]
   );
+
+  const isPreferredSizeStale =
+    hasGenerated && availableTopics.length > 0 && preferredSize !== generatedForSizeRef.current;
 
   // MARK: queries
   const { size: datasourceSize } = useDatasourceSize({ requireHistory: false });
@@ -158,6 +164,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
         setHasGenerated(false);
         initialDescriptionRef.current = "";
         initialPreferredSizeRef.current = DEFAULT_PREFERRED_SIZE;
+        generatedForSizeRef.current = 0;
       }
     },
     [open]
@@ -220,6 +227,18 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
       }
     },
     [hasGenerated, availableTopics.length]
+  );
+
+  useEffect(
+    function syncStableFeedbackVariant() {
+      if (isCalculatingSize) return;
+
+      // Small delay so rapid toggles (remove all → add all) cancel before the
+      // intermediate "info" variant leaks through.
+      const id = setTimeout(() => setStableFeedbackVariant(feedbackVariant), 150);
+      return () => clearTimeout(id);
+    },
+    [isCalculatingSize, feedbackVariant]
   );
 
   // MARK: handlers
@@ -288,6 +307,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             setProcessId(null);
             setProgress(null);
             setHasGenerated(true);
+            generatedForSizeRef.current = preferredSize;
             clearInterval(intervalId);
           } else {
             setProgress(processStatus.progressPercentage);
@@ -446,13 +466,13 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             onChange={setPreferredSize}
             datasourceSize={datasourceSize?.value || 0}
             currentAudienceSize={currentAudienceSize?.value || 0}
-            disabled={processId !== null}
+            disabled={processId !== null || isGeneratingDescription}
           />
 
           <Button
             onClick={handleGenerateKeywords}
             disabled={
-              !preferredSize || !datasourceSize?.value || processId !== null
+              !preferredSize || !datasourceSize?.value || processId !== null || isGeneratingDescription
             }
             loading={processId !== null}
           >
@@ -521,14 +541,34 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
               finalSize={effectiveFinalSize}
               preferredSize={preferredSize}
               isCalculating={isCalculatingSize}
-              className="mx-4 mb-4 p-4 bg-neutral-600 rounded-lg"
+              className={cn(
+                "mx-4 mb-4 p-4 bg-neutral-600 rounded-lg transition-opacity duration-300",
+                isPreferredSizeStale && "opacity-60"
+              )}
             />
 
             <div ref={feedbackRef} className="px-4 pb-4">
-              <AchievementFeedback
-                variant={feedbackVariant}
-                preferredSize={preferredSize}
-              />
+              {isPreferredSizeStale ? (
+                <div className="rounded-lg border p-4 bg-[#FFFCF3] border-neutral-400 text-neutral-700">
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5 text-red-700" />
+                    <div>
+                      <h4 className="font-semibold text-red-700">
+                        Preferred size changed
+                      </h4>
+                      <p className="text-sm mt-1">
+                        Re-generate topics for updated results based on your new
+                        preferred size.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <AchievementFeedback
+                  variant={stableFeedbackVariant}
+                  preferredSize={preferredSize}
+                />
+              )}
             </div>
           </>
         )}
