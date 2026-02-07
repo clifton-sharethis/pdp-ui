@@ -617,6 +617,19 @@ export const API = {
     });
   },
 
+  async calculateScale(payload: {
+    audience: Partial<Conversation["audience"]>;
+    data_source: string;
+  }) {
+    return request<{
+      description: string;
+      value: number;
+    }>(`${baseUrl}/conversations/scale`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
   async queryConversation(
     id: string,
     {

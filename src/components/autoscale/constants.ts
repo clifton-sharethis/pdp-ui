@@ -1,0 +1,8 @@
+export const QUICK_SELECT_OPTIONS = [
+  { value: 1_000_000, label: "1M" },
+  { value: 5_000_000, label: "5M" },
+  { value: 20_000_000, label: "20M" },
+  { value: 300_000_000, label: "300M" },
+];
+
+export const DEFAULT_PREFERRED_SIZE = 5_000_000; // 5 million

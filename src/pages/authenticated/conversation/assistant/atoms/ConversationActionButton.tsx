@@ -59,12 +59,17 @@ const ConversationActionButton = ({
       actions.push("clone_taxonomy_audience");
     }
 
+    if (featureFlags?.["keyword_autoscale"] === true) {
+      actions.push("autoscale_audience");
+    }
+
     actions.push("show_insights");
     actions.push("deliver_audience");
 
     return actions;
   }, [
     featureFlags?.predictors,
+    featureFlags?.["keyword_autoscale"],
     organizationData?.organization?.dataSources,
     organizationData?.organization?.taxonomyFeatures?.enabled,
   ]);
