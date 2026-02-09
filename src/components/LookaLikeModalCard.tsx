@@ -4,6 +4,7 @@ import {
   HelpCircle,
   ListFilterPlus,
   Trash2,
+  VectorSquare
 } from "lucide-react";
 import React, { useEffect, useMemo } from "react";
 import { toast } from "sonner";
@@ -110,7 +111,7 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
     <Card
       {...editorCardProps}
       label="Models"
-      icon={<Filter size={16} />}
+      icon={<VectorSquare size={16} />}
       tooltip="Add look-a-like model to your audience"
       actions={[
         ...(hasFilters
@@ -257,7 +258,7 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
         </div>
       ) : (
         <p className="text-sm text-gray-500 select-none text-center py-4">
-          No Models
+          No Applied Model yet
         </p>
       )}
     </Card>
