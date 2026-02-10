@@ -1,6 +1,5 @@
 import {
   ChevronDown,
-  Filter,
   HelpCircle,
   ListFilterPlus,
   Trash2,
