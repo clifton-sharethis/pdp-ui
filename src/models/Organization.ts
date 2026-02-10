@@ -84,6 +84,20 @@ export const OrganizationSchema = z.object({
       })
     )
     .optional(),
+  models: z
+    .record(
+      z.string(),
+      z.object({
+        datasetId: z.string(),
+        expectedSize: z.number(),
+        key: z.string(),
+        name: z.string(),
+        orgId: z.string(),
+        orgName: z.string(),
+        seedId: z.string(),
+      })
+    )
+    .optional(),
 });
 
 export const OrganizationRoleSchema = z.object({
@@ -137,6 +151,18 @@ export interface OrganizationUntransformed {
     enabled?: boolean;
   };
   custom_attributes?: Record<
+    string,
+    {
+      dataset_id: string;
+      expected_size: number;
+      key: string;
+      name: string;
+      org_id: string;
+      org_name: string;
+      seed_id: string;
+    }
+  >;
+  models?: Record<
     string,
     {
       dataset_id: string;
