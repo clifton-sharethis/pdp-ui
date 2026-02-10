@@ -9,7 +9,6 @@ import {
   Pen,
   Trash,
   User,
-  ChartNoAxesColumnIncreasing,
   Download,
 } from "lucide-react";
 import prettyBytes from "pretty-bytes";
@@ -261,8 +260,6 @@ const DatasetDetailPage: React.FC = () => {
   const orgQuery = useCurrentOrganization();
   const organization: Organization | undefined = orgQuery.data?.organization;
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
-
-  const [range, setRange] = useState(0);
 
   const confirm = useConfirmDialog();
 
