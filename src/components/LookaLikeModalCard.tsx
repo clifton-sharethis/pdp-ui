@@ -68,13 +68,13 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
   const lookaLikeModelsSchema = useMemo(() => {
     if (!currentOrganization?.models || !conversationQuery.data) return null;
 
-    const customAttributeValues = Object.values(currentOrganization.models);
-    if (customAttributeValues.length === 0) return null;
+    const modelValues = Object.values(currentOrganization.models);
+    if (modelValues.length === 0) return null;
 
     return {
       key: "looka_like_models",
       label: "Look-a-Like Models",
-      options: customAttributeValues.map((attr) => ({
+      options: modelValues.map((attr) => ({
         value: attr.key,
         label: attr.name,
         disabled: false,
@@ -134,12 +134,12 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
               schema={lookaLikeModelsSchema}
               value={value?.map((v) => v.key) || []}
               onChange={(newFilterValue) => {
-                const customAttributeValues = Object.values(
-                  currentOrganization?.custom_attributes || {}
+                const modelValues = Object.values(
+                  currentOrganization?.models || {}
                 );
                 const toSetValue = newFilterValue
                   ?.map((key) => {
-                    const attr = customAttributeValues.find(
+                    const attr = modelValues.find(
                       (ca) => ca.key === key
                     );
                     if (!attr) {
