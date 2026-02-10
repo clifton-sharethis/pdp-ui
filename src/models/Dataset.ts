@@ -39,8 +39,8 @@ export const DatasetSchema = z.object({
         taxonomy: z.string(),
         modelName: z.string(),
         seedId: z.string(),
-        segmentName: z.string(), // deprecated
-        segmentId: z.string(), // deprecated
+        segmentName: z.string().optional(), // deprecated
+        segmentId: z.string().optional(), // deprecated
         size: z.string()
       })
     )
