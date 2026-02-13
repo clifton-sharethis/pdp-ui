@@ -3,7 +3,7 @@ import {
   HelpCircle,
   ListFilterPlus,
   Trash2,
-  VectorSquare
+  VectorSquare,
 } from "lucide-react";
 import React, { useEffect, useMemo } from "react";
 import { toast } from "sonner";
@@ -53,11 +53,17 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
     Record<string, number>
   >({});
 
+  const [isNewModelAdded, setIsNewModelAdded] = React.useState(false);
+
+  const [expandedKeys, setExpandedKeys] = React.useState<string[]>([]);
+
   useEffect(() => {
     if (!value || value.length === 0) return;
     const newPercentileValues: Record<string, number> = {};
     value.forEach((model) => {
-      newPercentileValues[model.key] = model.percentile ? 100 - model.percentile : 0;
+      newPercentileValues[model.key] = model.percentile
+        ? 100 - model.percentile
+        : 0;
     });
     setPercentileValues(newPercentileValues);
   }, [value]);
@@ -129,34 +135,44 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
           icon: <ListFilterPlus size={16} />,
           wrapper: (button) => (
             <EnumEditorPopover
-              //className={cn(popoverClassName, "w-80")}
               trigger={button}
               schema={lookaLikeModelsSchema}
               value={value?.map((v) => v.key) || []}
-              onChange={(newFilterValue) => {
+              onChange={(newFilterKeys) => {
                 const modelValues = Object.values(
                   currentOrganization?.models || {}
                 );
-                const toSetValue = newFilterValue
+
+                // 1. Map the keys to the full model objects
+                const toSetValue = newFilterKeys
                   ?.map((key) => {
-                    const attr = modelValues.find(
-                      (ca) => ca.key === key
-                    );
-                    if (!attr) {
-                      return null;
-                    }
-                    return {
-                      org_id: attr.org_id,
-                      dataset_id: attr.dataset_id,
-                      name: attr.name,
-                      key: attr.key,
-                      expected_size: attr.expected_size,
-                      org_name: attr.org_name,
-                      seed_id: attr.seed_id,
-                    };
+                    const attr = modelValues.find((ca) => ca.key === key);
+                    return attr
+                      ? {
+                          org_id: attr.org_id,
+                          dataset_id: attr.dataset_id,
+                          name: attr.name,
+                          key: attr.key,
+                          expected_size: attr.expected_size,
+                          org_name: attr.org_name,
+                          seed_id: attr.seed_id,
+                        }
+                      : null;
                   })
                   .filter((attr): attr is LookaLikeModel => attr !== null);
 
+                // 2. Identify the SPECIFIC key being added right now
+                const currentKeys = value?.map((v) => v.key) || [];
+                const newlyAddedKey = newFilterKeys?.filter(
+                  (key) => !currentKeys.includes(key)
+                );
+                if (newlyAddedKey) {
+                  // 3. ONLY add the new key to the expanded state
+                  // This keeps previously opened ones open, and opens the new one
+                  setExpandedKeys((prev) => [...prev, ...newlyAddedKey]);
+                }
+
+                // 4. Update the parent
                 onChange?.(toSetValue);
               }}
               skipConfirmation={true}
@@ -170,6 +186,14 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
           {value.map((model) => (
             <Collapsible
               key={model.key}
+              open={expandedKeys.includes(model.key)}
+              onOpenChange={(isOpen) => {
+                setExpandedKeys((prev) =>
+                  isOpen
+                    ? [...prev, model.key]
+                    : prev.filter((k) => k !== model.key)
+                );
+              }}
               className="group bg-neutral-600 rounded-xl shadow-sm overflow-hidden"
             >
               {/* Row 1: Trigger area (Model Name and Action Icons) */}
@@ -192,6 +216,9 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
                       e.stopPropagation();
                       const toSetValue = value.filter(
                         (v) => v.key !== model.key
+                      );
+                      setExpandedKeys((prev) =>
+                        prev.filter((k) => k !== model.key)
                       );
                       onChange?.(toSetValue);
                     }}
