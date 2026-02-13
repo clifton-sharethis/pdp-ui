@@ -49,11 +49,13 @@ const TextAtom = ({
   const {
     setSelectedAction,
     setModalOpen,
+    setAutoscaleModalOpen,
     setLoadingActionId,
     setApplyingActionId,
     loadingActionId,
     applyingActionId,
     modalOpen,
+    autoscaleModalOpen,
     setLastKeywordsForThread,
     getLastKeywordsForThread,
   } = useConversationAction();
@@ -71,6 +73,11 @@ const TextAtom = ({
 
     if (action.name === "deliver_audience") {
       navigate("../audience-delivery");
+      return;
+    }
+
+    if (action.name === "autoscale_audience") {
+      setAutoscaleModalOpen(true);
       return;
     }
 
@@ -236,6 +243,7 @@ const TextAtom = ({
                   applyLoading={applyingActionId === action.actionId}
                   disabled={
                     modalOpen ||
+                    autoscaleModalOpen ||
                     loadingActionId !== null ||
                     applyingActionId !== null
                   }

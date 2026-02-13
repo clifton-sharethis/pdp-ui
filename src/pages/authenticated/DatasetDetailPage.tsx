@@ -9,7 +9,6 @@ import {
   Pen,
   Trash,
   User,
-  ChartNoAxesColumnIncreasing,
   Download,
 } from "lucide-react";
 import prettyBytes from "pretty-bytes";
@@ -28,10 +27,8 @@ import Checkbox from "@/components/Checkbox";
 import { Input } from "@/components/Input";
 import Modal from "@/components/Modal";
 import Select from "@/components/Select";
-import SimpleDialog from "@/components/SimpleDialog";
 import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
-import SingleHandleSlider from "@/components/SingleHandleSlider";
 import StorageUsageBadge from "@/components/StorageUsageBadge";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
@@ -67,9 +64,7 @@ import {
   TAB_MODEL_REPORT,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
-
-// Base used to translate propensity (0-100%) into an absolute expected size
-const PROPENSITY_BASE = 250000000;
+import DatasetDeletionDialog from "./DatasetDeletionDialog";
 
 type ModelReportRow = {
   seedId: string;
@@ -78,18 +73,15 @@ type ModelReportRow = {
   actions: string;
 };
 
-function clamp01(n: number) {
-  return Math.max(0, Math.min(1, n));
-}
-
 const emptyDataset: Dataset = {
   _id: "",
   name: "",
   description: "",
   category: "",
   scoringDataset: undefined,
-  customAttributeName: undefined,
-  customAttributeSize: undefined,
+  customAttributeName: undefined, // deprecated
+  customAttributeSize: undefined, // deprecated
+  modelName: undefined,
   suppressSeed: true,
   columns: [],
   history: [],
@@ -107,24 +99,21 @@ const emptyDataset: Dataset = {
 const TAXONOMY_UPLOAD_FORMAT_EXAMPLE = [
   {
     taxonomy: "Taxonomy 1",
-    segmentName: "Predactiv > Org Name > Modeled Audiences > Sports Modeled",
-    segmentId: "10001",
-    size: "10000000",
-    attributeName: "Sports",
+    modelName: "Predactiv > Org Name > Modeled Audiences > Sports Modeled",
+    seedId: "10001",
+    size: "10000000"
   },
   {
     taxonomy: "Taxonomy 1",
-    segmentName: "Predactiv > Org Name > Modeled Audiences > Auto Modeled",
-    segmentId: "10002",
-    size: "10000000",
-    attributeName: "Auto",
+    modelName: "Predactiv > Org Name > Modeled Audiences > Auto Modeled",
+    seedId: "10002",
+    size: "10000000"
   },
   {
     taxonomy: "Taxonomy 1",
-    segmentName: "Predactiv > Org Name > Modeled Audiences > Health Modeled",
-    segmentId: "10003",
-    size: "10000000",
-    attributeName: "Health",
+    modelName: "Predactiv > Org Name > Modeled Audiences > Health Modeled",
+    seedId: "10003",
+    size: "10000000"
   },
 ];
 
@@ -239,10 +228,10 @@ const copyToClipboard = (text: string) => {
 const TaxonomyTable = ({ data }: { data: Dataset["taxonomyData"] }) => {
   if (!data) return null;
   const columns: Column<NonNullable<Dataset["taxonomyData"]>[number]>[] = [
-    { key: "taxonomy", label: "Taxonomy" },
-    { key: "segmentName", label: "Segment Name", headClassName: "col-span-3" },
-    { key: "segmentId", label: "Segment_ID" },
-    { key: "size", label: "Size" },
+    { key: "taxonomy", label: "taxonomy" },
+    { key: "modelName", label: "model_name", headClassName: "col-span-3" },
+    { key: "seedId", label: "seed_id" },
+    { key: "size", label: "size" },
   ];
   return <SimpleTable columns={columns} data={data} />;
 };
@@ -271,8 +260,6 @@ const DatasetDetailPage: React.FC = () => {
   const orgQuery = useCurrentOrganization();
   const organization: Organization | undefined = orgQuery.data?.organization;
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
-
-  const [range, setRange] = useState(0);
 
   const confirm = useConfirmDialog();
 
@@ -320,13 +307,6 @@ const DatasetDetailPage: React.FC = () => {
   const isSourcePartnerAvailable = () => {
     return !!dataset?.sourcePartner;
   };
-
-  // Keep slider in sync with the saved expected size
-  useEffect(() => {
-    const size = form.customAttributeSize ?? 0;
-    const ratio = size <= 0 ? 0 : clamp01(size / PROPENSITY_BASE);
-    setRange(ratio);
-  }, [form.customAttributeSize]);
 
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
@@ -474,21 +454,6 @@ const DatasetDetailPage: React.FC = () => {
 
   function handleInputChange(event: ChangeEvent<HTMLInputElement>): void {
     const { name, value } = event.target;
-    // Special handling for numeric expected size to ensure integer and keep slider synced
-    if (name === "customAttributeSize") {
-      const digitsOnly = value.replace(/[^0-9]/g, "");
-      const parsed =
-        digitsOnly === ""
-          ? undefined
-          : Math.min(PROPENSITY_BASE, Math.max(0, parseInt(digitsOnly, 10)));
-      setForm((prev) => ({ ...prev, customAttributeSize: parsed }));
-      const ratio =
-        parsed === undefined
-          ? 0
-          : clamp01((parsed as number) / PROPENSITY_BASE);
-      setRange(ratio);
-      return;
-    }
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
@@ -526,16 +491,6 @@ const DatasetDetailPage: React.FC = () => {
   function handleEditDescriptionsCancel(): void {
     setDatasetColumns(dataset?.columns || []);
     setIsEditingDescription(false);
-  }
-
-  function handleSliderChange(ratio: number) {
-    const clamped = clamp01(ratio);
-    setRange(clamped);
-    const nextSize = Math.round(clamped * PROPENSITY_BASE);
-    setForm((prev) => ({
-      ...prev,
-      customAttributeSize: nextSize,
-    }));
   }
 
   const datasetColumnsPropertyColumns = [
@@ -748,13 +703,13 @@ const DatasetDetailPage: React.FC = () => {
                             <>
                               <label className="flex flex-col gap-2">
                                 <span className="text-small">
-                                  Custom Attribute Name
+                                  Model Name
                                 </span>
                                 <Input
                                   type="text"
-                                  placeholder="Enter custom attribute name..."
-                                  name="customAttributeName"
-                                  value={form.customAttributeName || ""}
+                                  placeholder="Enter model name..."
+                                  name="modelName"
+                                  value={form.modelName || ""}
                                   onChange={handleInputChange}
                                 />
                               </label>
@@ -802,11 +757,11 @@ const DatasetDetailPage: React.FC = () => {
                             <div className="flex justify-between">
                               <div className="flex flex-col gap-2">
                                 <span className="text-small">
-                                  Taxonomy File Upload
+                                  Metadata File Upload
                                 </span>
                                 <span className="text-small text-gray-500">
-                                  Taxonomy File(Metadata) should contain the
-                                  Custom Attribute Names and sizes
+                                  Metadata file should contain the
+                                  model names and sizes
                                 </span>
                               </div>
                               <div className="flex items-center gap-2">
@@ -840,40 +795,6 @@ const DatasetDetailPage: React.FC = () => {
                               uploadTaxonomyDatasetFile.mutate(file)
                             }
                           />
-                        </div>
-                      )}
-                      {form.category === Category.SINGLE_SEED_DATA && (
-                        <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
-                          <div className="flex flex-row gap-4 items-end">
-                            <label className="flex flex-col gap-2">
-                              <div className="flex items-center gap-2">
-                                <ChartNoAxesColumnIncreasing size={18} />
-                                <span className="">Expected Size</span>
-                              </div>
-                              <Input
-                                type="text"
-                                placeholder="Enter expected size..."
-                                name="customAttributeSize"
-                                value={form.customAttributeSize ?? ""}
-                                onChange={handleInputChange}
-                              />
-                            </label>
-                            <div className="flex-1 flex-col">
-                              <p className="text-small text-neutral-200 mb-2">
-                                High Propensity
-                              </p>
-                              <SingleHandleSlider
-                                value={range}
-                                onChange={handleSliderChange}
-                                className="flex-1"
-                              />
-                            </div>
-                          </div>
-                          <div className="w-full text-sm text-gray-500">
-                            What is your expected size of your modeled audience?
-                            Please use the slide bar to choose the top X percent
-                            of your audience.
-                          </div>
                         </div>
                       )}
                       <div className="border border-neutral-400 rounded-md flex p-6 flex-col gap-4">
@@ -1016,18 +937,20 @@ const DatasetDetailPage: React.FC = () => {
                   data={modelReportRows}
                 />
               )}
-              <SimpleDialog
-                open={deletionRequestModalOpen}
-                onClose={() => setDeletionRequestModalOpen(false)}
-                title="Delete Dataset"
-                description="Dataset is currently in use. Please remove associated conversations and deliveries before deletion."
-              />
+              {dataset && (
+                <DatasetDeletionDialog
+                  open={deletionRequestModalOpen}
+                  onOpenChange={setDeletionRequestModalOpen}
+                  datasetId={dataset._id}
+                  datasetName={dataset.name}
+                />
+              )}
               {taxonomyDataModalOpen && (
                 <Modal
                   open={taxonomyDataModalOpen}
                   onOpenChange={setTaxonomyDataModalOpen}
-                  title="Uploaded Taxonomy Data"
-                  description="This is your last uploaded taxonomy data, new uploads will overwrite this data."
+                  title="Uploaded Metadata"
+                  description="This is your last uploaded metadata, new uploads will overwrite this data."
                 >
                   <div className="flex flex-col gap-2">
                     <TaxonomyTable data={dataset?.taxonomyData || []} />

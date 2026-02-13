@@ -176,6 +176,7 @@ export const API = {
       "data_sources",
       "custom_attributes",
       "audience_insights",
+      "models"
     ];
 
     const queryParams = new URLSearchParams({
@@ -201,6 +202,7 @@ export const API = {
       "taxonomy_features",
       "custom_attributes",
       "audience_insights",
+      "models",
     ];
 
     const queryParams = new URLSearchParams({
@@ -372,6 +374,14 @@ export const API = {
     );
 
     return validate(DatasetDeletionRequestSchema, response);
+  },
+
+  async deleteDatasetConversations(id: string) {
+    // Archives associated audiences/deliveries linked to the dataset,
+    // enabling the dataset to be safely deleted afterwards.
+    return request<{ message?: string }>(`${baseUrl}/datasets/${id}/conversations`, {
+      method: "DELETE",
+    });
   },
 
   async createDataset(dataset: Dataset) {
@@ -609,6 +619,19 @@ export const API = {
       value: number;
     }>(`${baseUrl}/conversations/${id}/scale`, {
       method: "GET",
+    });
+  },
+
+  async calculateScale(payload: {
+    audience: Partial<Conversation["audience"]>;
+    data_source: string;
+  }) {
+    return request<{
+      description: string;
+      value: number;
+    }>(`${baseUrl}/conversations/scale`, {
+      method: "POST",
+      body: JSON.stringify(payload),
     });
   },
 
