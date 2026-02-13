@@ -60,6 +60,14 @@ export const OrganizationSchema = z.object({
       enabled: z.boolean(),
     })
     .optional(),
+  audienceInsights: z
+    .object({
+      onlineBehavior: z.boolean(),
+      demographics: z.boolean(),
+      geographics: z.boolean(),
+      defaultCharts: z.array(z.string()),
+    })
+    .optional(),
   audienceDeliveryFields: z.array(
     z.object({
       label: z.string(),
@@ -135,6 +143,12 @@ export interface OrganizationUntransformed {
   };
   taxonomy_features?: {
     enabled?: boolean;
+  };
+  audience_insights?: {
+    online_behavior?: boolean;
+    demographics?: boolean;
+    geographics?: boolean;
+    default_charts?: string[];
   };
   custom_attributes?: Record<
     string,
