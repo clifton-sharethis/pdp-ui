@@ -16,7 +16,11 @@ type InsightsState = {
   isInitialized: boolean;
 
   // Actions
-  initFromConversation: (conversation: Conversation, orgId: string) => void;
+  initFromConversation: (
+    conversation: Conversation,
+    orgId: string,
+    orgDefaultCharts?: string[]
+  ) => void;
   isChartHidden: (chartId: string) => boolean;
   hideChart: (chartId: string) => void;
   showChart: (chartId: string) => void;
@@ -25,14 +29,19 @@ type InsightsState = {
 };
 
 const debouncedSaveInsights = debouncePromise(
-  async (conversationId: string, insights: { value: string }[]) => {
-    return API.saveConversationInsights(conversationId, insights);
+  async (
+    conversationId: string,
+    insights: { value: string }[],
+    orgId?: string
+  ) => {
+    return API.saveConversationInsights(conversationId, insights, orgId);
   },
   2000
 );
 
 function saveVisibleCharts(
   conversationId: string | null,
+  orgId: string | null,
   visibleCharts: Set<string>
 ) {
   if (!conversationId) return;
@@ -41,7 +50,7 @@ function saveVisibleCharts(
     .map((id) => CHART_VALUE_MAP[id])
     .filter(Boolean)
     .map((value) => ({ value }));
-  debouncedSaveInsights(conversationId, insights);
+  debouncedSaveInsights(conversationId, insights, orgId ?? undefined);
 }
 
 const initialState = {
@@ -54,7 +63,11 @@ const initialState = {
 export const useInsightsStore = create<InsightsState>((set, get) => ({
   ...initialState,
 
-  initFromConversation: (conversation: Conversation, orgId: string) => {
+  initFromConversation: (
+    conversation: Conversation,
+    orgId: string,
+    orgDefaultCharts?: string[]
+  ) => {
     const currentState = get();
 
     // Skip re-initialization if already initialized for the same conversation+org
@@ -66,8 +79,7 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
       return;
     }
 
-    const savedInsights =
-      conversation.insights?.[orgId] ?? conversation.insights?.["default"];
+    const savedInsights = conversation.insights?.[orgId];
 
     let visibleCharts: Set<string>;
 
@@ -76,6 +88,13 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
       visibleCharts = new Set(
         savedInsights
           .map((insight) => VALUE_TO_CHART_MAP[insight.value])
+          .filter(Boolean)
+      );
+    } else if (orgDefaultCharts && orgDefaultCharts.length > 0) {
+      // Use org-level default charts
+      visibleCharts = new Set(
+        orgDefaultCharts
+          .map((value) => VALUE_TO_CHART_MAP[value])
           .filter(Boolean)
       );
     } else {
@@ -97,25 +116,25 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
   },
 
   hideChart: (chartId: string) => {
-    const { visibleCharts, conversationId } = get();
+    const { visibleCharts, conversationId, orgId } = get();
     const newVisibleCharts = new Set(visibleCharts);
     newVisibleCharts.delete(chartId);
 
     set({ visibleCharts: newVisibleCharts });
-    saveVisibleCharts(conversationId, newVisibleCharts);
+    saveVisibleCharts(conversationId, orgId, newVisibleCharts);
   },
 
   showChart: (chartId: string) => {
-    const { visibleCharts, conversationId } = get();
+    const { visibleCharts, conversationId, orgId } = get();
     const newVisibleCharts = new Set(visibleCharts);
     newVisibleCharts.add(chartId);
 
     set({ visibleCharts: newVisibleCharts });
-    saveVisibleCharts(conversationId, newVisibleCharts);
+    saveVisibleCharts(conversationId, orgId, newVisibleCharts);
   },
 
   applyBulkChanges: (visibility: Record<string, boolean>) => {
-    const { conversationId } = get();
+    const { conversationId, orgId } = get();
     const newVisibleCharts = new Set<string>();
 
     Object.entries(visibility).forEach(([chartId, isVisible]) => {
@@ -125,7 +144,7 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
     });
 
     set({ visibleCharts: newVisibleCharts });
-    saveVisibleCharts(conversationId, newVisibleCharts);
+    saveVisibleCharts(conversationId, orgId, newVisibleCharts);
   },
 
   reset: () => {

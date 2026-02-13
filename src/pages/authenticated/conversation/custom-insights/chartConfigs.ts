@@ -282,6 +282,40 @@ export const CHART_VALUE_MAP: Record<string, string> = {
   "32-dashboard": "geo_subiso",
 };
 
+// Mapping from audience_insights category key to the set of chart IDs in that category
+export const CATEGORY_CHART_IDS: Record<string, Set<string>> = {
+  onlineBehavior: new Set([
+    "5-dashboard",
+    "1-dashboard",
+    "2-dashboard",
+    "3-dashboard",
+    "4-dashboard",
+    "12-dashboard",
+    "18-dashboard",
+    "17-dashboard",
+    "19-dashboard",
+  ]),
+  demographics: new Set([
+    "20-dashboard",
+    "23-dashboard",
+    "25-dashboard",
+    "21-dashboard",
+    "22-dashboard",
+    "24-dashboard",
+    "26-dashboard",
+    "27-dashboard",
+    "28-dashboard",
+    "29-dashboard",
+    "30-dashboard",
+  ]),
+  geographics: new Set([
+    "31-dashboard",
+    "32-dashboard",
+    "13-dashboard",
+    "14-dashboard",
+  ]),
+};
+
 // Reverse mapping for loading from backend
 export const VALUE_TO_CHART_MAP = Object.fromEntries(
   Object.entries(CHART_VALUE_MAP).map(([k, v]) => [v, k])

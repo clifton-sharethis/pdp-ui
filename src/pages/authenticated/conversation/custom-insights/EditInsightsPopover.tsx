@@ -12,8 +12,15 @@ import { useInsightsStore } from "@/stores/use-insights-store";
 
 import { IMPLEMENTED_CHARTS } from "./chartConfigs";
 
+export type AudienceInsightsFlags = {
+  onlineBehavior: boolean;
+  demographics: boolean;
+  geographics: boolean;
+};
+
 interface EditInsightsPopoverProps {
   chartIds: string[];
+  audienceInsights?: AudienceInsightsFlags;
 }
 
 const CHART_LABELS: Record<string, string> = {
@@ -41,6 +48,12 @@ const CHART_LABELS: Record<string, string> = {
   "30-dashboard": "Political Party",
   "14-dashboard": "Postal Code",
   "32-dashboard": "State",
+};
+
+const CATEGORY_FLAG_MAP: Record<string, keyof AudienceInsightsFlags> = {
+  "Online Behavior": "onlineBehavior",
+  Demographics: "demographics",
+  Geographics: "geographics",
 };
 
 const CHART_CATEGORIES: { name: string; chartIds: string[] }[] = [
@@ -87,31 +100,43 @@ const CHART_CATEGORIES: { name: string; chartIds: string[] }[] = [
 
 export default function EditInsightsPopover({
   chartIds,
+  audienceInsights,
 }: EditInsightsPopoverProps) {
+  // MARK: resources
+  const prevIsOpen = useRef(false);
+
+  // MARK: stores
+  const { isChartHidden, applyBulkChanges } = useInsightsStore();
+
+  // MARK: state
   const [isOpen, setIsOpen] = useState(false);
   const [localVisibility, setLocalVisibility] = useState<
     Record<string, boolean>
   >({});
 
-  const { isChartHidden, applyBulkChanges } = useInsightsStore();
-
+  // MARK: memos
   const categories = useMemo(() => {
     const chartIdSet = new Set(chartIds);
-    return CHART_CATEGORIES.map((cat) => ({
-      name: cat.name,
-      items: cat.chartIds
-        .filter((id) => chartIdSet.has(id))
-        .map((id) => ({ id, label: CHART_LABELS[id] || id })),
-    })).filter((cat) => cat.items.length > 0);
-  }, [chartIds]);
+    return CHART_CATEGORIES.filter((cat) => {
+      if (!audienceInsights) return true;
+      const flagKey = CATEGORY_FLAG_MAP[cat.name];
+      return !flagKey || audienceInsights[flagKey] !== false;
+    })
+      .map((cat) => ({
+        name: cat.name,
+        items: cat.chartIds
+          .filter((id) => chartIdSet.has(id))
+          .map((id) => ({ id, label: CHART_LABELS[id] || id })),
+      }))
+      .filter((cat) => cat.items.length > 0);
+  }, [chartIds, audienceInsights]);
 
   const allChartItems = useMemo(
     () => categories.flatMap((cat) => cat.items),
     [categories]
   );
 
-  const prevIsOpen = useRef(false);
-
+  // MARK: effects
   useEffect(
     function initLocalVisibility() {
       if (isOpen && !prevIsOpen.current) {
@@ -129,6 +154,7 @@ export default function EditInsightsPopover({
     [isOpen, allChartItems, isChartHidden]
   );
 
+  // MARK: handlers
   const handleCheckboxChange = (chartId: string, checked: boolean) => {
     setLocalVisibility((prev) => ({
       ...prev,
@@ -169,7 +195,7 @@ export default function EditInsightsPopover({
     setIsOpen(false);
   };
 
-  // MARK: Render
+  // MARK: render
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
