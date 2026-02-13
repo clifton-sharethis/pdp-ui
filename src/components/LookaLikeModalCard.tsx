@@ -53,8 +53,6 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
     Record<string, number>
   >({});
 
-  const [isNewModelAdded, setIsNewModelAdded] = React.useState(false);
-
   const [expandedKeys, setExpandedKeys] = React.useState<string[]>([]);
 
   useEffect(() => {
