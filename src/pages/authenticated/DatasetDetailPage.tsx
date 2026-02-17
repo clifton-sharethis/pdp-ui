@@ -274,10 +274,11 @@ const DatasetDetailPage: React.FC = () => {
   // Model report rows derive from organization; compute once here so tabs can reference length
   const modelReportRows: ModelReportRow[] = useMemo(() => {
     const record = dataset?.seedData || [];
-
+    const model_report_generated_seed_ids = dataset?.metadata?.modelReportsGenerated || {};
     if (!dataset) return [];
     return (record as NonNullable<Dataset["seedData"]>)
       .filter((seedData) => seedData.datasetId === dataset._id)
+      .filter((seedData) => model_report_generated_seed_ids[seedData.seedId])
       .map((seedData) => ({
         seedId: seedData.seedId,
         modelName: seedData.name,
