@@ -36,7 +36,6 @@ import { Textarea } from "@/components/Textarea";
 import Button from "@/components/ui/ShadcnButton";
 import UploadBox from "@/components/UploadBox";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
-import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import {
   calcDatasetHistoryItemSize,
   calcDatasetSize,
@@ -45,7 +44,7 @@ import { API } from "@/lib/services/api";
 import triggerDownload from "@/lib/utils/triggerDownload";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { Dataset } from "@/models/Dataset";
-import { ROLE_ADMIN, type Organization } from "@/models/Organization";
+import { ROLE_ADMIN } from "@/models/Organization";
 import {
   getDatasetQueryKey,
   getDatasetsListQueryKey,
@@ -55,6 +54,7 @@ import {
 } from "@/queries/dataset";
 import { useUserStore } from "@/stores/use-user-store";
 
+import DatasetDeletionDialog from "./DatasetDeletionDialog";
 import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
 import {
   TabItem,
@@ -68,8 +68,8 @@ import DatasetsLayout from "./DatasetsLayout";
 
 type ModelReportRow = {
   seedId: string;
-  customAttribute: string;
-  attributeKey: string;
+  modelName: string;
+  modelKey: string;
   actions: string;
 };
 
@@ -101,19 +101,19 @@ const TAXONOMY_UPLOAD_FORMAT_EXAMPLE = [
     taxonomy: "Taxonomy 1",
     modelName: "Predactiv > Org Name > Modeled Audiences > Sports Modeled",
     seedId: "10001",
-    size: "10000000"
+    size: "10000000",
   },
   {
     taxonomy: "Taxonomy 1",
     modelName: "Predactiv > Org Name > Modeled Audiences > Auto Modeled",
     seedId: "10002",
-    size: "10000000"
+    size: "10000000",
   },
   {
     taxonomy: "Taxonomy 1",
     modelName: "Predactiv > Org Name > Modeled Audiences > Health Modeled",
     seedId: "10003",
-    size: "10000000"
+    size: "10000000",
   },
 ];
 
@@ -257,8 +257,6 @@ const DatasetDetailPage: React.FC = () => {
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
   const { currentOrganization } = useUserStore();
-  const orgQuery = useCurrentOrganization();
-  const organization: Organization | undefined = orgQuery.data?.organization;
   const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
   const confirm = useConfirmDialog();
@@ -276,18 +274,18 @@ const DatasetDetailPage: React.FC = () => {
 
   // Model report rows derive from organization; compute once here so tabs can reference length
   const modelReportRows: ModelReportRow[] = useMemo(() => {
-    const record = organization?.customAttributes || {};
-    const values = Object.values(record || {});
+    const record = dataset?.seedData || [];
+
     if (!dataset) return [];
-    return (values as NonNullable<Organization["customAttributes"]>[string][])
-      .filter((it) => it.datasetId === dataset._id)
-      .map((it) => ({
-        seedId: it.seedId,
-        customAttribute: it.name,
-        attributeKey: it.key,
+    return (record as NonNullable<Dataset["seedData"]>)
+      .filter((seedData) => seedData.datasetId === dataset._id)
+      .map((seedData) => ({
+        seedId: seedData.seedId,
+        modelName: seedData.name,
+        modelKey: seedData.key,
         actions: "",
       }));
-  }, [organization?.customAttributes, dataset]);
+  }, [dataset]);
 
   const hasModelReports = useMemo(() => {
     const seedIds = dataset?.metadata?.modelReportsGenerated ?? {};
@@ -565,7 +563,7 @@ const DatasetDetailPage: React.FC = () => {
 
   const modelReportColumns: Column<ModelReportRow>[] = [
     { key: "seedId", label: "Seed ID" },
-    { key: "customAttribute", label: "Custom Attribute" },
+    { key: "modelName", label: "Model Name" },
     {
       key: "actions",
       label: "Model Report",
@@ -702,9 +700,7 @@ const DatasetDetailPage: React.FC = () => {
                           {form.category === Category.SINGLE_SEED_DATA && (
                             <>
                               <label className="flex flex-col gap-2">
-                                <span className="text-small">
-                                  Model Name
-                                </span>
+                                <span className="text-small">Model Name</span>
                                 <Input
                                   type="text"
                                   placeholder="Enter model name..."
@@ -760,8 +756,8 @@ const DatasetDetailPage: React.FC = () => {
                                   Metadata File Upload
                                 </span>
                                 <span className="text-small text-gray-500">
-                                  Metadata file should contain the
-                                  model names and sizes
+                                  Metadata file should contain the model names
+                                  and sizes
                                 </span>
                               </div>
                               <div className="flex items-center gap-2">

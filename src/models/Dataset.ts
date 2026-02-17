@@ -41,7 +41,7 @@ export const DatasetSchema = z.object({
         seedId: z.string(),
         segmentName: z.string().optional(), // deprecated
         segmentId: z.string().optional(), // deprecated
-        size: z.string()
+        size: z.string(),
       })
     )
     .optional(),
@@ -69,6 +69,18 @@ export const DatasetSchema = z.object({
     .passthrough()
     .optional(),
   sourcePartner: z.string().optional(),
+  seedData: z
+    .array(
+      z.object({
+        datasetId: z.string(),
+        key: z.string(),
+        name: z.string(),
+        orgId: z.string(),
+        orgName: z.string(),
+        seedId: z.string(),
+      })
+    )
+    .optional(),
 });
 
 export type Dataset = z.infer<typeof DatasetSchema>;
