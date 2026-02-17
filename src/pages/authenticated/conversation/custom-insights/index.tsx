@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import Button from "@/components/Button";
 import Toggle from "@/components/Toggle";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import exportCustomInsights from "@/lib/pptx-export/exportCustomInsights";
@@ -21,6 +22,7 @@ import {
   AudienceDefinitionToggleButton,
 } from "./AudienceDefinitionPanel";
 import {
+  CATEGORY_CHART_IDS,
   IMPLEMENTED_CHARTS,
   MOCKED_GRAPHS,
   MOCKED_GRAPHS_NO_TRENDS,
@@ -38,10 +40,9 @@ export const CustomInsights: React.FC = () => {
   const { data: conversation } = useCurrentConversation();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const featureFlags = useOrganizationFeatureFlags();
+  const { data: orgData } = useCurrentOrganization();
+  const audienceInsights = orgData?.organization?.audienceInsights;
   const { onUpdateAudience } = useOutletContext<ConversationOutletContext>();
-
-  // MARK: state
-  const [isAudiencePanelOpen, setIsAudiencePanelOpen] = useState(false);
 
   // MARK: stores
   const user = useUserStore();
@@ -49,10 +50,8 @@ export const CustomInsights: React.FC = () => {
     (state) => state.initFromConversation
   );
 
-  // MARK: queries
-  const isFetching = useIsFetching({
-    predicate: (query) => query.queryKey[0] === "dashboardData",
-  });
+  // MARK: state
+  const [isAudiencePanelOpen, setIsAudiencePanelOpen] = useState(false);
 
   // MARK: memos
   const isEmptyConversation = useMemo(
@@ -71,19 +70,56 @@ export const CustomInsights: React.FC = () => {
     [conversation?.dataSource?.refreshType]
   );
 
+  const disabledChartIds = useMemo(() => {
+    if (!audienceInsights) return new Set<string>();
+    const disabled = new Set<string>();
+    const flagMap: Record<string, boolean | undefined> = {
+      onlineBehavior: audienceInsights.onlineBehavior,
+      demographics: audienceInsights.demographics,
+      geographics: audienceInsights.geographics,
+    };
+    for (const [key, enabled] of Object.entries(flagMap)) {
+      if (enabled === false && CATEGORY_CHART_IDS[key]) {
+        for (const id of CATEGORY_CHART_IDS[key]) {
+          disabled.add(id);
+        }
+      }
+    }
+    return disabled;
+  }, [audienceInsights]);
+
   const graphsToDisplay = useMemo(
-    () => allGraphs.filter((g) => IMPLEMENTED_CHARTS.has(g.id)),
-    [allGraphs]
+    () =>
+      allGraphs.filter(
+        (g) => IMPLEMENTED_CHARTS.has(g.id) && !disabledChartIds.has(g.id)
+      ),
+    [allGraphs, disabledChartIds]
   );
+
+  // MARK: queries
+  const isFetching = useIsFetching({
+    predicate: (query) => query.queryKey[0] === "dashboardData",
+  });
 
   // MARK: effects
   useEffect(
     function initializeInsightsStore() {
-      if (conversation && user.currentOrganization?._id) {
-        initFromConversation(conversation, user.currentOrganization._id);
+      // Wait for org data to load so we know the definitive defaultCharts value
+      if (conversation && user.currentOrganization?._id && orgData?.organization) {
+        initFromConversation(
+          conversation,
+          user.currentOrganization._id,
+          audienceInsights?.defaultCharts
+        );
       }
     },
-    [conversation, user.currentOrganization?._id, initFromConversation]
+    [
+      conversation,
+      user.currentOrganization?._id,
+      orgData?.organization,
+      audienceInsights?.defaultCharts,
+      initFromConversation,
+    ]
   );
 
   // MARK: handlers
@@ -125,7 +161,10 @@ export const CustomInsights: React.FC = () => {
               isOpen={isAudiencePanelOpen}
               onToggle={() => setIsAudiencePanelOpen(!isAudiencePanelOpen)}
             />
-            <EditInsightsPopover chartIds={allGraphs.map((g) => g.id)} />
+            <EditInsightsPopover
+              chartIds={allGraphs.map((g) => g.id)}
+              audienceInsights={audienceInsights}
+            />
           </div>
 
           <div className="flex items-center gap-2">
