@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useOutletContext } from "react-router";
 import { toast } from "sonner";
 
+import AutoscaleTopicsModal from "@/pages/authenticated/signals/AutoscaleTopicsModal";
 import ConversationActionModal from "@/components/ConversationActionModal";
 import ConversationChatUI from "@/components/ConversationChatUI";
 import { useConversationUIStore } from "@/contexts/Conversation";
@@ -26,7 +27,7 @@ const AssistantContent: React.FC = () => {
   const { data: conversation } = useCurrentConversation();
   const { getQueryKey, loadConversation } = useConversationRoute();
   const { streamedMessage } = useConversationUIStore();
-  const { selectedAction, modalOpen, setModalOpen } = useConversationAction();
+  const { selectedAction, modalOpen, setModalOpen, autoscaleModalOpen, setAutoscaleModalOpen } = useConversationAction();
   const { onUpdateAudience } = useOutletContext<ConversationOutletContext>();
 
   if (!conversation) {
@@ -100,6 +101,34 @@ const AssistantContent: React.FC = () => {
           onApply={handleApply}
         />
       )}
+      <AutoscaleTopicsModal
+        open={autoscaleModalOpen}
+        onOpenChange={setAutoscaleModalOpen}
+        conversation={conversation}
+        onApply={async (topics) => {
+          try {
+            await API.applyConversationAction(conversation._id, {
+              thread: "keywords",
+              delta: { additions: topics },
+            });
+
+            const updatedConversation = await loadConversation(conversation._id);
+            queryClient.setQueryData(
+              getQueryKey(conversation._id),
+              () => updatedConversation
+            );
+
+            queryClient.invalidateQueries({
+              queryKey: ["audienceSize", conversation._id],
+            });
+
+            toast.success("Autoscale topics applied successfully");
+          } catch {
+            toast.error("Failed to apply autoscale topics. Please try again.");
+          }
+          setAutoscaleModalOpen(false);
+        }}
+      />
     </>
   );
 };

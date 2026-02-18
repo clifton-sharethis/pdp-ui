@@ -5,10 +5,12 @@ import { ActionDefinition } from "@/models/HistoryItem/Common";
 interface ConversationActionContextType {
   selectedAction: ActionDefinition | null;
   modalOpen: boolean;
+  autoscaleModalOpen: boolean;
   loadingActionId: string | null;
   applyingActionId: string | null;
   setSelectedAction: (action: ActionDefinition | null) => void;
   setModalOpen: (open: boolean) => void;
+  setAutoscaleModalOpen: (open: boolean) => void;
   setLoadingActionId: (actionId: string | null) => void;
   setApplyingActionId: (actionId: string | null) => void;
   // Keyword tracking for managing when to regenerate suggestions
@@ -29,6 +31,7 @@ export const ConversationActionProvider = ({
     null
   );
   const [modalOpen, setModalOpen] = useState(false);
+  const [autoscaleModalOpen, setAutoscaleModalOpen] = useState(false);
   const [loadingActionId, setLoadingActionId] = useState<string | null>(null);
   const [applyingActionId, setApplyingActionId] = useState<string | null>(null);
   const [lastKeywordsForThread, setLastKeywordsForThreadState] = useState<
@@ -57,10 +60,12 @@ export const ConversationActionProvider = ({
       value={{
         selectedAction,
         modalOpen,
+        autoscaleModalOpen,
         loadingActionId,
         applyingActionId,
         setSelectedAction,
         setModalOpen,
+        setAutoscaleModalOpen,
         setLoadingActionId,
         setApplyingActionId,
         setLastKeywordsForThread,
