@@ -8,9 +8,10 @@ function useCurrentOrganization() {
   const { _id: userId, currentOrganization } = useUserStore();
 
   const query = useQuery({
-    queryKey: ["organizations", "current", userId, currentOrganization?._id],
+    queryKey: ["organizations", userId],
     queryFn: API.getOrganizations,
-    enabled: !!userId && !!currentOrganization?._id,
+    enabled: !!userId,
+    staleTime: 5 * 60 * 1000,
     structuralSharing: false,
     select: (
       data
