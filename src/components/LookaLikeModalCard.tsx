@@ -17,6 +17,8 @@ import {
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
+import { useLookalikeModelModalStore } from "@/stores/use-lookalike-model-modal-store";
+
 import { LookaLikeModel } from "@/models/Audience";
 
 import EnumEditorPopover from "./EnumEditorPopover";
@@ -54,6 +56,9 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
   >({});
 
   const [expandedKeys, setExpandedKeys] = React.useState<string[]>([]);
+
+  const openSignal = useLookalikeModelModalStore((s) => s.openSignal);
+  const resetOpenSignal = useLookalikeModelModalStore((s) => s.resetOpenSignal);
 
   useEffect(() => {
     if (!value || value.length === 0) return;
@@ -136,6 +141,8 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
               trigger={button}
               schema={lookaLikeModelsSchema}
               value={value?.map((v) => v.key) || []}
+              openSignal={openSignal}
+              onOpenSignalHandled={resetOpenSignal}
               onChange={(newFilterKeys) => {
                 const modelValues = Object.values(
                   currentOrganization?.models || {}
