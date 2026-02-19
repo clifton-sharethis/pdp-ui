@@ -31,6 +31,8 @@ interface EnumEditorPopoverProps
   value?: string[];
   onChange?: (value?: string[]) => void;
   skipConfirmation?: boolean;
+  openSignal?: number;
+  onOpenSignalHandled?: () => void;
 }
 
 /**
@@ -49,6 +51,8 @@ const EnumEditorPopover: React.FC<EnumEditorPopoverProps> = ({
   value: initialValue,
   onChange,
   skipConfirmation,
+  openSignal,
+  onOpenSignalHandled,
   ...popoverProps
 }) => {
   const pendingConfirmation = useRef(false);
@@ -63,6 +67,15 @@ const EnumEditorPopover: React.FC<EnumEditorPopoverProps> = ({
   useEffect(() => {
     setValue(initialValue);
   }, [initialValue]);
+
+  useEffect(() => {
+    if (!openSignal) return; // handles 0/undefined
+  
+    setOpen(true);
+  
+    // important: ack AFTER we open
+    onOpenSignalHandled?.();
+  }, [openSignal, onOpenSignalHandled]);
 
   const handleCancel = () => {
     if (!isEqual(value, initialValue)) {

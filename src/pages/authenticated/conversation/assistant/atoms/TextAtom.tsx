@@ -21,6 +21,7 @@ import {
   Suggestion,
 } from "@/models/HistoryItem/Common";
 import { useUserStore } from "@/stores/use-user-store";
+import { useLookalikeModelModalStore } from "@/stores/use-lookalike-model-modal-store";
 
 import MessageActions from "../MessageActions";
 import ConversationActionButton from "./ConversationActionButton";
@@ -44,6 +45,9 @@ const TextAtom = ({
   const { updateStreamedMessage, resetStreamedMessage } =
     useConversationUIStore();
   const feedbackDisabled = currentOrganization?.name !== "Predactiv";
+  const requestOpenLookalikeModelModal = useLookalikeModelModalStore(
+    (s) => s.requestOpen
+  );
 
   // MARK: context
   const {
@@ -82,6 +86,7 @@ const TextAtom = ({
     }
 
     if (action.name === "apply_model") {
+      requestOpenLookalikeModelModal();
       return;
     }
 
