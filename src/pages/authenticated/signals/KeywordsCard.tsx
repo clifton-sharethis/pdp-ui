@@ -233,6 +233,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
             .then(() => refreshConversation(conversation._id))
             .catch((error) => {
               console.error("Failed to apply keyword additions:", error);
+              toast.error("Failed to apply changes. Please try again.");
             });
         }
 
@@ -295,6 +296,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
             .then(() => refreshConversation(conversation._id))
             .catch((error) => {
               console.error("Failed to apply keyword additions:", error);
+              toast.error("Failed to apply changes. Please try again.");
             });
         }
 
@@ -398,6 +400,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
                 .then(() => refreshConversation(conversation._id))
                 .catch((error) => {
                   console.error("Failed to apply keyword changes:", error);
+                  toast.error("Failed to apply changes. Please try again.");
                 });
             }
 
