@@ -81,6 +81,10 @@ const TextAtom = ({
       return;
     }
 
+    if (action.name === "apply_model") {
+      return;
+    }
+
     setSelectedAction(action);
     setLoadingActionId(action.actionId);
 

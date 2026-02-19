@@ -14,6 +14,7 @@ import { z } from "zod";
 import createTypeGuard from "@/lib/createTypeGuard";
 
 const ActionNameSchema = z.enum([
+  "apply_model",
   "autoscale_audience",
   "deliver_audience",
   "set_keywords",
@@ -27,6 +28,7 @@ const ActionNameSchema = z.enum([
 export type ActionName = z.infer<typeof ActionNameSchema>;
 
 export const ActionNameLabels: Record<ActionName, string> = {
+  apply_model: "Apply Model",
   autoscale_audience: "Autoscale Audience",
   deliver_audience: "Deliver Audience",
   set_keywords: "Apply Keywords",
@@ -38,6 +40,7 @@ export const ActionNameLabels: Record<ActionName, string> = {
 };
 
 export const ActionNameIcons: Record<ActionName, LucideIcon> = {
+  apply_model: Sparkles,
   autoscale_audience: TrendingUp,
   deliver_audience: Send,
   set_keywords: Tags,
