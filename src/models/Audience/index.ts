@@ -111,6 +111,7 @@ export const AudienceSchema = z
     updatedAt: z.string().optional(),
     createdAt: z.string().optional(),
     _id: z.string().optional(),
+    models: z.array(LookaLikeModelSchema).optional()
   })
   .passthrough();
 
