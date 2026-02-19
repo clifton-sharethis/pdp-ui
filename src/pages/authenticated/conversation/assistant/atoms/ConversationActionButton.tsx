@@ -63,6 +63,8 @@ const ConversationActionButton = ({
       actions.push("autoscale_audience");
     }
 
+    actions.push("apply_model")
+
     actions.push("show_insights");
     actions.push("deliver_audience");
 
