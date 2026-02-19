@@ -61,6 +61,17 @@ export function ChartDetailView() {
     return false;
   };
 
+  const checkIsModelsEmpty = () => {
+    if (
+      !conversation.audience.models ||
+      conversation.audience.models?.length === 0
+    ) {
+      return true;
+    }
+
+    return false;
+  };
+
   const checkIsPredictorsEmpty = () => {
     if (featureFlags?.predictors === true) {
       if (
@@ -96,6 +107,7 @@ export function ChartDetailView() {
   const isEmptyConversation =
     checkIsKeywordsEmpty() &&
     checkIsPredictorsEmpty() &&
+    checkIsModelsEmpty() &&
     isOnlyCountryFilters();
 
   return (
