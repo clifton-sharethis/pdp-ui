@@ -466,7 +466,6 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             value={preferredSize}
             onChange={setPreferredSize}
             datasourceSize={datasourceSize?.value || 0}
-            currentAudienceSize={currentAudienceSize?.value || 0}
             disabled={processId !== null || isGeneratingDescription}
           />
 
