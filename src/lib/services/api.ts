@@ -175,6 +175,7 @@ export const API = {
       "default_data_source",
       "data_sources",
       "custom_attributes",
+      "audience_insights",
     ];
 
     const queryParams = new URLSearchParams({
@@ -199,6 +200,7 @@ export const API = {
       "audience_features",
       "taxonomy_features",
       "custom_attributes",
+      "audience_insights",
     ];
 
     const queryParams = new URLSearchParams({
@@ -543,11 +545,12 @@ export const API = {
 
   async saveConversationInsights(
     id: string,
-    insights: { value: string }[]
+    insights: { value: string }[],
+    orgId?: string
   ) {
     return request<Conversation>(`${baseUrl}/conversations/${id}/insights`, {
       method: "PUT",
-      body: { insights },
+      body: { insights, ...(orgId && { orgId }) },
     });
   },
 
