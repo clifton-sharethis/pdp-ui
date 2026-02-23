@@ -13,6 +13,7 @@ interface PreferredSizeInputProps {
   value: number;
   onChange: (value: number) => void;
   datasourceSize: number;
+  currentAudienceSize: number;
   disabled?: boolean;
   className?: string;
 }
@@ -21,6 +22,7 @@ const PreferredSizeInput: React.FC<PreferredSizeInputProps> = ({
   value,
   onChange,
   datasourceSize,
+  currentAudienceSize,
   disabled = false,
   className,
 }) => {
@@ -80,7 +82,12 @@ const PreferredSizeInput: React.FC<PreferredSizeInputProps> = ({
               key={option.value}
               variant={value === option.value ? "default" : "outline"}
               onClick={() => onChange(option.value)}
-              disabled={disabled}
+              disabled={isButtonDisabled(
+                option.value,
+                disabled,
+                datasourceSize,
+                currentAudienceSize
+              )}
             >
               {option.label}
             </Button>
@@ -118,3 +125,17 @@ const PreferredSizeInput: React.FC<PreferredSizeInputProps> = ({
 };
 
 export default PreferredSizeInput;
+
+// MARK: pure functions
+function isButtonDisabled(
+  buttonValue: number,
+  disabled: boolean,
+  datasourceSize: number,
+  currentAudienceSize: number
+) {
+  return (
+    disabled ||
+    buttonValue >= datasourceSize ||
+    buttonValue < currentAudienceSize
+  );
+}

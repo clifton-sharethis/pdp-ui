@@ -1,6 +1,8 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useOutletContext } from "react-router";
 import { toast } from "sonner";
 
+import AutoscaleTopicsModal from "@/pages/authenticated/signals/AutoscaleTopicsModal";
 import ConversationActionModal from "@/components/ConversationActionModal";
 import ConversationChatUI from "@/components/ConversationChatUI";
 import { useConversationUIStore } from "@/contexts/Conversation";
@@ -8,36 +10,25 @@ import {
   ConversationActionProvider,
   useConversationAction,
 } from "@/contexts/ConversationAction";
+import { useConversationRoute } from "@/hooks/useConversationRoute";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
-import { useRefreshConversation } from "@/hooks/useRefreshConversation";
 import useSchema from "@/hooks/useSchema";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import { ActionDelta } from "@/models/HistoryItem/Common";
 import { ConversationOutletContext } from "@/pages/authenticated/conversation/layout";
 import AudienceDefinition from "@/pages/authenticated/conversation/layout/AudienceDefinition";
-import AutoscaleTopicsModal from "@/pages/authenticated/signals/AutoscaleTopicsModal";
 
 import ConversationInitialState from "./ConversationInitialState";
 
 const AssistantContent: React.FC = () => {
-  // MARK: resources
   useSchema();
-  const refreshConversation = useRefreshConversation();
-  const { onUpdateAudience } = useOutletContext<ConversationOutletContext>();
-
-  // MARK: stores
-  const { streamedMessage } = useConversationUIStore();
-  const {
-    selectedAction,
-    modalOpen,
-    setModalOpen,
-    autoscaleModalOpen,
-    setAutoscaleModalOpen,
-  } = useConversationAction();
-
-  // MARK: queries
+  const queryClient = useQueryClient();
   const { data: conversation } = useCurrentConversation();
+  const { getQueryKey, loadConversation } = useConversationRoute();
+  const { streamedMessage } = useConversationUIStore();
+  const { selectedAction, modalOpen, setModalOpen, autoscaleModalOpen, setAutoscaleModalOpen } = useConversationAction();
+  const { onUpdateAudience } = useOutletContext<ConversationOutletContext>();
 
   if (!conversation) {
     return null;
@@ -46,7 +37,6 @@ const AssistantContent: React.FC = () => {
   const showInitialState =
     conversation.history.length < 2 && !streamedMessage.loading;
 
-  // MARK: handlers
   const handleApply = async (
     actionId: string,
     delta?: ActionDelta,
@@ -64,7 +54,15 @@ const AssistantContent: React.FC = () => {
         ...(dataSourceId && { data_source_id: dataSourceId }),
       });
 
-      await refreshConversation(conversation._id);
+      const updatedConversation = await loadConversation(conversation._id);
+      queryClient.setQueryData(
+        getQueryKey(conversation._id),
+        () => updatedConversation
+      );
+
+      queryClient.invalidateQueries({
+        queryKey: ["audienceSize", conversation._id],
+      });
 
       toast.success("Action applied successfully");
       setModalOpen(false);
@@ -73,7 +71,6 @@ const AssistantContent: React.FC = () => {
     }
   };
 
-  // MARK: render
   return (
     <>
       <div className="flex flex-row flex-1 h-full">
@@ -115,7 +112,15 @@ const AssistantContent: React.FC = () => {
               delta: { additions: topics },
             });
 
-            await refreshConversation(conversation._id);
+            const updatedConversation = await loadConversation(conversation._id);
+            queryClient.setQueryData(
+              getQueryKey(conversation._id),
+              () => updatedConversation
+            );
+
+            queryClient.invalidateQueries({
+              queryKey: ["audienceSize", conversation._id],
+            });
 
             toast.success("Autoscale topics applied successfully");
           } catch {

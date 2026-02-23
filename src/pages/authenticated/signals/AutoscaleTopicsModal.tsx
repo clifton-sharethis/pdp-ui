@@ -21,7 +21,7 @@ import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useAudienceSize from "@/hooks/useAudienceSize";
 import useDatasourceSize from "@/hooks/useDatasourceSize";
-import useProjectedAudienceSize from "@/hooks/useProjectedAudienceSize";
+import useDebouncedScale from "@/hooks/useDebouncedScale";
 import { mergeKeywords } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
@@ -123,18 +123,17 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     refetchOnWindowFocus: false,
   });
 
-  const { projectedSize, isCalculating: isCalculatingSize } = useProjectedAudienceSize(
+  const { finalSize, isCalculating: isCalculatingSize } = useDebouncedScale(
     conversation,
-    "set_keywords",
-    { additions: selectedTopics },
+    selectedTopics,
     { debounceMs: 300 }
   );
 
   // MARK: derived memos
   const effectiveFinalSize = useMemo(
     () =>
-      selectedTopics.length > 0 ? projectedSize : (currentAudienceSize?.value || 0),
-    [selectedTopics.length, projectedSize, currentAudienceSize?.value]
+      selectedTopics.length > 0 ? finalSize : (currentAudienceSize?.value || 0),
+    [selectedTopics.length, finalSize, currentAudienceSize?.value]
   );
 
   const achievementRate = useMemo(() => {
@@ -466,6 +465,7 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             value={preferredSize}
             onChange={setPreferredSize}
             datasourceSize={datasourceSize?.value || 0}
+            currentAudienceSize={currentAudienceSize?.value || 0}
             disabled={processId !== null || isGeneratingDescription}
           />
 
