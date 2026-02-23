@@ -176,6 +176,7 @@ export const API = {
       "data_sources",
       "custom_attributes",
       "audience_insights",
+      "models"
     ];
 
     const queryParams = new URLSearchParams({
@@ -201,6 +202,7 @@ export const API = {
       "taxonomy_features",
       "custom_attributes",
       "audience_insights",
+      "models",
     ];
 
     const queryParams = new URLSearchParams({

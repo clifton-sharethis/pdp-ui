@@ -21,6 +21,17 @@ const CustomAttributeFilterSchema = z.object({
   seed_id: z.string(),
 });
 
+const LookaLikeModelSchema = z.object({
+  org_id: z.string(),
+  dataset_id: z.string(),
+  name: z.string(),
+  key: z.string(),
+  expected_size: z.coerce.number(),
+  org_name: z.string(),
+  seed_id: z.string(),
+  percentile: z.number().optional(),
+});
+
 const AudienceFiltersSchema = z
   .object({
     custom_attributes: z.array(CustomAttributeFilterSchema).optional(),
@@ -100,9 +111,11 @@ export const AudienceSchema = z
     updatedAt: z.string().optional(),
     createdAt: z.string().optional(),
     _id: z.string().optional(),
+    models: z.array(LookaLikeModelSchema).optional()
   })
   .passthrough();
 
 export type CustomAttributeFilter = z.infer<typeof CustomAttributeFilterSchema>;
 export type AudienceFilters = z.infer<typeof AudienceFiltersSchema>;
 export type Audience = z.infer<typeof AudienceSchema>;
+export type LookaLikeModel = z.infer<typeof LookaLikeModelSchema>;

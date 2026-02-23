@@ -57,6 +57,7 @@ export const CustomInsights: React.FC = () => {
   const isEmptyConversation = useMemo(
     () =>
       checkIsKeywordsEmpty(conversation) &&
+      checkIsModelsEmpty(conversation) &&
       checkIsPredictorsEmpty(conversation, featureFlags?.predictors) &&
       checkIsOnlyCountryFilters(conversation),
     [conversation, featureFlags?.predictors]
@@ -238,6 +239,14 @@ function checkIsPredictorsEmpty(
     conversation.audience.predictors.length === 0
   );
 }
+
+function checkIsModelsEmpty(conversation: Conversation | undefined) {
+  return (
+    !conversation?.audience.models ||
+    conversation.audience.models.length === 0
+  );
+}
+
 
 function checkIsOnlyCountryFilters(conversation: Conversation | undefined) {
   const filters = conversation?.audience?.filters;

@@ -6,9 +6,10 @@ export const DatasetSchema = z.object({
   description: z.string().optional(),
   category: z.string(),
   scoringDataset: z.string().optional(),
-  customAttributeName: z.string().optional(),
+  customAttributeName: z.string().optional(), // deprecated
+  modelName: z.string().optional(),
   suppressSeed: z.boolean().optional(),
-  customAttributeSize: z.number().optional(),
+  customAttributeSize: z.number().optional(), // deprecated
   columns: z.array(
     z.object({
       name: z.string(),
@@ -36,10 +37,11 @@ export const DatasetSchema = z.object({
     .array(
       z.object({
         taxonomy: z.string(),
-        segmentName: z.string(),
-        segmentId: z.string(),
+        modelName: z.string(),
+        seedId: z.string(),
+        segmentName: z.string().optional(), // deprecated
+        segmentId: z.string().optional(), // deprecated
         size: z.string(),
-        attributeName: z.string(),
       })
     )
     .optional(),
@@ -67,6 +69,18 @@ export const DatasetSchema = z.object({
     .passthrough()
     .optional(),
   sourcePartner: z.string().optional(),
+  seedData: z
+    .array(
+      z.object({
+        datasetId: z.string(),
+        key: z.string(),
+        name: z.string(),
+        orgId: z.string(),
+        orgName: z.string(),
+        seedId: z.string(),
+      })
+    )
+    .optional(),
 });
 
 export type Dataset = z.infer<typeof DatasetSchema>;
