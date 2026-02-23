@@ -80,14 +80,15 @@ export function ConversationLayout() {
   }, [currentTab]);
 
   useEffect(() => {
-    if (
-      conversation &&
-      conversation.createdBy?.email !== email &&
-      currentTab === "assistant"
-    ) {
-      navigate(`custom-insights`, { replace: true });
+    if (conversation && tabs.length > 0 && !tabs.includes(currentTab)) {
+      const isNonCreator = conversation.createdBy?.email !== email;
+      const target =
+        isNonCreator && tabs.includes("custom-insights")
+          ? "custom-insights"
+          : tabs[0];
+      navigate(target, { replace: true });
     }
-  }, [email, conversation, currentTab, navigate]);
+  }, [conversation, tabs, currentTab, navigate, email]);
 
   if (
     isLoading ||

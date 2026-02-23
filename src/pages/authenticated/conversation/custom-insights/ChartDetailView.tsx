@@ -23,7 +23,7 @@ export function ChartDetailView() {
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const featureFlags = useOrganizationFeatureFlags();
 
-  if (!conversation || !chartId) {
+  if (!conversation || !chartId || !featureFlags.show_custom_insights) {
     return null;
   }
 
