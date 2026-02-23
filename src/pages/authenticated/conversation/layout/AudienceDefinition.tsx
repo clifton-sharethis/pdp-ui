@@ -13,7 +13,7 @@ import TaxonomyAudienceMergeDialog from "@/components/TaxonomyAudienceMergeDialo
 import TaxonomyNodePicker, {
   SelectedTaxonomyNode,
 } from "@/components/TaxonomyNodePicker";
-import { useConversationMutation } from "@/hooks/useConversationMutation";
+import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
@@ -65,10 +65,7 @@ const AudienceDefinition = ({
   );
 
   // MARK: mutations
-  const { mutate } = useConversationMutation(
-    conversation?._id,
-    onUpdateAudience
-  );
+  const { mutate } = useCurrentConversationMutation(onUpdateAudience);
   const refreshConversation = useRefreshConversation();
 
   const hasDataSources = !!(
