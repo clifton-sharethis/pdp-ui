@@ -54,7 +54,6 @@ import {
 } from "@/queries/dataset";
 import { useUserStore } from "@/stores/use-user-store";
 
-import DatasetDeletionDialog from "./DatasetDeletionDialog";
 import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
 import {
   TabItem,
