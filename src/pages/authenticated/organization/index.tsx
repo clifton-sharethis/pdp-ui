@@ -106,6 +106,7 @@ export function OrganizationsPage() {
   const organizations = useQuery({
     queryKey: ["organizations", userId],
     queryFn: () => API.getOrganizations(),
+    staleTime: 5 * 60 * 1000,
     select: (data) => data.items || [],
   });
 
@@ -263,12 +264,7 @@ export function OrganizationsPage() {
       });
       // If you want to target only the active org
       queryClient.invalidateQueries({
-        queryKey: [
-          "organizations",
-          "current",
-          userId,
-          currentOrganization?._id,
-        ], // make sure it's aligned with your hook's key
+        queryKey: ["organizations", userId],
       });
       toast.success("Delivery custom fields updated successfully.");
     } catch (error) {

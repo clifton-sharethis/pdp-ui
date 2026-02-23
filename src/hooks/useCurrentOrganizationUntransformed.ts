@@ -17,6 +17,7 @@ function useCurrentOrganizationUntransformed() {
     ],
     queryFn: API.getOrganizationsUntransformed,
     enabled: !!userId && !!currentOrganization?._id,
+    staleTime: 5 * 60 * 1000,
     structuralSharing: false,
     select: (
       data

@@ -44,6 +44,7 @@ const SidebarOrganization = ({ logoSrc, isOpen }: SidebarOrganizationProps) => {
   const { data: organizations } = useQuery({
     queryKey: ["organizations", userId],
     queryFn: () => API.getOrganizations(),
+    staleTime: 5 * 60 * 1000,
     select: (data) => data.items || [],
   });
 
