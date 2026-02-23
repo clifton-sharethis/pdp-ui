@@ -9,7 +9,6 @@ import { useConversationUIStore } from "@/contexts/Conversation";
 import { useConversationAction } from "@/contexts/ConversationAction";
 import { useConversationRoute } from "@/hooks/useConversationRoute";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
-import { useRefreshConversation } from "@/hooks/useRefreshConversation";
 import { snakeCaseToCamelCase } from "@/lib/caseUtils";
 import { getInitials } from "@/lib/getInitials";
 import { areKeywordsEqual } from "@/lib/keywordUtils";
@@ -38,8 +37,7 @@ const TextAtom = ({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { data: conversation } = useCurrentConversation();
-  const { getQueryKey } = useConversationRoute();
-  const refreshConversation = useRefreshConversation();
+  const { getQueryKey, loadConversation } = useConversationRoute();
 
   // MARK: stores
   const { name, currentOrganization } = useUserStore();
@@ -126,7 +124,10 @@ const TextAtom = ({
             );
 
             // Store the keywords used for this chat/reply call
-            setLastKeywordsForThread(action.thread, currentKeywords);
+            setLastKeywordsForThread(
+              action.thread,
+              currentKeywords
+            );
 
             // Reset streaming message and loading state
             resetStreamedMessage();
@@ -156,7 +157,16 @@ const TextAtom = ({
         auto_apply: true,
       });
 
-      await refreshConversation(conversation._id);
+      // Refresh conversation data using appropriate API for taxonomy vs regular routes
+      const updatedConversation = await loadConversation(conversation._id);
+      queryClient.setQueryData(
+        getQueryKey(conversation._id),
+        () => updatedConversation
+      );
+
+      queryClient.invalidateQueries({
+        queryKey: ["audienceSize", conversation._id],
+      });
 
       toast.success("Action applied successfully");
     } catch {
