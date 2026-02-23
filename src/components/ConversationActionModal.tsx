@@ -1,6 +1,7 @@
-import { MessagesSquare } from "lucide-react";
+import { Loader2, MessagesSquare, Users } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { Badge } from "@/components/Badge";
 import ConversationChatUI from "@/components/ConversationChatUI";
 import DataSourceMergeSuggestions from "@/components/DataSourceMergeSuggestions";
 import FilterMergeSuggestions from "@/components/FilterMergeSuggestions";
@@ -10,10 +11,13 @@ import PredictorMergeSuggestions from "@/components/PredictorMergeSuggestions";
 import TaxonomyAudienceMergeSuggestions from "@/components/TaxonomyAudienceMergeSuggestions";
 import Button from "@/components/ui/ShadcnButton";
 import { useConversationUIStore } from "@/contexts/Conversation";
+import useAudienceSize from "@/hooks/useAudienceSize";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import useProjectedAudienceSize from "@/hooks/useProjectedAudienceSize";
 import { snakeCaseToCamelCase } from "@/lib/caseUtils";
 import { prettifyKeyword } from "@/lib/keywordUtils";
 import { transformPredictorAttribute } from "@/lib/predictors";
+import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import {
   ActionDefinition,
   ActionDelta,
@@ -48,14 +52,11 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
   onOpenChange = () => {},
   onApply = () => {},
 }) => {
-  // MARK: stores
-  const { resetStreamedMessage } = useConversationUIStore();
-
-  // MARK: refs
+  // MARK: resources
   const hasInitialized = useRef(false);
 
-  // MARK: queries
-  const { data: conversation } = useCurrentConversation();
+  // MARK: stores
+  const { resetStreamedMessage } = useConversationUIStore();
 
   // MARK: state
   const [delta, setDelta] = useState<ActionDelta>({});
@@ -99,6 +100,20 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
     [action?.name]
   );
 
+  const showProjectedSize = isKeywords || isFilters || isPredictors;
+
+  // MARK: queries
+  const { data: conversation } = useCurrentConversation();
+
+  const { size: currentAudienceSize } = useAudienceSize({
+    requireHistory: false,
+    showToast: false,
+  });
+
+  const { projectedSize, isCalculating: isCalculatingSize } =
+    useProjectedAudienceSize(conversation, action?.name, delta);
+
+  // MARK: derived memos
   const suggestionsDelta = useMemo((): ActionDelta => {
     if (!action || !conversation) return {};
 
@@ -201,6 +216,30 @@ const ConversationActionModal: React.FC<ConversationActionModalProps> = ({
       onOpenChange={handleOpenChange}
       title={title}
       description={action.description}
+      titleAppend={
+        <div className="ml-2 flex flex-row gap-2 items-center">
+          <Badge variant="gray" className="font-normal gap-1">
+            <Users size={12} />
+            Current:
+            <span className="font-medium">
+              {formatHumanReadableNumber(currentAudienceSize?.value || 0)}
+            </span>
+          </Badge>
+          {showProjectedSize && (
+            <Badge variant="gray" className="font-normal gap-1">
+              <Users size={12} />
+              Projected:
+              <span className="font-medium">
+                {isCalculatingSize ? (
+                  <Loader2 size={12} className="animate-spin" />
+                ) : (
+                  formatHumanReadableNumber(projectedSize)
+                )}
+              </span>
+            </Badge>
+          )}
+        </div>
+      }
     >
       <div className="flex flex-row sm:flex-row h-full overflow-hidden">
         {/* Left Column - Merge Suggestions */}
