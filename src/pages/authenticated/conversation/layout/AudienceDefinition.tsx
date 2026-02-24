@@ -13,6 +13,7 @@ import TaxonomyAudienceMergeDialog from "@/components/TaxonomyAudienceMergeDialo
 import TaxonomyNodePicker, {
   SelectedTaxonomyNode,
 } from "@/components/TaxonomyNodePicker";
+import { useApplyConversationChanges } from "@/hooks/useApplyConversationChanges";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
@@ -67,6 +68,7 @@ const AudienceDefinition = ({
   // MARK: mutations
   const { mutate } = useCurrentConversationMutation(onUpdateAudience);
   const refreshConversation = useRefreshConversation();
+  const { applyChanges } = useApplyConversationChanges();
 
   const hasDataSources = !!(
     featureFlags.data_source_config &&
@@ -150,38 +152,40 @@ const AudienceDefinition = ({
       });
   }
 
-  const handleMergeConfirm = (
+  const handleMergeConfirm = async (
     selectedKeywords: string[],
     selectedFilters: Record<string, string[]>
   ) => {
     const currentAudience = conversation.audience;
 
-    const mergedKeywords = [
-      ...(currentAudience.keywords || []),
-      ...selectedKeywords,
-    ];
+    // Filters via full-replace (same pattern as handleFilterChange)
+    const hasFilters = Object.values(selectedFilters).some(
+      (v) => v.length > 0
+    );
+    if (hasFilters) {
+      const mergedFilters = { ...(currentAudience.filters || {}) };
+      Object.entries(selectedFilters).forEach(([key, values]) => {
+        if (values.length > 0) {
+          mergedFilters[key] = [...(mergedFilters[key] || []), ...values];
+        }
+      });
+      mutate({
+        ...conversation,
+        audience: { ...currentAudience, filters: mergedFilters },
+      });
+    }
 
-    const mergedFilters = { ...(currentAudience.filters || {}) };
-    Object.entries(selectedFilters).forEach(([filterKey, filterValues]) => {
-      if (filterValues.length > 0) {
-        mergedFilters[filterKey] = [
-          ...(mergedFilters[filterKey] || []),
-          ...filterValues,
-        ];
+    // Keywords via /apply (same pattern as KeywordsCard & assistant)
+    if (selectedKeywords.length > 0) {
+      try {
+        await applyChanges({
+          thread: "keywords",
+          delta: { additions: selectedKeywords },
+        });
+      } catch (error) {
+        console.error("Failed to apply taxonomy keywords:", error);
       }
-    });
-
-    const mergedAudience = {
-      ...currentAudience,
-      keywords: mergedKeywords,
-      filters: mergedFilters,
-    };
-
-    const newConversation = {
-      ...conversation,
-      audience: mergedAudience,
-    };
-    mutate(newConversation);
+    }
   };
 
   function handleFilterChange(newFilter?: AudienceFilters) {
