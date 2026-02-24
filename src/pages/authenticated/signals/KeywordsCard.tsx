@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClipboardPaste, Copy, Upload } from "lucide-react";
 import React, { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -7,12 +7,11 @@ import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
 import Card, { CardProps } from "@/components/Card";
 import UploadModal from "@/components/UploadModal";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import { useApplyConversationChanges } from "@/hooks/useApplyConversationChanges";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
-import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import { useKeywordSizes } from "@/hooks/useKeywordSizes";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
-import { useRefreshConversation } from "@/hooks/useRefreshConversation";
 import { parseLines } from "@/lib/csvParser";
 import {
   mergeKeywords,
@@ -20,15 +19,13 @@ import {
   separateKeywordsBySize,
 } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
+import { Conversation } from "@/models/Conversation";
 
 import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
 
 const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   props
 ) => {
-  // MARK: resources
-  const refreshConversation = useRefreshConversation();
-
   // MARK: stores
   const featureFlags = useOrganizationFeatureFlags();
   const confirm = useConfirmDialog();
@@ -161,20 +158,43 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   );
 
   // MARK: mutations
-  const { mutate } = useCurrentConversationMutation();
+  const queryClient = useQueryClient();
+  const { applyChanges } = useApplyConversationChanges();
 
   if (!conversation) return null;
 
   // MARK: handlers
-  const handleEdit = async (
-    key: string,
-    value: string | string[] | boolean
+  const applyKeywordChanges = async (
+    delta: { additions?: string[]; removals?: string[] },
+    optimisticKeywords: string[]
   ) => {
-    const newConversation = {
-      ...conversation,
-      audience: { ...conversation.audience, [key]: value },
-    };
-    mutate(newConversation);
+    if (!conversation?._id) return;
+
+    try {
+      await applyChanges(
+        { thread: "keywords", delta },
+        {
+          onOptimisticUpdate: (queryKey, qc) => {
+            const previous = qc.getQueryData<Conversation>(queryKey);
+            qc.setQueryData(queryKey, (old: Conversation | undefined) =>
+              old
+                ? { ...old, audience: { ...old.audience, keywords: optimisticKeywords } }
+                : old
+            );
+            return () => {
+              if (previous) qc.setQueryData(queryKey, previous);
+            };
+          },
+        }
+      );
+
+      const id = conversation._id;
+      queryClient.invalidateQueries({ queryKey: ["suggested-predictors", id] });
+      queryClient.invalidateQueries({ queryKey: ["keywordSizes", id] });
+    } catch (error) {
+      toast.error("There was an issue updating the audience definition.");
+      console.error("Failed to apply keyword changes:", error);
+    }
   };
 
   const handleAutoscale = () => {
@@ -222,21 +242,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       );
 
       if (addedKeywords.length > 0) {
-        // Call /apply with additions for manual changes (fire-and-forget)
-        if (conversation?._id) {
-          API.applyConversationAction(conversation._id, {
-            thread: "keywords",
-            delta: {
-              additions: addedKeywords,
-            },
-          })
-            .then(() => refreshConversation(conversation._id))
-            .catch((error) => {
-              console.error("Failed to apply keyword additions:", error);
-            });
-        }
-
-        handleEdit("keywords", newKeywords);
+        applyKeywordChanges({ additions: addedKeywords }, newKeywords);
         toast.success(
           `Added ${addedKeywords.length} keyword${addedKeywords.length > 1 ? "s" : ""}`
         );
@@ -260,7 +266,10 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       description:
         "Are you sure you want to clear all keywords? This action cannot be undone.",
       onConfirm: () => {
-        handleEdit("keywords", []);
+        const currentKeywords = conversationRef.current?.audience.keywords || [];
+        if (currentKeywords.length > 0) {
+          applyKeywordChanges({ removals: currentKeywords }, []);
+        }
         toast.success("All keywords cleared");
       },
     });
@@ -284,21 +293,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       );
 
       if (addedKeywords.length > 0) {
-        // Call /apply with additions for manual changes (fire-and-forget)
-        if (conversation?._id) {
-          API.applyConversationAction(conversation._id, {
-            thread: "keywords",
-            delta: {
-              additions: addedKeywords,
-            },
-          })
-            .then(() => refreshConversation(conversation._id))
-            .catch((error) => {
-              console.error("Failed to apply keyword additions:", error);
-            });
-        }
-
-        handleEdit("keywords", newKeywords);
+        applyKeywordChanges({ additions: addedKeywords }, newKeywords);
         toast.success(
           `Added ${addedKeywords.length} keyword${addedKeywords.length > 1 ? "s" : ""} from file`
         );
@@ -373,7 +368,6 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
             const deduplicatedKeywords = mergeKeywords(newKeywords, []);
             const currentKeywords = conversation?.audience.keywords || [];
 
-            // Calculate delta for manual changes
             const addedKeywords = deduplicatedKeywords.filter(
               (kw) => !currentKeywords.includes(kw)
             );
@@ -381,27 +375,15 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
               (kw) => !deduplicatedKeywords.includes(kw)
             );
 
-            // Call /apply with delta for manual changes (fire-and-forget)
-            if (
-              (addedKeywords.length > 0 || removedKeywords.length > 0) &&
-              conversation?._id
-            ) {
-              API.applyConversationAction(conversation._id, {
-                thread: "keywords",
-                delta: {
+            if (addedKeywords.length > 0 || removedKeywords.length > 0) {
+              applyKeywordChanges(
+                {
                   ...(addedKeywords.length > 0 && { additions: addedKeywords }),
-                  ...(removedKeywords.length > 0 && {
-                    removals: removedKeywords,
-                  }),
+                  ...(removedKeywords.length > 0 && { removals: removedKeywords }),
                 },
-              })
-                .then(() => refreshConversation(conversation._id))
-                .catch((error) => {
-                  console.error("Failed to apply keyword changes:", error);
-                });
+                deduplicatedKeywords
+              );
             }
-
-            handleEdit("keywords", deduplicatedKeywords);
           }}
           onClearAll={handleClearAll}
           keywordSizes={keywordSizes}
@@ -411,20 +393,12 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
           open={autoscaleModalOpen}
           onOpenChange={setAutoscaleModalOpen}
           conversation={conversation}
-          onApply={async (topics) => {
-            try {
-              await API.applyConversationAction(conversation._id, {
-                thread: "keywords",
-                delta: { additions: topics },
-              });
-
-              await refreshConversation(conversation._id);
-
-              toast.success("Autoscale topics applied successfully");
-            } catch {
-              toast.error(
-                "Failed to apply autoscale topics. Please try again."
-              );
+          onApply={(keywords) => {
+            const currentKeywords = conversation.audience.keywords ?? [];
+            const newKeywords = mergeKeywords(currentKeywords, keywords);
+            const addedKeywords = keywords.filter((kw) => !currentKeywords.includes(kw));
+            if (addedKeywords.length > 0) {
+              applyKeywordChanges({ additions: addedKeywords }, newKeywords);
             }
             setAutoscaleModalOpen(false);
           }}
