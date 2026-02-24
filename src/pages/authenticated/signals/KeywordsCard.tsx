@@ -104,9 +104,8 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
     validAppliedKeywords,
     excludedAppliedKeywords,
     pendingAppliedCount,
-    appliedSizesReady,
   } = useMemo(() => {
-    const { valid, excluded, pending, isReady } = separateKeywordsBySize(
+    const { valid, excluded, pending } = separateKeywordsBySize(
       appliedKeywords,
       keywordSizes,
       loadingSizes
@@ -115,7 +114,6 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
       validAppliedKeywords: valid,
       excludedAppliedKeywords: excluded,
       pendingAppliedCount: pending?.length ?? 0,
-      appliedSizesReady: isReady,
     };
   }, [appliedKeywords, keywordSizes, loadingSizes]);
 
@@ -356,7 +354,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
           prettifier={prettifyKeyword}
           applied={validAppliedKeywords}
           excludedApplied={excludedAppliedKeywords}
-          appliedLoading={!appliedSizesReady && !validAppliedKeywords?.length}
+          appliedLoading={loadingSizes}
           pendingAppliedCount={pendingAppliedCount}
           appliedDisabled={isPublicTaxonomy}
           suggested={suggestedKeywords}

@@ -218,8 +218,8 @@ export const separateKeywordsBySize = (
     const size = keywordSizes[keywordValue];
 
     if (size === undefined) {
-      // Size not available — loading is done so treat as valid (unknown size)
-      valid.push(item);
+      // Size not loaded yet - show as pending skeleton
+      pending.push(item);
     } else if (size > 0) {
       valid.push(item);
     } else {
