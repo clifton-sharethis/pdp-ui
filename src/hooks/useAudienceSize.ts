@@ -32,6 +32,7 @@ export default function useAudienceSize(options?: UseAudienceSizeOptions) {
     data: size,
     isError: isSizeError,
     isFetched: isSizeFetched,
+    isFetching: isSizeFetching,
   } = useQuery({
     queryKey: ["audienceSize", conversationId],
     queryFn: () => API.getScale(conversationId!),
@@ -52,5 +53,5 @@ export default function useAudienceSize(options?: UseAudienceSizeOptions) {
     [isSizeError, showToast]
   );
 
-  return { size, isSizeLoading: !isSizeFetched, isSizeError };
+  return { size, isSizeLoading: !isSizeFetched || isSizeFetching, isSizeError };
 }
