@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardPaste, Copy, Upload } from "lucide-react";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import AppliedSuggestedPanel from "@/components/AppliedSuggestedPanel";
@@ -12,6 +12,7 @@ import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMu
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import { useKeywordSizes } from "@/hooks/useKeywordSizes";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import { useRefreshConversation } from "@/hooks/useRefreshConversation";
 import { parseLines } from "@/lib/csvParser";
 import {
   mergeKeywords,
@@ -25,6 +26,9 @@ import AutoscaleTopicsModal from "./AutoscaleTopicsModal";
 const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   props
 ) => {
+  // MARK: resources
+  const refreshConversation = useRefreshConversation();
+
   // MARK: stores
   const featureFlags = useOrganizationFeatureFlags();
   const confirm = useConfirmDialog();
@@ -46,7 +50,7 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
   );
 
   // Ref to get fresh conversation data in callbacks (avoids stale closures)
-  const conversationRef = React.useRef(conversation);
+  const conversationRef = useRef(conversation);
   conversationRef.current = conversation;
 
   // MARK: memos
@@ -225,9 +229,11 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
             delta: {
               additions: addedKeywords,
             },
-          }).catch((error) => {
-            console.error("Failed to apply keyword additions:", error);
-          });
+          })
+            .then(() => refreshConversation(conversation._id))
+            .catch((error) => {
+              console.error("Failed to apply keyword additions:", error);
+            });
         }
 
         handleEdit("keywords", newKeywords);
@@ -285,9 +291,11 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
             delta: {
               additions: addedKeywords,
             },
-          }).catch((error) => {
-            console.error("Failed to apply keyword additions:", error);
-          });
+          })
+            .then(() => refreshConversation(conversation._id))
+            .catch((error) => {
+              console.error("Failed to apply keyword additions:", error);
+            });
         }
 
         handleEdit("keywords", newKeywords);
@@ -386,9 +394,11 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
                     removals: removedKeywords,
                   }),
                 },
-              }).catch((error) => {
-                console.error("Failed to apply keyword changes:", error);
-              });
+              })
+                .then(() => refreshConversation(conversation._id))
+                .catch((error) => {
+                  console.error("Failed to apply keyword changes:", error);
+                });
             }
 
             handleEdit("keywords", deduplicatedKeywords);
@@ -401,10 +411,21 @@ const KeywordsCard: React.FC<Omit<CardProps, "children" | "closedText">> = (
           open={autoscaleModalOpen}
           onOpenChange={setAutoscaleModalOpen}
           conversation={conversation}
-          onApply={(keywords) => {
-            const currentKeywords = conversation.audience.keywords ?? [];
-            const newKeywords = mergeKeywords(currentKeywords, keywords);
-            handleEdit("keywords", newKeywords);
+          onApply={async (topics) => {
+            try {
+              await API.applyConversationAction(conversation._id, {
+                thread: "keywords",
+                delta: { additions: topics },
+              });
+
+              await refreshConversation(conversation._id);
+
+              toast.success("Autoscale topics applied successfully");
+            } catch {
+              toast.error(
+                "Failed to apply autoscale topics. Please try again."
+              );
+            }
             setAutoscaleModalOpen(false);
           }}
         />

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import ActionBadge from "@/components/ActionBadge";
 import AnimatedDots from "@/components/AnimatedDots";
 import AchievementFeedback from "@/components/autoscale/AchievementFeedback";
-import { DEFAULT_PREFERRED_SIZE, QUICK_SELECT_OPTIONS } from "@/components/autoscale/constants";
+import { DEFAULT_PREFERRED_SIZE } from "@/components/autoscale/constants";
 import EmptyTopicsState from "@/components/autoscale/EmptyTopicsState";
 import PreferredSizeInput from "@/components/autoscale/PreferredSizeInput";
 import SizeComparisonDisplay from "@/components/autoscale/SizeComparisonDisplay";
@@ -21,7 +21,7 @@ import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useAudienceSize from "@/hooks/useAudienceSize";
 import useDatasourceSize from "@/hooks/useDatasourceSize";
-import useDebouncedScale from "@/hooks/useDebouncedScale";
+import useProjectedAudienceSize from "@/hooks/useProjectedAudienceSize";
 import { mergeKeywords } from "@/lib/keywordUtils";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
@@ -123,32 +123,28 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     refetchOnWindowFocus: false,
   });
 
-  const { finalSize, isCalculating: isCalculatingSize } = useDebouncedScale(
+  const { projectedSize, isCalculating: isCalculatingSize } = useProjectedAudienceSize(
     conversation,
-    selectedTopics,
+    "set_keywords",
+    { additions: selectedTopics },
     { debounceMs: 300 }
   );
 
   // MARK: derived memos
   const effectiveFinalSize = useMemo(
     () =>
-      selectedTopics.length > 0 ? finalSize : (currentAudienceSize?.value || 0),
-    [selectedTopics.length, finalSize, currentAudienceSize?.value]
+      selectedTopics.length > 0 ? projectedSize : (currentAudienceSize?.value || 0),
+    [selectedTopics.length, projectedSize, currentAudienceSize?.value]
   );
-
-  const achievementRate = useMemo(() => {
-    if (preferredSize === 0) return 0;
-    return (effectiveFinalSize / preferredSize) * 100;
-  }, [effectiveFinalSize, preferredSize]);
 
   const feedbackVariant = useMemo(
     () =>
       selectedTopics.length === 0
         ? "info"
-        : achievementRate >= 70 && effectiveFinalSize > (currentAudienceSize?.value || 0) * 1.01
+        : effectiveFinalSize >= preferredSize
           ? "success"
           : "warning",
-    [selectedTopics.length, achievementRate, effectiveFinalSize, currentAudienceSize?.value]
+    [selectedTopics.length, effectiveFinalSize, preferredSize]
   );
 
   // MARK: effects
@@ -192,32 +188,12 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   );
 
   useEffect(
-    function setSmartDefaultPreferredSize() {
-      if (!open || !currentAudienceSize?.value) return;
-
-      let smartDefault = DEFAULT_PREFERRED_SIZE;
-
-      // If audience is smaller than 5M, default to 5M
-      if (currentAudienceSize.value < DEFAULT_PREFERRED_SIZE) {
-        smartDefault = DEFAULT_PREFERRED_SIZE;
-      } else {
-        // Otherwise, find the first option bigger than current audience
-        const closestBigger = QUICK_SELECT_OPTIONS.find(
-          (opt) => opt.value > currentAudienceSize.value
-        );
-
-        if (closestBigger) {
-          smartDefault = closestBigger.value;
-        } else {
-          // Fallback to largest option if audience is already very large
-          smartDefault = QUICK_SELECT_OPTIONS[QUICK_SELECT_OPTIONS.length - 1].value;
-        }
-      }
-
-      setPreferredSize(smartDefault);
-      initialPreferredSizeRef.current = smartDefault;
+    function setDefaultPreferredSize() {
+      if (!open) return;
+      setPreferredSize(DEFAULT_PREFERRED_SIZE);
+      initialPreferredSizeRef.current = DEFAULT_PREFERRED_SIZE;
     },
-    [open, currentAudienceSize?.value]
+    [open]
   );
 
   useEffect(
@@ -465,7 +441,6 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
             value={preferredSize}
             onChange={setPreferredSize}
             datasourceSize={datasourceSize?.value || 0}
-            currentAudienceSize={currentAudienceSize?.value || 0}
             disabled={processId !== null || isGeneratingDescription}
           />
 
