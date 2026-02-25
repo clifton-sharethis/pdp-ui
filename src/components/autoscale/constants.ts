@@ -8,4 +8,4 @@ export const QUICK_SELECT_OPTIONS = [
   { value: 300_000_000, label: "300M" },
 ];
 
-export const DEFAULT_PREFERRED_SIZE = 5_000_000; // 5 million
+export const DEFAULT_PREFERRED_SIZE = 20_000_000; // 20 million
