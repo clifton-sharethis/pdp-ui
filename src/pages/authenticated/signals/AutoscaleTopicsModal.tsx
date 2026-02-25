@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import ActionBadge from "@/components/ActionBadge";
 import AnimatedDots from "@/components/AnimatedDots";
 import AchievementFeedback from "@/components/autoscale/AchievementFeedback";
-import { DEFAULT_PREFERRED_SIZE, QUICK_SELECT_OPTIONS } from "@/components/autoscale/constants";
+import { DEFAULT_PREFERRED_SIZE } from "@/components/autoscale/constants";
 import EmptyTopicsState from "@/components/autoscale/EmptyTopicsState";
 import PreferredSizeInput from "@/components/autoscale/PreferredSizeInput";
 import SizeComparisonDisplay from "@/components/autoscale/SizeComparisonDisplay";
@@ -188,32 +188,12 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
   );
 
   useEffect(
-    function setSmartDefaultPreferredSize() {
-      if (!open || !currentAudienceSize?.value) return;
-
-      let smartDefault = DEFAULT_PREFERRED_SIZE;
-
-      // If audience is smaller than 5M, default to 5M
-      if (currentAudienceSize.value < DEFAULT_PREFERRED_SIZE) {
-        smartDefault = DEFAULT_PREFERRED_SIZE;
-      } else {
-        // Otherwise, find the first option bigger than current audience
-        const closestBigger = QUICK_SELECT_OPTIONS.find(
-          (opt) => opt.value > currentAudienceSize.value
-        );
-
-        if (closestBigger) {
-          smartDefault = closestBigger.value;
-        } else {
-          // Fallback to largest option if audience is already very large
-          smartDefault = QUICK_SELECT_OPTIONS[QUICK_SELECT_OPTIONS.length - 1].value;
-        }
-      }
-
-      setPreferredSize(smartDefault);
-      initialPreferredSizeRef.current = smartDefault;
+    function setDefaultPreferredSize() {
+      if (!open) return;
+      setPreferredSize(DEFAULT_PREFERRED_SIZE);
+      initialPreferredSizeRef.current = DEFAULT_PREFERRED_SIZE;
     },
-    [open, currentAudienceSize?.value]
+    [open]
   );
 
   useEffect(
