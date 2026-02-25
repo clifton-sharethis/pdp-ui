@@ -137,19 +137,14 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
     [selectedTopics.length, projectedSize, currentAudienceSize?.value]
   );
 
-  const achievementRate = useMemo(() => {
-    if (preferredSize === 0) return 0;
-    return (effectiveFinalSize / preferredSize) * 100;
-  }, [effectiveFinalSize, preferredSize]);
-
   const feedbackVariant = useMemo(
     () =>
       selectedTopics.length === 0
         ? "info"
-        : achievementRate >= 70 && effectiveFinalSize > (currentAudienceSize?.value || 0) * 1.01
+        : effectiveFinalSize >= preferredSize
           ? "success"
           : "warning",
-    [selectedTopics.length, achievementRate, effectiveFinalSize, currentAudienceSize?.value]
+    [selectedTopics.length, effectiveFinalSize, preferredSize]
   );
 
   // MARK: effects
