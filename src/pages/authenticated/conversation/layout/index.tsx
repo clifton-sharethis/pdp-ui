@@ -42,9 +42,10 @@ export function ConversationLayout() {
   const { email } = useUserStore();
   // const { isPublicTaxonomy } = useIsPublicTaxonomy();
   const featureFlags = useOrganizationFeatureFlags();
+  const isSyndicated = Boolean(conversation?.taxonomy?._id);
 
   const tabs = [
-    conversation?.createdBy?.email === email && "assistant",
+    (conversation?.createdBy?.email === email || isSyndicated) && "assistant",
     featureFlags.show_custom_insights && "custom-insights",
     featureFlags.audience_delivery_destination && "audience-delivery",
   ].filter(Boolean) as TTab[];
@@ -92,7 +93,7 @@ export function ConversationLayout() {
 
   if (
     isLoading ||
-    (conversation?.createdBy?.email !== email && currentTab === "assistant")
+    (conversation && !tabs.includes(currentTab))
   ) {
     return (
       <div className="w-full h-full">
