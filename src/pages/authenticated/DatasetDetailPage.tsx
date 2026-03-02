@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import {
+  BarChart2,
   Copy,
   Database,
   File,
@@ -26,6 +27,7 @@ import { Badge, BadgeProps } from "@/components/Badge";
 import Checkbox from "@/components/Checkbox";
 import { Input } from "@/components/Input";
 import Modal from "@/components/Modal";
+import ModelReportPlotsModal from "@/components/ModelReportPlotsModal";
 import Select from "@/components/Select";
 import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
@@ -260,6 +262,10 @@ const DatasetDetailPage: React.FC = () => {
     useState(false);
   const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
     useState(false);
+  const [plotsModal, setPlotsModal] = useState<{
+    seedId: string;
+    seedName: string;
+  } | null>(null);
 
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
   const { currentOrganization } = useUserStore();
@@ -549,23 +555,8 @@ const DatasetDetailPage: React.FC = () => {
     }
   }
 
-  async function handleDownloadPlots(seedId: string) {
-    if (!dataset) return;
-    const toastId = `plots-${seedId}`;
-    try {
-      toast.loading("Preparing plots.pdf…", { id: toastId });
-      const { blob, filename } = await API.downloadModelPlotsPdf(
-        dataset._id,
-        seedId,
-        "attachment"
-      );
-      triggerDownload(blob, filename || "plots.pdf");
-      toast.success("Download started", { id: toastId });
-    } catch (e) {
-      toast.error((e as Error).message || "Failed to download plots.pdf", {
-        id: toastId,
-      });
-    }
+  function handleViewPlots(seedId: string, seedName: string) {
+    setPlotsModal({ seedId, seedName });
   }
 
   const modelReportColumns: Column<ModelReportRow>[] = [
@@ -587,10 +578,10 @@ const DatasetDetailPage: React.FC = () => {
           <Button
             variant="ghost"
             className="h-7 px-2 py-1 text-sm"
-            onClick={() => handleDownloadPlots(row.seedId)}
+            onClick={() => handleViewPlots(row.seedId, row.modelName)}
             disabled={!dataset?.metadata?.modelReportsGenerated?.[row.seedId]}
           >
-            <Download size={14} className="mr-1" /> Plot
+            <BarChart2 size={14} className="mr-1" /> Plots
           </Button>
         </div>
       ),
@@ -973,6 +964,15 @@ const DatasetDetailPage: React.FC = () => {
                     <TaxonomyTable data={TAXONOMY_UPLOAD_FORMAT_EXAMPLE} />
                   </div>
                 </Modal>
+              )}
+              {plotsModal && dataset && (
+                <ModelReportPlotsModal
+                  open={!!plotsModal}
+                  onClose={() => setPlotsModal(null)}
+                  datasetId={dataset._id}
+                  seedId={plotsModal.seedId}
+                  seedName={plotsModal.seedName}
+                />
               )}
             </div>
           </>
