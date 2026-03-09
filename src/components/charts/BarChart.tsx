@@ -11,6 +11,7 @@ import { useMemo } from "react";
 
 import { getTextWidth } from "@/lib/chartUtils";
 import formatMetric from "@/lib/formatMetric";
+import { GRAPH_TYPES } from "@/lib/pptx-export/types";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 
 const verticalMarginDefault = { top: 20, bottom: 80, left: 70, right: 20 };
@@ -170,7 +171,25 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
           }
 
           return (
-            <div className="w-full h-full">
+            <div
+              className="w-full h-full"
+              data-graph-type={GRAPH_TYPES.BAR_VERTICAL}
+              data-graph-x-title={
+                metric === "percentage"
+                  ? "Percentage"
+                  : metric === "overindex"
+                    ? "Index"
+                    : "Total"
+              }
+            >
+              {normalizedData.map((d) => (
+                <span
+                  key={d.label}
+                  data-graph-label={d.label}
+                  data-graph-value={d.value}
+                  hidden
+                />
+              ))}
               <svg width={width} height={chartHeight} className="w-full h-full">
                 <defs>
                   <linearGradient
