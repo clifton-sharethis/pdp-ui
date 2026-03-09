@@ -14,7 +14,7 @@ export type ButtonPreset =
   | "royal"
   | "gray";
 
-interface ButtonProps extends ComponentProps<"button"> {
+export interface ButtonProps extends ComponentProps<"button"> {
   selected?: boolean;
   preset?: ButtonPreset;
   loading?: boolean;

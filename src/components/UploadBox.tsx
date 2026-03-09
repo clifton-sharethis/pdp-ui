@@ -9,6 +9,7 @@ export interface UploadBoxProps {
   supportedMaxSize?: number;
   onLoad?: (file: File) => void;
   onSelect?: (file: File) => void;
+  loading?: boolean;
 }
 
 const UploadBox: React.FC<UploadBoxProps> = ({
@@ -17,6 +18,7 @@ const UploadBox: React.FC<UploadBoxProps> = ({
   supportedMaxSize = 1024 * 1024 * 100, // 100MB
   onLoad,
   onSelect = () => {},
+  loading,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -124,6 +126,7 @@ const UploadBox: React.FC<UploadBoxProps> = ({
       <Button
         type="button"
         disabled={!selectedFile}
+        loading={loading}
         onClick={() => onSelect(selectedFile as File)}
       >
         Submit
