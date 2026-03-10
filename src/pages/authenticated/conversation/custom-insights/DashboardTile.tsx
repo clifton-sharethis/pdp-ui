@@ -64,12 +64,15 @@ const DashboardTile = ({
       conversation?.updatedAt,
     ],
     queryFn: async () => {
+      // Geo fields only support total metric, never overindex
+      const effectiveMetric = isGeoChart ? "total" : metric;
+
       if (isEmptyConversation) {
         const response = await API.getDataSourceInsightsQuery(
           conversation._id,
           {
             field,
-            metric,
+            metric: effectiveMetric,
             type,
           }
         );
@@ -79,7 +82,7 @@ const DashboardTile = ({
       if (isGeoChart) {
         const response = await API.queryConversation(conversation._id, {
           field,
-          metric,
+          metric: effectiveMetric,
           type,
         });
         return { data: response, selectedData: [] };
@@ -87,7 +90,7 @@ const DashboardTile = ({
 
       const response = await API.getEnhancedQuery(conversation._id, {
         field,
-        metric,
+        metric: effectiveMetric,
         type,
       });
       return response;
