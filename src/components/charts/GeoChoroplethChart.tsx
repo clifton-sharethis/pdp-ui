@@ -131,6 +131,7 @@ const GeoChoroplethChart: React.FC<GeoChartProps> = ({
       ref={containerRef}
       className={classNames("geo-choropleth-chart h-fit", className)}
       data-graph-type={GRAPH_TYPES.GEO}
+      data-geo-map
     >
       <ReactTooltip id="geo-choropleth-chart-tooltip"></ReactTooltip>
       <ComposableMap {...props}>

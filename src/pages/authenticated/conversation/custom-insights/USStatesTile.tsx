@@ -9,6 +9,7 @@ import TableData from "@/components/charts/TableData";
 import useWindowSize from "@/hooks/useWindowSize";
 import downloadCSV from "@/lib/downloadCSV";
 import formatMetric from "@/lib/formatMetric";
+import { GRAPH_TYPES } from "@/lib/pptx-export/types";
 import stateAbbrs from "@/lib/us-abbr.json";
 import topology from "@/lib/usa-topo.json";
 import { SubISOGraph } from "@/models/HistoryItem/Graph";
@@ -135,6 +136,15 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
 
   const normalizedMetric = getMetricName(metric);
 
+  const topStats = useMemo(() => {
+    if (!data?.states) return [];
+    const key = getMetricName(metric);
+    return Object.values(data.states as Record<string, StatesData>)
+      .sort((a, b) => (a[key] > b[key] ? -1 : 1))
+      .slice(0, 9)
+      .map((d) => ({ name: d.name, value: formatMetric(d[key], metric) }));
+  }, [data, metric]);
+
   const chartData = useMemo(() => {
     if (!data?.states) return [];
     return Object.values(data.states as Record<string, StatesData>).map(
@@ -208,8 +218,8 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
           ) : isEmpty ? (
             <Graph.EmptyMessage />
           ) : (
-            <div className="flex flex-col gap-4 mt-4 px-2 w-full">
-              <div className="w-full">
+            <div className="flex flex-col gap-4 mt-4 px-2 w-full" data-graph-type={GRAPH_TYPES.GEO} data-geo-stats={JSON.stringify(topStats)}>
+              <div className="w-full" data-geo-map>
                 <ParentSize>
                   {({ width }) => {
                     const height = width / 2;
