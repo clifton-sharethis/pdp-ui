@@ -154,7 +154,7 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
 
 export function useChartVisibility(chartId: string) {
   const isHidden = useInsightsStore((state) =>
-    state.isInitialized ? !state.visibleCharts.has(chartId) : false
+    state.isInitialized ? !state.visibleCharts.has(chartId) : true
   );
   const hideChart = useInsightsStore((state) => state.hideChart);
   const showChart = useInsightsStore((state) => state.showChart);

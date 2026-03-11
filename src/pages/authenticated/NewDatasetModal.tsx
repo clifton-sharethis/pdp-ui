@@ -53,7 +53,7 @@ const NewDatasetModal: React.FC<ModalProps> = ({ ...props }) => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    newDatasetMutation.mutate(form as Dataset);
+    newDatasetMutation.mutate({ ...form, suppressSeed: true } as Dataset);
   };
 
   return (

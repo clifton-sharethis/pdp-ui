@@ -1,8 +1,10 @@
+import html2canvas from "html2canvas";
 import pptx from "pptxgenjs";
 
 import getDataFromAttributes from "./getDataFromAttributes";
 import getHorizontalBarChartOptions from "./getHorizontalBarChartOptions";
 import getLineChartOptions from "./getLineChartOptions";
+import getVerticalBarChartOptions from "./getVerticalBarChartOptions";
 import { GRAPH_TYPES } from "./types";
 
 function getBase64FromImg(img: HTMLImageElement): string {
@@ -186,6 +188,40 @@ async function exportCustomInsights(
           colors: chartData.colors,
         })
       );
+    }
+
+    if (chartType === GRAPH_TYPES.BAR_VERTICAL) {
+      slide.addChart(
+        presentation.ChartType.bar,
+        chartData.data,
+        getVerticalBarChartOptions({
+          y: lastElementYPosition,
+          h: remainingHeight,
+          xTitle,
+        })
+      );
+    }
+
+    if (chartType === GRAPH_TYPES.GEO) {
+      try {
+        const canvas = await html2canvas(content, {
+          scale: 2,
+          backgroundColor: "#ffffff",
+          ignoreElements: (element) =>
+            element.classList.contains("remove-from-png"),
+        });
+        const imageData = canvas.toDataURL("image/png");
+        slide.addImage({
+          data: imageData,
+          x: 0.5,
+          y: lastElementYPosition,
+          w: 9,
+          h: remainingHeight,
+          sizing: { type: "contain", w: 9, h: remainingHeight },
+        });
+      } catch (error) {
+        console.error("Failed to capture geo chart:", error);
+      }
     }
   }
 

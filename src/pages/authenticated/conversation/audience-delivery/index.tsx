@@ -441,6 +441,7 @@ const CustomAudienceDelivery = () => {
                     name="tags"
                     freeform
                     isMulti
+                    placeholder="Select or Enter"
                     value={form.tags}
                     onChange={handleSelectChange("tags")}
                     options={tagOptions}
