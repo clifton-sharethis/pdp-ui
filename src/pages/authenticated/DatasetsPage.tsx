@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import { BadgeProps, Badge } from "@/components/Badge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
 import SimplePagination from "@/components/SimplePagination";
@@ -26,8 +27,8 @@ import {
 } from "@/queries/dataset";
 import { useUserStore } from "@/stores/use-user-store";
 
-import DatasetsLayout from "./DatasetsLayout";
 import DatasetDeletionDialog from "./DatasetDeletionDialog";
+import DatasetsLayout from "./DatasetsLayout";
 
 export enum Category {
   AUDIENCE_DATA = "Audience Data",
@@ -55,6 +56,22 @@ const columns: Column<Dataset>[] = [
     key: "_id",
     label: "ID",
     sortable: true,
+  },
+  {
+    key: "history",
+    label: "Status",
+    sortable: true,
+    format: (value: unknown) => {
+      const history = value as Dataset["history"];
+      return  history[0] ? history[0]['status'] : "";
+    },
+    render: (_value: unknown, formatted: string) => (
+      <Badge
+        variant={new String(formatted).toLocaleLowerCase() as BadgeProps["variant"]}
+      >
+        {String(formatted)}
+      </Badge>
+    ),
   },
   {
     key: "history",
