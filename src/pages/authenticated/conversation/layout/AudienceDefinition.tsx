@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Database, SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -14,9 +15,9 @@ import TaxonomyNodePicker, {
 } from "@/components/TaxonomyNodePicker";
 import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
-import { useRefreshConversation } from "@/hooks/useRefreshConversation";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import { useRefreshConversation } from "@/hooks/useRefreshConversation";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import {
@@ -27,6 +28,7 @@ import {
 } from "@/models/Audience";
 import { Conversation } from "@/models/Conversation";
 import SignalsCard from "@/pages/authenticated/signals/SignalsCard";
+import { getConversationQueryKey } from "@/queries/conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 
 interface AudienceDefinitionProps {
@@ -55,6 +57,8 @@ const AudienceDefinition = ({
     taxonomyAudience: null,
   });
 
+  const queryClient = useQueryClient();
+
   // MARK: queries
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     organizationData?.organization?._id
@@ -79,32 +83,38 @@ const AudienceDefinition = ({
     !!organizationData?.organization?.taxonomyFeatures?.enabled;
 
   // MARK: effects
-  useEffect(function setDefaultDataSourceWhenMissing() {
-    if (
-      !conversation.dataSource ||
-      (!conversation.dataSource._id && hasDataSources)
-    ) {
-      let defaultDataSource = null;
-      if (organizationData?.organization?.defaultDataSource) {
-        defaultDataSource = organizationData?.organization?.defaultDataSource;
-      } else {
-        defaultDataSource = orgDataSources?.[0];
+  useEffect(
+    function setDefaultDataSourceWhenMissing() {
+      if (
+        !conversation.dataSource ||
+        (!conversation.dataSource._id && hasDataSources)
+      ) {
+        let defaultDataSource = null;
+        if (organizationData?.organization?.defaultDataSource) {
+          defaultDataSource = organizationData?.organization?.defaultDataSource;
+        } else {
+          defaultDataSource = orgDataSources?.[0];
+        }
+        if (defaultDataSource) {
+          handleEditDataSource(defaultDataSource);
+        }
       }
-      if (defaultDataSource) {
-        handleEditDataSource(defaultDataSource);
-      }
-    }
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversation.dataSource, organizationData, hasDataSources]);
+    [conversation.dataSource, organizationData, hasDataSources]
+  );
 
-  useEffect(function autoscrollToBottomWhenFiltersChange() {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTo({
-        top: scrollContainerRef.current.scrollHeight,
-        behavior: "smooth",
-      });
-    }
-  }, [conversation.audience.filters]);
+  useEffect(
+    function autoscrollToBottomWhenFiltersChange() {
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTo({
+          top: scrollContainerRef.current.scrollHeight,
+          behavior: "smooth",
+        });
+      }
+    },
+    [conversation.audience.filters]
+  );
 
   // MARK: handlers
   const handleEditAudience = async (
@@ -218,18 +228,22 @@ const AudienceDefinition = ({
     const hasDelta =
       Object.keys(additions).length > 0 || Object.keys(removals).length > 0;
 
+    // Optimistic cache update (no updateConversation call)
+    const newConversation = {
+      ...conversation,
+      audience: { ...conversation.audience, purchase_based_data: newValue },
+    };
+    queryClient.setQueryData(
+      getConversationQueryKey(conversation._id),
+      newConversation
+    );
+
     if (hasDelta) {
       API.applyConversationAction(conversation._id, {
         thread: "purchase_based_data",
         delta: { additions, removals },
       }).then(() => refreshConversation(conversation._id));
     }
-
-    const newConversation = {
-      ...conversation,
-      audience: { ...conversation.audience, purchase_based_data: newValue },
-    };
-    mutate(newConversation);
   }
 
   // MARK: render
@@ -346,7 +360,9 @@ const AudienceDefinition = ({
 
             {featureFlags.purchase_based_data && (
               <PurchaseBasedDataCard
-                value={conversation.audience.purchase_based_data as PurchaseBasedData}
+                value={
+                  conversation.audience.purchase_based_data as PurchaseBasedData
+                }
                 onChange={handlePurchaseBasedDataChange}
               />
             )}
@@ -357,8 +373,6 @@ const AudienceDefinition = ({
             />
           </div>
         </div>
-
-
       </div>
     </>
   );

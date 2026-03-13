@@ -1250,4 +1250,14 @@ export const API = {
       }
     );
   },
+
+  async searchPurchaseBasedData(
+    query: string,
+    type: "brands" | "categories" | "lifestyles"
+  ) {
+    return request<string[]>(
+      `${baseUrl}/purchased-based-data?${new URLSearchParams({ query, type }).toString()}`,
+      { method: "GET", transformPayload: false }
+    );
+  },
 };
