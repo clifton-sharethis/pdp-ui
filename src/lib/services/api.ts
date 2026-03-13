@@ -376,6 +376,14 @@ export const API = {
     return validate(DatasetDeletionRequestSchema, response);
   },
 
+  async deleteDatasetConversations(id: string) {
+    // Archives associated audiences/deliveries linked to the dataset,
+    // enabling the dataset to be safely deleted afterwards.
+    return request<{ message?: string }>(`${baseUrl}/datasets/${id}/conversations`, {
+      method: "DELETE",
+    });
+  },
+
   async createDataset(dataset: Dataset) {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { _id, ...datasetWithoutId } = dataset;

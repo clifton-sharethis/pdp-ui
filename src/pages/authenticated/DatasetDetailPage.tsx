@@ -27,7 +27,6 @@ import Checkbox from "@/components/Checkbox";
 import { Input } from "@/components/Input";
 import Modal from "@/components/Modal";
 import Select from "@/components/Select";
-import SimpleDialog from "@/components/SimpleDialog";
 import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StorageUsageBadge from "@/components/StorageUsageBadge";
@@ -64,6 +63,7 @@ import {
   TAB_MODEL_REPORT,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
+import DatasetDeletionDialog from "./DatasetDeletionDialog";
 
 type ModelReportRow = {
   seedId: string;
@@ -933,12 +933,14 @@ const DatasetDetailPage: React.FC = () => {
                   data={modelReportRows}
                 />
               )}
-              <SimpleDialog
-                open={deletionRequestModalOpen}
-                onClose={() => setDeletionRequestModalOpen(false)}
-                title="Delete Dataset"
-                description="Dataset is currently in use. Please remove associated conversations and deliveries before deletion."
-              />
+              {dataset && (
+                <DatasetDeletionDialog
+                  open={deletionRequestModalOpen}
+                  onOpenChange={setDeletionRequestModalOpen}
+                  datasetId={dataset._id}
+                  datasetName={dataset.name}
+                />
+              )}
               {taxonomyDataModalOpen && (
                 <Modal
                   open={taxonomyDataModalOpen}
