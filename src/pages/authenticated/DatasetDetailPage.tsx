@@ -210,7 +210,14 @@ const getDatasetTabSettings = (
   dataset: Dataset,
   hasModelReports: boolean
 ) => {
-  const tabsToCheck = structuredClone(tabs);
+  let tabsToCheck = structuredClone(tabs);
+  
+  // 1. Remove TAB_MODEL_REPORT if category is not allowed
+  const allowedCategories = ['Single Seed Data', 'Multi Seed Data'];
+  if (dataset?.category && !allowedCategories.includes(dataset.category)) {
+    tabsToCheck = tabsToCheck.filter(tab => tab.value !== TAB_MODEL_REPORT);
+  }
+
   for (const tab of tabsToCheck) {
     if (tab.value === TAB_COLUMNS && dataset?.columns.length === 0) {
       tab.disabled = true;
