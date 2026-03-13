@@ -61,7 +61,7 @@ export function AudienceDefinitionSidePanel({
           }}
           className="h-full overflow-hidden flex-shrink-0"
         >
-          <div className="w-80 lg:w-[36rem] h-full">
+          <div className="w-[23rem] lg:w-[36rem] h-full">
             <AudienceDefinition
               conversation={conversation}
               onUpdateAudience={onUpdateAudience}
