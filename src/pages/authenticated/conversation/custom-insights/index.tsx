@@ -58,6 +58,7 @@ export const CustomInsights: React.FC = () => {
       checkIsKeywordsEmpty(conversation) &&
       checkIsModelsEmpty(conversation) &&
       checkIsPredictorsEmpty(conversation, featureFlags?.predictors) &&
+      checkIsPurchaseBasedDataEmpty(conversation) &&
       checkIsOnlyCountryFilters(conversation),
     [conversation, featureFlags?.predictors]
   );
@@ -245,6 +246,19 @@ function checkIsPredictorsEmpty(
 function checkIsModelsEmpty(conversation: Conversation | undefined) {
   return (
     !conversation?.audience.models || conversation.audience.models.length === 0
+  );
+}
+
+function checkIsPurchaseBasedDataEmpty(
+  conversation: Conversation | undefined
+) {
+  const pbd = conversation?.audience.purchase_based_data;
+  if (!pbd) return true;
+
+  return (
+    (!pbd.brands || pbd.brands.length === 0) &&
+    (!pbd.categories || pbd.categories.length === 0) &&
+    (!pbd.lifestyles || pbd.lifestyles.length === 0)
   );
 }
 
