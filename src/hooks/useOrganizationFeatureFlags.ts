@@ -23,8 +23,7 @@ function useOrganizationFeatureFlags() {
         return acc;
       }, {} as FeatureFlags);
 
-      // TODO: remove hardcoded flag once backend is ready
-      featureFlags.purchase_based_data = true;
+      featureFlags.purchase_based_data = curOrg?.purchaseBasedData ?? false;
 
       return featureFlags;
     },
