@@ -17,11 +17,16 @@ function useOrganizationFeatureFlags() {
       );
       const flags = curOrg?.features || [];
 
-      return flags.reduce((acc, flag) => {
+      const featureFlags = flags.reduce((acc, flag) => {
         acc[flag.name] = flag.toggle;
 
         return acc;
       }, {} as FeatureFlags);
+
+      // TODO: remove hardcoded flag once backend is ready
+      featureFlags.purchase_based_data = true;
+
+      return featureFlags;
     },
   });
 

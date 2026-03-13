@@ -1,6 +1,7 @@
 import {
   ChartPie,
   CopyPlus,
+  CreditCard,
   Database,
   Filter,
   LucideIcon,
@@ -21,6 +22,7 @@ const ActionNameSchema = z.enum([
   "set_filters",
   "set_predictors",
   "set_data_source",
+  "set_purchase_based_data",
   "show_insights",
   "clone_taxonomy_audience",
 ]);
@@ -35,6 +37,7 @@ export const ActionNameLabels: Record<ActionName, string> = {
   set_filters: "Apply Filters",
   set_predictors: "Apply Predictors",
   set_data_source: "Change Data Source",
+  set_purchase_based_data: "Apply Purchase Based Data",
   show_insights: "Show Insights",
   clone_taxonomy_audience: "Clone Syndicated Audience",
 };
@@ -47,6 +50,7 @@ export const ActionNameIcons: Record<ActionName, LucideIcon> = {
   set_filters: Filter,
   set_predictors: Sparkles,
   set_data_source: Database,
+  set_purchase_based_data: CreditCard,
   show_insights: ChartPie,
   clone_taxonomy_audience: CopyPlus,
 };

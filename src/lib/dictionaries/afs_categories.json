@@ -1,0 +1,1118 @@
+[
+  {
+    "label": "Activewear - High",
+    "value": "Activewear - High"
+  },
+  {
+    "label": "Activewear - Medium",
+    "value": "Activewear - Medium"
+  },
+  {
+    "label": "Activewear - Low",
+    "value": "Activewear - Low"
+  },
+  {
+    "label": "Alcohol Delivery Services - High",
+    "value": "Alcohol_Delivery_Services - High"
+  },
+  {
+    "label": "Alcohol Delivery Services - Medium",
+    "value": "Alcohol_Delivery_Services - Medium"
+  },
+  {
+    "label": "Alcohol Delivery Services - Low",
+    "value": "Alcohol_Delivery_Services - Low"
+  },
+  {
+    "label": "Amusement Parks - High",
+    "value": "Amusement_Parks - High"
+  },
+  {
+    "label": "Amusement Parks - Medium",
+    "value": "Amusement_Parks - Medium"
+  },
+  {
+    "label": "Amusement Parks - Low",
+    "value": "Amusement_Parks - Low"
+  },
+  {
+    "label": "Apparel & Accessories - High",
+    "value": "Apparel__and__Accessories - High"
+  },
+  {
+    "label": "Apparel & Accessories - Medium",
+    "value": "Apparel__and__Accessories - Medium"
+  },
+  {
+    "label": "Apparel & Accessories - Low",
+    "value": "Apparel__and__Accessories - Low"
+  },
+  {
+    "label": "Arts & Craft Stores - High",
+    "value": "Arts__and__Craft_Stores - High"
+  },
+  {
+    "label": "Arts & Craft Stores - Medium",
+    "value": "Arts__and__Craft_Stores - Medium"
+  },
+  {
+    "label": "Arts & Craft Stores - Low",
+    "value": "Arts__and__Craft_Stores - Low"
+  },
+  {
+    "label": "Auto Parts Retailers - High",
+    "value": "Auto_Parts_Retailers - High"
+  },
+  {
+    "label": "Auto Parts Retailers - Medium",
+    "value": "Auto_Parts_Retailers - Medium"
+  },
+  {
+    "label": "Auto Parts Retailers - Low",
+    "value": "Auto_Parts_Retailers - Low"
+  },
+  {
+    "label": "Auto Service & Repair - High",
+    "value": "Auto_Service__and__Repair - High"
+  },
+  {
+    "label": "Auto Service & Repair - Medium",
+    "value": "Auto_Service__and__Repair - Medium"
+  },
+  {
+    "label": "Auto Service & Repair - Low",
+    "value": "Auto_Service__and__Repair - Low"
+  },
+  {
+    "label": "Auto Tire Stores - High",
+    "value": "Auto_Tire_Stores - High"
+  },
+  {
+    "label": "Auto Tire Stores - Medium",
+    "value": "Auto_Tire_Stores - Medium"
+  },
+  {
+    "label": "Auto Tire Stores - Low",
+    "value": "Auto_Tire_Stores - Low"
+  },
+  {
+    "label": "Automotive - High",
+    "value": "Automotive - High"
+  },
+  {
+    "label": "Automotive - Medium",
+    "value": "Automotive - Medium"
+  },
+  {
+    "label": "Automotive - Low",
+    "value": "Automotive - Low"
+  },
+  {
+    "label": "Banking & Brokerage Services - High",
+    "value": "Banking__and__Brokerage_Services - High"
+  },
+  {
+    "label": "Banking & Brokerage Services - Medium",
+    "value": "Banking__and__Brokerage_Services - Medium"
+  },
+  {
+    "label": "Banking & Brokerage Services - Low",
+    "value": "Banking__and__Brokerage_Services - Low"
+  },
+  {
+    "label": "Beauty Cosmetics Stores - High",
+    "value": "Beauty_Cosmetics_Stores - High"
+  },
+  {
+    "label": "Beauty Cosmetics Stores - Medium",
+    "value": "Beauty_Cosmetics_Stores - Medium"
+  },
+  {
+    "label": "Beauty Cosmetics Stores - Low",
+    "value": "Beauty_Cosmetics_Stores - Low"
+  },
+  {
+    "label": "Big Box Stores - High",
+    "value": "Big_Box_Stores - High"
+  },
+  {
+    "label": "Big Box Stores - Medium",
+    "value": "Big_Box_Stores - Medium"
+  },
+  {
+    "label": "Big Box Stores - Low",
+    "value": "Big_Box_Stores - Low"
+  },
+  {
+    "label": "Business Services - High",
+    "value": "Business_Services - High"
+  },
+  {
+    "label": "Business Services - Medium",
+    "value": "Business_Services - Medium"
+  },
+  {
+    "label": "Business Services - Low",
+    "value": "Business_Services - Low"
+  },
+  {
+    "label": "Cable, Satellite & TV - High",
+    "value": "Cable_Satellite__and__TV - High"
+  },
+  {
+    "label": "Cable, Satellite & TV - Medium",
+    "value": "Cable_Satellite__and__TV - Medium"
+  },
+  {
+    "label": "Cable, Satellite & TV - Low",
+    "value": "Cable_Satellite__and__TV - Low"
+  },
+  {
+    "label": "Car Rentals - High",
+    "value": "Car_Rentals - High"
+  },
+  {
+    "label": "Car Rentals - Medium",
+    "value": "Car_Rentals - Medium"
+  },
+  {
+    "label": "Car Rentals - Low",
+    "value": "Car_Rentals - Low"
+  },
+  {
+    "label": "Casual Restaurants - High",
+    "value": "Casual_Restaurants - High"
+  },
+  {
+    "label": "Casual Restaurants - Medium",
+    "value": "Casual_Restaurants - Medium"
+  },
+  {
+    "label": "Casual Restaurants - Low",
+    "value": "Casual_Restaurants - Low"
+  },
+  {
+    "label": "Charitable and Social Services - High",
+    "value": "Charitable_and_Social_Services - High"
+  },
+  {
+    "label": "Charitable and Social Services - Medium",
+    "value": "Charitable_and_Social_Services - Medium"
+  },
+  {
+    "label": "Charitable and Social Services - Low",
+    "value": "Charitable_and_Social_Services - Low"
+  },
+  {
+    "label": "Childcare Services - High",
+    "value": "Childcare_Services - High"
+  },
+  {
+    "label": "Childcare Services - Medium",
+    "value": "Childcare_Services - Medium"
+  },
+  {
+    "label": "Childcare Services - Low",
+    "value": "Childcare_Services - Low"
+  },
+  {
+    "label": "Children's Clothing & Toys - High",
+    "value": "Childrens_Clothing__and__Toys - High"
+  },
+  {
+    "label": "Children's Clothing & Toys - Medium",
+    "value": "Childrens_Clothing__and__Toys - Medium"
+  },
+  {
+    "label": "Children's Clothing & Toys - Low",
+    "value": "Childrens_Clothing__and__Toys - Low"
+  },
+  {
+    "label": "Clothing & Fashion Retailers - High",
+    "value": "Clothing__and__Fashion_Retailers - High"
+  },
+  {
+    "label": "Clothing & Fashion Retailers - Medium",
+    "value": "Clothing__and__Fashion_Retailers - Medium"
+  },
+  {
+    "label": "Clothing & Fashion Retailers - Low",
+    "value": "Clothing__and__Fashion_Retailers - Low"
+  },
+  {
+    "label": "Computers & Electronics - High",
+    "value": "Computers__and__Electronics - High"
+  },
+  {
+    "label": "Computers & Electronics - Medium",
+    "value": "Computers__and__Electronics - Medium"
+  },
+  {
+    "label": "Computers & Electronics - Low",
+    "value": "Computers__and__Electronics - Low"
+  },
+  {
+    "label": "Consumer Services - High",
+    "value": "Consumer_Services - High"
+  },
+  {
+    "label": "Consumer Services - Medium",
+    "value": "Consumer_Services - Medium"
+  },
+  {
+    "label": "Consumer Services - Low",
+    "value": "Consumer_Services - Low"
+  },
+  {
+    "label": "Convenience Stores - High",
+    "value": "Convenience_Stores - High"
+  },
+  {
+    "label": "Convenience Stores - Medium",
+    "value": "Convenience_Stores - Medium"
+  },
+  {
+    "label": "Convenience Stores - Low",
+    "value": "Convenience_Stores - Low"
+  },
+  {
+    "label": "Cruise Lines - High",
+    "value": "Cruise_Lines - High"
+  },
+  {
+    "label": "Cruise Lines - Medium",
+    "value": "Cruise_Lines - Medium"
+  },
+  {
+    "label": "Cruise Lines - Low",
+    "value": "Cruise_Lines - Low"
+  },
+  {
+    "label": "Dating Services - High",
+    "value": "Dating_Services - High"
+  },
+  {
+    "label": "Dating Services - Medium",
+    "value": "Dating_Services - Medium"
+  },
+  {
+    "label": "Dating Services - Low",
+    "value": "Dating_Services - Low"
+  },
+  {
+    "label": "Dental Products & Services - High",
+    "value": "Dental_Products__and__Services - High"
+  },
+  {
+    "label": "Dental Products & Services - Medium",
+    "value": "Dental_Products__and__Services - Medium"
+  },
+  {
+    "label": "Dental Products & Services - Low",
+    "value": "Dental_Products__and__Services - Low"
+  },
+  {
+    "label": "Department Stores - High",
+    "value": "Department_Stores - High"
+  },
+  {
+    "label": "Department Stores - Medium",
+    "value": "Department_Stores - Medium"
+  },
+  {
+    "label": "Department Stores - Low",
+    "value": "Department_Stores - Low"
+  },
+  {
+    "label": "Discount Clothing Stores - High",
+    "value": "Discount_Clothing_Stores - High"
+  },
+  {
+    "label": "Discount Clothing Stores - Medium",
+    "value": "Discount_Clothing_Stores - Medium"
+  },
+  {
+    "label": "Discount Clothing Stores - Low",
+    "value": "Discount_Clothing_Stores - Low"
+  },
+  {
+    "label": "Discount Variety Stores - High",
+    "value": "Discount_Variety_Stores - High"
+  },
+  {
+    "label": "Discount Variety Stores - Medium",
+    "value": "Discount_Variety_Stores - Medium"
+  },
+  {
+    "label": "Discount Variety Stores - Low",
+    "value": "Discount_Variety_Stores - Low"
+  },
+  {
+    "label": "Domestic Airlines - High",
+    "value": "Domestic_Airlines - High"
+  },
+  {
+    "label": "Domestic Airlines - Medium",
+    "value": "Domestic_Airlines - Medium"
+  },
+  {
+    "label": "Domestic Airlines - Low",
+    "value": "Domestic_Airlines - Low"
+  },
+  {
+    "label": "Drug Stores & Pharmacy - High",
+    "value": "Drug_Stores__and__Pharmacy - High"
+  },
+  {
+    "label": "Drug Stores & Pharmacy - Medium",
+    "value": "Drug_Stores__and__Pharmacy - Medium"
+  },
+  {
+    "label": "Drug Stores & Pharmacy - Low",
+    "value": "Drug_Stores__and__Pharmacy - Low"
+  },
+  {
+    "label": "Duty Free Shops - High",
+    "value": "Duty_Free_Shops - High"
+  },
+  {
+    "label": "Duty Free Shops - Medium",
+    "value": "Duty_Free_Shops - Medium"
+  },
+  {
+    "label": "Duty Free Shops - Low",
+    "value": "Duty_Free_Shops - Low"
+  },
+  {
+    "label": "Economy Hotels - High",
+    "value": "Economy_Hotels - High"
+  },
+  {
+    "label": "Economy Hotels - Medium",
+    "value": "Economy_Hotels - Medium"
+  },
+  {
+    "label": "Economy Hotels - Low",
+    "value": "Economy_Hotels - Low"
+  },
+  {
+    "label": "Educational Services - High",
+    "value": "Educational_Services - High"
+  },
+  {
+    "label": "Educational Services - Medium",
+    "value": "Educational_Services - Medium"
+  },
+  {
+    "label": "Educational Services - Low",
+    "value": "Educational_Services - Low"
+  },
+  {
+    "label": "Entertainment - High",
+    "value": "Entertainment - High"
+  },
+  {
+    "label": "Entertainment - Medium",
+    "value": "Entertainment - Medium"
+  },
+  {
+    "label": "Entertainment - Low",
+    "value": "Entertainment - Low"
+  },
+  {
+    "label": "Eyewear & Sunglasses - High",
+    "value": "Eyewear__and__Sunglasses - High"
+  },
+  {
+    "label": "Eyewear & Sunglasses - Medium",
+    "value": "Eyewear__and__Sunglasses - Medium"
+  },
+  {
+    "label": "Eyewear & Sunglasses - Low",
+    "value": "Eyewear__and__Sunglasses - Low"
+  },
+  {
+    "label": "Fashion Accessories - High",
+    "value": "Fashion_Accessories - High"
+  },
+  {
+    "label": "Fashion Accessories - Medium",
+    "value": "Fashion_Accessories - Medium"
+  },
+  {
+    "label": "Fashion Accessories - Low",
+    "value": "Fashion_Accessories - Low"
+  },
+  {
+    "label": "Fast Food & QSR - High",
+    "value": "Fast_Food__and__QSR - High"
+  },
+  {
+    "label": "Fast Food & QSR - Medium",
+    "value": "Fast_Food__and__QSR - Medium"
+  },
+  {
+    "label": "Fast Food & QSR - Low",
+    "value": "Fast_Food__and__QSR - Low"
+  },
+  {
+    "label": "Fine Dining - High",
+    "value": "Fine_Dining - High"
+  },
+  {
+    "label": "Fine Dining - Medium",
+    "value": "Fine_Dining - Medium"
+  },
+  {
+    "label": "Fine Dining - Low",
+    "value": "Fine_Dining - Low"
+  },
+  {
+    "label": "Food & Pharmacy - High",
+    "value": "Food__and__Pharmacy - High"
+  },
+  {
+    "label": "Food & Pharmacy - Medium",
+    "value": "Food__and__Pharmacy - Medium"
+  },
+  {
+    "label": "Food & Pharmacy - Low",
+    "value": "Food__and__Pharmacy - Low"
+  },
+  {
+    "label": "Food Delivery Services - High",
+    "value": "Food_Delivery_Services - High"
+  },
+  {
+    "label": "Food Delivery Services - Medium",
+    "value": "Food_Delivery_Services - Medium"
+  },
+  {
+    "label": "Food Delivery Services - Low",
+    "value": "Food_Delivery_Services - Low"
+  },
+  {
+    "label": "Footwear Retailers - High",
+    "value": "Footwear_Retailers - High"
+  },
+  {
+    "label": "Footwear Retailers - Medium",
+    "value": "Footwear_Retailers - Medium"
+  },
+  {
+    "label": "Footwear Retailers - Low",
+    "value": "Footwear_Retailers - Low"
+  },
+  {
+    "label": "Gas & Service Stations - High",
+    "value": "Gas__and__Service_Stations - High"
+  },
+  {
+    "label": "Gas & Service Stations - Medium",
+    "value": "Gas__and__Service_Stations - Medium"
+  },
+  {
+    "label": "Gas & Service Stations - Low",
+    "value": "Gas__and__Service_Stations - Low"
+  },
+  {
+    "label": "Gifts & Party Retailers - High",
+    "value": "Gifts__and__Party_Retailers - High"
+  },
+  {
+    "label": "Gifts & Party Retailers - Medium",
+    "value": "Gifts__and__Party_Retailers - Medium"
+  },
+  {
+    "label": "Gifts & Party Retailers - Low",
+    "value": "Gifts__and__Party_Retailers - Low"
+  },
+  {
+    "label": "Grocery Delivery Services - High",
+    "value": "Grocery_Delivery_Services - High"
+  },
+  {
+    "label": "Grocery Delivery Services - Medium",
+    "value": "Grocery_Delivery_Services - Medium"
+  },
+  {
+    "label": "Grocery Delivery Services - Low",
+    "value": "Grocery_Delivery_Services - Low"
+  },
+  {
+    "label": "Grocery Stores - High",
+    "value": "Grocery_Stores - High"
+  },
+  {
+    "label": "Grocery Stores - Medium",
+    "value": "Grocery_Stores - Medium"
+  },
+  {
+    "label": "Grocery Stores - Low",
+    "value": "Grocery_Stores - Low"
+  },
+  {
+    "label": "Health & Fitness - High",
+    "value": "Health__and__Fitness - High"
+  },
+  {
+    "label": "Health & Fitness - Medium",
+    "value": "Health__and__Fitness - Medium"
+  },
+  {
+    "label": "Health & Fitness - Low",
+    "value": "Health__and__Fitness - Low"
+  },
+  {
+    "label": "Home - High",
+    "value": "Home - High"
+  },
+  {
+    "label": "Home - Medium",
+    "value": "Home - Medium"
+  },
+  {
+    "label": "Home - Low",
+    "value": "Home - Low"
+  },
+  {
+    "label": "Home Advising Services - High",
+    "value": "Home_Advising_Services - High"
+  },
+  {
+    "label": "Home Advising Services - Medium",
+    "value": "Home_Advising_Services - Medium"
+  },
+  {
+    "label": "Home Advising Services - Low",
+    "value": "Home_Advising_Services - Low"
+  },
+  {
+    "label": "Home Furnishing & Decor Stores - High",
+    "value": "Home_Furnishing__and__Decor_Stores - High"
+  },
+  {
+    "label": "Home Furnishing & Decor Stores - Medium",
+    "value": "Home_Furnishing__and__Decor_Stores - Medium"
+  },
+  {
+    "label": "Home Furnishing & Decor Stores - Low",
+    "value": "Home_Furnishing__and__Decor_Stores - Low"
+  },
+  {
+    "label": "Home Goods Stores - High",
+    "value": "Home_Goods_Stores - High"
+  },
+  {
+    "label": "Home Goods Stores - Medium",
+    "value": "Home_Goods_Stores - Medium"
+  },
+  {
+    "label": "Home Goods Stores - Low",
+    "value": "Home_Goods_Stores - Low"
+  },
+  {
+    "label": "Home Improvement Stores - High",
+    "value": "Home_Improvement_Stores - High"
+  },
+  {
+    "label": "Home Improvement Stores - Medium",
+    "value": "Home_Improvement_Stores - Medium"
+  },
+  {
+    "label": "Home Improvement Stores - Low",
+    "value": "Home_Improvement_Stores - Low"
+  },
+  {
+    "label": "Ice Cream Shops - High",
+    "value": "Ice_Cream_Shops - High"
+  },
+  {
+    "label": "Ice Cream Shops - Medium",
+    "value": "Ice_Cream_Shops - Medium"
+  },
+  {
+    "label": "Ice Cream Shops - Low",
+    "value": "Ice_Cream_Shops - Low"
+  },
+  {
+    "label": "Insurance Providers - High",
+    "value": "Insurance_Providers - High"
+  },
+  {
+    "label": "Insurance Providers - Medium",
+    "value": "Insurance_Providers - Medium"
+  },
+  {
+    "label": "Insurance Providers - Low",
+    "value": "Insurance_Providers - Low"
+  },
+  {
+    "label": "International Airlines - High",
+    "value": "International_Airlines - High"
+  },
+  {
+    "label": "International Airlines - Medium",
+    "value": "International_Airlines - Medium"
+  },
+  {
+    "label": "International Airlines - Low",
+    "value": "International_Airlines - Low"
+  },
+  {
+    "label": "Investment Institutions - High",
+    "value": "Investment_Institutions - High"
+  },
+  {
+    "label": "Investment Institutions - Medium",
+    "value": "Investment_Institutions - Medium"
+  },
+  {
+    "label": "Investment Institutions - Low",
+    "value": "Investment_Institutions - Low"
+  },
+  {
+    "label": "Jewelry Stores - High",
+    "value": "Jewelry_Stores - High"
+  },
+  {
+    "label": "Jewelry Stores - Medium",
+    "value": "Jewelry_Stores - Medium"
+  },
+  {
+    "label": "Jewelry Stores - Low",
+    "value": "Jewelry_Stores - Low"
+  },
+  {
+    "label": "Luxury Fashion Stores - High",
+    "value": "Luxury_Fashion_Stores - High"
+  },
+  {
+    "label": "Luxury Fashion Stores - Medium",
+    "value": "Luxury_Fashion_Stores - Medium"
+  },
+  {
+    "label": "Luxury Fashion Stores - Low",
+    "value": "Luxury_Fashion_Stores - Low"
+  },
+  {
+    "label": "Luxury Hotels - High",
+    "value": "Luxury_Hotels - High"
+  },
+  {
+    "label": "Luxury Hotels - Medium",
+    "value": "Luxury_Hotels - Medium"
+  },
+  {
+    "label": "Luxury Hotels - Low",
+    "value": "Luxury_Hotels - Low"
+  },
+  {
+    "label": "Mass Retailers - High",
+    "value": "Mass_Retailers - High"
+  },
+  {
+    "label": "Mass Retailers - Medium",
+    "value": "Mass_Retailers - Medium"
+  },
+  {
+    "label": "Mass Retailers - Low",
+    "value": "Mass_Retailers - Low"
+  },
+  {
+    "label": "Mattress Stores - High",
+    "value": "Mattress_Stores - High"
+  },
+  {
+    "label": "Mattress Stores - Medium",
+    "value": "Mattress_Stores - Medium"
+  },
+  {
+    "label": "Mattress Stores - Low",
+    "value": "Mattress_Stores - Low"
+  },
+  {
+    "label": "Meal Kit Services - High",
+    "value": "Meal_Kit_Services - High"
+  },
+  {
+    "label": "Meal Kit Services - Medium",
+    "value": "Meal_Kit_Services - Medium"
+  },
+  {
+    "label": "Meal Kit Services - Low",
+    "value": "Meal_Kit_Services - Low"
+  },
+  {
+    "label": "Medical Services - High",
+    "value": "Medical_Services - High"
+  },
+  {
+    "label": "Medical Services - Medium",
+    "value": "Medical_Services - Medium"
+  },
+  {
+    "label": "Medical Services - Low",
+    "value": "Medical_Services - Low"
+  },
+  {
+    "label": "Men's Clothing & Accessories - High",
+    "value": "Mens_Clothing__and__Accessories - High"
+  },
+  {
+    "label": "Men's Clothing & Accessories - Medium",
+    "value": "Mens_Clothing__and__Accessories - Medium"
+  },
+  {
+    "label": "Men's Clothing & Accessories - Low",
+    "value": "Mens_Clothing__and__Accessories - Low"
+  },
+  {
+    "label": "Men's Grooming - High",
+    "value": "Mens_Grooming - High"
+  },
+  {
+    "label": "Men's Grooming - Medium",
+    "value": "Mens_Grooming - Medium"
+  },
+  {
+    "label": "Men's Grooming - Low",
+    "value": "Mens_Grooming - Low"
+  },
+  {
+    "label": "Mid-tier Hotels - High",
+    "value": "Mid-tier_Hotels - High"
+  },
+  {
+    "label": "Mid-tier Hotels - Medium",
+    "value": "Mid-tier_Hotels - Medium"
+  },
+  {
+    "label": "Mid-tier Hotels - Low",
+    "value": "Mid-tier_Hotels - Low"
+  },
+  {
+    "label": "Movies & Films - High",
+    "value": "Movies__and__Films - High"
+  },
+  {
+    "label": "Movies & Films - Medium",
+    "value": "Movies__and__Films - Medium"
+  },
+  {
+    "label": "Movies & Films - Low",
+    "value": "Movies__and__Films - Low"
+  },
+  {
+    "label": "Moving & Storage Services - High",
+    "value": "Moving__and__Storage_Services - High"
+  },
+  {
+    "label": "Moving & Storage Services - Medium",
+    "value": "Moving__and__Storage_Services - Medium"
+  },
+  {
+    "label": "Moving & Storage Services - Low",
+    "value": "Moving__and__Storage_Services - Low"
+  },
+  {
+    "label": "News & Magazines - High",
+    "value": "News__and__Magazines - High"
+  },
+  {
+    "label": "News & Magazines - Medium",
+    "value": "News__and__Magazines - Medium"
+  },
+  {
+    "label": "News & Magazines - Low",
+    "value": "News__and__Magazines - Low"
+  },
+  {
+    "label": "Office Supply Stores - High",
+    "value": "Office_Supply_Stores - High"
+  },
+  {
+    "label": "Office Supply Stores - Medium",
+    "value": "Office_Supply_Stores - Medium"
+  },
+  {
+    "label": "Office Supply Stores - Low",
+    "value": "Office_Supply_Stores - Low"
+  },
+  {
+    "label": "Office, Electronics, Games - High",
+    "value": "Office_Electronics_Games - High"
+  },
+  {
+    "label": "Office, Electronics, Games - Medium",
+    "value": "Office_Electronics_Games - Medium"
+  },
+  {
+    "label": "Office, Electronics, Games - Low",
+    "value": "Office_Electronics_Games - Low"
+  },
+  {
+    "label": "Online & Mobile Retailers - High",
+    "value": "Online__and__Mobile_Retailers - High"
+  },
+  {
+    "label": "Online & Mobile Retailers - Medium",
+    "value": "Online__and__Mobile_Retailers - Medium"
+  },
+  {
+    "label": "Online & Mobile Retailers - Low",
+    "value": "Online__and__Mobile_Retailers - Low"
+  },
+  {
+    "label": "Online Flower Delivery - High",
+    "value": "Online_Flower_Delivery - High"
+  },
+  {
+    "label": "Online Flower Delivery - Medium",
+    "value": "Online_Flower_Delivery - Medium"
+  },
+  {
+    "label": "Online Flower Delivery - Low",
+    "value": "Online_Flower_Delivery - Low"
+  },
+  {
+    "label": "Online Gaming - High",
+    "value": "Online_Gaming - High"
+  },
+  {
+    "label": "Online Gaming - Medium",
+    "value": "Online_Gaming - Medium"
+  },
+  {
+    "label": "Online Gaming - Low",
+    "value": "Online_Gaming - Low"
+  },
+  {
+    "label": "Online Shoppers - High",
+    "value": "Online_Shoppers - High"
+  },
+  {
+    "label": "Online Shoppers - Medium",
+    "value": "Online_Shoppers - Medium"
+  },
+  {
+    "label": "Online Shoppers - Low",
+    "value": "Online_Shoppers - Low"
+  },
+  {
+    "label": "Online Travel Agency - High",
+    "value": "Online_Travel_Agency - High"
+  },
+  {
+    "label": "Online Travel Agency - Medium",
+    "value": "Online_Travel_Agency - Medium"
+  },
+  {
+    "label": "Online Travel Agency - Low",
+    "value": "Online_Travel_Agency - Low"
+  },
+  {
+    "label": "Pet Owners - High",
+    "value": "Pet_Owners - High"
+  },
+  {
+    "label": "Pet Owners - Medium",
+    "value": "Pet_Owners - Medium"
+  },
+  {
+    "label": "Pet Owners - Low",
+    "value": "Pet_Owners - Low"
+  },
+  {
+    "label": "Photography Services - High",
+    "value": "Photography_Services - High"
+  },
+  {
+    "label": "Photography Services - Medium",
+    "value": "Photography_Services - Medium"
+  },
+  {
+    "label": "Photography Services - Low",
+    "value": "Photography_Services - Low"
+  },
+  {
+    "label": "Restaurant and Dining - High",
+    "value": "Restaurant_and_Dining - High"
+  },
+  {
+    "label": "Restaurant and Dining - Medium",
+    "value": "Restaurant_and_Dining - Medium"
+  },
+  {
+    "label": "Restaurant and Dining - Low",
+    "value": "Restaurant_and_Dining - Low"
+  },
+  {
+    "label": "Retail Warehouse Clubs - High",
+    "value": "Retail_Warehouse_Clubs - High"
+  },
+  {
+    "label": "Retail Warehouse Clubs - Medium",
+    "value": "Retail_Warehouse_Clubs - Medium"
+  },
+  {
+    "label": "Retail Warehouse Clubs - Low",
+    "value": "Retail_Warehouse_Clubs - Low"
+  },
+  {
+    "label": "Shipping & Tracking - High",
+    "value": "Shipping__and__Tracking - High"
+  },
+  {
+    "label": "Shipping & Tracking - Medium",
+    "value": "Shipping__and__Tracking - Medium"
+  },
+  {
+    "label": "Shipping & Tracking - Low",
+    "value": "Shipping__and__Tracking - Low"
+  },
+  {
+    "label": "Software Services - High",
+    "value": "Software_Services - High"
+  },
+  {
+    "label": "Software Services - Medium",
+    "value": "Software_Services - Medium"
+  },
+  {
+    "label": "Software Services - Low",
+    "value": "Software_Services - Low"
+  },
+  {
+    "label": "Specialty Retail - High",
+    "value": "Specialty_Retail - High"
+  },
+  {
+    "label": "Specialty Retail - Medium",
+    "value": "Specialty_Retail - Medium"
+  },
+  {
+    "label": "Specialty Retail - Low",
+    "value": "Specialty_Retail - Low"
+  },
+  {
+    "label": "Sporting Goods & Outdoors - High",
+    "value": "Sporting_Goods__and__Outdoors - High"
+  },
+  {
+    "label": "Sporting Goods & Outdoors - Medium",
+    "value": "Sporting_Goods__and__Outdoors - Medium"
+  },
+  {
+    "label": "Sporting Goods & Outdoors - Low",
+    "value": "Sporting_Goods__and__Outdoors - Low"
+  },
+  {
+    "label": "Streaming Music & Video - High",
+    "value": "Streaming_Music__and__Video - High"
+  },
+  {
+    "label": "Streaming Music & Video - Medium",
+    "value": "Streaming_Music__and__Video - Medium"
+  },
+  {
+    "label": "Streaming Music & Video - Low",
+    "value": "Streaming_Music__and__Video - Low"
+  },
+  {
+    "label": "Subscription Shoppers - High",
+    "value": "Subscription_Shoppers - High"
+  },
+  {
+    "label": "Subscription Shoppers - Medium",
+    "value": "Subscription_Shoppers - Medium"
+  },
+  {
+    "label": "Subscription Shoppers - Low",
+    "value": "Subscription_Shoppers - Low"
+  },
+  {
+    "label": "Tax Tools & Services - High",
+    "value": "Tax_Tools__and__Services - High"
+  },
+  {
+    "label": "Tax Tools & Services - Medium",
+    "value": "Tax_Tools__and__Services - Medium"
+  },
+  {
+    "label": "Tax Tools & Services - Low",
+    "value": "Tax_Tools__and__Services - Low"
+  },
+  {
+    "label": "Tickets Marketplace - High",
+    "value": "Tickets_Marketplace - High"
+  },
+  {
+    "label": "Tickets Marketplace - Medium",
+    "value": "Tickets_Marketplace - Medium"
+  },
+  {
+    "label": "Tickets Marketplace - Low",
+    "value": "Tickets_Marketplace - Low"
+  },
+  {
+    "label": "Travel - High",
+    "value": "Travel - High"
+  },
+  {
+    "label": "Travel - Medium",
+    "value": "Travel - Medium"
+  },
+  {
+    "label": "Travel - Low",
+    "value": "Travel - Low"
+  },
+  {
+    "label": "Vitamins & Supplements - High",
+    "value": "Vitamins__and__Supplements - High"
+  },
+  {
+    "label": "Vitamins & Supplements - Medium",
+    "value": "Vitamins__and__Supplements - Medium"
+  },
+  {
+    "label": "Vitamins & Supplements - Low",
+    "value": "Vitamins__and__Supplements - Low"
+  },
+  {
+    "label": "Weight Loss Services - High",
+    "value": "Weight_Loss_Services - High"
+  },
+  {
+    "label": "Weight Loss Services - Medium",
+    "value": "Weight_Loss_Services - Medium"
+  },
+  {
+    "label": "Weight Loss Services - Low",
+    "value": "Weight_Loss_Services - Low"
+  },
+  {
+    "label": "Wireless Products & Services - High",
+    "value": "Wireless_Products__and__Services - High"
+  },
+  {
+    "label": "Wireless Products & Services - Medium",
+    "value": "Wireless_Products__and__Services - Medium"
+  },
+  {
+    "label": "Wireless Products & Services - Low",
+    "value": "Wireless_Products__and__Services - Low"
+  },
+  {
+    "label": "Women's Clothing & Dresses - High",
+    "value": "Womens_Clothing__and__Dresses - High"
+  },
+  {
+    "label": "Women's Clothing & Dresses - Medium",
+    "value": "Womens_Clothing__and__Dresses - Medium"
+  },
+  {
+    "label": "Women's Clothing & Dresses - Low",
+    "value": "Womens_Clothing__and__Dresses - Low"
+  }
+]
