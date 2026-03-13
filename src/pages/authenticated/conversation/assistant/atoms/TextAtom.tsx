@@ -94,7 +94,7 @@ const TextAtom = ({
       return;
     }
 
-    if (action.name === "set_purchase_based_data") {
+    if (action.name === "apply_affinity_purchase_data") {
       requestOpenPurchaseBasedDataModal();
       return;
     }

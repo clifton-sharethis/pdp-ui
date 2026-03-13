@@ -69,7 +69,7 @@ const ConversationActionButton = ({
     actions.push("apply_model");
 
     if (featureFlags?.purchase_based_data === true) {
-      actions.push("set_purchase_based_data");
+      actions.push("apply_affinity_purchase_data");
     }
 
     actions.push("show_insights");
