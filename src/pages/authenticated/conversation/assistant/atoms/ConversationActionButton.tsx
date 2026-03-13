@@ -33,11 +33,14 @@ const ConversationActionButton = ({
   applyLoading = false,
   disabled = false,
 }: ConversationActionButtonProps) => {
-  const featureFlags = useOrganizationFeatureFlags();
-  const { data: organizationData } = useCurrentOrganization();
+  // MARK: resources
   const tooltip = useButtonTooltip({ disabled, loading: loading || applyLoading });
 
-  // Actions that currently have handlers implemented
+  // MARK: stores
+  const featureFlags = useOrganizationFeatureFlags();
+  const { data: organizationData } = useCurrentOrganization();
+
+  // MARK: memos
   const SUPPORTED_ACTIONS: ActionName[] = useMemo(() => {
     const actions = [...BASE_SUPPORTED_ACTIONS];
 
@@ -63,19 +66,19 @@ const ConversationActionButton = ({
       actions.push("autoscale_audience");
     }
 
-    actions.push("apply_model")
+    actions.push("apply_model");
+
+    if (featureFlags?.purchase_based_data === true) {
+      actions.push("set_purchase_based_data");
+    }
 
     actions.push("show_insights");
     actions.push("deliver_audience");
 
     return actions;
-  }, [
-    featureFlags?.predictors,
-    featureFlags?.["keyword_autoscale"],
-    organizationData?.organization?.dataSources,
-    organizationData?.organization?.taxonomyFeatures?.enabled,
-  ]);
+  }, [featureFlags, organizationData]);
 
+  // MARK: handlers
   const Icon = ActionNameIcons[action.name] || HelpCircle;
   const label = ActionNameLabels[action.name] || "Unknown Action";
   const isSupported = SUPPORTED_ACTIONS.includes(action.name);
@@ -100,6 +103,7 @@ const ConversationActionButton = ({
 
   const isDisabled = disabled || loading || applyLoading || !isSupported;
 
+  // MARK: render
   const supportsAutoApply =
     action.name === "set_keywords" ||
     action.name === "set_filters" ||
