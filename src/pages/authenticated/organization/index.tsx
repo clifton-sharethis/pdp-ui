@@ -555,7 +555,7 @@ export function OrganizationsPage() {
                   onClick={() => {
                     downloadS3KeysAsCSV(row);
                   }}
-                />{" "}
+                />
               </SimpleTooltip>
               <SimpleTooltip value="Copy">
                 <Copy
@@ -563,7 +563,7 @@ export function OrganizationsPage() {
                   onClick={() => {
                     copyToClipboard(row.secretAccessKey);
                   }}
-                />{" "}
+                />
               </SimpleTooltip>
             </div>
           </div>
