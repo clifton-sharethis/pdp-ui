@@ -137,7 +137,7 @@ export default function AudienceDeliveryCard({
             </div>
           </div>
           <div className="flex flex-col">
-            <div className="font-semibold">Estimated Size:</div>
+            <div className="font-semibold">Destination Estimated Size:</div>
             <div className="flex flex-col">
               {estimatedSizes.length > 0 ? (
                 estimatedSizes.map((line, idx) => (

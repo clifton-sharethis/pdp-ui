@@ -52,11 +52,6 @@ const columns: Column<Dataset>[] = [
     cellClassName: "w-full",
   },
   {
-    key: "_id",
-    label: "ID",
-    sortable: true,
-  },
-  {
     key: "history",
     label: "Size",
     sortable: true,
@@ -299,7 +294,7 @@ type DataPageHeaderProps = {
   setSearch: (value: string) => void;
   onFilterChange: (value: string, field: string) => void;
   filters?: Record<string, string>;
-  createdByOptions: string[]
+  createdByOptions: string[];
 };
 
 function DataPageHeader({

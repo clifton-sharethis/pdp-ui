@@ -36,7 +36,7 @@ export const ActionNameLabels: Record<ActionName, string> = {
   set_predictors: "Apply Predictors",
   set_data_source: "Change Data Source",
   show_insights: "Show Insights",
-  clone_taxonomy_audience: "Clone Syndicated Audience",
+  clone_taxonomy_audience: "Use Syndicated Audience",
 };
 
 export const ActionNameIcons: Record<ActionName, LucideIcon> = {
