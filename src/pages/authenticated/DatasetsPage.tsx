@@ -65,7 +65,7 @@ const columns: Column<Dataset>[] = [
       const history = value as Dataset["history"];
       return  history[0] ? history[0]['status'] : "";
     },
-    render: (value: unknown, formatted: string) => (
+    render: (_value: unknown, formatted: string) => (
       <Badge
         variant={new String(formatted).toLocaleLowerCase() as BadgeProps["variant"]}
       >
