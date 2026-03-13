@@ -5,7 +5,6 @@ import { useOutletContext } from "react-router";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
-import Toggle from "@/components/Toggle";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
