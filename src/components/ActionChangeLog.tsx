@@ -74,6 +74,7 @@ export default function ActionChangeLog({
     const verb = type === "additions" ? "added" : "removed";
 
     const labels: Record<ActionName, string> = {
+      apply_affinity_purchase_data: "Apply Purchase Based Data",
       apply_model: "Apply Model",
       autoscale_audience: "Autoscale Audience",
       deliver_audience: "Deliver Audience",

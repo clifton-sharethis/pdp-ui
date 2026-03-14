@@ -1,0 +1,578 @@
+[
+  {
+    "label": "Food Lovers - Burger Lovers - High",
+    "value": "Burger_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Burger Lovers - Medium",
+    "value": "Burger_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Burger Lovers - Low",
+    "value": "Burger_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Chicken Lovers - High",
+    "value": "Chicken_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Chicken Lovers - Medium",
+    "value": "Chicken_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Chicken Lovers - Low",
+    "value": "Chicken_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Donut Lovers - High",
+    "value": "Donut_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Donut Lovers - Medium",
+    "value": "Donut_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Donut Lovers - Low",
+    "value": "Donut_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Ice Cream Lovers - High",
+    "value": "Ice_Cream_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Ice Cream Lovers - Medium",
+    "value": "Ice_Cream_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Ice Cream Lovers - Low",
+    "value": "Ice_Cream_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Deli Lovers - High",
+    "value": "Deli_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Deli Lovers - Medium",
+    "value": "Deli_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Deli Lovers - Low",
+    "value": "Deli_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Asian Food Lovers - High",
+    "value": "Asian_Food_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Asian Food Lovers - Medium",
+    "value": "Asian_Food_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Asian Food Lovers - Low",
+    "value": "Asian_Food_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Health Food Lovers - High",
+    "value": "Health_Food_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Health Food Lovers - Medium",
+    "value": "Health_Food_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Health Food Lovers - Low",
+    "value": "Health_Food_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Italian Food Lovers - High",
+    "value": "Italian_Food_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Italian Food Lovers - Medium",
+    "value": "Italian_Food_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Italian Food Lovers - Low",
+    "value": "Italian_Food_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Seafood Lovers - High",
+    "value": "Seafood_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Seafood Lovers - Medium",
+    "value": "Seafood_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Seafood Lovers - Low",
+    "value": "Seafood_Lovers - Low"
+  },
+  {
+    "label": "Gaming & Gambling - Online Gambling Lovers - High",
+    "value": "Online_Gambling_Lovers - High"
+  },
+  {
+    "label": "Gaming & Gambling - Online Gambling Lovers - Medium",
+    "value": "Online_Gambling_Lovers - Medium"
+  },
+  {
+    "label": "Gaming & Gambling - Online Gambling Lovers - Low",
+    "value": "Online_Gambling_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Steak Lovers - High",
+    "value": "Steak_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Steak Lovers - Medium",
+    "value": "Steak_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Steak Lovers - Low",
+    "value": "Steak_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Wings Lovers - High",
+    "value": "Wings_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Wings Lovers - Medium",
+    "value": "Wings_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Wings Lovers - Low",
+    "value": "Wings_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Bagel Lovers - High",
+    "value": "Bagel_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Bagel Lovers - Medium",
+    "value": "Bagel_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Bagel Lovers - Low",
+    "value": "Bagel_Lovers - Low"
+  },
+  {
+    "label": "Automotive - Luxury Car Lovers - High",
+    "value": "Luxury_Car_Lovers - High"
+  },
+  {
+    "label": "Automotive - Luxury Car Lovers - Medium",
+    "value": "Luxury_Car_Lovers - Medium"
+  },
+  {
+    "label": "Automotive - Luxury Car Lovers - Low",
+    "value": "Luxury_Car_Lovers - Low"
+  },
+  {
+    "label": "Automotive - Foreign Car Lovers - High",
+    "value": "Foreign_Car_Lovers - High"
+  },
+  {
+    "label": "Automotive - Foreign Car Lovers - Medium",
+    "value": "Foreign_Car_Lovers - Medium"
+  },
+  {
+    "label": "Automotive - Foreign Car Lovers - Low",
+    "value": "Foreign_Car_Lovers - Low"
+  },
+  {
+    "label": "Consumer Services - Relationship Seekers - High",
+    "value": "Relationship_Seekers - High"
+  },
+  {
+    "label": "Consumer Services - Relationship Seekers - Medium",
+    "value": "Relationship_Seekers - Medium"
+  },
+  {
+    "label": "Consumer Services - Relationship Seekers - Low",
+    "value": "Relationship_Seekers - Low"
+  },
+  {
+    "label": "Health & Fitness - Contact Lens Lovers - High",
+    "value": "Contact_Lens_Lovers - High"
+  },
+  {
+    "label": "Health & Fitness - Contact Lens Lovers - Medium",
+    "value": "Contact_Lens_Lovers - Medium"
+  },
+  {
+    "label": "Health & Fitness - Contact Lens Lovers - Low",
+    "value": "Contact_Lens_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Mexican Food Lovers - High",
+    "value": "Mexican_Food_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Mexican Food Lovers - Medium",
+    "value": "Mexican_Food_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Mexican Food Lovers - Low",
+    "value": "Mexican_Food_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Pizza Lovers - High",
+    "value": "Pizza_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Pizza Lovers - Medium",
+    "value": "Pizza_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Pizza Lovers - Low",
+    "value": "Pizza_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Sandwich Lovers - High",
+    "value": "Sandwich_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Sandwich Lovers - Medium",
+    "value": "Sandwich_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Sandwich Lovers - Low",
+    "value": "Sandwich_Lovers - Low"
+  },
+  {
+    "label": "Consumer Services - Baby Product Lovers - High",
+    "value": "Baby_Product_Lovers - High"
+  },
+  {
+    "label": "Consumer Services - Baby Product Lovers - Medium",
+    "value": "Baby_Product_Lovers - Medium"
+  },
+  {
+    "label": "Consumer Services - Baby Product Lovers - Low",
+    "value": "Baby_Product_Lovers - Low"
+  },
+  {
+    "label": "Sporting Goods & Outdoors - Golfers - High",
+    "value": "Golfers - High"
+  },
+  {
+    "label": "Sporting Goods & Outdoors - Golfers - Medium",
+    "value": "Golfers - Medium"
+  },
+  {
+    "label": "Sporting Goods & Outdoors - Golfers - Low",
+    "value": "Golfers - Low"
+  },
+  {
+    "label": "Gaming & Gambling - Gamers - High",
+    "value": "Gamers - High"
+  },
+  {
+    "label": "Gaming & Gambling - Gamers - Medium",
+    "value": "Gamers - Medium"
+  },
+  {
+    "label": "Gaming & Gambling - Gamers - Low",
+    "value": "Gamers - Low"
+  },
+  {
+    "label": "Health & Fitness - Oral Care Product Lovers - High",
+    "value": "Oral_Care_Product_Lovers - High"
+  },
+  {
+    "label": "Health & Fitness - Oral Care Product Lovers - Medium",
+    "value": "Oral_Care_Product_Lovers - Medium"
+  },
+  {
+    "label": "Health & Fitness - Oral Care Product Lovers - Low",
+    "value": "Oral_Care_Product_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Coffee Lovers - High",
+    "value": "Coffee_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Coffee Lovers - Medium",
+    "value": "Coffee_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Coffee Lovers - Low",
+    "value": "Coffee_Lovers - Low"
+  },
+  {
+    "label": "Consumer Services - Razor Lovers - High",
+    "value": "Razor_Lovers - High"
+  },
+  {
+    "label": "Consumer Services - Razor Lovers - Medium",
+    "value": "Razor_Lovers - Medium"
+  },
+  {
+    "label": "Consumer Services - Razor Lovers - Low",
+    "value": "Razor_Lovers - Low"
+  },
+  {
+    "label": "Health & Fitness - Weight Loss Lovers - High",
+    "value": "Weight_Loss_Lovers - High"
+  },
+  {
+    "label": "Health & Fitness - Weight Loss Lovers - Medium",
+    "value": "Weight_Loss_Lovers - Medium"
+  },
+  {
+    "label": "Health & Fitness - Weight Loss Lovers - Low",
+    "value": "Weight_Loss_Lovers - Low"
+  },
+  {
+    "label": "Health & Fitness - Sneaker Lovers - High",
+    "value": "Sneaker_Lovers - High"
+  },
+  {
+    "label": "Health & Fitness - Sneaker Lovers - Medium",
+    "value": "Sneaker_Lovers - Medium"
+  },
+  {
+    "label": "Health & Fitness - Sneaker Lovers - Low",
+    "value": "Sneaker_Lovers - Low"
+  },
+  {
+    "label": "Travel - Cruise Lovers - High",
+    "value": "Cruise_Lovers - High"
+  },
+  {
+    "label": "Travel - Cruise Lovers - Medium",
+    "value": "Cruise_Lovers - Medium"
+  },
+  {
+    "label": "Travel - Cruise Lovers - Low",
+    "value": "Cruise_Lovers - Low"
+  },
+  {
+    "label": "Travel - Luxury Vacation Lovers - High",
+    "value": "Luxury_Vacation_Lovers - High"
+  },
+  {
+    "label": "Travel - Luxury Vacation Lovers - Medium",
+    "value": "Luxury_Vacation_Lovers - Medium"
+  },
+  {
+    "label": "Travel - Luxury Vacation Lovers - Low",
+    "value": "Luxury_Vacation_Lovers - Low"
+  },
+  {
+    "label": "Consumer Services - Sunglass Lovers - High",
+    "value": "Sunglass_Lovers - High"
+  },
+  {
+    "label": "Consumer Services - Sunglass Lovers - Medium",
+    "value": "Sunglass_Lovers - Medium"
+  },
+  {
+    "label": "Consumer Services - Sunglass Lovers - Low",
+    "value": "Sunglass_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Liquor Lovers - High",
+    "value": "Liquor_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Liquor Lovers - Medium",
+    "value": "Liquor_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Liquor Lovers - Low",
+    "value": "Liquor_Lovers - Low"
+  },
+  {
+    "label": "Sports Enthusiast - Sports Fans - High",
+    "value": "Sports_Fans - High"
+  },
+  {
+    "label": "Sports Enthusiast - Sports Fans - Medium",
+    "value": "Sports_Fans - Medium"
+  },
+  {
+    "label": "Sports Enthusiast - Sports Fans - Low",
+    "value": "Sports_Fans - Low"
+  },
+  {
+    "label": "Automotive - Domestic Car Lovers - High",
+    "value": "Domestic_Car_Lovers - High"
+  },
+  {
+    "label": "Automotive - Domestic Car Lovers - Medium",
+    "value": "Domestic_Car_Lovers - Medium"
+  },
+  {
+    "label": "Automotive - Domestic Car Lovers - Low",
+    "value": "Domestic_Car_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Smoothie Lovers - High",
+    "value": "Smoothie_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Smoothie Lovers - Medium",
+    "value": "Smoothie_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Smoothie Lovers - Low",
+    "value": "Smoothie_Lovers - Low"
+  },
+  {
+    "label": "Food Lovers - Wine Lovers - High",
+    "value": "Wine_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Wine Lovers - Medium",
+    "value": "Wine_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Wine Lovers - Low",
+    "value": "Wine_Lovers - Low"
+  },
+  {
+    "label": "Consumer Services - Dog Owners - High",
+    "value": "Dog_Owners - High"
+  },
+  {
+    "label": "Consumer Services - Dog Owners - Medium",
+    "value": "Dog_Owners - Medium"
+  },
+  {
+    "label": "Consumer Services - Dog Owners - Low",
+    "value": "Dog_Owners - Low"
+  },
+  {
+    "label": "Sporting Goods & Outdoors - Skiers - High",
+    "value": "Skiers - High"
+  },
+  {
+    "label": "Sporting Goods & Outdoors - Skiers - Medium",
+    "value": "Skiers - Medium"
+  },
+  {
+    "label": "Sporting Goods & Outdoors - Skiers - Low",
+    "value": "Skiers - Low"
+  },
+  {
+    "label": "Gaming & Gambling - Casino Lovers - High",
+    "value": "Casino_Lovers - High"
+  },
+  {
+    "label": "Gaming & Gambling - Casino Lovers - Medium",
+    "value": "Casino_Lovers - Medium"
+  },
+  {
+    "label": "Gaming & Gambling - Casino Lovers - Low",
+    "value": "Casino_Lovers - Low"
+  },
+  {
+    "label": "Sporting Goods & Outdoors - Outdoor Enthusiast - High",
+    "value": "Outdoor_Enthusiast - High"
+  },
+  {
+    "label": "Sporting Goods & Outdoors - Outdoor Enthusiast - Medium",
+    "value": "Outdoor_Enthusiast - Medium"
+  },
+  {
+    "label": "Sporting Goods & Outdoors - Outdoor Enthusiast - Low",
+    "value": "Outdoor_Enthusiast - Low"
+  },
+  {
+    "label": "Food Lovers - Pretzel Lovers - High",
+    "value": "Pretzel_Lovers - High"
+  },
+  {
+    "label": "Food Lovers - Pretzel Lovers - Medium",
+    "value": "Pretzel_Lovers - Medium"
+  },
+  {
+    "label": "Food Lovers - Pretzel Lovers - Low",
+    "value": "Pretzel_Lovers - Low"
+  },
+  {
+    "label": "Sports Enthusiast - NHL Fans - High",
+    "value": "NHL_Fans - High"
+  },
+  {
+    "label": "Sports Enthusiast - NHL Fans - Medium",
+    "value": "NHL_Fans - Medium"
+  },
+  {
+    "label": "Sports Enthusiast - NHL Fans - Low",
+    "value": "NHL_Fans - Low"
+  },
+  {
+    "label": "Sports Enthusiast - NBA Fans - High",
+    "value": "NBA_Fans - High"
+  },
+  {
+    "label": "Sports Enthusiast - NBA Fans - Medium",
+    "value": "NBA_Fans - Medium"
+  },
+  {
+    "label": "Sports Enthusiast - NBA Fans - Low",
+    "value": "NBA_Fans - Low"
+  },
+  {
+    "label": "Sports Enthusiast - MLB Fans - High",
+    "value": "MLB_Fans - High"
+  },
+  {
+    "label": "Sports Enthusiast - MLB Fans - Medium",
+    "value": "MLB_Fans - Medium"
+  },
+  {
+    "label": "Sports Enthusiast - MLB Fans - Low",
+    "value": "MLB_Fans - Low"
+  },
+  {
+    "label": "Sports Enthusiast - NFL Fans - High",
+    "value": "NFL_Fans - High"
+  },
+  {
+    "label": "Sports Enthusiast - NFL Fans - Medium",
+    "value": "NFL_Fans - Medium"
+  },
+  {
+    "label": "Sports Enthusiast - NFL Fans - Low",
+    "value": "NFL_Fans - Low"
+  },
+  {
+    "label": "Sports Enthusiast - NASCAR Fans - High",
+    "value": "NASCAR_Fans - High"
+  },
+  {
+    "label": "Sports Enthusiast - NASCAR Fans - Medium",
+    "value": "NASCAR_Fans - Medium"
+  },
+  {
+    "label": "Sports Enthusiast - NASCAR Fans - Low",
+    "value": "NASCAR_Fans - Low"
+  },
+  {
+    "label": "Travel - Business Travelers - High",
+    "value": "Business_Travelers - High"
+  },
+  {
+    "label": "Travel - Business Travelers - Medium",
+    "value": "Business_Travelers - Medium"
+  },
+  {
+    "label": "Travel - Business Travelers - Low",
+    "value": "Business_Travelers - Low"
+  },
+  {
+    "label": "Consumer Services - Recent Movers - High",
+    "value": "Recent_Movers - High"
+  },
+  {
+    "label": "Consumer Services - Recent Movers - Medium",
+    "value": "Recent_Movers - Medium"
+  },
+  {
+    "label": "Consumer Services - Recent Movers - Low",
+    "value": "Recent_Movers - Low"
+  }
+]

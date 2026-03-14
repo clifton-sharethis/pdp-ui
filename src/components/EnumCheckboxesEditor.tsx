@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 
 import CenteredInfoMessage from "@/components/CenteredInforMessage";
 import Checkbox from "@/components/Checkbox";
@@ -15,6 +15,7 @@ export interface EnumCheckboxesEditorProps {
   onChange?: (value: string[]) => void;
   noOptionsMessage?: string;
   sortOptions?: boolean;
+  deferSortOnChange?: boolean;
 }
 
 /**
@@ -35,14 +36,34 @@ const EnumCheckboxesEditor = ({
   onChange,
   noOptionsMessage = "No options available",
   sortOptions = true,
+  deferSortOnChange = false,
 }: EnumCheckboxesEditorProps) => {
+  const sortBasisRef = useRef<Set<string>>(new Set(value ?? []));
+  const optionsKey = useMemo(
+    () => options?.map((o) => o.value).join("\0") ?? "",
+    [options]
+  );
+  const prevOptionsKeyRef = useRef(optionsKey);
+
+  if (deferSortOnChange) {
+    // Update sort basis only when options content changes (tab/filter switch), not on checkbox clicks
+    if (prevOptionsKeyRef.current !== optionsKey) {
+      prevOptionsKeyRef.current = optionsKey;
+      sortBasisRef.current = new Set(value ?? []);
+    }
+  } else {
+    sortBasisRef.current = new Set(value ?? []);
+  }
+
   const sortedOptions = useMemo(() => {
     if (!options) return [];
 
-    const selected = options.filter((option) => value?.includes(option.value));
-    const unselected = options.filter(
-      (option) => !value?.includes(option.value)
-    );
+    const selectedSet = deferSortOnChange
+      ? sortBasisRef.current
+      : new Set(value ?? []);
+
+    const pinned = options.filter((option) => selectedSet.has(option.value));
+    const unpinned = options.filter((option) => !selectedSet.has(option.value));
 
     if (sortOptions) {
       const sortAlphabetically = (
@@ -55,13 +76,13 @@ const EnumCheckboxesEditor = ({
       };
 
       return [
-        ...selected.sort(sortAlphabetically),
-        ...unselected.sort(sortAlphabetically),
+        ...pinned.sort(sortAlphabetically),
+        ...unpinned.sort(sortAlphabetically),
       ];
     }
 
-    return [...selected, ...unselected];
-  }, [options, value, sortOptions]);
+    return [...pinned, ...unpinned];
+  }, [options, value, sortOptions, deferSortOnChange]);
 
   return sortedOptions?.length ? (
     <div className={cn("flex flex-col items-start gap-4 pb-8", className)}>

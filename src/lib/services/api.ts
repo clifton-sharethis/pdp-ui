@@ -176,7 +176,8 @@ export const API = {
       "data_sources",
       "custom_attributes",
       "audience_insights",
-      "models"
+      "models",
+      "purchase_based_data"
     ];
 
     const queryParams = new URLSearchParams({
@@ -1248,6 +1249,16 @@ export const API = {
           audience_delivery_fields: deliveryCustomFields,
         },
       }
+    );
+  },
+
+  async searchPurchaseBasedData(
+    query: string,
+    type: "brands" | "categories" | "lifestyles"
+  ) {
+    return request<string[]>(
+      `${baseUrl}/purchased-based-data?${new URLSearchParams({ query, type }).toString()}`,
+      { method: "GET", transformPayload: false }
     );
   },
 };

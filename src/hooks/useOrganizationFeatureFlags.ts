@@ -18,11 +18,15 @@ function useOrganizationFeatureFlags() {
       );
       const flags = curOrg?.features || [];
 
-      return flags.reduce((acc, flag) => {
+      const featureFlags = flags.reduce((acc, flag) => {
         acc[flag.name] = flag.toggle;
 
         return acc;
       }, {} as FeatureFlags);
+
+      featureFlags.purchase_based_data = curOrg?.purchaseBasedData ?? false;
+
+      return featureFlags;
     },
   });
 

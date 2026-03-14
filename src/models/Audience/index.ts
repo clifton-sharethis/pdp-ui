@@ -111,7 +111,14 @@ export const AudienceSchema = z
     updatedAt: z.string().optional(),
     createdAt: z.string().optional(),
     _id: z.string().optional(),
-    models: z.array(LookaLikeModelSchema).optional()
+    models: z.array(LookaLikeModelSchema).optional(),
+    purchase_based_data: z
+      .object({
+        brands: z.array(z.string()).optional().default([]),
+        categories: z.array(z.string()).optional().default([]),
+        lifestyles: z.array(z.string()).optional().default([]),
+      })
+      .optional(),
   })
   .passthrough();
 
@@ -119,3 +126,4 @@ export type CustomAttributeFilter = z.infer<typeof CustomAttributeFilterSchema>;
 export type AudienceFilters = z.infer<typeof AudienceFiltersSchema>;
 export type Audience = z.infer<typeof AudienceSchema>;
 export type LookaLikeModel = z.infer<typeof LookaLikeModelSchema>;
+export type PurchaseBasedData = NonNullable<Audience["purchase_based_data"]>;

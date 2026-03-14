@@ -1,6 +1,7 @@
 import {
   ChartPie,
   CopyPlus,
+  CreditCard,
   Database,
   Filter,
   LucideIcon,
@@ -14,6 +15,7 @@ import { z } from "zod";
 import createTypeGuard from "@/lib/createTypeGuard";
 
 const ActionNameSchema = z.enum([
+  "apply_affinity_purchase_data",
   "apply_model",
   "autoscale_audience",
   "deliver_audience",
@@ -28,6 +30,7 @@ const ActionNameSchema = z.enum([
 export type ActionName = z.infer<typeof ActionNameSchema>;
 
 export const ActionNameLabels: Record<ActionName, string> = {
+  apply_affinity_purchase_data: "Apply Purchase Based Data",
   apply_model: "Apply Model",
   autoscale_audience: "Autoscale Audience",
   deliver_audience: "Deliver Audience",
@@ -40,6 +43,7 @@ export const ActionNameLabels: Record<ActionName, string> = {
 };
 
 export const ActionNameIcons: Record<ActionName, LucideIcon> = {
+  apply_affinity_purchase_data: CreditCard,
   apply_model: Sparkles,
   autoscale_audience: TrendingUp,
   deliver_audience: Send,
