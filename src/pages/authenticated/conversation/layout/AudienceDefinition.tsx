@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Database, SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -5,6 +6,7 @@ import AudienceSize from "@/components/AudienceSize";
 import Card from "@/components/Card";
 import FilterCard from "@/components/FilterCard";
 import LookaLikeModalCard from "@/components/LookaLikeModalCard";
+import PurchaseBasedDataCard from "@/components/PurchaseBasedDataCard";
 import Select from "@/components/Select";
 import SmartDefinitionToggle from "@/components/SmartDefinitionToggle";
 import TaxonomyAudienceMergeDialog from "@/components/TaxonomyAudienceMergeDialog";
@@ -15,13 +17,19 @@ import { useConversationMutation } from "@/hooks/useConversationMutation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import { useRefreshConversation } from "@/hooks/useRefreshConversation";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
-import { Audience, AudienceFilters, LookaLikeModel } from "@/models/Audience";
+import {
+  Audience,
+  AudienceFilters,
+  LookaLikeModel,
+  PurchaseBasedData,
+} from "@/models/Audience";
 import { Conversation } from "@/models/Conversation";
+import SignalsCard from "@/pages/authenticated/signals/SignalsCard";
+import { getConversationQueryKey } from "@/queries/conversation";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
-
-import SignalsCard from "../../signals/SignalsCard";
 
 interface AudienceDefinitionProps {
   conversation: Conversation;
@@ -32,18 +40,15 @@ const AudienceDefinition = ({
   conversation,
   onUpdateAudience,
 }: AudienceDefinitionProps) => {
+  // MARK: resources
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // MARK: stores
   const { data: organizationData } = useCurrentOrganization();
   const featureFlags = useOrganizationFeatureFlags();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
-  const { data: orgDataSources } = useOrgDataSourcesQuery(
-    organizationData?.organization?._id
-  );
 
-  const { mutate } = useConversationMutation(
-    conversation?._id,
-    onUpdateAudience
-  );
-
+  // MARK: state
   const [mergeModalState, setMergeModalState] = useState<{
     isOpen: boolean;
     taxonomyAudience: Audience | null;
@@ -52,8 +57,66 @@ const AudienceDefinition = ({
     taxonomyAudience: null,
   });
 
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
 
+  // MARK: queries
+  const { data: orgDataSources } = useOrgDataSourcesQuery(
+    organizationData?.organization?._id
+  );
+
+  // MARK: mutations
+  const { mutate } = useConversationMutation(
+    conversation?._id,
+    onUpdateAudience
+  );
+  const refreshConversation = useRefreshConversation();
+
+  const hasDataSources = !!(
+    featureFlags.data_source_config &&
+    organizationData?.organization &&
+    orgDataSources &&
+    orgDataSources.length > 0
+  );
+
+  const showTaxonomyPicker =
+    !conversation?.taxonomy?._id &&
+    !!organizationData?.organization?.taxonomyFeatures?.enabled;
+
+  // MARK: effects
+  useEffect(
+    function setDefaultDataSourceWhenMissing() {
+      if (
+        !conversation.dataSource ||
+        (!conversation.dataSource._id && hasDataSources)
+      ) {
+        let defaultDataSource = null;
+        if (organizationData?.organization?.defaultDataSource) {
+          defaultDataSource = organizationData?.organization?.defaultDataSource;
+        } else {
+          defaultDataSource = orgDataSources?.[0];
+        }
+        if (defaultDataSource) {
+          handleEditDataSource(defaultDataSource);
+        }
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [conversation.dataSource, organizationData, hasDataSources]
+  );
+
+  useEffect(
+    function autoscrollToBottomWhenFiltersChange() {
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTo({
+          top: scrollContainerRef.current.scrollHeight,
+          behavior: "smooth",
+        });
+      }
+    },
+    [conversation.audience.filters]
+  );
+
+  // MARK: handlers
   const handleEditAudience = async (
     key: string,
     value: string | string[] | boolean
@@ -73,35 +136,6 @@ const AudienceDefinition = ({
 
     mutate(newConversation);
   };
-
-  const hasDataSources = !!(
-    featureFlags.data_source_config &&
-    organizationData?.organization &&
-    orgDataSources &&
-    orgDataSources.length > 0
-  );
-
-  const showTaxonomyPicker =
-    !conversation?.taxonomy?._id &&
-    !!organizationData?.organization?.taxonomyFeatures?.enabled;
-
-  useEffect(() => {
-    if (
-      !conversation.dataSource ||
-      (!conversation.dataSource._id && hasDataSources)
-    ) {
-      let defaultDataSource = null;
-      if (organizationData?.organization?.defaultDataSource) {
-        defaultDataSource = organizationData?.organization?.defaultDataSource;
-      } else {
-        defaultDataSource = orgDataSources?.[0];
-      }
-      if (defaultDataSource) {
-        handleEditDataSource(defaultDataSource);
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversation.dataSource, organizationData, hasDataSources]);
 
   function handleTaxonomySelection(value: SelectedTaxonomyNode | null) {
     if (!value || !value.taxonomyId || !value.nodeId) return;
@@ -175,18 +209,44 @@ const AudienceDefinition = ({
     mutate(newConversation);
   }
 
-  useEffect(
-    function autoscrollToBottomWhenFiltersChange() {
-      if (scrollContainerRef.current) {
-        scrollContainerRef.current.scrollTo({
-          top: scrollContainerRef.current.scrollHeight,
-          behavior: "smooth",
-        });
-      }
-    },
-    [conversation.audience.filters]
-  );
+  function handlePurchaseBasedDataChange(newValue?: PurchaseBasedData) {
+    const oldPbd = conversation.audience.purchase_based_data;
+    const categories = ["brands", "categories", "lifestyles"] as const;
 
+    const additions: Record<string, string[]> = {};
+    const removals: Record<string, string[]> = {};
+
+    for (const cat of categories) {
+      const oldItems = oldPbd?.[cat] ?? [];
+      const newItems = newValue?.[cat] ?? [];
+      const added = newItems.filter((v) => !oldItems.includes(v));
+      const removed = oldItems.filter((v) => !newItems.includes(v));
+      if (added.length > 0) additions[cat] = added;
+      if (removed.length > 0) removals[cat] = removed;
+    }
+
+    const hasDelta =
+      Object.keys(additions).length > 0 || Object.keys(removals).length > 0;
+
+    // Optimistic cache update (no updateConversation call)
+    const newConversation = {
+      ...conversation,
+      audience: { ...conversation.audience, purchase_based_data: newValue },
+    };
+    queryClient.setQueryData(
+      getConversationQueryKey(conversation._id),
+      newConversation
+    );
+
+    if (hasDelta) {
+      API.applyConversationAction(conversation._id, {
+        thread: "purchase_based_data",
+        delta: { additions, removals },
+      }).then(() => refreshConversation(conversation._id));
+    }
+  }
+
+  // MARK: render
   return (
     <>
       <TaxonomyAudienceMergeDialog
@@ -243,7 +303,7 @@ const AudienceDefinition = ({
             </div>
           </div>
 
-          {/* 
+          {/*
           MARK: Datasource
           */}
           <div className="absolute left-4 right-3 top-16 mt-1 flex flex-row items-center gap-2 h-14">
@@ -283,7 +343,7 @@ const AudienceDefinition = ({
         </div>
 
         {/*
-        MARK: Scrollable 
+        MARK: Scrollable
         */}
         <div className="flex-1 min-h-0">
           <div
@@ -297,6 +357,15 @@ const AudienceDefinition = ({
                 onChange={handleLookalikeModelChange}
               />
             ) : null}
+
+            {featureFlags.purchase_based_data && (
+              <PurchaseBasedDataCard
+                value={
+                  conversation.audience.purchase_based_data as PurchaseBasedData
+                }
+                onChange={handlePurchaseBasedDataChange}
+              />
+            )}
 
             <FilterCard
               value={conversation.audience.filters}
