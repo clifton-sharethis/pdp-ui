@@ -149,6 +149,11 @@ const PurchaseBasedDataCard = ({
         </p>
       )}
 
+      <div className="flex items-center justify-end gap-1.5 pt-1 px-1">
+        <span className="text-xs text-gray-400">Powered by</span>
+        <img src="/affinity-solutions-logo.png" alt="Affinity Solutions" className="h-3" />
+      </div>
+
       <PurchaseBasedDataModal
         open={modalOpen}
         onOpenChange={setModalOpen}
