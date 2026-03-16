@@ -5,7 +5,6 @@ import { useOutletContext } from "react-router";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
-import Toggle from "@/components/Toggle";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
@@ -107,7 +106,11 @@ export const CustomInsights: React.FC = () => {
   useEffect(
     function initializeInsightsStore() {
       // Wait for org data to load so we know the definitive defaultCharts value
-      if (conversation && user.currentOrganization?._id && orgData?.organization) {
+      if (
+        conversation &&
+        user.currentOrganization?._id &&
+        orgData?.organization
+      ) {
         initFromConversation(
           conversation,
           user.currentOrganization._id,
@@ -170,7 +173,6 @@ export const CustomInsights: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <Toggle label="New first" />
             <Button
               preset="gray"
               onClick={handleExportToPPTX}
@@ -243,8 +245,7 @@ function checkIsPredictorsEmpty(
 
 function checkIsModelsEmpty(conversation: Conversation | undefined) {
   return (
-    !conversation?.audience.models ||
-    conversation.audience.models.length === 0
+    !conversation?.audience.models || conversation.audience.models.length === 0
   );
 }
 

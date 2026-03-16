@@ -6,9 +6,9 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import { BadgeProps, Badge } from "@/components/Badge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
-import SimpleDialog from "@/components/SimpleDialog";
 import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, {
   type Column,
@@ -27,6 +27,7 @@ import {
 } from "@/queries/dataset";
 import { useUserStore } from "@/stores/use-user-store";
 
+import DatasetDeletionDialog from "./DatasetDeletionDialog";
 import DatasetsLayout from "./DatasetsLayout";
 
 export enum Category {
@@ -52,9 +53,20 @@ const columns: Column<Dataset>[] = [
     cellClassName: "w-full",
   },
   {
-    key: "_id",
-    label: "ID",
+    key: "history",
+    label: "Status",
     sortable: true,
+    format: (value: unknown) => {
+      const history = value as Dataset["history"];
+      return  history[0] ? history[0]['status'] : "";
+    },
+    render: (_value: unknown, formatted: string) => (
+      <Badge
+        variant={new String(formatted).toLocaleLowerCase() as BadgeProps["variant"]}
+      >
+        {String(formatted)}
+      </Badge>
+    ),
   },
   {
     key: "history",
@@ -128,6 +140,7 @@ export function DatasetsPage() {
 
   const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
     useState(false);
+  const [datasetToDelete, setDatasetToDelete] = useState<Dataset | null>(null);
 
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -187,6 +200,7 @@ export function DatasetsPage() {
         );
 
         if (!datasetDeletionRequest.deletable) {
+          setDatasetToDelete(dataSet);
           setDeletionRequestModalOpen(true);
         } else {
           confirm({
@@ -279,12 +293,17 @@ export function DatasetsPage() {
         actions={dataSetActions}
         onActionTrigger={handleDataSetActions}
       />
-      <SimpleDialog
-        open={deletionRequestModalOpen}
-        onClose={() => setDeletionRequestModalOpen(false)}
-        title="Delete Dataset"
-        description="Dataset is currently in use. Please remove associated conversations and deliveries before deletion."
-      />
+      {datasetToDelete && (
+        <DatasetDeletionDialog
+          open={deletionRequestModalOpen}
+          onOpenChange={(open) => {
+            setDeletionRequestModalOpen(open);
+            if (!open) setDatasetToDelete(null);
+          }}
+          datasetId={datasetToDelete._id}
+          datasetName={datasetToDelete.name}
+        />
+      )}
     </DatasetsLayout>
   );
 }
@@ -292,7 +311,7 @@ type DataPageHeaderProps = {
   setSearch: (value: string) => void;
   onFilterChange: (value: string, field: string) => void;
   filters?: Record<string, string>;
-  createdByOptions: string[]
+  createdByOptions: string[];
 };
 
 function DataPageHeader({

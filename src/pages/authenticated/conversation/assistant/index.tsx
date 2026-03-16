@@ -77,7 +77,7 @@ const AssistantContent: React.FC = () => {
   return (
     <>
       <div className="flex flex-row flex-1 h-full">
-        <div className="flex-0 w-80 lg:w-[36rem] h-full max-md:hidden">
+        <div className="flex-0 w-[23rem] lg:w-[36rem] h-full max-md:hidden">
           <AudienceDefinition
             conversation={conversation}
             onUpdateAudience={onUpdateAudience}

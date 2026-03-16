@@ -7,7 +7,12 @@ import {
   getFilterLabel,
 } from "@/lib/filterUtils";
 import { prettifyKeyword } from "@/lib/keywordUtils";
-import { Audience, AudienceFilters, CustomAttributeFilter } from "@/models/Audience";
+import {
+  Audience,
+  AudienceFilters,
+  CustomAttributeFilter,
+} from "@/models/Audience";
+import { ActionNameLabels } from "@/models/HistoryItem/Common";
 
 import ActionBadge from "./ActionBadge";
 import Modal, { ModalProps } from "./Modal";
@@ -87,7 +92,7 @@ const TaxonomyAudienceMergeDialog: React.FC<
     <Modal
       wrapperClassName="max-w-2xl"
       contentClassName="flex flex-col gap-4 px-0"
-      title="Apply Taxonomy"
+      title={ActionNameLabels.clone_taxonomy_audience}
       description="The following data will be added to your conversation"
       onOpenChange={onOpenChange}
       footer={
@@ -166,7 +171,8 @@ const TaxonomyAudienceMergeDialog: React.FC<
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(mergePreview.newFilters).map(
                     ([filterKey, values]) => {
-                      const isCustomAttributes = filterKey === "custom_attributes";
+                      const isCustomAttributes =
+                        filterKey === "custom_attributes";
                       const displayValues = getFilterDisplayValues(
                         filterKey,
                         values as string[] | CustomAttributeFilter[]
