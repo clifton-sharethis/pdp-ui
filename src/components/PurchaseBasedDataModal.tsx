@@ -232,7 +232,7 @@ const PurchaseBasedDataModal = ({
       open={open}
       onOpenChange={onOpenChange}
       title="Purchase Based Data"
-      description="Powered by affinity solutions"
+      titleAppend={<span className="ml-3 flex items-center gap-1.5 text-xs text-neutral-300 font-normal">Powered by <img src="/affinity-solutions-logo.png" alt="Affinity Solutions" className="h-3" /></span>}
       wrapperClassName="sm:max-w-5xl"
       contentClassName="!p-0"
     >
