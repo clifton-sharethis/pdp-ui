@@ -67,7 +67,7 @@ const DashboardTile = ({
       // Geo fields only support total metric, never overindex
       const effectiveMetric = isGeoChart ? "total" : metric;
 
-      if (isEmptyConversation) {
+      if (isEmptyConversation && !isGeoChart) {
         const response = await API.getDataSourceInsightsQuery(
           conversation._id,
           {
