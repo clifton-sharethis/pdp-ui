@@ -64,7 +64,7 @@ const DashboardTile = ({
       conversation?.updatedAt,
     ],
     queryFn: async () => {
-      if (isEmptyConversation) {
+      if (isEmptyConversation && !isGeoChart) {
         const response = await API.getDataSourceInsightsQuery(
           conversation._id,
           {
