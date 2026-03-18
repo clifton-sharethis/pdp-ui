@@ -17,6 +17,8 @@ import {
 } from "react-simple-maps";
 import { Tooltip as ReactTooltip } from "react-tooltip";
 
+import { GRAPH_TYPES } from "@/lib/pptx-export/types";
+
 interface GeoChartProps extends ComposableMapProps {
   className?: string;
   scoreKey: string;
@@ -128,6 +130,8 @@ const GeoChoroplethChart: React.FC<GeoChartProps> = ({
     <div
       ref={containerRef}
       className={classNames("geo-choropleth-chart h-fit", className)}
+      data-graph-type={GRAPH_TYPES.GEO}
+      data-geo-map
     >
       <ReactTooltip id="geo-choropleth-chart-tooltip"></ReactTooltip>
       <ComposableMap {...props}>

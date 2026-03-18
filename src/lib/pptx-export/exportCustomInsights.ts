@@ -1,8 +1,10 @@
+import html2canvas from "html2canvas";
 import pptx from "pptxgenjs";
 
 import getDataFromAttributes from "./getDataFromAttributes";
 import getHorizontalBarChartOptions from "./getHorizontalBarChartOptions";
 import getLineChartOptions from "./getLineChartOptions";
+import getVerticalBarChartOptions from "./getVerticalBarChartOptions";
 import { GRAPH_TYPES } from "./types";
 
 function getBase64FromImg(img: HTMLImageElement): string {
@@ -186,6 +188,100 @@ async function exportCustomInsights(
           colors: chartData.colors,
         })
       );
+    }
+
+    if (chartType === GRAPH_TYPES.BAR_VERTICAL) {
+      slide.addChart(
+        presentation.ChartType.bar,
+        chartData.data,
+        getVerticalBarChartOptions({
+          y: lastElementYPosition,
+          h: remainingHeight,
+          xTitle,
+        })
+      );
+    }
+
+    if (chartType === GRAPH_TYPES.GEO) {
+      try {
+        const mapEl = content.querySelector("[data-geo-map]");
+        const captureTarget =
+          mapEl instanceof HTMLElement ? mapEl : content;
+
+        const canvas = await html2canvas(captureTarget, {
+          scale: 2,
+          backgroundColor: "#ffffff",
+          ignoreElements: (element) =>
+            element.classList.contains("remove-from-png"),
+        });
+        const imageData = canvas.toDataURL("image/png");
+
+        const aspectRatio = canvas.width / canvas.height;
+        const mapWidth = 5.2;
+        const mapHeight = Math.min(mapWidth / aspectRatio, remainingHeight);
+
+        slide.addImage({
+          data: imageData,
+          x: 0.5,
+          y: lastElementYPosition,
+          w: mapWidth,
+          h: mapHeight,
+          sizing: { type: "contain", w: mapWidth, h: mapHeight },
+        });
+
+        const geoStatsRaw = chartEl.getAttribute("data-geo-stats");
+        if (geoStatsRaw) {
+          const geoStats: { name: string; value: string }[] =
+            JSON.parse(geoStatsRaw);
+
+          const headerColor = "#E8E5F0";
+          const tableRows: pptx.TableRow[] = [
+            [
+              {
+                text: "Location",
+                options: {
+                  bold: true,
+                  fontSize: 9,
+                  fill: { color: headerColor },
+                  align: "left",
+                  valign: "middle",
+                },
+              },
+              {
+                text: "Value",
+                options: {
+                  bold: true,
+                  fontSize: 9,
+                  fill: { color: headerColor },
+                  align: "right",
+                  valign: "middle",
+                },
+              },
+            ],
+            ...geoStats.map((row) => [
+              {
+                text: row.name,
+                options: { fontSize: 8, align: "left" as const, valign: "middle" as const },
+              },
+              {
+                text: row.value,
+                options: { fontSize: 8, align: "right" as const, valign: "middle" as const },
+              },
+            ]),
+          ];
+
+          slide.addTable(tableRows, {
+            x: 5.8,
+            y: lastElementYPosition,
+            w: 3.7,
+            colW: [2.22, 1.48],
+            border: { type: "solid", pt: 0.5, color: "CCCCCC" },
+            rowH: 0.3,
+          });
+        }
+      } catch (error) {
+        console.error("Failed to capture geo chart:", error);
+      }
     }
   }
 

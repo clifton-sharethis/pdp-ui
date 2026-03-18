@@ -5,6 +5,7 @@ import TableData from "@/components/charts/TableData";
 import useWindowSize from "@/hooks/useWindowSize";
 import downloadCSV from "@/lib/downloadCSV";
 import formatMetric from "@/lib/formatMetric";
+import { GRAPH_TYPES } from "@/lib/pptx-export/types";
 import { countryIsoA2ToName, formatValue } from "@/lib/valueFormatters";
 import { WorldMapGraph } from "@/models/HistoryItem/Graph";
 import { useChartVisibility } from "@/stores/use-insights-store";
@@ -76,6 +77,13 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
 
   const isEmpty = chartData.length === 0;
 
+  const topStats = useMemo(() => {
+    return [...chartData]
+      .sort((a, b) => (a.size > b.size ? -1 : 1))
+      .slice(0, 9)
+      .map((d) => ({ name: d.name, value: formatValue(d.size) }));
+  }, [chartData]);
+
   const handleDownloadCSV = () => {
     const csvData = chartData.map((value) => [
       value.name,
@@ -132,7 +140,7 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
           ) : isEmpty ? (
             <Graph.EmptyMessage />
           ) : (
-            <div className="flex flex-col gap-4 mt-4 px-2 w-full">
+            <div className="flex flex-col gap-4 mt-4 px-2 w-full" data-graph-type={GRAPH_TYPES.GEO} data-geo-stats={JSON.stringify(topStats)}>
               <GeoChoroplethChart
                 className="w-full"
                 viewport="50 60 800 500"

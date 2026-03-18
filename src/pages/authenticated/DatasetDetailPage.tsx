@@ -794,6 +794,7 @@ const DatasetDetailPage: React.FC = () => {
                           </div>
                           <UploadBox
                             supportedExtensions={["csv"]}
+                            loading={uploadTaxonomyDatasetFile.isPending}
                             onSelect={(file) =>
                               uploadTaxonomyDatasetFile.mutate(file)
                             }
@@ -845,6 +846,7 @@ const DatasetDetailPage: React.FC = () => {
                             One-time File Upload
                           </span>
                           <UploadBox
+                            loading={uploadDatasetFile.isPending}
                             onSelect={(file) => uploadDatasetFile.mutate(file)}
                           />
                         </label>

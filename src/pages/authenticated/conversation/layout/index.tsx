@@ -81,19 +81,14 @@ export function ConversationLayout() {
   }, [currentTab]);
 
   useEffect(() => {
-    if (
-      conversation &&
-      conversation.createdBy?.email !== email &&
-      !isSyndicated &&
-      currentTab === "assistant"
-    ) {
-      navigate(`custom-insights`, { replace: true });
+    if (conversation && tabs.length > 0 && !tabs.includes(currentTab)) {
+      navigate(tabs[0], { replace: true });
     }
-  }, [email, conversation, currentTab, navigate, isSyndicated]);
+  }, [conversation, tabs, currentTab, navigate]);
 
   if (
     isLoading ||
-    (conversation?.createdBy?.email !== email && !isSyndicated && currentTab === "assistant")
+    (tabs.length > 0 && !tabs.includes(currentTab))
   ) {
     return (
       <div className="w-full h-full">
