@@ -27,7 +27,6 @@ import Checkbox from "@/components/Checkbox";
 import { Input } from "@/components/Input";
 import Modal from "@/components/Modal";
 import Select from "@/components/Select";
-import SimpleDialog from "@/components/SimpleDialog";
 import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StorageUsageBadge from "@/components/StorageUsageBadge";
@@ -64,6 +63,7 @@ import {
   TAB_MODEL_REPORT,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
+import DatasetDeletionDialog from "./DatasetDeletionDialog";
 
 type ModelReportRow = {
   seedId: string;
@@ -202,7 +202,14 @@ const getDatasetTabSettings = (
   dataset: Dataset,
   hasModelReports: boolean
 ) => {
-  const tabsToCheck = structuredClone(tabs);
+  let tabsToCheck = structuredClone(tabs);
+  
+  // 1. Remove TAB_MODEL_REPORT if category is not allowed
+  const allowedCategories = ['Single Seed Data', 'Multi Seed Data'];
+  if (dataset?.category && !allowedCategories.includes(dataset.category)) {
+    tabsToCheck = tabsToCheck.filter(tab => tab.value !== TAB_MODEL_REPORT);
+  }
+
   for (const tab of tabsToCheck) {
     if (tab.value === TAB_COLUMNS && dataset?.columns.length === 0) {
       tab.disabled = true;
@@ -935,12 +942,14 @@ const DatasetDetailPage: React.FC = () => {
                   data={modelReportRows}
                 />
               )}
-              <SimpleDialog
-                open={deletionRequestModalOpen}
-                onClose={() => setDeletionRequestModalOpen(false)}
-                title="Delete Dataset"
-                description="Dataset is currently in use. Please remove associated conversations and deliveries before deletion."
-              />
+              {dataset && (
+                <DatasetDeletionDialog
+                  open={deletionRequestModalOpen}
+                  onOpenChange={setDeletionRequestModalOpen}
+                  datasetId={dataset._id}
+                  datasetName={dataset.name}
+                />
+              )}
               {taxonomyDataModalOpen && (
                 <Modal
                   open={taxonomyDataModalOpen}

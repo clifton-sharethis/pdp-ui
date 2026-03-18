@@ -30,6 +30,7 @@ interface SingleFilterSchema {
  */
 export interface SingleFilterEditorProps {
   popoverClassName?: string;
+  popoverAlign?: "start" | "center" | "end";
   schema?: SingleFilterSchema;
   value?: string[];
   onChange?: (newValue?: string[]) => void;
@@ -44,6 +45,7 @@ const OPTIONS_LIMIT = 10;
 
 const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
   popoverClassName,
+  popoverAlign,
   schema,
   value,
   onChange,
@@ -112,7 +114,8 @@ const SingleFilterEditor: React.FC<SingleFilterEditorProps> = ({
 
   return (
     <EnumEditorPopover
-      className={cn(popoverClassName, "w-80")}
+      className={cn("w-80", popoverClassName)}
+      align={popoverAlign}
       trigger={button}
       schema={schema}
       value={value}

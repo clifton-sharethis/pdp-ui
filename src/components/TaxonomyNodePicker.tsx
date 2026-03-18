@@ -10,6 +10,7 @@ import { API } from "@/lib/services/api";
 import { buildHierarchyPath } from "@/lib/taxonomyUtils";
 import { cn } from "@/lib/utils";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
+import { ActionNameLabels } from "@/models/HistoryItem/Common";
 
 import SimpleTooltip from "./SimpleTooltip";
 import Button from "./ui/ShadcnButton";
@@ -170,7 +171,11 @@ const TaxonomyNodePicker: React.FC<TaxonomyNodePickerProps> = ({
       }}
       trigger={
         <div>
-          <SimpleTooltip value="Apply Taxonomy" side="bottom" asChild>
+          <SimpleTooltip
+            value={ActionNameLabels.clone_taxonomy_audience}
+            side="bottom"
+            asChild
+          >
             <Button variant="default" size="icon" className="h-11 w-11">
               <Network size={18} />
             </Button>

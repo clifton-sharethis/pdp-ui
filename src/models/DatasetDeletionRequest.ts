@@ -13,7 +13,7 @@ export const DatasetDeletionRequestSchema = z.object({
           index: z.string().optional(),
         })
         .passthrough(),
-    })
+    }).passthrough()
   ),
 });
 

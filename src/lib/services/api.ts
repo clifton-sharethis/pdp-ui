@@ -176,7 +176,8 @@ export const API = {
       "data_sources",
       "custom_attributes",
       "audience_insights",
-      "models"
+      "models",
+      "purchase_based_data"
     ];
 
     const queryParams = new URLSearchParams({
@@ -374,6 +375,14 @@ export const API = {
     );
 
     return validate(DatasetDeletionRequestSchema, response);
+  },
+
+  async deleteDatasetConversations(id: string) {
+    // Archives associated audiences/deliveries linked to the dataset,
+    // enabling the dataset to be safely deleted afterwards.
+    return request<{ message?: string }>(`${baseUrl}/datasets/${id}/conversations`, {
+      method: "DELETE",
+    });
   },
 
   async createDataset(dataset: Dataset) {
@@ -1231,6 +1240,16 @@ export const API = {
           audience_delivery_fields: deliveryCustomFields,
         },
       }
+    );
+  },
+
+  async searchPurchaseBasedData(
+    query: string,
+    type: "brands" | "categories" | "lifestyles"
+  ) {
+    return request<string[]>(
+      `${baseUrl}/purchased-based-data?${new URLSearchParams({ query, type }).toString()}`,
+      { method: "GET", transformPayload: false }
     );
   },
 };
