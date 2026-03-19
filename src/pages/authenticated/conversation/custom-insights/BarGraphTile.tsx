@@ -1,11 +1,12 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { HorizontalBarChart } from "@/components/charts/HorizontalBarChart";
 import TableData from "@/components/charts/TableData";
+import { useApplyConversationChanges } from "@/hooks/useApplyConversationChanges";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
-import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { formatCategories } from "@/lib/categories";
 import { createLabelFormatter } from "@/lib/chartUtils";
 import formatMetric from "@/lib/formatMetric";
@@ -41,8 +42,9 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   chartId,
   detailView = false,
 }) => {
+  const queryClient = useQueryClient();
   const { data: conversation } = useCurrentConversation();
-  const { mutate } = useCurrentConversationMutation();
+  const { applyChanges } = useApplyConversationChanges();
 
   const { isHidden, remove } = useChartVisibility(chartId);
 
@@ -73,23 +75,23 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
     },
   ];
 
-  const addTopicAsKeyword = (topic: string) => {
-    if (conversation) {
-      const existingKeywords = conversation?.audience?.keywords || [];
+  const addTopicAsKeyword = async (topic: string) => {
+    if (!conversation) return;
 
-      if (!existingKeywords.includes(topic)) {
-        const newConversation = {
-          ...conversation,
-          audience: {
-            ...conversation.audience,
-            keywords: [...existingKeywords, topic],
-          },
-        };
-        mutate(newConversation);
-        toast.success(`Topic "${topic}" added as a keyword.`);
-      } else {
-        toast.warning(`Topic "${topic}" is already a keyword.`);
-      }
+    const existingKeywords = conversation.audience?.keywords || [];
+
+    if (existingKeywords.includes(topic)) {
+      toast.warning(`Topic "${topic}" is already a keyword.`);
+      return;
+    }
+
+    try {
+      await applyChanges({ thread: "keywords", delta: { additions: [topic] } });
+      queryClient.invalidateQueries({ queryKey: ["suggested-predictors", conversation._id] });
+      queryClient.invalidateQueries({ queryKey: ["keywordSizes", conversation._id] });
+      toast.success(`Topic "${topic}" added as a keyword.`);
+    } catch {
+      toast.error(`Failed to add topic "${topic}" as a keyword.`);
     }
   };
 

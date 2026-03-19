@@ -8,10 +8,9 @@ import {
   ConversationActionProvider,
   useConversationAction,
 } from "@/contexts/ConversationAction";
+import { useApplyConversationChanges } from "@/hooks/useApplyConversationChanges";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
-import { useRefreshConversation } from "@/hooks/useRefreshConversation";
 import useSchema from "@/hooks/useSchema";
-import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import { ActionDelta } from "@/models/HistoryItem/Common";
 import { ConversationOutletContext } from "@/pages/authenticated/conversation/layout";
@@ -23,7 +22,7 @@ import ConversationInitialState from "./ConversationInitialState";
 const AssistantContent: React.FC = () => {
   // MARK: resources
   useSchema();
-  const refreshConversation = useRefreshConversation();
+  const { applyChanges } = useApplyConversationChanges();
   const { onUpdateAudience } = useOutletContext<ConversationOutletContext>();
 
   // MARK: stores
@@ -56,15 +55,13 @@ const AssistantContent: React.FC = () => {
     if (!conversation || !selectedAction) return;
 
     try {
-      await API.applyConversationAction(conversation._id, {
+      await applyChanges({
         thread: selectedAction.thread,
         action_id: actionId,
         ...(delta && { delta }),
         ...(sourceConversationId && { source_conversation_id: sourceConversationId }),
         ...(dataSourceId && { data_source_id: dataSourceId }),
       });
-
-      await refreshConversation(conversation._id);
 
       toast.success("Action applied successfully");
       setModalOpen(false);
@@ -110,12 +107,10 @@ const AssistantContent: React.FC = () => {
         conversation={conversation}
         onApply={async (topics) => {
           try {
-            await API.applyConversationAction(conversation._id, {
+            await applyChanges({
               thread: "keywords",
               delta: { additions: topics },
             });
-
-            await refreshConversation(conversation._id);
 
             toast.success("Autoscale topics applied successfully");
           } catch {

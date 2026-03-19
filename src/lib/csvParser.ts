@@ -8,7 +8,10 @@
 export async function parseLines(file: File): Promise<string[]> {
   const text = await file.text();
 
-  const lines = text.split("\n");
+  const lines = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
 
   // Remove duplicates while preserving order
   return Array.from(new Set(lines));
