@@ -99,11 +99,6 @@ const tableHeaders = [
     format: (value: number) => formatMetric(value, "total"),
   },
   {
-    key: "index_score" as const,
-    label: "Index",
-    format: (value: number) => formatMetric(value, "overindex"),
-  },
-  {
     key: "percent" as const,
     label: "Percentage",
     format: (value: number) => formatMetric(value, "percentage"),
