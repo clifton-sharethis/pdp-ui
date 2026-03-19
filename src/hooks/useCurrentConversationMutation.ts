@@ -45,11 +45,15 @@ export const useCurrentConversationMutation = (onUpdateAudience?: () => void) =>
       return { oldConversation, newConversation, queryKey };
     },
 
-    onError: (_, __, context) => {
+    onError: (error, _, context) => {
       if (context?.queryKey && context?.oldConversation) {
         queryClient.setQueryData(context.queryKey, context.oldConversation);
       }
-      toast.error("There was an issue updating the audience definition.");
+      const message =
+        error instanceof Error
+          ? error.message
+          : "There was an issue updating the audience definition.";
+      toast.error(message);
     },
 
     onSuccess: (updatedConversation) => {
@@ -76,6 +80,6 @@ export const useCurrentConversationMutation = (onUpdateAudience?: () => void) =>
       }
     },
 
-    retry: 3,
+    retry: false,
   });
 };
