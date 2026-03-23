@@ -42,6 +42,7 @@ export function ConversationLayout() {
   const { email } = useUserStore();
   // const { isPublicTaxonomy } = useIsPublicTaxonomy();
   const featureFlags = useOrganizationFeatureFlags();
+  const featureFlagsLoaded = Object.keys(featureFlags).length > 0;
   const isSyndicated = Boolean(conversation?.taxonomy?._id);
 
   const tabs = [
@@ -81,7 +82,7 @@ export function ConversationLayout() {
   }, [currentTab]);
 
   useEffect(() => {
-    if (conversation && tabs.length > 0 && !tabs.includes(currentTab)) {
+    if (conversation && featureFlagsLoaded && tabs.length > 0 && !tabs.includes(currentTab)) {
       const isNonCreator = conversation.createdBy?.email !== email;
       const target =
         isNonCreator && tabs.includes("custom-insights")
@@ -89,10 +90,11 @@ export function ConversationLayout() {
           : tabs[0];
       navigate(target, { replace: true });
     }
-  }, [conversation, tabs, currentTab, navigate, email]);
+  }, [conversation, featureFlagsLoaded, tabs, currentTab, navigate, email]);
 
   if (
     isLoading ||
+    !featureFlagsLoaded ||
     (conversation && !tabs.includes(currentTab))
   ) {
     return (

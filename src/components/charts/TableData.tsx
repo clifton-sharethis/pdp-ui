@@ -63,6 +63,8 @@ interface TableDataProps<T extends Datum> {
   selectedKeys: string[];
   onSelectKeys: (keys: string[]) => void;
   isLoading?: boolean;
+  initialSort?: string;
+  onSortChange?: (sort: string | null) => void;
 }
 
 const TableData = <T extends Datum>({
@@ -73,8 +75,10 @@ const TableData = <T extends Datum>({
   selectedKeys,
   onSelectKeys,
   isLoading,
+  initialSort,
+  onSortChange,
 }: TableDataProps<T>) => {
-  const [sort, setSort] = useState<string | null>(null);
+  const [sort, setSort] = useState<string | null>(initialSort ?? null);
 
   const sortedData = useMemo(() => {
     if (!sort) {
@@ -120,8 +124,10 @@ const TableData = <T extends Datum>({
   const handleSortChange = (key: string) => {
     const [sortKey, direction] = sort?.split(",") || [];
     const isSorted = sortKey === key;
-    setSort(`${key},${isSorted ? (direction === "-1" ? "1" : "-1") : "-1"}`);
+    const newSort = `${key},${isSorted ? (direction === "-1" ? "1" : "-1") : "-1"}`;
+    setSort(newSort);
     setPage(1);
+    onSortChange?.(newSort);
   };
 
   return (

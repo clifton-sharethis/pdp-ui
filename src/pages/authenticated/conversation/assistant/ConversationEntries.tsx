@@ -49,8 +49,20 @@ const ConversationEntries: React.FC<ConversationEntriesProps> = ({
 
   // MARK: memos
   const threadHistory = useMemo(() => {
+    const hasUserMessages = conversation!.history.length >= 2;
+
     return conversation!.history.filter((entry) => {
       if (entry.displayArea === "RIGHT_PANEL") return false;
+
+      // Hide the welcome message once the user has sent a message
+      if (
+        hasUserMessages &&
+        entry.historyIndex === "0" &&
+        entry.role === "assistant" &&
+        !entry.thread
+      ) {
+        return false;
+      }
 
       if (entry.contentType === "change_log" && entry.displayThreads) {
         return entry.displayThreads
