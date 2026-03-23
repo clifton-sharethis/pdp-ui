@@ -35,7 +35,7 @@ function useDashboardDataHandling<
     initialSelectedKeys ?? []
   );
   const [metric, setMetric] = useState<GraphMetric>(
-    initialSavedMetric ?? initialMetric
+    initialSavedMetric ?? initialMetric ?? "total"
   );
 
   useEffect(() => {
@@ -45,7 +45,7 @@ function useDashboardDataHandling<
   }, [selectedData, initialSelectedKeys]);
 
   useEffect(() => {
-    if (!initialSavedMetric) {
+    if (!initialSavedMetric && initialMetric) {
       setMetric(initialMetric);
     }
   }, [initialMetric, initialSavedMetric]);
