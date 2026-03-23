@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import * as topojson from "topojson-client";
 
 import TableData from "@/components/charts/TableData";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useWindowSize from "@/hooks/useWindowSize";
 import downloadCSV from "@/lib/downloadCSV";
 import formatMetric from "@/lib/formatMetric";
@@ -14,6 +15,7 @@ import stateAbbrs from "@/lib/us-abbr.json";
 import topology from "@/lib/usa-topo.json";
 import { SubISOGraph } from "@/models/HistoryItem/Graph";
 import { getMetricName } from "@/models/USStatesData";
+import { useChartSettings } from "@/stores/use-chart-settings-store";
 import { useChartVisibility } from "@/stores/use-insights-store";
 
 import Graph from "../assistant/atoms/Graph";
@@ -122,9 +124,17 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
   detailView = false,
 }) => {
   const { isHidden, remove } = useChartVisibility(chartId);
+  const { data: conversation } = useCurrentConversation();
+  const { savedSettings: saved, update: updateSettings } = useChartSettings(
+    conversation?._id,
+    chartId
+  );
+
   const [showTable, setShowTable] = useState(false);
-  const [newTitle, setNewTitle] = useState(title);
-  const [newDescription, setNewDescription] = useState(description);
+  const [newTitle, setNewTitle] = useState(saved?.title ?? title);
+  const [newDescription, setNewDescription] = useState(
+    saved?.description ?? description
+  );
 
   const window = useWindowSize();
   const isSm = window.width < 640;
@@ -173,9 +183,9 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
   };
 
   useEffect(() => {
-    setNewTitle(title);
-    setNewDescription(description);
-  }, [title, description]);
+    if (!saved?.title) setNewTitle(title);
+    if (!saved?.description) setNewDescription(description);
+  }, [title, description, saved?.title, saved?.description]);
 
   if (isHidden) return null;
 
@@ -184,8 +194,14 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
       <Graph.Header
         title={newTitle || "Events by US State"}
         description={newDescription || ""}
-        onChangeTitle={setNewTitle}
-        onChangeDescription={setNewDescription}
+        onChangeTitle={(t) => {
+          setNewTitle(t);
+          updateSettings({ title: t });
+        }}
+        onChangeDescription={(d) => {
+          setNewDescription(d);
+          updateSettings({ description: d });
+        }}
         disabled={disabled || !detailView}
         onRemove={detailView ? undefined : remove}
       />
@@ -209,11 +225,25 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
               headers={tableHeaders}
               selectedKeys={[]}
               onSelectKeys={() => {}}
+              initialSort={
+                saved?.sortBy
+                  ? `${saved.sortBy},${saved.sortDir ?? "-1"}`
+                  : undefined
+              }
+              onSortChange={(s) => {
+                if (!s) return;
+                const [key, dir] = s.split(",");
+                updateSettings({ sortBy: key, sortDir: dir });
+              }}
             />
           ) : isEmpty ? (
             <Graph.EmptyMessage />
           ) : (
-            <div className="flex flex-col gap-4 mt-4 px-2 w-full" data-graph-type={GRAPH_TYPES.GEO} data-geo-stats={JSON.stringify(topStats)}>
+            <div
+              className="flex flex-col gap-4 mt-4 px-2 w-full"
+              data-graph-type={GRAPH_TYPES.GEO}
+              data-geo-stats={JSON.stringify(topStats)}
+            >
               <div className="w-full" data-geo-map>
                 <ParentSize>
                   {({ width }) => {

@@ -10,6 +10,7 @@ import formatMetric from "@/lib/formatMetric";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
+import { useChartSettings } from "@/stores/use-chart-settings-store";
 import { useChartVisibility } from "@/stores/use-insights-store";
 
 import Graph from "../assistant/atoms/Graph";
@@ -55,10 +56,18 @@ const SingleDemographicTile = ({
   detailView = false,
 }: SingleDemographicTileProps) => {
   const { isHidden, remove } = useChartVisibility(chartId);
+  const { savedSettings: saved, update: updateSettings } = useChartSettings(
+    conversation?._id,
+    chartId
+  );
 
-  const [viewMode, setViewMode] = useState<DemographicsMetric>("percentage");
+  const [viewMode, setViewMode] = useState<DemographicsMetric>(
+    (saved?.viewMode as DemographicsMetric) ?? "percentage"
+  );
   const [showTable, setShowTable] = useState(false);
-  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
+  const [selectedKeys, setSelectedKeys] = useState<string[]>(
+    saved?.selectedKeys ?? []
+  );
 
   const { data: audienceFiltersSchema } = useQuery({
     queryKey: ["conversations", "audience", "filters", "schema"],
@@ -148,14 +157,17 @@ const SingleDemographicTile = ({
 
   const handleViewChange = (metric: DemographicsMetric) => {
     setViewMode(metric);
+    updateSettings({ viewMode: metric });
   };
 
   const handleSelectKeys = (keys: string[]) => {
     setSelectedKeys(keys);
+    updateSettings({ selectedKeys: keys });
   };
 
   const handleClearFilters = () => {
     setSelectedKeys([]);
+    updateSettings({ selectedKeys: [] });
   };
 
   const handleDownloadCSV = () => {
@@ -239,6 +251,12 @@ const SingleDemographicTile = ({
               headers={tableHeaders}
               selectedKeys={selectedKeys}
               onSelectKeys={handleSelectKeys}
+              initialSort={saved?.sortBy ? `${saved.sortBy},${saved.sortDir ?? "-1"}` : undefined}
+              onSortChange={(s) => {
+                if (!s) return;
+                const [key, dir] = s.split(",");
+                updateSettings({ sortBy: key, sortDir: dir });
+              }}
             />
           ) : (
             <div className="flex flex-col py-6 px-4 min-h-[400px] gap-4">

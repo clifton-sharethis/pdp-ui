@@ -84,7 +84,19 @@ export const ConversationSchema = z.object({
   insights: z
     .record(
       z.string(), // organization ID
-      z.array(z.object({ value: z.string() })) // array of visible charts
+      z.array(
+        z.object({
+          value: z.string(),
+          metric: z.string().optional(),
+          viewMode: z.string().optional(),
+          sortBy: z.string().optional(),
+          sortDir: z.string().optional(),
+          title: z.string().optional(),
+          description: z.string().optional(),
+          interval: z.string().optional(),
+          selectedKeys: z.array(z.string()).optional(),
+        })
+      )
     )
     .optional(),
 });

@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import LineChart from "@/components/charts/LineChart";
 import TableData from "@/components/charts/TableData";
 import Select from "@/components/Select";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import formatMetric from "@/lib/formatMetric";
 import { LineGraph } from "@/models/HistoryItem/Graph";
+import { useChartSettings } from "@/stores/use-chart-settings-store";
 import { useChartVisibility } from "@/stores/use-insights-store";
 
 import useDashboardDataHandling from "./useDashboardDataHandling";
@@ -54,8 +56,15 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
   detailView = false,
 }) => {
   const { isHidden, remove } = useChartVisibility(chartId);
+  const { data: conversation } = useCurrentConversation();
+  const { savedSettings: saved, update: updateSettings } = useChartSettings(
+    conversation?._id,
+    chartId
+  );
 
-  const [interval, setInterval] = useState<Interval>("weekly");
+  const [interval, setInterval] = useState<Interval>(
+    (saved?.interval as Interval) ?? "weekly"
+  );
 
   const tableHeaders = [
     {
@@ -93,6 +102,8 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
       );
     },
     csvHeaders: tableHeaders,
+    initialSelectedKeys: saved?.selectedKeys,
+    onSettingsChange: (s) => updateSettings(s),
   });
   const [showTable, setShowTable] = useState(false);
 
@@ -104,13 +115,15 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
   };
   const lines = [{ dataKey: "events" }];
 
-  const [newTitle, setNewTitle] = useState(title);
-  const [newDescription, setNewDescription] = useState(description);
+  const [newTitle, setNewTitle] = useState(saved?.title ?? title);
+  const [newDescription, setNewDescription] = useState(
+    saved?.description ?? description
+  );
 
   useEffect(() => {
-    setNewTitle(title);
-    setNewDescription(description);
-  }, [title, description]);
+    if (!saved?.title) setNewTitle(title);
+    if (!saved?.description) setNewDescription(description);
+  }, [title, description, saved?.title, saved?.description]);
 
   if (isHidden) {
     return null;
@@ -121,8 +134,14 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
       <Graph.Header
         title={newTitle || ""}
         description={newDescription || ""}
-        onChangeTitle={setNewTitle}
-        onChangeDescription={setNewDescription}
+        onChangeTitle={(t) => {
+          setNewTitle(t);
+          updateSettings({ title: t });
+        }}
+        onChangeDescription={(d) => {
+          setNewDescription(d);
+          updateSettings({ description: d });
+        }}
         disabled={disabled || !detailView}
         onRemove={detailView ? undefined : remove}
       />
@@ -142,6 +161,7 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
               value={getIntervalObject(interval)}
               onChange={(newVal: { value: Interval }) => {
                 setInterval(newVal.value);
+                updateSettings({ interval: newVal.value });
               }}
               className="border border-neutral-400 rounded-md bg-white"
             />
@@ -162,6 +182,16 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
               selectedKeys={selectedKeys}
               onSelectKeys={onSelectKeys}
               headers={tableHeaders}
+              initialSort={
+                saved?.sortBy
+                  ? `${saved.sortBy},${saved.sortDir ?? "-1"}`
+                  : undefined
+              }
+              onSortChange={(s) => {
+                if (!s) return;
+                const [key, dir] = s.split(",");
+                updateSettings({ sortBy: key, sortDir: dir });
+              }}
             />
           ) : isEmpty ? (
             <Graph.EmptyMessage />

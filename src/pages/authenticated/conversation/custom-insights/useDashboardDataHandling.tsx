@@ -13,6 +13,9 @@ function useDashboardDataHandling<
   getIterableData,
   csvHeaders,
   getChartData,
+  initialSelectedKeys,
+  initialSavedMetric,
+  onSettingsChange,
 }: {
   data: TData;
   selectedData?: string[];
@@ -21,27 +24,41 @@ function useDashboardDataHandling<
   getChartData?: (data: TResultData[], selected: string[]) => TResultData[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   csvHeaders?: { label: string; key: keyof TResultData; [x: string]: any }[];
+  initialSelectedKeys?: string[];
+  initialSavedMetric?: GraphMetric;
+  onSettingsChange?: (settings: {
+    selectedKeys?: string[];
+    metric?: GraphMetric;
+  }) => void;
 }) {
-  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
-  const [metric, setMetric] = useState<GraphMetric>();
+  const [selectedKeys, setSelectedKeys] = useState<string[]>(
+    initialSelectedKeys ?? []
+  );
+  const [metric, setMetric] = useState<GraphMetric>(
+    initialSavedMetric ?? initialMetric
+  );
 
   useEffect(() => {
-    if (selectedData) {
+    if (selectedData && !initialSelectedKeys) {
       setSelectedKeys(selectedData);
     }
-  }, [selectedData]);
+  }, [selectedData, initialSelectedKeys]);
 
   useEffect(() => {
-    setMetric(initialMetric);
-  }, [initialMetric]);
+    if (!initialSavedMetric) {
+      setMetric(initialMetric);
+    }
+  }, [initialMetric, initialSavedMetric]);
 
-  const handleChangeMetric = (metric: GraphMetric) => {
-    if (metric === undefined) return;
-    setMetric(metric);
+  const handleChangeMetric = (newMetric: GraphMetric) => {
+    if (newMetric === undefined) return;
+    setMetric(newMetric);
+    onSettingsChange?.({ metric: newMetric });
   };
 
   const handleClearFilters = () => {
     setSelectedKeys([]);
+    onSettingsChange?.({ selectedKeys: [] });
   };
 
   const handleSelectKeys = (keys: string[]) => {
@@ -51,6 +68,7 @@ function useDashboardDataHandling<
     }
 
     setSelectedKeys(keys);
+    onSettingsChange?.({ selectedKeys: keys });
   };
 
   const dataIterator = useMemo(() => {
