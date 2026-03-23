@@ -6,9 +6,11 @@ import {
   Datum as ChartDatum,
 } from "@/components/charts/HorizontalBarChart";
 import TableData from "@/components/charts/TableData";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { formatCategories } from "@/lib/categories";
 import formatMetric from "@/lib/formatMetric";
-import { CategoryBarGraph } from "@/models/HistoryItem/Graph";
+import { CategoryBarGraph, GraphMetric } from "@/models/HistoryItem/Graph";
+import { useChartSettings } from "@/stores/use-chart-settings-store";
 import { useChartVisibility } from "@/stores/use-insights-store";
 
 import useDashboardDataHandling from "./useDashboardDataHandling";
@@ -42,6 +44,11 @@ const CategoryGraphTile = ({
   detailView = false,
 }: CategoryBarGraphAtom) => {
   const { isHidden, remove } = useChartVisibility(chartId);
+  const { data: conversation } = useCurrentConversation();
+  const { savedSettings: saved, update: updateSettings } = useChartSettings(
+    conversation?._id,
+    chartId
+  );
 
   const tableHeaders = [
     {
@@ -126,15 +133,20 @@ const CategoryGraphTile = ({
     },
     metric,
     csvHeaders: tableHeaders,
+    initialSelectedKeys: saved?.selectedKeys,
+    initialSavedMetric: saved?.metric as GraphMetric | undefined,
+    onSettingsChange: (s) => updateSettings(s),
   });
   const [showTable, setShowTable] = useState(false);
-  const [newTitle, setNewTitle] = useState(title);
-  const [newDescription, setNewDescription] = useState(description);
+  const [newTitle, setNewTitle] = useState(saved?.title ?? title);
+  const [newDescription, setNewDescription] = useState(
+    saved?.description ?? description
+  );
 
   useEffect(() => {
-    setNewTitle(title);
-    setNewDescription(description);
-  }, [title, description]);
+    if (!saved?.title) setNewTitle(title);
+    if (!saved?.description) setNewDescription(description);
+  }, [title, description, saved?.title, saved?.description]);
 
   if (isHidden) {
     return null;
@@ -145,8 +157,14 @@ const CategoryGraphTile = ({
       <Graph.Header
         title={newTitle || ""}
         description={newDescription || ""}
-        onChangeTitle={setNewTitle}
-        onChangeDescription={setNewDescription}
+        onChangeTitle={(t) => {
+          setNewTitle(t);
+          updateSettings({ title: t });
+        }}
+        onChangeDescription={(d) => {
+          setNewDescription(d);
+          updateSettings({ description: d });
+        }}
         disabled={disabled || !detailView}
         onRemove={detailView ? undefined : remove}
       />
@@ -187,6 +205,12 @@ const CategoryGraphTile = ({
               headers={tableHeaders}
               selectedKeys={selectedKeys}
               onSelectKeys={onSelectKeys}
+              initialSort={saved?.sortBy ? `${saved.sortBy},${saved.sortDir ?? "-1"}` : undefined}
+              onSortChange={(s) => {
+                if (!s) return;
+                const [key, dir] = s.split(",");
+                updateSettings({ sortBy: key, sortDir: dir });
+              }}
             />
           ) : isEmpty ? (
             <Graph.EmptyMessage />

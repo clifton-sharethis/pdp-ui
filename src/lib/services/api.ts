@@ -42,6 +42,7 @@ import {
   UpdateTaxonomyConversationDeliveryResponse,
 } from "@/models/Taxonomy";
 import { User } from "@/models/User";
+import type { InsightEntry } from "@/stores/use-insights-store";
 
 import deleteUndefinedProps from "../deleteUndefinedProps";
 import { validate } from "../validate";
@@ -565,7 +566,7 @@ export const API = {
 
   async saveConversationInsights(
     id: string,
-    insights: { value: string }[],
+    insights: InsightEntry[],
     orgId?: string
   ) {
     return request<Conversation>(`${baseUrl}/conversations/${id}/insights`, {
