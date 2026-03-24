@@ -461,7 +461,7 @@ export function Conversations() {
                   onClick={() =>
                     handleRowAction("go-conversation", conversation)
                   }
-                  className="p-2 hover:bg-neutral-50 rounded-md"
+                  className="p-2 hover:bg-neutral-500 rounded-md"
                 >
                   <MessageSquareShare className="w-4 h-4" />
                 </button>
@@ -470,7 +470,7 @@ export function Conversations() {
                     onClick={() =>
                       handleRowAction("go-custom-insights", conversation)
                     }
-                    className="p-2 hover:bg-neutral-50 rounded-md"
+                    className="p-2 hover:bg-neutral-500 rounded-md"
                   >
                     <PieChart className="w-4 h-4" />
                   </button>
@@ -479,7 +479,7 @@ export function Conversations() {
                   onClick={() =>
                     handleRowAction("delete-conversation", conversation)
                   }
-                  className="p-2 hover:bg-neutral-50 rounded-md"
+                  className="p-2 hover:bg-neutral-500 rounded-md"
                 >
                   <Trash className="w-4 h-4" />
                 </button>
