@@ -1,10 +1,17 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Save } from "lucide-react";
+import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
+import { toast } from "sonner";
 
+import Button from "@/components/Button";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
+import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
+import { useInsightsStore } from "@/stores/use-insights-store";
+import { useUserStore } from "@/stores/use-user-store";
 
 import {
   IMPLEMENTED_CHARTS,
@@ -22,6 +29,55 @@ export function ChartDetailView() {
   const { data: conversation } = useCurrentConversation();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const featureFlags = useOrganizationFeatureFlags();
+  const { isDirty, saveChartSettings, clearDraftSettings, initFromConversation } = useInsightsStore();
+  const confirm = useConfirmDialog();
+  const user = useUserStore();
+  const { data: orgData } = useCurrentOrganization();
+  const audienceInsights = orgData?.organization?.audienceInsights;
+
+  useEffect(
+    function initializeInsightsStore() {
+      if (
+        conversation &&
+        user.currentOrganization?._id &&
+        orgData?.organization
+      ) {
+        initFromConversation(
+          conversation,
+          user.currentOrganization._id,
+          audienceInsights?.defaultCharts
+        );
+      }
+    },
+    [
+      conversation,
+      user.currentOrganization?._id,
+      orgData?.organization,
+      audienceInsights?.defaultCharts,
+      initFromConversation,
+    ]
+  );
+
+  const handleSaveSettings = () => {
+    saveChartSettings();
+    toast.success("Chart settings saved.");
+  };
+
+  const handleBack = () => {
+    if (isDirty()) {
+      confirm({
+        title: "Unsaved changes",
+        description:
+          "You have unsaved changes. Are you sure you want to discard them?",
+        onConfirm: () => {
+          clearDraftSettings();
+          navigate(-1);
+        },
+      });
+    } else {
+      navigate(-1);
+    }
+  };
 
   if (!conversation || !chartId) {
     return null;
@@ -112,10 +168,10 @@ export function ChartDetailView() {
 
   return (
     <div className="flex flex-col h-full overflow-auto custom-scrollbar">
-      {/* Back button */}
-      <div className="bg-white p-4 pb-0 sticky top-0 z-10">
+      {/* Header */}
+      <div className="bg-white p-4 pb-0 sticky top-0 z-10 flex items-center justify-between">
         <button
-          onClick={() => navigate(-1)}
+          onClick={handleBack}
           className="flex items-center gap-2 text-royal hover:text-royal-dark group"
         >
           <ArrowLeft
@@ -124,6 +180,16 @@ export function ChartDetailView() {
           />
           <span>Back to Insights</span>
         </button>
+        <Button
+          preset="royal"
+          onClick={handleSaveSettings}
+          className="gap-2"
+          disabled={!isDirty()}
+          data-testid="save-settings"
+        >
+          <Save size={20} />
+          <span>Save</span>
+        </Button>
       </div>
 
       {/* Chart content */}

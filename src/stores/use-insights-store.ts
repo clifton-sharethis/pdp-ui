@@ -9,10 +9,37 @@ import {
   IMPLEMENTED_CHARTS,
 } from "@/pages/authenticated/conversation/custom-insights/chartConfigs";
 
+export type ChartSettings = {
+  selectedKeys?: string[];
+  metric?: string;
+  title?: string;
+  description?: string;
+  interval?: string;
+  viewMode?: string;
+  sortBy?: string;
+  sortDir?: string;
+};
+
+export type InsightEntry = {
+  value: string;
+  metric?: string;
+  viewMode?: string;
+  sortBy?: string;
+  sortDir?: string;
+  title?: string;
+  description?: string;
+  interval?: string;
+  selectedKeys?: string[];
+};
+
 type InsightsState = {
   conversationId: string | null;
   orgId: string | null;
   visibleCharts: Set<string>;
+  /** Per-chart settings loaded from the backend */
+  chartSettings: Record<string, ChartSettings>;
+  /** Draft settings updated by chart tiles (not yet saved) */
+  draftSettings: Record<string, ChartSettings>;
   isInitialized: boolean;
 
   // Actions
@@ -25,13 +52,21 @@ type InsightsState = {
   hideChart: (chartId: string) => void;
   showChart: (chartId: string) => void;
   applyBulkChanges: (visibility: Record<string, boolean>) => void;
+  getChartSettings: (chartId: string) => ChartSettings | undefined;
+  updateDraftSettings: (
+    chartId: string,
+    settings: Partial<ChartSettings>
+  ) => void;
+  saveChartSettings: () => void;
+  isDirty: () => boolean;
+  clearDraftSettings: () => void;
   reset: () => void;
 };
 
 const debouncedSaveInsights = debouncePromise(
   async (
     conversationId: string,
-    insights: { value: string }[],
+    insights: InsightEntry[],
     orgId?: string
   ) => {
     return API.saveConversationInsights(conversationId, insights, orgId);
@@ -39,17 +74,114 @@ const debouncedSaveInsights = debouncePromise(
   2000
 );
 
-function saveVisibleCharts(
-  conversationId: string | null,
-  orgId: string | null,
-  visibleCharts: Set<string>
-) {
-  if (!conversationId) return;
+function chartSettingsToInsightEntry(
+  chartId: string,
+  settings?: ChartSettings
+): InsightEntry {
+  const value = CHART_VALUE_MAP[chartId];
+  if (!value) return { value: chartId };
 
-  const insights = Array.from(visibleCharts)
+  const entry: InsightEntry = { value };
+  if (!settings) return entry;
+
+  if (settings.metric) {
+    // Map frontend metric names to backend names
+    const metricMap: Record<string, string> = {
+      total: "users",
+      percentage: "percent",
+      overindex: "overindex",
+    };
+    entry.metric = metricMap[settings.metric] ?? settings.metric;
+  }
+  if (settings.title) entry.title = settings.title;
+  if (settings.description) entry.description = settings.description;
+  if (settings.interval) entry.interval = settings.interval;
+  if (settings.selectedKeys && settings.selectedKeys.length > 0) {
+    entry.selectedKeys = settings.selectedKeys;
+  }
+  if (settings.viewMode) {
+    // Demographics viewMode maps to metric on backend
+    const metricMap: Record<string, string> = {
+      total: "users",
+      percentage: "percent",
+      overindex: "overindex",
+    };
+    if (!settings.metric) {
+      entry.metric = metricMap[settings.viewMode] ?? settings.viewMode;
+    }
+  }
+  if (settings.sortBy) {
+    const sortByMap: Record<string, string> = {
+      total: "users",
+      percentage: "percent",
+      overindex: "overindex",
+      name: "label",
+    };
+    entry.sortBy = sortByMap[settings.sortBy] ?? settings.sortBy;
+  }
+  if (settings.sortDir) {
+    entry.sortDir = settings.sortDir === "-1" ? "desc" : "asc";
+  }
+
+  return entry;
+}
+
+function insightEntryToChartSettings(entry: InsightEntry): ChartSettings {
+  const settings: ChartSettings = {};
+
+  if (entry.metric) {
+    const metricMap: Record<string, string> = {
+      users: "total",
+      percent: "percentage",
+      overindex: "overindex",
+    };
+    settings.metric = metricMap[entry.metric] ?? entry.metric;
+    settings.viewMode = settings.metric; // For demographics tiles
+  }
+  if (entry.title) settings.title = entry.title;
+  if (entry.description) settings.description = entry.description;
+  if (entry.interval) settings.interval = entry.interval;
+  if (entry.selectedKeys && entry.selectedKeys.length > 0) {
+    settings.selectedKeys = entry.selectedKeys;
+  }
+  if (entry.sortBy) {
+    const sortByMap: Record<string, string> = {
+      users: "total",
+      percent: "percentage",
+      overindex: "overindex",
+      label: "name",
+    };
+    settings.sortBy = sortByMap[entry.sortBy] ?? entry.sortBy;
+  }
+  if (entry.sortDir) {
+    settings.sortDir = entry.sortDir === "desc" ? "-1" : "1";
+  }
+
+  return settings;
+}
+
+function buildInsightsPayload(
+  visibleCharts: Set<string>,
+  settings: Record<string, ChartSettings>
+): InsightEntry[] {
+  return Array.from(visibleCharts)
     .map((id) => CHART_VALUE_MAP[id])
     .filter(Boolean)
-    .map((value) => ({ value }));
+    .map((value) => {
+      // Find chartId for this value
+      const chartId = VALUE_TO_CHART_MAP[value];
+      return chartSettingsToInsightEntry(chartId, settings[chartId]);
+    });
+}
+
+function saveInsights(
+  conversationId: string | null,
+  orgId: string | null,
+  visibleCharts: Set<string>,
+  settings: Record<string, ChartSettings>
+) {
+  if (!conversationId) return;
+  const insights = buildInsightsPayload(visibleCharts, settings);
   debouncedSaveInsights(conversationId, insights, orgId ?? undefined);
 }
 
@@ -57,6 +189,8 @@ const initialState = {
   conversationId: null as string | null,
   orgId: null as string | null,
   visibleCharts: new Set<string>(),
+  chartSettings: {} as Record<string, ChartSettings>,
+  draftSettings: {} as Record<string, ChartSettings>,
   isInitialized: false,
 };
 
@@ -82,12 +216,22 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
     const savedInsights = conversation.insights?.[orgId];
 
     let visibleCharts: Set<string>;
+    const chartSettings: Record<string, ChartSettings> = {};
 
     if (savedInsights && savedInsights.length > 0) {
-      // Convert saved values to chart IDs
+      // Convert saved values to chart IDs and extract settings
       visibleCharts = new Set(
         savedInsights
-          .map((insight) => VALUE_TO_CHART_MAP[insight.value])
+          .map((insight) => {
+            const chartId = VALUE_TO_CHART_MAP[insight.value];
+            if (chartId) {
+              const settings = insightEntryToChartSettings(insight);
+              if (Object.keys(settings).length > 0) {
+                chartSettings[chartId] = settings;
+              }
+            }
+            return chartId;
+          })
           .filter(Boolean)
       );
     } else if (orgDefaultCharts && orgDefaultCharts.length > 0) {
@@ -106,6 +250,8 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
       conversationId: conversation._id,
       orgId,
       visibleCharts,
+      chartSettings,
+      draftSettings: {},
       isInitialized: true,
     });
   },
@@ -116,25 +262,25 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
   },
 
   hideChart: (chartId: string) => {
-    const { visibleCharts, conversationId, orgId } = get();
+    const { visibleCharts, conversationId, orgId, chartSettings } = get();
     const newVisibleCharts = new Set(visibleCharts);
     newVisibleCharts.delete(chartId);
 
     set({ visibleCharts: newVisibleCharts });
-    saveVisibleCharts(conversationId, orgId, newVisibleCharts);
+    saveInsights(conversationId, orgId, newVisibleCharts, chartSettings);
   },
 
   showChart: (chartId: string) => {
-    const { visibleCharts, conversationId, orgId } = get();
+    const { visibleCharts, conversationId, orgId, chartSettings } = get();
     const newVisibleCharts = new Set(visibleCharts);
     newVisibleCharts.add(chartId);
 
     set({ visibleCharts: newVisibleCharts });
-    saveVisibleCharts(conversationId, orgId, newVisibleCharts);
+    saveInsights(conversationId, orgId, newVisibleCharts, chartSettings);
   },
 
   applyBulkChanges: (visibility: Record<string, boolean>) => {
-    const { conversationId, orgId } = get();
+    const { conversationId, orgId, chartSettings } = get();
     const newVisibleCharts = new Set<string>();
 
     Object.entries(visibility).forEach(([chartId, isVisible]) => {
@@ -144,7 +290,42 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
     });
 
     set({ visibleCharts: newVisibleCharts });
-    saveVisibleCharts(conversationId, orgId, newVisibleCharts);
+    saveInsights(conversationId, orgId, newVisibleCharts, chartSettings);
+  },
+
+  getChartSettings: (chartId: string) => {
+    return get().chartSettings[chartId];
+  },
+
+  updateDraftSettings: (chartId: string, settings: Partial<ChartSettings>) => {
+    set((state) => ({
+      draftSettings: {
+        ...state.draftSettings,
+        [chartId]: { ...state.draftSettings[chartId], ...settings },
+      },
+    }));
+  },
+
+  saveChartSettings: () => {
+    const { draftSettings, chartSettings, visibleCharts, conversationId, orgId } =
+      get();
+    // Merge draft into saved settings
+    const merged = { ...chartSettings };
+    for (const [chartId, settings] of Object.entries(draftSettings)) {
+      merged[chartId] = { ...merged[chartId], ...settings };
+    }
+
+    set({ chartSettings: merged, draftSettings: {} });
+    saveInsights(conversationId, orgId, visibleCharts, merged);
+  },
+
+  isDirty: () => {
+    const { draftSettings } = get();
+    return Object.keys(draftSettings).length > 0;
+  },
+
+  clearDraftSettings: () => {
+    set({ draftSettings: {} });
   },
 
   reset: () => {
