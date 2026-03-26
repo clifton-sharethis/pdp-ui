@@ -1,6 +1,9 @@
+import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import {
+  BarChart2,
+  ChevronDown,
   Copy,
   Database,
   File,
@@ -26,12 +29,17 @@ import { Badge, BadgeProps } from "@/components/Badge";
 import Checkbox from "@/components/Checkbox";
 import { Input } from "@/components/Input";
 import Modal from "@/components/Modal";
+import { ModelReportPlotGrid } from "@/components/ModelReportPlotGrid";
 import Select from "@/components/Select";
 import SimpleTable, { Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import StorageUsageBadge from "@/components/StorageUsageBadge";
 import StyledDateFromNow from "@/components/StyledDateFromNow";
 import { Textarea } from "@/components/Textarea";
+import {
+  AccordionContent,
+  AccordionItem,
+} from "@/components/ui/Accordion";
 import Button from "@/components/ui/ShadcnButton";
 import UploadBox from "@/components/UploadBox";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
@@ -243,10 +251,17 @@ const TaxonomyTable = ({ data }: { data: Dataset["taxonomyData"] }) => {
 };
 
 const DatasetDetailPage: React.FC = () => {
+  // MARK: resources
   const params = useParams();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const confirm = useConfirmDialog();
 
+  // MARK: stores
+  const { currentOrganization } = useUserStore();
+  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
+
+  // MARK: state
   const [datasetId, setDatasetId] = useState(params.id as string);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
   const [historyDetailOpen, setHistoryDetailOpen] = useState<number | null>(
@@ -260,25 +275,14 @@ const DatasetDetailPage: React.FC = () => {
     useState(false);
   const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
     useState(false);
+  const [expandedSeedId, setExpandedSeedId] = useState<string | undefined>(
+    undefined
+  );
 
+  // MARK: queries
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
-  const { currentOrganization } = useUserStore();
-  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
 
-  const confirm = useConfirmDialog();
-
-  useEffect(() => {
-    setDatasetId(params.id as string);
-  }, [params.id]);
-
-  useEffect(() => {
-    if (dataset) {
-      setForm(dataset);
-      setDatasetColumns(dataset.columns);
-    }
-  }, [dataset]);
-
-  // Model report rows derive from organization; compute once here so tabs can reference length
+  // MARK: memos
   const modelReportRows: ModelReportRow[] = useMemo(() => {
     const record = dataset?.seedData || [];
     const model_report_generated_seed_ids = dataset?.metadata?.modelReportsGenerated || {};
@@ -299,20 +303,7 @@ const DatasetDetailPage: React.FC = () => {
     return Object.values(seedIds).includes(true);
   }, [dataset]);
 
-  useEffect(() => {
-    if (!dataset) return;
-
-    const tabs = getDatasetTabSettings(TABS, dataset, hasModelReports);
-    const activeTabState = tabs.find((tab) => tab.value === activeTab);
-    if (activeTabState?.disabled) {
-      setActiveTab(TABS[0].value);
-    }
-  }, [activeTab, dataset, form, hasModelReports]);
-
-  const isSourcePartnerAvailable = () => {
-    return !!dataset?.sourcePartner;
-  };
-
+  // MARK: mutations
   const datasetMutation = useMutation({
     mutationFn: (newDataset: Dataset) =>
       API.updateDataset(datasetId, newDataset),
@@ -373,32 +364,6 @@ const DatasetDetailPage: React.FC = () => {
     },
   });
 
-  const handleDataSetActions = async () => {
-    try {
-      if (!dataset) return;
-      const datasetDeletionRequest = await API.datasetDeletionRequest(
-        dataset._id
-      );
-
-      if (!datasetDeletionRequest.deletable) {
-        setDeletionRequestModalOpen(true);
-      } else {
-        confirm({
-          title: "Delete Dataset",
-          description: `You are about to delete the dataset "${dataset.name}".
-    This action is irreversible and will permanently remove the dataset from your account.
-    Are you sure you want to proceed?`,
-          onConfirm: async () => {
-            await deleteDatasetMutation.mutateAsync(dataset._id);
-          },
-        });
-      }
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (e) {
-      toast.error("Failed to delete dataset, please try again.");
-    }
-  };
-
   const uploadDatasetFile = useMutation({
     mutationFn: (file: File) => API.uploadDatasetFile(datasetId, file),
     mutationKey: ["datasets", datasetId, "file"],
@@ -444,6 +409,39 @@ const DatasetDetailPage: React.FC = () => {
       toast.error("Error while updating columns descriptions");
     },
   });
+
+  // MARK: effects
+  useEffect(function syncDatasetIdFromParams() {
+    setDatasetId(params.id as string);
+  }, [params.id]);
+
+  useEffect(function syncFormFromDataset() {
+    if (dataset) {
+      setForm(dataset);
+      setDatasetColumns(dataset.columns);
+    }
+  }, [dataset]);
+
+  useEffect(function resetDisabledActiveTab() {
+    if (!dataset) return;
+
+    const tabs = getDatasetTabSettings(TABS, dataset, hasModelReports);
+    const activeTabState = tabs.find((tab) => tab.value === activeTab);
+    if (activeTabState?.disabled) {
+      setActiveTab(TABS[0].value);
+    }
+  }, [activeTab, dataset, form, hasModelReports]);
+
+  useEffect(function resetExpandedSeedOnTabChange() {
+    if (activeTab !== TAB_MODEL_REPORT) {
+      setExpandedSeedId(undefined);
+    }
+  }, [activeTab]);
+
+  // MARK: handlers
+  const isSourcePartnerAvailable = () => {
+    return !!dataset?.sourcePartner;
+  };
 
   function handleSave(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -498,6 +496,32 @@ const DatasetDetailPage: React.FC = () => {
     setIsEditingDescription(false);
   }
 
+  const handleDataSetActions = async () => {
+    try {
+      if (!dataset) return;
+      const datasetDeletionRequest = await API.datasetDeletionRequest(
+        dataset._id
+      );
+
+      if (!datasetDeletionRequest.deletable) {
+        setDeletionRequestModalOpen(true);
+      } else {
+        confirm({
+          title: "Delete Dataset",
+          description: `You are about to delete the dataset "${dataset.name}".
+    This action is irreversible and will permanently remove the dataset from your account.
+    Are you sure you want to proceed?`,
+          onConfirm: async () => {
+            await deleteDatasetMutation.mutateAsync(dataset._id);
+          },
+        });
+      }
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (e) {
+      toast.error("Failed to delete dataset, please try again.");
+    }
+  };
+
   const datasetColumnsPropertyColumns = [
     {
       key: "name",
@@ -549,54 +573,7 @@ const DatasetDetailPage: React.FC = () => {
     }
   }
 
-  async function handleDownloadPlots(seedId: string) {
-    if (!dataset) return;
-    const toastId = `plots-${seedId}`;
-    try {
-      toast.loading("Preparing plots.pdf…", { id: toastId });
-      const { blob, filename } = await API.downloadModelPlotsPdf(
-        dataset._id,
-        seedId,
-        "attachment"
-      );
-      triggerDownload(blob, filename || "plots.pdf");
-      toast.success("Download started", { id: toastId });
-    } catch (e) {
-      toast.error((e as Error).message || "Failed to download plots.pdf", {
-        id: toastId,
-      });
-    }
-  }
-
-  const modelReportColumns: Column<ModelReportRow>[] = [
-    { key: "seedId", label: "Seed ID" },
-    { key: "modelName", label: "Model Name" },
-    {
-      key: "actions",
-      label: "Model Report",
-      render: (_value, _formatted, row) => (
-        <div className="flex flex-row items-center gap-4">
-          <Button
-            variant="ghost"
-            className="h-7 px-2 py-1 text-sm"
-            onClick={() => handleDownloadGain(row.seedId)}
-            disabled={!dataset?.metadata?.modelReportsGenerated?.[row.seedId]}
-          >
-            <Download size={14} className="mr-1" /> Gain Table
-          </Button>
-          <Button
-            variant="ghost"
-            className="h-7 px-2 py-1 text-sm"
-            onClick={() => handleDownloadPlots(row.seedId)}
-            disabled={!dataset?.metadata?.modelReportsGenerated?.[row.seedId]}
-          >
-            <Download size={14} className="mr-1" /> Plot
-          </Button>
-        </div>
-      ),
-    },
-  ];
-
+  // MARK: render
   const header = !isLoading && dataset && (
     <>
       <div className="flex flex-row items-center justify-start gap-4 w-full overflow-x-auto scrollbar-none">
@@ -937,10 +914,83 @@ const DatasetDetailPage: React.FC = () => {
                 />
               )}
               {activeTab === TAB_MODEL_REPORT && (
-                <SimpleTable<ModelReportRow>
-                  columns={modelReportColumns}
-                  data={modelReportRows}
-                />
+                <div className="m-4 mb-auto px-0.5 py-0.5 border rounded-lg w-[calc(100%-2rem)] min-w-fit">
+                  <table className="w-full caption-bottom text-sm">
+                    <thead className="[&_tr]:border-b">
+                      <tr className="border-b transition-colors hover:!bg-inherit">
+                        <th className="h-12 px-4 text-left align-middle font-semibold text-muted-foreground whitespace-nowrap">
+                          Seed ID
+                        </th>
+                        <th className="h-12 px-4 text-left align-middle font-semibold text-muted-foreground whitespace-nowrap">
+                          Model Name
+                        </th>
+                        <th className="h-12 px-4 text-left align-middle font-semibold text-muted-foreground whitespace-nowrap">
+                          Model Report
+                        </th>
+                      </tr>
+                    </thead>
+                  </table>
+                  <AccordionPrimitive.Root
+                    type="single"
+                    collapsible
+                    value={expandedSeedId}
+                    onValueChange={(val) =>
+                      setExpandedSeedId(val || undefined)
+                    }
+                  >
+                    {modelReportRows.map((row) => (
+                      <AccordionItem
+                        key={row.seedId}
+                        value={row.seedId}
+                        className="border-b last:border-0"
+                      >
+                        <div className="grid grid-cols-[1fr_2fr_auto] gap-4 items-center p-4 transition-colors hover:bg-muted/50">
+                          <span className="text-sm">{row.seedId}</span>
+                          <span className="text-sm">{row.modelName}</span>
+                          <div className="flex flex-row items-center gap-4">
+                            <Button
+                              variant="ghost"
+                              className="h-7 px-2 py-1 text-sm"
+                              onClick={() => handleDownloadGain(row.seedId)}
+                              disabled={
+                                !dataset?.metadata?.modelReportsGenerated?.[
+                                  row.seedId
+                                ]
+                              }
+                            >
+                              <Download size={14} className="mr-1" /> Gain
+                              Table
+                            </Button>
+                            <AccordionPrimitive.Trigger asChild>
+                              <Button
+                                variant="ghost"
+                                className="h-7 px-2 py-1 text-sm"
+                                disabled={
+                                  !dataset?.metadata
+                                    ?.modelReportsGenerated?.[row.seedId]
+                                }
+                              >
+                                <BarChart2 size={14} className="mr-1" />{" "}
+                                Plots
+                                <ChevronDown
+                                  size={14}
+                                  className="ml-1 transition-transform duration-200 [[data-state=open]>&]:rotate-180"
+                                />
+                              </Button>
+                            </AccordionPrimitive.Trigger>
+                          </div>
+                        </div>
+                        <AccordionContent className="px-0">
+                          <ModelReportPlotGrid
+                            datasetId={datasetId}
+                            seedId={row.seedId}
+                            isExpanded={expandedSeedId === row.seedId}
+                          />
+                        </AccordionContent>
+                      </AccordionItem>
+                    ))}
+                  </AccordionPrimitive.Root>
+                </div>
               )}
               {dataset && (
                 <DatasetDeletionDialog

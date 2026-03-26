@@ -235,6 +235,15 @@ export const API = {
     return requestBlob(url, { method: "GET" });
   },
 
+  async downloadModelPlotSvg(
+    datasetId: string,
+    seedId: string,
+    plotName: string
+  ) {
+    const url = `${baseUrl}/datasets/${datasetId}/${seedId}/plots/${plotName}?mode=inline`;
+    return requestBlob(url, { method: "GET" });
+  },
+
   async getOrganization(orgId: string) {
     const org = await request<Organization>(
       `${baseUrl}/organizations/${orgId}`,
