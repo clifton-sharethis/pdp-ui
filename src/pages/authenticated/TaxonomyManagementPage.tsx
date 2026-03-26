@@ -8,6 +8,8 @@ import {
   AlertCircle,
   Network,
   Edit2,
+  PackageCheck,
+  Archive,
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -19,14 +21,16 @@ import SimpleTable, {
   type SortBy,
 } from "@/components/SimpleTable";
 import { StatusMessage } from "@/components/StatusMessage";
+import TaxonomyNodeDeliveryDialog from "@/components/TaxonomyNodeDeliveryDialog";
 import Button from "@/components/ui/ShadcnButton";
 import { API } from "@/lib/services/api";
 import { sortTaxonomies } from "@/lib/taxonomyUtils";
-import { ROLE_ADMIN } from "@/models/Organization";
+import { ROLE_ADMIN, ROLE_MEMBER } from "@/models/Organization";
 import { Taxonomy } from "@/models/Taxonomy";
 import { useTaxonomiesQuery } from "@/queries/taxonomy";
 import { useUserStore } from "@/stores/use-user-store";
 
+import { TaxonomyBulkArchiveDialog } from "./TaxonomyBulkArchiveDialog";
 import { TaxonomyDeletionDialog } from "./TaxonomyDeletionDialog";
 import TaxonomyLayout from "./TaxonomyLayout";
 import TaxonomyModal from "./TaxonomyModal";
@@ -99,7 +103,12 @@ const columns: Column<Taxonomy>[] = [
   },
 ];
 
+// MARK: pure functions
+const hasConversations = (taxonomy: Taxonomy) =>
+  Object.values(taxonomy.nodes).some((n) => n.type === "conversation");
+
 export function TaxonomyManagementPage() {
+  // MARK: resources
   const {
     query: taxonomiesQuery,
     sortBy,
@@ -109,25 +118,48 @@ export function TaxonomyManagementPage() {
     search,
     setSearch,
   } = useTaxonomiesQuery();
-
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+
+  // MARK: stores
   const { currentOrganization } = useUserStore();
+
+  // MARK: state
   const [isNewTaxonomyModalOpen, setIsNewTaxonomyModalOpen] = useState(false);
   const [editTaxonomy, setEditTaxonomy] = useState<Taxonomy | null>(null);
   const [validationModalOpen, setValidationModalOpen] = useState(false);
   const [taxonomyToDelete, setTaxonomyToDelete] = useState<Taxonomy | null>(
     null
   );
+  const [taxonomyToDeliver, setTaxonomyToDeliver] = useState<Taxonomy | null>(
+    null
+  );
+  const [isDeliveryModalOpen, setIsDeliveryModalOpen] = useState(false);
+  const [taxonomyToArchive, setTaxonomyToArchive] = useState<Taxonomy | null>(
+    null
+  );
+  const [isBulkArchiveDialogOpen, setIsBulkArchiveDialogOpen] = useState(false);
   const [publicTaxonomiesSortBy, setPublicTaxonomiesSortBy] = useState<SortBy>({
     key: "updatedAt",
     direction: "desc",
   });
 
+  // MARK: queries
   const publicTaxonomiesQuery = useQuery({
     queryKey: ["publicTaxonomies"],
     queryFn: () => API.getPublicTaxonomies(),
   });
+
+  const taxonomyTreeQuery = useQuery({
+    queryKey: ["taxonomy-tree", taxonomyToDeliver?._id],
+    queryFn: () => API.getTaxonomyTree(taxonomyToDeliver!._id),
+    enabled: isDeliveryModalOpen && !!taxonomyToDeliver?._id,
+  });
+
+  // MARK: memos
+  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
+  const isMember = currentOrganization?.role === ROLE_MEMBER;
+  const totalPages = taxonomiesQuery.data?.numPages || 1;
 
   const filteredAndSortedPublicTaxonomies = publicTaxonomiesQuery.data
     ? sortTaxonomies(
@@ -148,30 +180,7 @@ export function TaxonomyManagementPage() {
     publicTaxonomiesQuery.isLoading || taxonomiesQuery.isLoading;
   const hasBothEmpty = !hasPublicResults && !hasOrganizationResults;
 
-  const handleTaxonomyCreated = () => {
-    queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
-    setEditTaxonomy(null);
-  };
-
-  const handleTaxonomyModalClose = (open: boolean) => {
-    setIsNewTaxonomyModalOpen(open);
-    if (!open) {
-      setEditTaxonomy(null);
-    }
-  };
-
-  const isAdmin = currentOrganization?.role === ROLE_ADMIN;
-  const totalPages = taxonomiesQuery.data?.numPages || 1;
-
-  function handleSortByChange(sortBy: SortBy) {
-    setSortBy(sortBy);
-  }
-
-  function handlePageChange(page: number) {
-    setPage(page);
-  }
-
-  const taxonomyActions = isAdmin
+  const adminActions = isAdmin
     ? [
         {
           id: "edit",
@@ -184,7 +193,51 @@ export function TaxonomyManagementPage() {
           tooltip: "Delete Taxonomy",
         },
       ]
-    : undefined;
+    : [];
+
+  const deliveryActions =
+    isAdmin || isMember
+      ? [
+          {
+            id: "delivery",
+            icon: <PackageCheck />,
+            tooltip: "Delivery",
+            hidden: (taxonomy: Taxonomy) => !hasConversations(taxonomy),
+          },
+          {
+            id: "bulk-archive",
+            icon: <Archive />,
+            tooltip: "Archive Delivery",
+            hidden: (taxonomy: Taxonomy) => !hasConversations(taxonomy),
+          },
+        ]
+      : [];
+
+  const taxonomyActions =
+    adminActions.length || deliveryActions.length
+      ? [...adminActions, ...deliveryActions]
+      : undefined;
+
+  // MARK: handlers
+  const handleTaxonomyCreated = () => {
+    queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+    setEditTaxonomy(null);
+  };
+
+  const handleTaxonomyModalClose = (open: boolean) => {
+    setIsNewTaxonomyModalOpen(open);
+    if (!open) {
+      setEditTaxonomy(null);
+    }
+  };
+
+  const handleSortByChange = (sortBy: SortBy) => {
+    setSortBy(sortBy);
+  };
+
+  const handlePageChange = (page: number) => {
+    setPage(page);
+  };
 
   const handleTaxonomyActions = async (
     actionId: string,
@@ -196,9 +249,16 @@ export function TaxonomyManagementPage() {
     } else if (actionId === "delete") {
       setTaxonomyToDelete(taxonomy);
       setValidationModalOpen(true);
+    } else if (actionId === "delivery") {
+      setTaxonomyToDeliver(taxonomy);
+      setIsDeliveryModalOpen(true);
+    } else if (actionId === "bulk-archive") {
+      setTaxonomyToArchive(taxonomy);
+      setIsBulkArchiveDialogOpen(true);
     }
   };
 
+  // MARK: render
   return (
     <>
       <TaxonomyLayout
@@ -332,6 +392,37 @@ export function TaxonomyManagementPage() {
           setTaxonomyToDelete(null);
         }}
       />
+
+      {taxonomyToDeliver && (
+        <TaxonomyNodeDeliveryDialog
+          open={isDeliveryModalOpen}
+          onOpenChange={(open) => {
+            setIsDeliveryModalOpen(open);
+            if (!open) setTaxonomyToDeliver(null);
+          }}
+          taxonomyId={taxonomyToDeliver._id}
+          sourceTreeNodes={taxonomyTreeQuery.data}
+          onSuccess={() => {
+            queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+            setTaxonomyToDeliver(null);
+          }}
+        />
+      )}
+
+      {taxonomyToArchive && (
+        <TaxonomyBulkArchiveDialog
+          open={isBulkArchiveDialogOpen}
+          onOpenChange={(open) => {
+            setIsBulkArchiveDialogOpen(open);
+            if (!open) setTaxonomyToArchive(null);
+          }}
+          taxonomy={taxonomyToArchive}
+          onArchived={() => {
+            queryClient.invalidateQueries({ queryKey: ["taxonomies"] });
+            setTaxonomyToArchive(null);
+          }}
+        />
+      )}
     </>
   );
 }

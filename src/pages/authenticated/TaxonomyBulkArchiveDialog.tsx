@@ -72,11 +72,11 @@ export function TaxonomyBulkArchiveDialog({
   });
 
   const handleArchive = async () => {
-    if (taxonomy && nodeId !== undefined) {
+    if (taxonomy) {
       try {
         await bulkArchiveMutation.mutateAsync({
           taxonomyId: taxonomy._id,
-          nodeId,
+          nodeId: nodeId ?? 0,
         });
       } catch (error) {
         console.error("Failed to archive deliveries:", error);
@@ -88,8 +88,8 @@ export function TaxonomyBulkArchiveDialog({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title={`Archive ${nodeType === "folder" ? "Taxonomy Folder" : "Taxonomy Audience"} Delivery`}
-      description={`Archive all deliveries associated with this ${nodeType === "folder" ? "taxonomy folder" : "taxonomy audience"}`}
+      title={`Archive ${nodeType === "folder" ? "Taxonomy Folder" : nodeType === "conversation" ? "Taxonomy Audience" : "Taxonomy"} Delivery`}
+      description={`Archive all deliveries associated with this ${nodeType === "folder" ? "taxonomy folder" : nodeType === "conversation" ? "taxonomy audience" : "taxonomy"}`}
       footer={
         <div className="flex gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>

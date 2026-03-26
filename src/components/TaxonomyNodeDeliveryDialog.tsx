@@ -19,7 +19,7 @@ interface DestinationWithFields extends Partial<Destination> {
 }
 
 interface TaxonomyNodeDeliveryDialogProps extends Omit<ModalProps, "children"> {
-  nodeId: string;
+  nodeId?: string;
   taxonomyId: string;
   sourceTreeNodes?: TreeNode[];
   onSuccess?: () => void;
@@ -44,6 +44,10 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
     if (!sourceTreeNodes.length) return [];
 
     const { orderedNodes } = flattenTreeToNodes(sourceTreeNodes);
+
+    if (!nodeId) {
+      return orderedNodes.filter((node) => node.type === "conversation");
+    }
 
     const sourceNode = orderedNodes.find(
       (node) => node.id.toString() === nodeId
@@ -141,7 +145,7 @@ const TaxonomyNodeDeliveryDialog: React.FC<TaxonomyNodeDeliveryDialogProps> = ({
 
       const deliveryPayload = {
         taxonomyId,
-        nodeId,
+        nodeId: nodeId || "0",
         destinations: destinations.filter((d) => d.slug) || [],
         ...(selectedCountries.length > 0 && { countries: selectedCountries }),
         ...(Object.keys(api_integration_fields).length > 0 && {
