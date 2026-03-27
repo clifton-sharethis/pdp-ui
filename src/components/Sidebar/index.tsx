@@ -24,7 +24,6 @@ import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import useOrganizationFeatureFlags, {
   FeatureFlags,
 } from "@/hooks/useOrganizationFeatureFlags";
-// Removed duplicate import
 import useRecentConversations from "@/hooks/useRecentConversations";
 import useWindowSize from "@/hooks/useWindowSize";
 import { API } from "@/lib/services/api";
@@ -104,7 +103,10 @@ const Sidebar = ({ logoSrc = "" }) => {
   >(
     location.pathname.startsWith("/datasets")
       ? "datasets"
-      : location.pathname.startsWith("/conversations") ||
+      : location.pathname.startsWith("/lookalike-models") ||
+          location.pathname.startsWith("/contextual-similarity")
+        ? "models"
+        : location.pathname.startsWith("/conversations") ||
           location.pathname.startsWith("/deliveries") ||
           location.pathname.startsWith("/taxonomy-management") ||
           location.pathname === "/"
@@ -410,8 +412,8 @@ const Sidebar = ({ logoSrc = "" }) => {
             )}
         </CollapsibleSidebarItem>
 
-        {(featureFlags.contextual_similarity_models === true 
-        || featureFlags.lookalike_models === true) && (
+        {(featureFlags.contextual_similarity_models === true ||
+          featureFlags.lookalike_models === true) && (
           <CollapsibleSidebarItem
             icon={<Network size={24} />}
             label="Models"
@@ -436,6 +438,20 @@ const Sidebar = ({ logoSrc = "" }) => {
                     exact={false}
                   >
                     Lookalike Models
+                  </SidebarGroupItem>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            )}
+            {featureFlags.contextual_similarity_models === true && (
+              <SidebarGroup>
+                <SidebarGroupContent>
+                  <SidebarGroupItem
+                    href="/contextual-similarity"
+                    onClick={maybeClose}
+                    icon={<Link2 size={18} />}
+                    exact={false}
+                  >
+                    Contextual Similarity
                   </SidebarGroupItem>
                 </SidebarGroupContent>
               </SidebarGroup>

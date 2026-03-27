@@ -41,6 +41,10 @@ import {
   UpdateTaxonomyConversationDeliveryParams,
   UpdateTaxonomyConversationDeliveryResponse,
 } from "@/models/Taxonomy";
+import {
+  ContextualSimilarityModel,
+  ContextualSimilarityModelPayload,
+} from "@/models/ContextualSimilarityModel";
 import { User } from "@/models/User";
 import type { InsightEntry } from "@/stores/use-insights-store";
 
@@ -1396,4 +1400,55 @@ export const API = {
     );
   },
 
+  async listContextualSimilarityModels() {
+    const response = await request<
+      ContextualSimilarityModel[] | { items?: ContextualSimilarityModel[] }
+    >(`${baseUrl}/contextual_similarity_models`, {
+      method: "GET",
+    });
+
+    if (Array.isArray(response)) {
+      return response;
+    }
+    if (
+      response &&
+      typeof response === "object" &&
+      Array.isArray(response.items)
+    ) {
+      return response.items;
+    }
+    return [];
+  },
+
+  async getContextualSimilarityModel(id: string) {
+    return request<ContextualSimilarityModel>(
+      `${baseUrl}/contextual_similarity_models/${id}`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async createContextualSimilarityModel(body: ContextualSimilarityModelPayload) {
+    return request<ContextualSimilarityModel>(
+      `${baseUrl}/contextual_similarity_models`,
+      {
+        method: "POST",
+        body,
+      }
+    );
+  },
+
+  async updateContextualSimilarityModel(
+    id: string,
+    body: Partial<ContextualSimilarityModelPayload>
+  ) {
+    return request<ContextualSimilarityModel>(
+      `${baseUrl}/contextual_similarity_models/${id}`,
+      {
+        method: "PUT",
+        body,
+      }
+    );
+  },
 };
