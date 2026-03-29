@@ -60,6 +60,7 @@ import {
   useDatasetQuery,
 } from "@/queries/dataset";
 import { useUserStore } from "@/stores/use-user-store";
+import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 
 import DatasetDeletionDialog from "./DatasetDeletionDialog";
 import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
@@ -90,6 +91,7 @@ const emptyDataset: Dataset = {
   customAttributeSize: undefined, // deprecated
   modelName: undefined,
   suppressSeed: true,
+  turbo: false,
   columns: [],
   history: [],
   s3StorageLocation: "",
@@ -281,6 +283,9 @@ const DatasetDetailPage: React.FC = () => {
 
   // MARK: queries
   const { data: dataset, isLoading, error } = useDatasetQuery(datasetId);
+
+  // MARK: hooks
+  const featureFlags = useOrganizationFeatureFlags();
 
   // MARK: memos
   const modelReportRows: ModelReportRow[] = useMemo(() => {
@@ -694,6 +699,16 @@ const DatasetDetailPage: React.FC = () => {
                                 />
                               </label>
                             </>
+                          )}
+                          {featureFlags.dataset_turbo_mode === true && (
+                            <div className="flex flex-col gap-2 justify-center">
+                              <Checkbox
+                                name="turbo"
+                                checked={!!form.turbo}
+                                onChange={handleCheckboxChange}
+                                label="Turbo Processing Mode"
+                              />
+                            </div>
                           )}
                           <div className="flex flex-col gap-2 justify-center">
                             <Checkbox
