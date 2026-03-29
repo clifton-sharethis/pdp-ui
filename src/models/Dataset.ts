@@ -9,6 +9,7 @@ export const DatasetSchema = z.object({
   customAttributeName: z.string().optional(), // deprecated
   modelName: z.string().optional(),
   suppressSeed: z.boolean().optional(),
+  turbo: z.boolean().optional(),
   customAttributeSize: z.number().optional(), // deprecated
   columns: z.array(
     z.object({
