@@ -1,6 +1,3 @@
-/**
- * Contextual Similarity model (camelCase in UI; request layer decamelizes to API snake_case).
- */
 export type CandidateUrlItem = {
   canonicalUrl: string;
   score: number;
@@ -67,7 +64,7 @@ export function contextualSimilarityModelToDetailForm(
   return {
     name: model.name ?? "",
     campaignObjective: model.campaignObjective ?? "",
-    countries: model.countries ?? [],
+    countries: (model.countries ?? []).map((c) => c.trim()).filter(Boolean),
     brands: model.brands ?? [],
     keywords: model.keywords ?? [],
     inputUrls: model.inputUrls ?? [],

@@ -13,6 +13,7 @@ import {
   type DragEvent,
   type KeyboardEvent,
   type MouseEvent,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -21,10 +22,15 @@ import Modal from "@/components/Modal";
 import SimpleTooltip from "@/components/SimpleTooltip";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
+import { TagInput } from "@/components/TagInput";
 import Button from "@/components/ui/ShadcnButton";
-import { Badge } from "@/components/Badge";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
+import {
+  buildRegionSelectOptions,
+  findRegionSelectValue,
+  type RegionSelectOption,
+} from "@/models/countriesOptions";
 import {
   contextualSimilarityDetailFormToPayload,
   type ContextualSimilarityModelPayload,
@@ -73,70 +79,6 @@ function FieldLabel({
   );
 }
 
-function KeywordsTagInput({
-  value,
-  onChange,
-  placeholder,
-}: {
-  value: string[];
-  onChange: (tags: string[]) => void;
-  placeholder?: string;
-}) {
-  const [inputValue, setInputValue] = useState("");
-
-  const addTag = (tag: string) => {
-    const t = tag.trim();
-    if (t && !value.includes(t)) {
-      onChange([...value, t]);
-      setInputValue("");
-    }
-  };
-
-  const removeTag = (index: number) => {
-    onChange(value.filter((_, i) => i !== index));
-  };
-
-  return (
-    <div
-      className={cn(
-        "input min-h-[38px] flex flex-wrap items-center gap-2 py-1.5 px-2"
-      )}
-    >
-      {value.map((tag, index) => (
-        <Badge
-          key={`${tag}-${index}`}
-          variant="gray"
-          className="flex items-center gap-1 pr-1"
-        >
-          {tag}
-          <button
-            type="button"
-            onClick={() => removeTag(index)}
-            className="hover:opacity-80 p-0.5 rounded-full"
-            aria-label={`Remove ${tag}`}
-          >
-            <X className="w-3 h-3" />
-          </button>
-        </Badge>
-      ))}
-      <input
-        type="text"
-        value={inputValue}
-        onChange={(e) => setInputValue(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === ",") {
-            e.preventDefault();
-            addTag(inputValue);
-          }
-        }}
-        onBlur={() => addTag(inputValue)}
-        placeholder={placeholder}
-        className="flex-1 min-w-[120px] border-0 outline-none bg-transparent text-sm text-neutral-100 placeholder:text-neutral-300"
-      />
-    </div>
-  );
-}
-
 type SelectOption = { label: string; value: string };
 
 export interface CreateSimilarUrlsFormData {
@@ -166,12 +108,6 @@ const INITIAL_DATA: CreateSimilarUrlsFormData = {
   description: "",
   status: "submitted for processing",
 };
-
-const REGION_OPTIONS: SelectOption[] = [
-  { label: "United States", value: "us" },
-  { label: "Europe", value: "europe" },
-  { label: "Global", value: "global" },
-];
 
 type SimilarUrlsStepProps = {
   urls: string[];
@@ -270,10 +206,7 @@ function SimilarUrlsStep({
     e.target.value = "";
   };
 
-  const urlCount = mergeUniqueUrls(
-    urls,
-    parseUrlsFromInput(inputDraft)
-  ).length;
+  const urlCount = mergeUniqueUrls(urls, parseUrlsFromInput(inputDraft)).length;
 
   const handleChipAreaClick = (e: MouseEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return;
@@ -413,6 +346,8 @@ export function CreateSimilarUrlsModal({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
+  const regionSelectOptions = useMemo(() => buildRegionSelectOptions(), []);
+
   const commitUrlsFromDraft = () => {
     const inputUrls = mergeUniqueUrls(
       step2Urls,
@@ -471,6 +406,9 @@ export function CreateSimilarUrlsModal({
     (key: StringFieldKey) =>
     (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setData((prev) => ({ ...prev, [key]: e.target.value }));
+
+  const handleBrandsChange = (brands: string[]) =>
+    setData((prev) => ({ ...prev, brands }));
 
   const handleKeywordsChange = (keywords: string[]) =>
     setData((prev) => ({ ...prev, keywords }));
@@ -559,9 +497,7 @@ export function CreateSimilarUrlsModal({
           ? "min-h-[min(28rem,calc(100vh-12rem))] sm:min-h-[min(28rem,calc(100vh-12rem))]"
           : undefined
       }
-      contentClassName={
-        step === 2 ? "flex min-h-0 flex-1 flex-col" : undefined
-      }
+      contentClassName={step === 2 ? "flex min-h-0 flex-1 flex-col" : undefined}
       footer={
         <>
           {(step !== 3 || step3Status !== "success") && (
@@ -647,8 +583,9 @@ export function CreateSimilarUrlsModal({
                 <Select
                   options={CATEGORY_OPTIONS}
                   value={
-                    CATEGORY_OPTIONS.find((opt) => opt.value === data.category) ??
-                    null
+                    CATEGORY_OPTIONS.find(
+                      (opt) => opt.value === data.category
+                    ) ?? null
                   }
                   onChange={(opt: SelectOption | null) =>
                     setData((prev) => ({
@@ -680,16 +617,16 @@ export function CreateSimilarUrlsModal({
               <FieldLabel label="Regions" tooltip="Target regions" />
               <div className="border border-neutral-300 rounded-[0.375rem]">
                 <Select
-                  options={REGION_OPTIONS}
-                  value={
-                    REGION_OPTIONS.find((opt) =>
-                      data.countries.includes(opt.value)
-                    ) || null
-                  }
-                  onChange={(opt: SelectOption | null) =>
+                  options={regionSelectOptions}
+                  getOptionValue={(o: RegionSelectOption) => o.value}
+                  value={findRegionSelectValue(
+                    data.countries,
+                    regionSelectOptions
+                  )}
+                  onChange={(opt: RegionSelectOption | null) =>
                     setData((prev) => ({
                       ...prev,
-                      countries: opt ? [opt.value] : [],
+                      countries: opt ? [...opt.codes] : [],
                     }))
                   }
                   placeholder="Select regions..."
@@ -705,14 +642,11 @@ export function CreateSimilarUrlsModal({
               required
               tooltip="Brand terms to include"
             />
-            <Input
-              value={data.brands[0] ?? ""}
-              onChange={(e) => {
-                const v = e.target.value.trim();
-                setData((prev) => ({ ...prev, brands: v ? [v] : [] }));
-              }}
-              placeholder="Enter brand mentions"
-              className=""
+            <TagInput
+              value={data.brands}
+              onChange={handleBrandsChange}
+              placeholder="Type and press Enter to add"
+              ariaLabel="Brand Mentions"
             />
           </div>
 
@@ -721,10 +655,11 @@ export function CreateSimilarUrlsModal({
               label="Keywords for Contextual Expansion"
               tooltip="Keywords used for contextual expansion"
             />
-            <KeywordsTagInput
+            <TagInput
               value={data.keywords}
               onChange={handleKeywordsChange}
               placeholder="Type and press Enter to add"
+              ariaLabel="Keywords for Contextual Expansion"
             />
           </div>
         </div>
