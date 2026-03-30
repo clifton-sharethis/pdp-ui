@@ -1262,4 +1262,40 @@ export const API = {
       { method: "GET", transformPayload: false }
     );
   },
+
+  async submitLookalikeModelDelivery({
+    conversation_id,
+    model_key,
+    percentile
+  }: {
+    conversation_id: string;
+    model_key: string;
+    percentile: number;
+  }) {
+    return request<any>(
+      `${baseUrl}/lookalike-model-deliveries/`,
+      {
+        method: "POST",
+        body: {
+          conversation_id,
+          model_key,
+          percentile
+        },
+      }
+    );
+  },
+
+  async getLookalikeModelDeliveriesForConversation({
+    conversation_id,
+  }: {
+    conversation_id: string;
+  }) {
+    return request<any>(
+      `${baseUrl}/lookalike-model-deliveries/?conversation_id=${conversation_id}`,
+      {
+        method: "GET"
+      }
+    );
+  }
+
 };
