@@ -14,6 +14,7 @@ export interface SimpleTabOption<T extends string = string> {
   label: string;
   value: T;
   disabled?: boolean;
+  title?: string;
 }
 
 /**
@@ -67,12 +68,13 @@ export function SimpleTabs<T extends string = string>({
         .map((option) => (
           <button
             id={option.value}
-            disabled={option.disabled}
             key={option.value}
+            title={option.title}
+            aria-disabled={option.disabled}
             className={`flex items-center gap-2 py-2 text-p transition-all sb ${
               option.value === active ? "text-royal" : ""
             } ${option.disabled ? "text-gray-400 cursor-not-allowed" : ""}`}
-            onClick={() => onClick(option.value)}
+            onClick={() => (option.disabled ? undefined : onClick(option.value))}
           >
             <span className="flex items-center gap-2 transition-all">
               {option.label}

@@ -4,6 +4,8 @@ import {
   Crown,
   Database,
   LandPlot,
+  Network,
+  Link2,
   LogOut,
   PlusCircle,
   Settings,
@@ -24,7 +26,6 @@ import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import useOrganizationFeatureFlags, {
   FeatureFlags,
 } from "@/hooks/useOrganizationFeatureFlags";
-// Removed duplicate import
 import useRecentConversations from "@/hooks/useRecentConversations";
 import useWindowSize from "@/hooks/useWindowSize";
 import { API } from "@/lib/services/api";
@@ -109,10 +110,12 @@ const Sidebar = ({ logoSrc = "" }) => {
 
   //TODO: make it cleaner
   const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
-    "datasets" | "conversations" | null
+    "datasets" | "conversations" | "models" | null
   >(
     location.pathname.startsWith("/datasets")
       ? "datasets"
+      : location.pathname.startsWith("/contextual-similarity")
+        ? "models"
       : location.pathname.startsWith("/conversations") ||
           location.pathname.startsWith("/deliveries") ||
           location.pathname.startsWith("/taxonomy-management") ||
@@ -417,6 +420,34 @@ const Sidebar = ({ logoSrc = "" }) => {
                 </SidebarGroup>
               </>
             )}
+        </CollapsibleSidebarItem>
+
+        <CollapsibleSidebarItem
+          icon={<Network size={24} />}
+          label="Models"
+          isOpen={isOpen}
+          open={sidebarGroupOpen === "models"}
+          onOpenChange={(open) => {
+            if (open) {
+              setSidebarGroupOpen("models");
+            } else {
+              if (sidebarGroupOpen === "models") return;
+              setSidebarGroupOpen(null);
+            }
+          }}
+        >
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarGroupItem
+                href="/contextual-similarity"
+                onClick={maybeClose}
+                icon={<Link2 size={18} />}
+                exact={false}
+              >
+                Contextual Similarity
+              </SidebarGroupItem>
+            </SidebarGroupContent>
+          </SidebarGroup>
         </CollapsibleSidebarItem>
 
         {featureFlags?.idp_applications && (

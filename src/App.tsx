@@ -26,6 +26,8 @@ import { DatasetsPage } from "./pages/authenticated/DatasetsPage";
 import { DataSources } from "./pages/authenticated/DataSources";
 import { Deliveries } from "./pages/authenticated/Deliveries";
 import { Destinations } from "./pages/authenticated/Destinations";
+import { ContextualSimilarityDetailPage } from "./pages/authenticated/ContextualSimilarityDetailPage";
+import { ContextualSimilarityPage } from "./pages/authenticated/ContextualSimilarityPage";
 import Article from "./pages/authenticated/help/Article";
 import GuidePage from "./pages/authenticated/help/index";
 import HelpLayout from "./pages/authenticated/help/Layout";
@@ -451,6 +453,33 @@ function App() {
                           }
                         />
                       </Route>
+
+                      <Route
+                        path="/contextual-similarity"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Contextual Similarity
+                              </title>
+                            </Helmet>
+                            <ContextualSimilarityPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/contextual-similarity/:id"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Contextual Similarity
+                              </title>
+                            </Helmet>
+                            <ContextualSimilarityDetailPage />
+                          </>
+                        }
+                      />
                     </Route>
 
                     <Route path="/changelog" element={<ChangelogLayout />}>
