@@ -1,11 +1,16 @@
-import { Badge } from "@/components/Badge";
 import { Input } from "@/components/Input";
 import ListViewPageLayout from "@/components/ListViewPageLayout";
 import Select from "@/components/Select";
 import { SimpleTabs } from "@/components/SimpleTabs";
+import { TagInput } from "@/components/TagInput";
 import Button from "@/components/ui/ShadcnButton";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
+import {
+  buildRegionSelectOptions,
+  findRegionSelectValue,
+  type RegionSelectOption,
+} from "@/models/countriesOptions";
 import {
   contextualSimilarityDetailFormToPayload,
   contextualSimilarityModelToDetailForm,
@@ -43,100 +48,6 @@ const TAB_DELIVERY_DETAILS: TabValue = "delivery-details";
 const CATEGORY_OPTIONS: SelectOption[] = [
   { label: "Online Media Measurement", value: "online_media_measurement" },
 ];
-
-const REGION_OPTIONS: SelectOption[] = [
-  { label: "United States", value: "us" },
-  { label: "Europe", value: "europe" },
-  { label: "Global", value: "global" },
-];
-
-function KeywordsTagInput({
-  value,
-  onChange,
-  placeholder,
-  ariaLabel,
-  disabled,
-}: {
-  value: string[];
-  onChange?: (tags: string[]) => void;
-  placeholder?: string;
-  ariaLabel: string;
-  disabled?: boolean;
-}) {
-  const [inputValue, setInputValue] = useState("");
-  const isDisabled = !!disabled;
-
-  const addTag = (tag: string) => {
-    if (isDisabled) return;
-    if (!onChange) return;
-    const t = tag.trim();
-    if (t && !value.includes(t)) {
-      onChange([...value, t]);
-      setInputValue("");
-    }
-  };
-
-  const removeTag = (index: number) => {
-    if (isDisabled) return;
-    if (!onChange) return;
-    onChange(value.filter((_, i) => i !== index));
-  };
-
-  return (
-    <div
-      role="group"
-      aria-label={ariaLabel}
-      className={cn(
-        "input min-h-[38px] flex flex-wrap items-center gap-2 py-1.5 px-2",
-        "border border-neutral-200 rounded-md bg-white",
-        isDisabled && "border-[#A4A4B8] opacity-50"
-      )}
-    >
-      {value.map((tag, index) => (
-        <Badge
-          key={`${tag}-${index}`}
-          variant="gray"
-          className="flex items-center gap-1 pr-1"
-        >
-          {tag}
-          {!isDisabled && (
-            <button
-              type="button"
-              onClick={() => removeTag(index)}
-              className="hover:opacity-80 p-0.5 rounded-full"
-              aria-label={`Remove ${tag}`}
-            >
-              x
-            </button>
-          )}
-        </Badge>
-      ))}
-      {!disabled && (
-        <input
-          type="text"
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          disabled={isDisabled}
-          aria-disabled={isDisabled}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === ",") {
-              e.preventDefault();
-              addTag(inputValue);
-            }
-          }}
-          onBlur={() => addTag(inputValue)}
-          placeholder={placeholder}
-          className={cn(
-            "flex-1 min-w-[120px] border-0 outline-none bg-transparent text-sm placeholder:text-neutral-400",
-            isDisabled
-              ? "text-neutral-400 cursor-not-allowed"
-              : "text-neutral-100"
-          )}
-        />
-      )}
-    </div>
-  );
-}
 
 function CandidateUrlsStep({
   urlsTextDraft,
@@ -357,6 +268,8 @@ export function ContextualSimilarityDetailPage() {
     setForm(next);
     setUrlsTextDraft(next.inputUrls.join("\n"));
   }, [model]);
+
+  const regionSelectOptions = useMemo(() => buildRegionSelectOptions(), []);
 
   const processing = form
     ? ["submitted for processing", "processing"].includes(form.status)
@@ -628,21 +541,21 @@ export function ContextualSimilarityDetailPage() {
                       )}
                     >
                       <Select
-                        options={REGION_OPTIONS}
-                        value={
-                          REGION_OPTIONS.find((opt) =>
-                            form.countries.includes(opt.value)
-                          ) || null
-                        }
+                        options={regionSelectOptions}
+                        getOptionValue={(o: RegionSelectOption) => o.value}
+                        value={findRegionSelectValue(
+                          form.countries,
+                          regionSelectOptions
+                        )}
                         onChange={
                           formDisabled
                             ? undefined
-                            : (opt: SelectOption | null) =>
+                            : (opt: RegionSelectOption | null) =>
                                 setForm((prev) =>
                                   prev
                                     ? {
                                         ...prev,
-                                        countries: opt ? [opt.value] : [],
+                                        countries: opt ? [...opt.codes] : [],
                                       }
                                     : prev
                                 )
@@ -659,19 +572,18 @@ export function ContextualSimilarityDetailPage() {
                   <span className="text-sm font-semibold text-neutral-100">
                     Brand Mentions
                   </span>
-                  <Input
-                    value={form.brands[0] ?? ""}
+                  <TagInput
+                    value={form.brands}
                     onChange={
                       formDisabled
                         ? undefined
-                        : (e) => {
-                            const v = e.target.value.trim();
+                        : (brands) =>
                             setForm((prev) =>
-                              prev ? { ...prev, brands: v ? [v] : [] } : prev
-                            );
-                          }
+                              prev ? { ...prev, brands } : prev
+                            )
                     }
-                    placeholder="Enter brand mentions"
+                    placeholder="Type and press Enter to add"
+                    ariaLabel="Brand Mentions"
                     disabled={formDisabled}
                   />
                 </div>
@@ -680,7 +592,7 @@ export function ContextualSimilarityDetailPage() {
                   <span className="text-sm font-semibold text-neutral-100">
                     Keywords for Contextual Expansion
                   </span>
-                  <KeywordsTagInput
+                  <TagInput
                     value={form.keywords}
                     onChange={
                       formDisabled

@@ -16,7 +16,7 @@ export function getContextualSimilarityStatusChipClass(
     return "bg-mint/25 text-emerald-800 border border-mint/40";
   }
   if (status === "delivered") {
-    return "bg-purple-100/40 text-purple-800 border border-purple-300";
+    return "bg-purple-100/40 text-purple-800 border border-purple-400";
   }
   if (status === "invalid" || status === "size_low") {
     return "bg-red-100/40 text-red-800 border border-red-300";
