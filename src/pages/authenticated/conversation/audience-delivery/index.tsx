@@ -156,7 +156,7 @@ const CustomAudienceDelivery = () => {
   });
 
   const hasLookalikeModel = useMemo(() => {
-    return Array.isArray(audience?.models) && audience.models.length > 0;
+    return Array.isArray(audience?.models) && audience?.models.length > 0;
   }, [audience?.models]);
 
   const destinationFields = useMemo(
