@@ -161,7 +161,7 @@ async function handleError<T>(
   } else {
     throw new Error(
       errorMessageMapping[data.message] ||
-        data.messsage ||
+        data.message ||
         "Something went wrong, please try again."
     );
   }
