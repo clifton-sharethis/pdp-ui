@@ -1,6 +1,3 @@
-import { countryIsoA2ToName } from "@/lib/valueFormatters";
-import filters from "@/mock-data/filters";
-
 export const destinations = [
   "I'm not sure",
   "The Trade Desk",
@@ -330,20 +327,3 @@ export const countries = [
   "AX",
 ] as const;
 
-export const filtersSchema = filters.map((filter) => ({
-  key: filter.category.key,
-  label: filter.category.label,
-  values: filter.values.map((value) => ({
-    value: typeof value === "string" ? value : value.name,
-    label: typeof value === "string" ? value : value.label,
-  })),
-}));
-filtersSchema.push({
-  key: "countries",
-  label: "Countries",
-  values: countries.map((country) => ({
-    value: country,
-    label: countryIsoA2ToName(country),
-  })),
-});
-filtersSchema.sort((a, b) => a.label.localeCompare(b.label));

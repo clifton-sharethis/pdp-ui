@@ -15,6 +15,16 @@ export const filterLabels = {
   net_worths: "Net Worth",
   occupation_categories: "Occupation",
   political_parties: "Political Party",
+  amex_card: "Amex Card Holder",
+  cat_owner: "Cat Owner",
+  children_hh: "Children in Household",
+  credit_card: "Credit Card Holder",
+  dog_owner: "Dog Owner",
+  owns_investments: "Owns Investments",
+  pet_owner: "Pet Owner",
+  premium_amex_card: "Premium Amex Card Holder",
+  premium_card: "Premium Credit Card Holder",
+  owns_stocks_and_bonds: "Owns Stocks and Bonds",
   custom_attributes: "Custom Attributes",
 };
 
