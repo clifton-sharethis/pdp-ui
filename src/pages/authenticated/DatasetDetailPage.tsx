@@ -277,6 +277,7 @@ const DatasetDetailPage: React.FC = () => {
     useState(false);
   const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
     useState(false);
+  const [modelNameError, setModelNameError] = useState(false);
   const [expandedSeedId, setExpandedSeedId] = useState<string | undefined>(
     undefined
   );
@@ -336,8 +337,12 @@ const DatasetDetailPage: React.FC = () => {
     onSuccess: () => {
       toast.success("Dataset updated successfully.");
     },
-    onError: (_err, _variables, context) => {
-      toast.error("Failed to update dataset, please try again.");
+    onError: (err, _variables, context) => {
+      toast.error((err as Error).message || "Failed to update dataset, please try again.");
+
+      if (form.category === Category.SINGLE_SEED_DATA && !form.modelName) {
+        setModelNameError(true);
+      }
 
       if (context) {
         queryClient.setQueryData(
@@ -628,7 +633,7 @@ const DatasetDetailPage: React.FC = () => {
                   >
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <label className="flex flex-col gap-2 md:col-span-2">
-                        <span className="text-small">Dataset Name</span>
+                        <span className="text-small">Dataset Name <span className="text-red-500">*</span></span>
                         <Input
                           type="text"
                           placeholder="Enter dataset name..."
@@ -639,7 +644,7 @@ const DatasetDetailPage: React.FC = () => {
                         />
                       </label>
                       <label className="flex flex-col gap-2 md:col-span-1">
-                        <span className="text-small">Category</span>
+                        <span className="text-small">Category <span className="text-red-500">*</span></span>
                         <Select
                           className="border border-gray-300 !rounded-md text-sm"
                           placeholder="Select a category"
@@ -689,13 +694,17 @@ const DatasetDetailPage: React.FC = () => {
                           {form.category === Category.SINGLE_SEED_DATA && (
                             <>
                               <label className="flex flex-col gap-2">
-                                <span className="text-small">Model Name</span>
+                                <span className="text-small">Model Name <span className="text-red-500">*</span></span>
                                 <Input
                                   type="text"
                                   placeholder="Enter model name..."
                                   name="modelName"
                                   value={form.modelName || ""}
-                                  onChange={handleInputChange}
+                                  onChange={(e) => {
+                                    handleInputChange(e);
+                                    if (modelNameError) setModelNameError(false);
+                                  }}
+                                  className={modelNameError ? "!border-2 !border-red-500" : ""}
                                 />
                               </label>
                             </>
