@@ -1289,6 +1289,25 @@ export const API = {
     );
   },
 
+  async submitLookalikeModelByDatasetId({
+    dataset_id,
+    percentile
+  }: {
+    dataset_id: string;
+    percentile: number;
+  }) {
+    return request<any>(
+      `${baseUrl}/lookalike-model-deliveries/`,
+      {
+        method: "POST",
+        body: {
+          dataset_id,
+          percentile
+        },
+      }
+    );
+  },
+
   async listContextualSimilarityModels() {
     const response = await request<
       ContextualSimilarityModel[] | { items?: ContextualSimilarityModel[] }
@@ -1328,6 +1347,15 @@ export const API = {
     );
   },
 
+  async getLookalikeModels({}: {}) {
+    return request<any>(
+      `${baseUrl}/datasets/lookalike-models`,
+      {
+        method: "GET"
+      }
+    );
+  },
+
   async getLookalikeModelDeliveriesForConversation({
     conversation_id,
   }: {
@@ -1335,6 +1363,76 @@ export const API = {
   }) {
     return request<any>(
       `${baseUrl}/lookalike-model-deliveries/?conversation_id=${conversation_id}`,
+      {
+        method: "GET"
+      }
+    );
+  },
+
+  async getLookalikeModelDeliveriesForOrganization({
+    organization_id,
+  }: {
+    organization_id: string;
+  }) {
+    return request<any>(
+      `${baseUrl}/lookalike-model-deliveries/?organization_id=${organization_id}`,
+      {
+        method: "GET"
+      }
+    );
+  },
+
+  async createLookalikeModel({
+    name,
+  }: {
+    name: string;
+  }) {
+    return request<any>(
+      `${baseUrl}/datasets`,
+      {
+        body: {
+          category: "Single Seed Data",
+          name: name
+        },
+        method: "POST"
+      }
+    );
+  },
+
+  async updateLookalikeModel({
+    dataset_id,
+    description,
+    name,
+    suppressSeedIds,
+    turbo
+  }: {
+    dataset_id: string;
+    description: string;
+    name: string;
+    suppressSeedIds: boolean;
+    turbo: boolean;
+  }) {
+    return request<any>(
+      `${baseUrl}/datasets/${dataset_id}`,
+      {
+        body: {
+          description: description,
+          model_name: name,
+          suppress_seed: suppressSeedIds,
+          turbo: turbo
+        },
+        method: "PUT"
+      }
+    );
+  },
+
+  async getDatasetS3Size({
+    dataset_id,
+  }: {
+    dataset_id: string;
+  }) {
+    return request<any>(
+      `${baseUrl}/datasets/${dataset_id}/s3-size`,
       {
         method: "GET"
       }
