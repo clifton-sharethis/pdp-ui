@@ -26,6 +26,7 @@ import { DatasetsPage } from "./pages/authenticated/DatasetsPage";
 import { DataSources } from "./pages/authenticated/DataSources";
 import { Deliveries } from "./pages/authenticated/Deliveries";
 import { Destinations } from "./pages/authenticated/Destinations";
+import LookalikeModelsPage from "./pages/authenticated/LookalikeModelsPage";
 import Article from "./pages/authenticated/help/Article";
 import GuidePage from "./pages/authenticated/help/index";
 import HelpLayout from "./pages/authenticated/help/Layout";
@@ -451,6 +452,19 @@ function App() {
                           }
                         />
                       </Route>
+                      <Route
+                        path="/lookalike-models"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Lookalike Models
+                              </title>
+                            </Helmet>
+                            <LookalikeModelsPage />
+                          </>
+                        }
+                      />
                     </Route>
 
                     <Route path="/changelog" element={<ChangelogLayout />}>
