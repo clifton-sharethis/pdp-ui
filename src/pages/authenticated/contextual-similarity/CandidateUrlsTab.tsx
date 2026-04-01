@@ -416,7 +416,10 @@ export function CandidateUrlsTab({
                       onChange={() => toggleOne(row.canonicalUrl)}
                     />
                   </td>
-                  <td className="px-4 py-3 max-w-[420px] truncate text-neutral-200">
+                  <td
+                    className="px-4 py-3 max-w-[420px] truncate text-neutral-200"
+                    title={row.canonicalUrl}
+                  >
                     {row.canonicalUrl}
                   </td>
                   <td className="px-4 py-3">

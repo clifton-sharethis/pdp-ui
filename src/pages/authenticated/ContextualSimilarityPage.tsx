@@ -1,13 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
-import {
-  ArrowUpDown,
-  Archive,
-  Link2,
-  Loader2,
-  PackageCheck,
-} from "lucide-react";
+import { Archive, Link2, Loader2, PackageCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
@@ -77,8 +71,10 @@ export function ContextualSimilarityPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [createdByFilter, setCreatedByFilter] = useState("");
-  const [sortBy, setSortBy] = useState<SortKey>("updatedAt");
-  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+  const [sortState, setSortState] = useState<{
+    key: SortKey;
+    direction: SortDirection;
+  } | null>({ key: "updatedAt", direction: "desc" });
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   const [deliveryModelId, setDeliveryModelId] = useState<string | null>(null);
   const [deliveryForm, setDeliveryForm] =
@@ -127,10 +123,15 @@ export function ContextualSimilarityPage() {
       return byName && byStatus && byCreatedBy;
     });
 
-    const dir = sortDirection === "asc" ? 1 : -1;
+    const effectiveSort = sortState ?? {
+      key: "updatedAt" as const,
+      direction: "desc" as const,
+    };
+    const dir = effectiveSort.direction === "asc" ? 1 : -1;
     return [...filtered].sort((a, b) => {
-      if (sortBy === "name") return a.name.localeCompare(b.name) * dir;
-      if (sortBy === "status") {
+      if (effectiveSort.key === "name")
+        return a.name.localeCompare(b.name) * dir;
+      if (effectiveSort.key === "status") {
         const orderDiff =
           (STATUS_ORDER[a.status] ?? 999) - (STATUS_ORDER[b.status] ?? 999);
         if (orderDiff !== 0) return orderDiff * dir;
@@ -140,16 +141,24 @@ export function ContextualSimilarityPage() {
       const bTs = dayjs(getUpdatedAt(b)).valueOf();
       return (aTs - bTs) * dir;
     });
-  }, [items, search, statusFilter, createdByFilter, sortBy, sortDirection]);
+  }, [items, search, statusFilter, createdByFilter, sortState]);
 
   const openCreateModal = () => setCreateModalOpen(true);
-  const handleSort = (key: SortKey) => {
-    if (sortBy !== key) {
-      setSortBy(key);
-      setSortDirection(key === "updatedAt" ? "desc" : "asc");
-      return;
-    }
-    setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
+  const handleSortClick = (key: SortKey) => {
+    setSortState((prev) => {
+      if (!prev || prev.key !== key) {
+        return { key, direction: "desc" };
+      }
+      if (prev.direction === "desc") {
+        return { key, direction: "asc" };
+      }
+      return null;
+    });
+  };
+
+  const sortIndicator = (key: SortKey) => {
+    if (!sortState || sortState.key !== key) return "↕";
+    return sortState.direction === "asc" ? "↑" : "↓";
   };
 
   const openDeliverModal = (item: ContextualSimilarityModel) => {
@@ -268,33 +277,37 @@ export function ContextualSimilarityPage() {
         )}
 
         {!isLoading && !isError && (
-          <div className="bg-white border rounded-xl overflow-hidden">
-            <table className="w-full text-sm">
+          <div className="bg-white border rounded-xl overflow-x-auto">
+            <table className="w-full min-w-[900px] text-sm">
               <thead className="border-b">
                 <tr className="text-left text-neutral-200">
                   <th className="px-4 py-3">
                     <button
                       className="inline-flex items-center gap-1"
-                      onClick={() => handleSort("name")}
+                      onClick={() => handleSortClick("name")}
                     >
-                      Name <ArrowUpDown size={14} />
+                      Name{" "}
+                      <span className="text-xs">{sortIndicator("name")}</span>
                     </button>
                   </th>
                   <th className="px-4 py-3">
                     <button
                       className="inline-flex items-center gap-1"
-                      onClick={() => handleSort("status")}
+                      onClick={() => handleSortClick("status")}
                     >
-                      Status <ArrowUpDown size={14} />
+                      Status{" "}
+                      <span className="text-xs">{sortIndicator("status")}</span>
                     </button>
                   </th>
                   <th className="px-4 py-3">
                     <button
                       className="inline-flex items-center gap-1"
-                      onClick={() => handleSort("updatedAt")}
+                      onClick={() => handleSortClick("updatedAt")}
                     >
                       Updated
-                      <ArrowUpDown size={14} />
+                      <span className="text-xs">
+                        {sortIndicator("updatedAt")}
+                      </span>
                     </button>
                   </th>
                   <th className="px-4 py-3">Created By</th>
@@ -333,7 +346,7 @@ export function ContextualSimilarityPage() {
                         </td>
                         <td className="px-4 py-3">
                           <span
-                            className={`inline-flex rounded-md px-2.5 py-1 text-xs font-semibold leading-none text-center ${getContextualSimilarityStatusChipClass(
+                            className={`inline-flex w-max rounded-md px-2.5 py-1 text-xs font-semibold leading-none text-center ${getContextualSimilarityStatusChipClass(
                               item.status
                             )}`}
                           >

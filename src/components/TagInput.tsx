@@ -59,7 +59,10 @@ export function TagInput({
         <Badge
           key={`${tag}-${index}`}
           variant="gray"
-          className="flex items-center gap-1 pr-1"
+          className={cn(
+            "flex items-center gap-1",
+            isDisabled ? "px-2.5" : "pr-1"
+          )}
         >
           {tag}
           {!isDisabled && (

@@ -18,7 +18,7 @@ import {
   type ContextualSimilarityModelPayload,
 } from "@/models/ContextualSimilarityModel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link2, Loader2, Upload } from "lucide-react";
+import { ArrowLeft, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
   type ChangeEvent,
@@ -48,6 +48,14 @@ const TAB_DELIVERY_DETAILS: TabValue = "delivery-details";
 const CATEGORY_OPTIONS: SelectOption[] = [
   { label: "Online Media Measurement", value: "online_media_measurement" },
 ];
+
+function getDisplayModelName(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return "—";
+  const parts = trimmed.split(">");
+  const last = parts[parts.length - 1]?.trim();
+  return last || trimmed;
+}
 
 function CandidateUrlsStep({
   urlsTextDraft,
@@ -322,7 +330,6 @@ export function ContextualSimilarityDetailPage() {
         to="/contextual-similarity"
         className="text-h5 sb flex flex-row items-center gap-2 hover:text-royal-100 transition-colors no-underline"
       >
-        <Link2 />
         Contextual Similarity
       </Link>
     </div>
@@ -405,6 +412,8 @@ export function ContextualSimilarityDetailPage() {
     return null;
   }
 
+  const displayName = getDisplayModelName(form.name);
+
   return (
     <div className="flex h-full min-h-0 w-full flex-1 flex-col">
       <ListViewPageLayout
@@ -413,13 +422,24 @@ export function ContextualSimilarityDetailPage() {
             <div className="flex flex-row items-center gap-2 flex-wrap min-w-0">
               <Link
                 to="/contextual-similarity"
-                className="text-h5 sb flex flex-row items-center gap-2 hover:text-royal-100 transition-colors no-underline shrink-0"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-gray-50 text-neutral-300 hover:text-neutral-100 transition-colors shrink-0"
+                aria-label="Back to Contextual Similarity list"
+                title="Back"
               >
-                <Link2 />
-                Contextual Similarity
+                <ArrowLeft className="h-5 w-5" aria-hidden />
               </Link>
+              <span className="text-h5 sb shrink-0">Contextual Similarity</span>
+              <span className="shrink-0 text-neutral-300" aria-hidden>
+                &gt;
+              </span>
               <span
-                className={`inline-flex shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold leading-none text-center ${getContextualSimilarityStatusChipClass(
+                className="min-w-0 truncate text-h5 sb text-neutral-100"
+                title={displayName}
+              >
+                {displayName}
+              </span>
+              <span
+                className={`inline-flex w-max shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold leading-none text-center ${getContextualSimilarityStatusChipClass(
                   form.status
                 )}`}
               >
