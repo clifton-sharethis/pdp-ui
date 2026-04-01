@@ -37,7 +37,6 @@ import {
   type ContextualSimilarityStatus,
 } from "@/models/ContextualSimilarityModel";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
 
 import {
   mergeUniqueUrls,
@@ -217,7 +216,7 @@ function SimilarUrlsStep({
     <div className="flex min-h-0 flex-1 flex-col gap-6">
       <div className="shrink-0 space-y-2">
         <div className="flex items-center gap-1.5 text-sm font-medium text-neutral-100">
-          <span>Copy-Paste Or Upload CSV</span>
+          <span>Copy/Paste or Upload CSV</span>
           <SimpleTooltip
             value="Paste or type URLs separated by new lines, commas, semicolons, or spaces. You can also upload a CSV—header rows and other lines without a domain are ignored."
             side="top"
@@ -241,9 +240,12 @@ function SimilarUrlsStep({
             {urls.map((url, index) => (
               <span
                 key={`${url}-${index}`}
-                className="inline-flex max-w-full cursor-default items-center gap-1 rounded-md border border-royal/25 bg-royal/10 px-2 py-1 text-sm text-neutral-100"
+                className="inline-flex max-w-full cursor-default items-start gap-1 rounded-md border border-royal/25 bg-royal/10 px-2 py-1 text-sm text-neutral-100 max-h-[3.25rem] overflow-hidden"
               >
-                <span className="min-w-0 truncate" title={url}>
+                <span
+                  className="min-w-0 whitespace-normal break-all text-left leading-snug overflow-hidden"
+                  title={url}
+                >
                   {url}
                 </span>
                 <button
@@ -266,7 +268,7 @@ function SimilarUrlsStep({
               placeholder={
                 urls.length === 0 ? "Paste or type URLs…" : "Add another URL…"
               }
-              className="min-w-[8rem] flex-1 border-0 bg-transparent py-1 text-sm outline-none placeholder:text-neutral-300"
+              className="min-w-[12rem] flex-1 border-0 bg-transparent py-1 text-sm outline-none placeholder:text-neutral-300"
               aria-label="Add URLs"
             />
           </div>
@@ -344,7 +346,6 @@ export function CreateSimilarUrlsModal({
     null
   );
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   const regionSelectOptions = useMemo(() => buildRegionSelectOptions(), []);
 
@@ -360,7 +361,9 @@ export function CreateSimilarUrlsModal({
     payload: CreateSimilarUrlsFormData
   ): Promise<void> => {
     if (!payload.inputUrls?.length) {
-      throw new Error("Please provide at least 1 URL to create Similar URLs.");
+      throw new Error(
+        "Please provide at least one URL to create Similar URLs."
+      );
     }
 
     const body: ContextualSimilarityModelPayload =
@@ -373,21 +376,22 @@ export function CreateSimilarUrlsModal({
         inputUrls: payload.inputUrls,
         candidateUrls: [],
         selectedUrls: [],
+        deliveryDestination: "statsocial",
         category: payload.category,
         status: payload.status,
         description: payload.description,
       });
 
-    const created = await API.createContextualSimilarityModel(body);
-    const newId = created.id ?? created._id;
-    queryClient.invalidateQueries({ queryKey: ["contextualSimilarityModels"] });
-    if (newId) {
-      navigate(`/contextual-similarity/${newId}`);
-    }
+    await API.createContextualSimilarityModel(body);
   };
 
   const handleClose = (newOpen: boolean) => {
     if (!newOpen) {
+      if (step === 3 && step3Status === "success") {
+        void queryClient.invalidateQueries({
+          queryKey: ["contextualSimilarityModels"],
+        });
+      }
       setStep(1);
       setStep2Urls([]);
       setStep2InputDraft("");
@@ -555,7 +559,7 @@ export function CreateSimilarUrlsModal({
 
           {step === 3 && step3Status === "error" && (
             <Button variant="default" onClick={handleRetry} type="button">
-              Try again
+              Try Again
             </Button>
           )}
         </>
@@ -681,7 +685,7 @@ export function CreateSimilarUrlsModal({
             <div className="flex flex-col items-center text-center gap-3">
               <Loader2 className="animate-spin text-royal" size={36} />
               <p className="font-semibold text-neutral-100">
-                Creating Similar URLs...
+                Creating Similar URLs…
               </p>
               <p className="text-sm text-neutral-300">
                 Submitting your request and preparing the URLs.
@@ -697,12 +701,12 @@ export function CreateSimilarUrlsModal({
               <p className="text-h4 sb">Similar URLs Created!</p>
               <div className="flex items-center gap-2 text-sm text-neutral-300">
                 <Clock size={16} className="text-neutral-300" />
-                <span>Your Similar URLs will be processed in the 2 hours.</span>
+                <span>Your Similar URLs will be processed within 2 hours.</span>
               </div>
 
               <div className="w-full rounded-lg border border-royal/30 bg-royal/5 px-4 py-3 text-sm text-royal">
                 <p className="text-neutral-100">
-                  You'll receive a notification once your Similar URLs is
+                  You’ll receive a notification once your Similar URLs are
                   complete.
                 </p>
                 <p className="text-neutral-300 mt-1">
