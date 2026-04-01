@@ -26,6 +26,7 @@ export type ContextualSimilarityModel = {
   campaignObjective: string;
   candidateUrls: CandidateUrlItem[];
   countries: string[];
+  deliveryDestination?: string;
   description: string;
   inputUrls: string[];
   keywords: string[];
@@ -50,6 +51,7 @@ export type ContextualSimilarityDetailForm = {
   inputUrls: string[];
   candidateUrls: CandidateUrlItem[];
   selectedUrls: string[];
+  deliveryDestination: string;
   category: string;
   status: ContextualSimilarityStatus;
   description: string;
@@ -70,6 +72,7 @@ export function contextualSimilarityModelToDetailForm(
     inputUrls: model.inputUrls ?? [],
     candidateUrls: model.candidateUrls ?? [],
     selectedUrls: model.selectedUrls ?? [],
+    deliveryDestination: model.deliveryDestination ?? "StatSocial",
     category,
     status: model.status ?? "",
     description: model.description ?? "",
@@ -86,6 +89,7 @@ export function contextualSimilarityDetailFormToPayload(
     campaignObjective: form.campaignObjective,
     candidateUrls: form.candidateUrls,
     countries: form.countries,
+    deliveryDestination: form.deliveryDestination,
     description: form.description,
     inputUrls: form.inputUrls,
     keywords: form.keywords,

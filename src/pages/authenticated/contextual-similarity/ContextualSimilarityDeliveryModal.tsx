@@ -16,6 +16,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import ErrorMessage from "@/components/ErrorMessage";
 import { Input } from "@/components/Input";
 import Modal from "@/components/Modal";
+import Select from "@/components/Select";
 import Button from "@/components/ui/ShadcnButton";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
@@ -24,6 +25,8 @@ import {
   type ContextualSimilarityDetailForm,
 } from "@/models/ContextualSimilarityModel";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
+
+type SelectOption = { label: string; value: string };
 
 type Props = {
   modelId: string;
@@ -36,6 +39,10 @@ type Props = {
 };
 
 type ViewState = "form" | "loading" | "success";
+
+const DELIVERY_DESTINATION_OPTIONS: SelectOption[] = [
+  { label: "StatSocial", value: "statsocial" },
+];
 
 export function ContextualSimilarityDeliveryModal({
   modelId,
@@ -119,7 +126,7 @@ export function ContextualSimilarityDeliveryModal({
       }}
       wrapperClassName="max-w-2xl"
       contentClassName="flex flex-col gap-4"
-      title="Audience Delivery"
+      title="Delivery"
       titleAppend={
         <span className="ml-3 inline-flex flex-wrap items-center gap-2 text-base font-normal text-royal">
           <Users size={18} className="text-royal" aria-hidden />
@@ -189,7 +196,7 @@ export function ContextualSimilarityDeliveryModal({
             </div>
             <div className="flex items-center justify-center gap-2 text-sm text-neutral-300">
               <Clock className="h-4 w-4" />
-              <span>Your audience will be processed in the next 2 hours</span>
+              <span>Your delivery will be processed within 2 hours.</span>
             </div>
           </div>
 
@@ -206,7 +213,7 @@ export function ContextualSimilarityDeliveryModal({
                 <CheckCircle2 className="h-5 w-5 text-mint" aria-hidden />
               </div>
               <div className="w-full text-xs font-semibold leading-tight text-mint">
-                Submit Audience
+                Submit Delivery
               </div>
             </div>
             <div
@@ -252,18 +259,18 @@ export function ContextualSimilarityDeliveryModal({
           </div>
 
           <div className="w-full rounded-xl border border-royal/20 bg-royal/5 px-4 py-3 text-sm text-royal">
-            You'll receive a notification once your Similar URL is complete. You
-            can track the progress in your Contextual Similarity dashboard.
+            You’ll receive a notification once your Similar URL is delivered.
+            You can track progress in your Contextual Similarity dashboard.
           </div>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
           <label className="flex flex-col gap-2">
             <span className="text-small sb">
-              Audience Name <span className="text-red-500">*</span>
+              Similar URL Name <span className="text-red-500">*</span>
             </span>
 
-            <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
+            <div className="flex flex-col gap-1">
               <div
                 className="flex h-10 max-w-full items-center whitespace-nowrap rounded-md border border-gray-400 bg-white px-3 py-1 text-sm text-black"
                 title={namePrefix}
@@ -273,7 +280,7 @@ export function ContextualSimilarityDeliveryModal({
               <Input
                 type="text"
                 className="min-w-[12rem] flex-1"
-                placeholder="Type here"
+                placeholder="Enter name"
                 value={form.name}
                 onChange={(e) => {
                   setForm((prev) =>
@@ -281,7 +288,7 @@ export function ContextualSimilarityDeliveryModal({
                   );
                   if (nameError) setNameError(null);
                 }}
-                aria-label="Audience document name"
+                aria-label="Similar URL name"
                 aria-required
               />
             </div>
@@ -296,9 +303,7 @@ export function ContextualSimilarityDeliveryModal({
               value={form.campaignObjective}
               onChange={(e) =>
                 setForm((prev) =>
-                  prev
-                    ? { ...prev, campaignObjective: e.target.value }
-                    : prev
+                  prev ? { ...prev, campaignObjective: e.target.value } : prev
                 )
               }
             />
@@ -306,21 +311,32 @@ export function ContextualSimilarityDeliveryModal({
 
           <div className="space-y-2">
             <div className="space-y-1">
-              <div className="text-small sb">Delivery Destinations</div>
+              <div className="text-small sb">Delivery Destination</div>
               <div className="text-xs text-neutral-400">
-                Your updates will be available next day.
+                Your updates will be available the next day.
               </div>
               <div className="text-xs text-neutral-400">
                 This delivery is a one-time operation.
               </div>
             </div>
 
-            <div
-              className="inline-flex items-center rounded-md bg-royal px-3 py-1 text-sm font-medium text-white border border-royal"
-              role="status"
-              aria-label="Delivery destination: StatSocial"
-            >
-              StatSocial
+            <div className="border border-neutral-300 rounded-[0.375rem]">
+              <Select
+                options={DELIVERY_DESTINATION_OPTIONS}
+                value={
+                  DELIVERY_DESTINATION_OPTIONS.find(
+                    (o) => o.value === form.deliveryDestination
+                  ) ?? DELIVERY_DESTINATION_OPTIONS[0]
+                }
+                onChange={(opt: SelectOption | null) => {
+                  if (!opt) return;
+                  setForm((prev) =>
+                    prev ? { ...prev, deliveryDestination: opt.value } : prev
+                  );
+                }}
+                placeholder="Select destination..."
+                className="w-full"
+              />
             </div>
           </div>
         </div>
