@@ -422,33 +422,52 @@ const Sidebar = ({ logoSrc = "" }) => {
             )}
         </CollapsibleSidebarItem>
 
-        <CollapsibleSidebarItem
-          icon={<Network size={24} />}
-          label="Models"
-          isOpen={isOpen}
-          open={sidebarGroupOpen === "models"}
-          onOpenChange={(open) => {
-            if (open) {
-              setSidebarGroupOpen("models");
-            } else {
-              if (sidebarGroupOpen === "models") return;
-              setSidebarGroupOpen(null);
-            }
-          }}
-        >
-          <SidebarGroup>
-            <SidebarGroupContent>
-              <SidebarGroupItem
-                href="/contextual-similarity"
-                onClick={maybeClose}
-                icon={<Link2 size={18} />}
-                exact={false}
-              >
-                Contextual Similarity
-              </SidebarGroupItem>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </CollapsibleSidebarItem>
+        {(featureFlags.contextual_similarity_models === true 
+        || featureFlags.lookalike_models === true) && (
+          <CollapsibleSidebarItem
+            icon={<Network size={24} />}
+            label="Models"
+            isOpen={isOpen}
+            open={sidebarGroupOpen === "models"}
+            onOpenChange={(open) => {
+              if (open) {
+                setSidebarGroupOpen("models");
+              } else {
+                if (sidebarGroupOpen === "models") return;
+                setSidebarGroupOpen(null);
+              }
+            }}
+          >
+            {featureFlags.contextual_similarity_models === true && (
+              <SidebarGroup>
+                <SidebarGroupContent>
+                  <SidebarGroupItem
+                    href="/contextual-similarity"
+                    onClick={maybeClose}
+                    icon={<Link2 size={18} />}
+                    exact={false}
+                  >
+                    Contextual Similarity
+                  </SidebarGroupItem>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            )}
+            {featureFlags.lookalike_models === true && (
+              <SidebarGroup>
+                <SidebarGroupContent>
+                  <SidebarGroupItem
+                    href="/lookalike-models"
+                    onClick={maybeClose}
+                    icon={<Link2 size={18} />}
+                    exact={false}
+                  >
+                    Lookalike Models
+                  </SidebarGroupItem>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            )}
+          </CollapsibleSidebarItem>
+        )}
 
         {featureFlags?.idp_applications && (
           <SidebarItem
