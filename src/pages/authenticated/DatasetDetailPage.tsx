@@ -584,22 +584,6 @@ const DatasetDetailPage: React.FC = () => {
   }
 
   // MARK: render
-  const header = !isLoading && dataset && (
-    <>
-      <div className="flex flex-row items-center justify-start gap-4 w-full overflow-x-auto scrollbar-none">
-        <h2 className="text-h4 whitespace-nowrap">{`My Data > ${dataset.name}`}</h2>
-        <div className="flex flex-row items-center gap-2">
-          <Badge
-            className="flex flex-row items-center gap-1 py-1.5 whitespace-nowrap"
-            variant="gray"
-          >
-            <StyledDateFromNow value={dayjs(dataset?.createdAt).toDate()} />
-          </Badge>
-          <StorageUsageBadge usedBytes={calcDatasetSize(dataset)} />
-        </div>
-      </div>
-    </>
-  );
 
   return (
     <DatasetsLayout
@@ -607,6 +591,7 @@ const DatasetDetailPage: React.FC = () => {
         <DatasetDetailPageHeader
           isAdmin={isAdmin}
           handleDataSetActions={handleDataSetActions}
+          dataset={dataset}
         />
       }
     >
@@ -617,7 +602,6 @@ const DatasetDetailPage: React.FC = () => {
         )}
         {!isLoading && dataset && (
           <>
-            {header}
             <SimpleTabs<TabItem>
               className="mt-2"
               options={getDatasetTabSettings(TABS, dataset, hasModelReports)}
@@ -1059,16 +1043,44 @@ const DatasetDetailPage: React.FC = () => {
 function DatasetDetailPageHeader({
   isAdmin,
   handleDataSetActions,
+  dataset,
 }: {
   isAdmin: boolean;
   handleDataSetActions: () => void;
+  dataset?: Dataset;
 }) {
+  const status = dataset?.history?.[0]?.status ?? "";
+
   return (
     <div className="flex flex-row items-center justify-between gap-4 w-full">
-      <h2 className="text-h5 sb flex flex-row items-center gap-2">
-        <Database />
-        Dataset
-      </h2>
+      <div className="flex flex-row items-center gap-2 overflow-x-auto scrollbar-none">
+        <h2 className="text-h5 sb flex flex-row items-center gap-2 whitespace-nowrap">
+          <Database className="shrink-0" />
+          {dataset ? `My Data > ${dataset.name}` : "Dataset"}
+        </h2>
+        {dataset && (
+          <div className="flex flex-row items-center gap-2">
+            {status && (
+              <Badge
+                variant={
+                  status.toLowerCase() as BadgeProps["variant"]
+                }
+              >
+                {status}
+              </Badge>
+            )}
+            <Badge
+              className="flex flex-row items-center gap-1 py-1.5 whitespace-nowrap"
+              variant="gray"
+            >
+              <StyledDateFromNow
+                value={dayjs(dataset.createdAt).toDate()}
+              />
+            </Badge>
+            <StorageUsageBadge usedBytes={calcDatasetSize(dataset)} />
+          </div>
+        )}
+      </div>
       {isAdmin && (
         <div className="flex ml-auto">
           <Button
