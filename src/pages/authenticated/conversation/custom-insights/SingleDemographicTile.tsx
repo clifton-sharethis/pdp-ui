@@ -65,6 +65,7 @@ const SingleDemographicTile = ({
     (saved?.viewMode as DemographicsMetric) ?? "percentage"
   );
   const [showTable, setShowTable] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const [selectedKeys, setSelectedKeys] = useState<string[]>(
     saved?.selectedKeys ?? []
   );
@@ -220,6 +221,13 @@ const SingleDemographicTile = ({
       />
       {detailView && (
         <Graph.Actions className="justify-end">
+          {showTable && (
+            <Graph.Search
+              value={searchTerm}
+              onChange={setSearchTerm}
+              onClear={() => setSearchTerm("")}
+            />
+          )}
           <Graph.CapturePNG />
           <Graph.DownloadCSV onClick={handleDownloadCSV} />
           {selectedKeys.length > 0 && (
@@ -251,6 +259,7 @@ const SingleDemographicTile = ({
               headers={tableHeaders}
               selectedKeys={selectedKeys}
               onSelectKeys={handleSelectKeys}
+              searchTerm={searchTerm}
               initialSort={saved?.sortBy ? `${saved.sortBy},${saved.sortDir ?? "-1"}` : undefined}
               onSortChange={(s) => {
                 if (!s) return;
