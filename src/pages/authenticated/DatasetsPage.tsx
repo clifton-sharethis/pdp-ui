@@ -53,6 +53,7 @@ const columns: Column<Dataset>[] = [
     cellClassName: "w-full",
   },
   {
+    id: "status",
     key: "history",
     label: "Status",
     sortable: true,
@@ -69,6 +70,7 @@ const columns: Column<Dataset>[] = [
     ),
   },
   {
+    id: "size",
     key: "history",
     label: "Size",
     sortable: true,
