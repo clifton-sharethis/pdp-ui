@@ -18,7 +18,7 @@ const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
           ref={ref}
           type="text"
           placeholder={placeholder}
-          className={twMerge(hasValue && onClear ? "pr-10" : "", className)}
+          className={twMerge("pr-10", className)}
           value={value}
           leftIcon={<Search size={16} className="text-neutral-400" />}
           {...props}

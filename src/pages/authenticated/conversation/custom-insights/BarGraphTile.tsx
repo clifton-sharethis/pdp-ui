@@ -133,6 +133,7 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
     onSettingsChange: (s) => updateSettings(s),
   });
   const [showTable, setShowTable] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const height = chartData.length * 40 + 80;
   const [newTitle, setNewTitle] = useState(saved?.title ?? title);
@@ -181,6 +182,13 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
       />
       {detailView && (
         <Graph.Actions className="justify-end">
+          {showTable && (
+            <Graph.Search
+              value={searchTerm}
+              onChange={setSearchTerm}
+              onClear={() => setSearchTerm("")}
+            />
+          )}
           <Graph.CapturePNG />
           <Graph.DownloadCSV onClick={onDownloadCSV} />
           {selectedKeys.length > 0 && (
@@ -209,6 +217,7 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
               headers={tableHeaders}
               selectedKeys={selectedKeys}
               onSelectKeys={onSelectKeys}
+              searchTerm={searchTerm}
               initialSort={saved?.sortBy ? `${saved.sortBy},${saved.sortDir ?? "-1"}` : undefined}
               onSortChange={(s) => {
                 if (!s) return;

@@ -138,6 +138,7 @@ const CategoryGraphTile = ({
     onSettingsChange: (s) => updateSettings(s),
   });
   const [showTable, setShowTable] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const [newTitle, setNewTitle] = useState(saved?.title ?? title);
   const [newDescription, setNewDescription] = useState(
     saved?.description ?? description
@@ -172,6 +173,13 @@ const CategoryGraphTile = ({
         <Graph.Actions>
           {Actions}
           <div className="ml-auto flex items-center gap-2 flex-wrap justify-end">
+            {view === null && showTable && (
+              <Graph.Search
+                value={searchTerm}
+                onChange={setSearchTerm}
+                onClear={() => setSearchTerm("")}
+              />
+            )}
             <Graph.CapturePNG />
             {view === null && (
               <>
@@ -205,6 +213,7 @@ const CategoryGraphTile = ({
               headers={tableHeaders}
               selectedKeys={selectedKeys}
               onSelectKeys={onSelectKeys}
+              searchTerm={searchTerm}
               initialSort={saved?.sortBy ? `${saved.sortBy},${saved.sortDir ?? "-1"}` : undefined}
               onSortChange={(s) => {
                 if (!s) return;

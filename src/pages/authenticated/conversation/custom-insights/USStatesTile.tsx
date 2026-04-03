@@ -131,6 +131,7 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
   );
 
   const [showTable, setShowTable] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const [newTitle, setNewTitle] = useState(saved?.title ?? title);
   const [newDescription, setNewDescription] = useState(
     saved?.description ?? description
@@ -207,6 +208,13 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
       />
       {detailView && (
         <Graph.Actions className="justify-end">
+          {showTable && (
+            <Graph.Search
+              value={searchTerm}
+              onChange={setSearchTerm}
+              onClear={() => setSearchTerm("")}
+            />
+          )}
           <Graph.CapturePNG />
           <Graph.DownloadCSV onClick={handleDownloadCSV} />
           <Graph.ToggleTable
@@ -225,6 +233,7 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
               headers={tableHeaders}
               selectedKeys={[]}
               onSelectKeys={() => {}}
+              searchTerm={searchTerm}
               initialSort={
                 saved?.sortBy
                   ? `${saved.sortBy},${saved.sortDir ?? "-1"}`
