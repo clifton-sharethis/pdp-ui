@@ -10,7 +10,6 @@ import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import exportCustomInsights from "@/lib/pptx-export/exportCustomInsights";
-import { Conversation } from "@/models/Conversation";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
 import { ConversationOutletContext } from "@/pages/authenticated/conversation/layout";
 import { useInsightsStore } from "@/stores/use-insights-store";
@@ -30,6 +29,7 @@ import ChartGridItem from "./ChartGridItem";
 import DashboardTile from "./DashboardTile";
 import EditInsightsPopover from "./EditInsightsPopover";
 import SingleDemographicTile from "./SingleDemographicTile";
+import { useIsEmptyConversation } from "./useIsEmptyConversation";
 
 const ONE_TIME_INDEX = "one_time";
 
@@ -53,14 +53,9 @@ export const CustomInsights: React.FC = () => {
   const [isAudiencePanelOpen, setIsAudiencePanelOpen] = useState(false);
 
   // MARK: memos
-  const isEmptyConversation = useMemo(
-    () =>
-      checkIsKeywordsEmpty(conversation) &&
-      checkIsModelsEmpty(conversation) &&
-      checkIsPredictorsEmpty(conversation, featureFlags?.predictors) &&
-      checkIsPurchaseBasedDataEmpty(conversation) &&
-      checkIsOnlyCountryFilters(conversation),
-    [conversation, featureFlags?.predictors]
+  const isEmptyConversation = useIsEmptyConversation(
+    conversation,
+    featureFlags?.predictors
   );
 
   const allGraphs = useMemo(
@@ -223,54 +218,3 @@ export const CustomInsights: React.FC = () => {
   );
 };
 
-// MARK: pure functions
-function checkIsKeywordsEmpty(conversation: Conversation | undefined) {
-  return (
-    !conversation?.audience.keywords ||
-    conversation.audience.keywords.length === 0
-  );
-}
-
-function checkIsPredictorsEmpty(
-  conversation: Conversation | undefined,
-  predictorsEnabled: boolean | undefined
-) {
-  if (predictorsEnabled !== true) return true;
-
-  return (
-    !conversation?.audience.predictors ||
-    conversation.audience.predictors.length === 0
-  );
-}
-
-function checkIsModelsEmpty(conversation: Conversation | undefined) {
-  return (
-    !conversation?.audience.models || conversation.audience.models.length === 0
-  );
-}
-
-function checkIsPurchaseBasedDataEmpty(
-  conversation: Conversation | undefined
-) {
-  const pbd = conversation?.audience.purchase_based_data;
-  if (!pbd) return true;
-
-  return (
-    (!pbd.brands || pbd.brands.length === 0) &&
-    (!pbd.categories || pbd.categories.length === 0) &&
-    (!pbd.lifestyles || pbd.lifestyles.length === 0)
-  );
-}
-
-function checkIsOnlyCountryFilters(conversation: Conversation | undefined) {
-  const filters = conversation?.audience?.filters;
-  if (!filters) return true;
-
-  // More than one filter key means not only country filters
-  if (Object.keys(filters).length > 1) return false;
-
-  // If there's a filter but it's not countries
-  if (!filters.countries) return false;
-
-  return true;
-}
