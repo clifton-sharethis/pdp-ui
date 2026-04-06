@@ -106,6 +106,7 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
     onSettingsChange: (s) => updateSettings(s),
   });
   const [showTable, setShowTable] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
 
   // TODO: Improve formatting approach
   const xAxis = {
@@ -147,6 +148,13 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
       />
       {detailView && (
         <Graph.Actions className="justify-end">
+          {showTable && (
+            <Graph.Search
+              value={searchTerm}
+              onChange={setSearchTerm}
+              onClear={() => setSearchTerm("")}
+            />
+          )}
           <Graph.CapturePNG />
           <Graph.DownloadCSV onClick={onDownloadCSV} />
           {selectedKeys.length > 0 && (
@@ -182,6 +190,7 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
               selectedKeys={selectedKeys}
               onSelectKeys={onSelectKeys}
               headers={tableHeaders}
+              searchTerm={searchTerm}
               initialSort={
                 saved?.sortBy
                   ? `${saved.sortBy},${saved.sortDir ?? "-1"}`
