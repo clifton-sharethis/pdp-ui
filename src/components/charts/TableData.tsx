@@ -65,6 +65,7 @@ interface TableDataProps<T extends Datum> {
   isLoading?: boolean;
   initialSort?: string;
   onSortChange?: (sort: string | null) => void;
+  searchTerm?: string;
 }
 
 const TableData = <T extends Datum>({
@@ -77,17 +78,32 @@ const TableData = <T extends Datum>({
   isLoading,
   initialSort,
   onSortChange,
+  searchTerm = "",
 }: TableDataProps<T>) => {
   const [sort, setSort] = useState<string | null>(initialSort ?? null);
 
+  const filteredData = useMemo(() => {
+    if (!searchTerm.trim()) return data;
+
+    const term = searchTerm.toLowerCase();
+    return data.filter((row) =>
+      headers.some((header) => {
+        const raw = row[header.key];
+        if (raw === null || raw === undefined) return false;
+        const formatted = header.format ? header.format(raw) : String(raw);
+        return formatted.toLowerCase().includes(term);
+      })
+    );
+  }, [data, searchTerm, headers]);
+
   const sortedData = useMemo(() => {
     if (!sort) {
-      return data;
+      return filteredData;
     }
 
     const [sortKey, direction] = sort.split(",");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return [...data].sort((a: any, b: any) => {
+    return [...filteredData].sort((a: any, b: any) => {
       if (a[sortKey] < b[sortKey]) {
         return direction === "-1" ? 1 : -1;
       }
@@ -96,11 +112,11 @@ const TableData = <T extends Datum>({
       }
       return 0;
     });
-  }, [data, sort]);
+  }, [filteredData, sort]);
 
   const [page, setPage] = useState(1);
   const pageSize = 50;
-  const maxPage = Math.ceil(data.length / pageSize);
+  const maxPage = Math.max(1, Math.ceil(filteredData.length / pageSize));
 
   const curPage = useMemo(
     () => sortedData.slice((page - 1) * pageSize, page * pageSize),
@@ -141,9 +157,6 @@ const TableData = <T extends Datum>({
     >
       <table
         className="min-w-full border-collapse"
-        style={{
-          minHeight: height,
-        }}
       >
         <thead className="sticky top-0 shadow-sm">
           <tr className="">
@@ -155,7 +168,7 @@ const TableData = <T extends Datum>({
                 checked={selectedKeys.length > 0}
                 onChange={(e) => {
                   if (e.target.checked) {
-                    onSelectKeys(data.map(({ key }) => key));
+                    onSelectKeys(filteredData.map(({ key }) => key));
                     return;
                   }
                   onSelectKeys([]);
