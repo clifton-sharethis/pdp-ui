@@ -20,6 +20,7 @@ import {
 } from "./chartConfigs";
 import DashboardTile from "./DashboardTile";
 import SingleDemographicTile from "./SingleDemographicTile";
+import { useIsEmptyConversation } from "./useIsEmptyConversation";
 
 const ONE_TIME_INDEX = "one_time";
 
@@ -34,6 +35,10 @@ export function ChartDetailView() {
   const user = useUserStore();
   const { data: orgData } = useCurrentOrganization();
   const audienceInsights = orgData?.organization?.audienceInsights;
+  const isEmptyConversation = useIsEmptyConversation(
+    conversation,
+    featureFlags?.predictors
+  );
 
   useEffect(
     function initializeInsightsStore() {
@@ -105,66 +110,6 @@ export function ChartDetailView() {
       </div>
     );
   }
-
-  const checkIsKeywordsEmpty = () => {
-    if (
-      !conversation.audience.keywords ||
-      conversation.audience.keywords.length === 0
-    ) {
-      return true;
-    }
-
-    return false;
-  };
-
-  const checkIsModelsEmpty = () => {
-    if (
-      !conversation.audience.models ||
-      conversation.audience.models?.length === 0
-    ) {
-      return true;
-    }
-
-    return false;
-  };
-
-  const checkIsPredictorsEmpty = () => {
-    if (featureFlags?.predictors === true) {
-      if (
-        !conversation.audience.predictors ||
-        conversation.audience.predictors.length === 0
-      ) {
-        return true;
-      }
-      return false;
-    }
-    return true;
-  };
-
-  const isOnlyCountryFilters = () => {
-    // check if filters have more than one key
-    if (
-      conversation?.audience?.filters &&
-      Object.keys(conversation?.audience?.filters).length > 1
-    ) {
-      return false;
-    }
-    // check if filters has country key
-    if (
-      conversation?.audience?.filters &&
-      !conversation?.audience?.filters?.countries
-    ) {
-      return false;
-    }
-
-    return true;
-  };
-
-  const isEmptyConversation =
-    checkIsKeywordsEmpty() &&
-    checkIsPredictorsEmpty() &&
-    checkIsModelsEmpty() &&
-    isOnlyCountryFilters();
 
   return (
     <div className="flex flex-col h-full overflow-auto custom-scrollbar">
