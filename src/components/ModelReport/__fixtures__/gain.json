@@ -1,0 +1,122 @@
+[
+  {
+    "decile": 1,
+    "nsamples": 90,
+    "positive": 90,
+    "cum_positive": 90,
+    "%positive": 0.45,
+    "gain": 0.45,
+    "random": 0.1,
+    "lift": 4.5,
+    "avg_pred_prob": 0.9996677650345697,
+    "obs_pos_rate": 1
+  },
+  {
+    "decile": 2,
+    "nsamples": 90,
+    "positive": 90,
+    "cum_positive": 180,
+    "%positive": 0.45,
+    "gain": 0.9,
+    "random": 0.2,
+    "lift": 4.5,
+    "avg_pred_prob": 0.9873859617445204,
+    "obs_pos_rate": 1
+  },
+  {
+    "decile": 3,
+    "nsamples": 90,
+    "positive": 20,
+    "cum_positive": 200,
+    "%positive": 0.1,
+    "gain": 1,
+    "random": 0.30000000000000004,
+    "lift": 3.333333333333333,
+    "avg_pred_prob": 0.23029591593270501,
+    "obs_pos_rate": 0.2222222222222222
+  },
+  {
+    "decile": 4,
+    "nsamples": 90,
+    "positive": 0,
+    "cum_positive": 200,
+    "%positive": 0,
+    "gain": 1,
+    "random": 0.4,
+    "lift": 2.5,
+    "avg_pred_prob": 0.003908813698217273,
+    "obs_pos_rate": 0
+  },
+  {
+    "decile": 5,
+    "nsamples": 90,
+    "positive": 0,
+    "cum_positive": 200,
+    "%positive": 0,
+    "gain": 1,
+    "random": 0.5,
+    "lift": 2,
+    "avg_pred_prob": 0.0006974067125055525,
+    "obs_pos_rate": 0
+  },
+  {
+    "decile": 6,
+    "nsamples": 90,
+    "positive": 0,
+    "cum_positive": 200,
+    "%positive": 0,
+    "gain": 1,
+    "random": 0.6,
+    "lift": 1.6666666666666667,
+    "avg_pred_prob": 0.0001832878320581383,
+    "obs_pos_rate": 0
+  },
+  {
+    "decile": 7,
+    "nsamples": 90,
+    "positive": 0,
+    "cum_positive": 200,
+    "%positive": 0,
+    "gain": 1,
+    "random": 0.7000000000000001,
+    "lift": 1.4285714285714284,
+    "avg_pred_prob": 0.00005359562585201477,
+    "obs_pos_rate": 0
+  },
+  {
+    "decile": 8,
+    "nsamples": 90,
+    "positive": 0,
+    "cum_positive": 200,
+    "%positive": 0,
+    "gain": 1,
+    "random": 0.8,
+    "lift": 1.25,
+    "avg_pred_prob": 0.000023945941797541713,
+    "obs_pos_rate": 0
+  },
+  {
+    "decile": 9,
+    "nsamples": 90,
+    "positive": 0,
+    "cum_positive": 200,
+    "%positive": 0,
+    "gain": 1,
+    "random": 0.9,
+    "lift": 1.1111111111111112,
+    "avg_pred_prob": 0.000014094838095641333,
+    "obs_pos_rate": 0
+  },
+  {
+    "decile": 10,
+    "nsamples": 90,
+    "positive": 0,
+    "cum_positive": 200,
+    "%positive": 0,
+    "gain": 1,
+    "random": 1,
+    "lift": 1,
+    "avg_pred_prob": 0.000008645204035120616,
+    "obs_pos_rate": 0
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "feature": "very_long_long_long_long_long_long0",
+    "importance": 3.9436016
+  },
+  {
+    "feature": "very_long_long_long_long_long_long2",
+    "importance": 3.006686
+  },
+  {
+    "feature": "very_long_long_long_long_long_long4",
+    "importance": 2.755846
+  },
+  {
+    "feature": "very_long_long_long_long_long_long1",
+    "importance": 0.30184045
+  },
+  {
+    "feature": "very_long_long_long_long_long_long3",
+    "importance": 0.18776041
+  },
+  {
+    "feature": "very_long_long_long_long_long_long5",
+    "importance": 0.113935836
+  }
+]

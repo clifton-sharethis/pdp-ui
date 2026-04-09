@@ -1,0 +1,31 @@
+import type { GainRow } from "../types";
+import { chartTheme } from "./chartTheme";
+import { DecileLineChart } from "./DecileLineChart";
+
+interface CalibrationChartProps {
+  gain: GainRow[];
+}
+
+export function CalibrationChart({ gain }: CalibrationChartProps) {
+  const sorted = [...gain].sort((a, b) => a.decile - b.decile);
+  return (
+    <DecileLineChart
+      xAxisLabel="User Deciles (1 = highest likelihood)"
+      yAxisLabel="Positive Rate"
+      legendPosition="top-right"
+      series={[
+        {
+          label: "Avg Predicted Probability",
+          color: chartTheme.colors.primary,
+          values: sorted.map((r) => r.avg_pred_prob),
+        },
+        {
+          label: "Observed Positive Rate",
+          color: chartTheme.colors.secondary,
+          values: sorted.map((r) => r.obs_pos_rate),
+          dashed: true,
+        },
+      ]}
+    />
+  );
+}
