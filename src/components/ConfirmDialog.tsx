@@ -1,7 +1,7 @@
 import { Dialog, Transition } from "@headlessui/react";
 import React from "react";
 
-import Button from "./Button";
+import Button, { type ButtonPreset } from "./Button";
 
 const ConfirmDialog: React.FC<{
   open: boolean;
@@ -10,7 +10,18 @@ const ConfirmDialog: React.FC<{
   onSubmit: () => void;
   onClose: () => void;
   isLoading?: boolean;
-}> = ({ open, title, description, onSubmit, onClose, isLoading }) => {
+  confirmLabel?: string;
+  confirmPreset?: ButtonPreset;
+}> = ({
+  open,
+  title,
+  description,
+  onSubmit,
+  onClose,
+  isLoading,
+  confirmLabel = "Confirm",
+  confirmPreset = "royal",
+}) => {
   return (
     <Transition appear show={open}>
       <Dialog
@@ -65,10 +76,11 @@ const ConfirmDialog: React.FC<{
                 </Button>
                 <Button
                   data-cy="confirm-dialog-submit"
+                  preset={confirmPreset}
                   onClick={onSubmit}
                   loading={isLoading}
                 >
-                  Confirm
+                  {confirmLabel}
                 </Button>
               </div>
             </Dialog.Panel>

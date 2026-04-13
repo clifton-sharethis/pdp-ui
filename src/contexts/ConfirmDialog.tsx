@@ -1,5 +1,6 @@
 import React from "react";
 
+import type { ButtonPreset } from "@/components/Button";
 import ConfirmDialog from "@/components/ConfirmDialog";
 
 interface ConfirmOptions {
@@ -7,6 +8,8 @@ interface ConfirmOptions {
   description: string;
   onConfirm: () => Promise<void> | void;
   onCancel?: () => void;
+  confirmLabel?: string;
+  confirmPreset?: ButtonPreset;
 }
 
 const ConfirmDialogContext = React.createContext<
@@ -55,7 +58,10 @@ export const ConfirmDialogProvider = ({
           onClose={handleClose}
           onSubmit={handleSubmit}
           isLoading={isLoading}
-          {...confirmationState}
+          title={confirmationState.title}
+          description={confirmationState.description}
+          confirmLabel={confirmationState.confirmLabel}
+          confirmPreset={confirmationState.confirmPreset}
         />
       )}
     </>

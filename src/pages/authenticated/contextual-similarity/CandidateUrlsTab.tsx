@@ -145,7 +145,6 @@ export function CandidateUrlsTab({
             getMatchTypeRank(toMatchType(b.score))) *
           dir;
         if (orderedTypeDiff !== 0) return orderedTypeDiff;
-        // Keep users as tie-breaker when sorting by match type.
         return (b.users - a.users) * dir;
       }
       // For numeric columns: always keep match-type groups first.
@@ -166,12 +165,21 @@ export function CandidateUrlsTab({
         .map((r) => r.canonicalUrl),
     [candidateUrls]
   );
+  /** Exact + strict high (score ≥ 0.6), used when applying the “high similarity” preset. */
   const highSimilarityUrls = useMemo(
     () =>
-      // High similarity action includes exact match rows too.
       candidateUrls.filter((r) => r.score >= 0.6).map((r) => r.canonicalUrl),
     [candidateUrls]
   );
+  /** Rows labeled “High Similarity” only (excludes exact match / score === 1). */
+  const highSimilarityExclusiveUrls = useMemo(
+    () =>
+      candidateUrls
+        .filter((r) => toMatchType(r.score) === "HIGH_SIMILARITY")
+        .map((r) => r.canonicalUrl),
+    [candidateUrls]
+  );
+  const hasStrictHighSimilarity = highSimilarityExclusiveUrls.length > 0;
   const allUrls = useMemo(
     () => candidateUrls.map((r) => r.canonicalUrl),
     [candidateUrls]
@@ -181,7 +189,9 @@ export function CandidateUrlsTab({
     urls.length > 0 && urls.every((u) => selectedSet.has(u));
 
   const isExactActionActive = isActionActive(exactMatchUrls);
-  const isHighActionActive = isActionActive(highSimilarityUrls);
+  /** Avoid showing “high similarity” as active when every ≥0.6 row is exact-only (no strict-high tier). */
+  const isHighActionActive =
+    hasStrictHighSimilarity && isActionActive(highSimilarityUrls);
   const isAllActionActive = isActionActive(allUrls);
   const isClearActionActive = selectedUrls.length === 0;
   const selectedRows = useMemo(
@@ -189,10 +199,6 @@ export function CandidateUrlsTab({
     [candidateUrls, selectedSet]
   );
 
-  const selectedUsers = useMemo(
-    () => selectedRows.reduce((acc, r) => acc + r.users, 0),
-    [selectedRows]
-  );
   const selectedEvents = useMemo(
     () => selectedRows.reduce((acc, r) => acc + r.events, 0),
     [selectedRows]
@@ -248,7 +254,7 @@ export function CandidateUrlsTab({
       return;
     }
     if (type === "HIGH_SIMILARITY") {
-      // Includes exact match URLs by design.
+      if (!hasStrictHighSimilarity) return;
       onSelectedUrlsChange(highSimilarityUrls);
       return;
     }
@@ -284,8 +290,6 @@ export function CandidateUrlsTab({
             <span className="font-semibold text-neutral-100">
               {selectedUrls.length} of {candidateUrls.length} URLs selected
             </span>
-            <span className="mx-2">•</span>
-            <span>{selectedUsers.toLocaleString()} users</span>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -319,12 +323,17 @@ export function CandidateUrlsTab({
             <Button
               variant="outline"
               size="sm"
-              disabled={selectionLocked}
+              disabled={selectionLocked || !hasStrictHighSimilarity}
               onClick={() => selectByMatch("HIGH_SIMILARITY")}
               className={cn(
                 isHighActionActive &&
                   "bg-royal text-white border-royal hover:bg-royal"
               )}
+              title={
+                !hasStrictHighSimilarity
+                  ? "No high-similarity URLs (non–exact match with score ≥ 0.6). Use Exact match or All."
+                  : undefined
+              }
             >
               high similarity ({highSimilarityUrls.length})
             </Button>
@@ -453,8 +462,6 @@ export function CandidateUrlsTab({
       <div className="flex shrink-0 items-center justify-between gap-3 border-t p-4">
         <div className="text-sm text-neutral-300">
           {selectedUrls.length} URLs selected
-          <span className="mx-2">•</span>
-          {selectedUsers.toLocaleString()} users
           <span className="mx-2">•</span>
           {selectedEvents.toLocaleString()} events
         </div>
