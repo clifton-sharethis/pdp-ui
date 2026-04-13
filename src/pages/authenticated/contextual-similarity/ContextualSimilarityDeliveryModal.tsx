@@ -26,6 +26,11 @@ import {
 } from "@/models/ContextualSimilarityModel";
 import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 
+import {
+  buildContextualSimilarityNamePrefix,
+  DELIVERY_DESTINATION_OPTIONS,
+} from "./deliveryConstants";
+
 type SelectOption = { label: string; value: string };
 
 type Props = {
@@ -40,10 +45,6 @@ type Props = {
 
 type ViewState = "form" | "loading" | "success";
 
-const DELIVERY_DESTINATION_OPTIONS: SelectOption[] = [
-  { label: "StatSocial", value: "statsocial" },
-];
-
 export function ContextualSimilarityDeliveryModal({
   modelId,
   open,
@@ -57,7 +58,7 @@ export function ContextualSimilarityDeliveryModal({
   const orgName = orgData?.organization?.name ?? "Organization";
 
   const namePrefix = useMemo(
-    () => `Predactiv > ${orgName} > Online Media Measurement > `,
+    () => buildContextualSimilarityNamePrefix(orgName),
     [orgName]
   );
 
@@ -97,6 +98,7 @@ export function ContextualSimilarityDeliveryModal({
         ...form,
         name: fullName,
         status: "submitted for delivery",
+        statsocialDelivery: { status: "approved" },
       };
       const payload = contextualSimilarityDetailFormToPayload(nextForm);
 
@@ -131,7 +133,7 @@ export function ContextualSimilarityDeliveryModal({
         <span className="ml-3 inline-flex flex-wrap items-center gap-2 text-base font-normal text-royal">
           <Users size={18} className="text-royal" aria-hidden />
           <span>
-            Size:{" "}
+            Estimated Size:{" "}
             <span className="font-semibold text-royal">
               {formatHumanReadableNumber(selectedUserCount)}
             </span>

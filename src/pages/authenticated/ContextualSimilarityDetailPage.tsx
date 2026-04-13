@@ -2,9 +2,11 @@ import { Input } from "@/components/Input";
 import ListViewPageLayout from "@/components/ListViewPageLayout";
 import Select from "@/components/Select";
 import { SimpleTabs } from "@/components/SimpleTabs";
+import { StatusBadge } from "@/components/StatusBadge";
 import { TagInput } from "@/components/TagInput";
 import Button from "@/components/ui/ShadcnButton";
 import { API } from "@/lib/services/api";
+import { contextualSimilarityStatusToIntent } from "@/lib/statusIntentMaps";
 import { cn } from "@/lib/utils";
 import {
   buildRegionSelectOptions,
@@ -30,11 +32,12 @@ import {
 } from "react";
 import { Link, useParams } from "react-router";
 import { CandidateUrlsTab } from "./contextual-similarity/CandidateUrlsTab";
+import { ContextualSimilarityDeliveryDetailsPanel } from "./contextual-similarity/ContextualSimilarityDeliveryDetailsPanel";
 import {
   mergeUniqueUrls,
   parseUrlsFromInput,
 } from "./contextual-similarity/inputUrls";
-import { getContextualSimilarityStatusChipClass } from "./contextual-similarity/statusChips";
+
 
 type SelectOption = { label: string; value: string };
 
@@ -438,13 +441,12 @@ export function ContextualSimilarityDetailPage() {
               >
                 {displayName}
               </span>
-              <span
-                className={`inline-flex w-max shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold leading-none text-center ${getContextualSimilarityStatusChipClass(
-                  form.status
-                )}`}
+              <StatusBadge
+                intent={contextualSimilarityStatusToIntent(form.status)}
+                className="shrink-0"
               >
                 {form.status}
-              </span>
+              </StatusBadge>
             </div>
             <div className="flex-1 flex flex-row justify-end gap-2 min-w-[8rem]">
               {form.status === "draft" && (
@@ -666,9 +668,7 @@ export function ContextualSimilarityDetailPage() {
 
           {effectiveTab === TAB_DELIVERY_DETAILS &&
             form.status === "delivered" && (
-              <div className="rounded-xl border bg-white p-6 text-sm text-neutral-400">
-                TODO: Delivery details content coming soon.
-              </div>
+              <ContextualSimilarityDeliveryDetailsPanel form={form} />
             )}
         </div>
       </ListViewPageLayout>
