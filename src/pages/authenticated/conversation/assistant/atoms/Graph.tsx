@@ -17,6 +17,7 @@ import { twMerge } from "tailwind-merge";
 import Button from "@/components/Button";
 import DescriptionEditor from "@/components/DescriptionEditor";
 import IconButton from "@/components/IconButton";
+import { SearchInput } from "@/components/SearchInput";
 import Select from "@/components/Select";
 import TitleEditor from "@/components/TitleEditor";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
@@ -278,6 +279,26 @@ Graph.SelectMetric = function GraphSelectMetric({
         className="border border-neutral-400 rounded-md bg-white"
       />
     </div>
+  );
+};
+
+Graph.Search = function GraphSearch({
+  value,
+  onChange,
+  onClear,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onClear: () => void;
+}) {
+  return (
+    <SearchInput
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onClear={onClear}
+      placeholder="Search..."
+      className="w-64 text-sm"
+    />
   );
 };
 

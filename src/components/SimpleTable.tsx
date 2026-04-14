@@ -24,6 +24,7 @@ import {
 import Button, { ButtonProps } from "./ui/ShadcnButton";
 
 export interface Column<T, K extends keyof T = keyof T> {
+  id?: string;
   key: string;
   sortable?: boolean;
   label?: string;
@@ -126,12 +127,12 @@ export default function SimpleTable<T extends Record<string, unknown>>({
             {rowDetailsConfig?.render && <TableHead className="w-10" />}
             {columns.map((column) => (
               <TableHead
-                key={column.key}
+                key={column.id ?? column.key}
                 className={twMerge(
                   "font-semibold whitespace-nowrap",
                   column.headClassName
                 )}
-                data-testid={`column-header-${column.key}`}
+                data-testid={`column-header-${column.id ?? column.key}`}
               >
                 <div className="flex items-center gap-2">
                   {column.label || column.key}{" "}
@@ -214,7 +215,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                 {columns.map((column) => {
                   return (
                     <TableCell
-                      key={column.key}
+                      key={column.id ?? column.key}
                       className={column.cellClassName}
                     >
                       <Skeleton className="w-full h-8" />
@@ -284,7 +285,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
 
                   return (
                     <TableCell
-                      key={column.key}
+                      key={column.id ?? column.key}
                       className={twMerge(
                         "whitespace-nowrap align-top pt-5",
                         column.cellClassName

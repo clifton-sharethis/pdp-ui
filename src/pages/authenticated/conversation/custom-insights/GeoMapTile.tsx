@@ -67,6 +67,7 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
   );
 
   const [showTable, setShowTable] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const [newTitle, setNewTitle] = useState(saved?.title ?? title);
   const [newDescription, setNewDescription] = useState(
     saved?.description ?? description
@@ -134,6 +135,13 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
       />
       {detailView && (
         <Graph.Actions className="justify-end">
+          {showTable && (
+            <Graph.Search
+              value={searchTerm}
+              onChange={setSearchTerm}
+              onClear={() => setSearchTerm("")}
+            />
+          )}
           <Graph.CapturePNG />
           <Graph.DownloadCSV onClick={handleDownloadCSV} />
           <Graph.ToggleTable
@@ -152,6 +160,7 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
               headers={tableHeaders}
               selectedKeys={[]}
               onSelectKeys={() => {}}
+              searchTerm={searchTerm}
               initialSort={
                 saved?.sortBy
                   ? `${saved.sortBy},${saved.sortDir ?? "-1"}`

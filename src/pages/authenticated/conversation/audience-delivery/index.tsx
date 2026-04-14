@@ -455,11 +455,13 @@ const CustomAudienceDelivery = () => {
               <div className="rounded-md border border-gray-300 bg-white p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex flex-col gap-2">
-                    <div className="text-small sb">Lookalike Model Delivery</div>
+                    <div className="text-medium sb">One Time On Demand Lookalike Audience Delivery</div>
 
                     {audience.models?.length === 1 ? (
                       <div className="mt-1 text-sm">
-                      Deliver the selected lookalike model at its configured percentile for the selected countries.
+                      Deliver the selected lookalike model at its configured percentile for the selected countries. 
+                      This is a <b>one-time, on-demand delivery</b> (typically completed within 4-5 hours), 
+                      unlike standard audience deliveries which run on a recurring overnight schedule.
                       </div>
                     ) : (
                       <div className="flex flex-col gap-1">
@@ -497,7 +499,7 @@ const CustomAudienceDelivery = () => {
 
             {lookalikeModelDeliveries?.length > 0 && featureFlags.lookalike_model_deliveries === true && (
               <div className="rounded-md border border-gray-300 bg-white p-4">
-                <div className="text-small sb mb-3">Lookalike Models Deliveries</div>
+                <div className="text-medium sb mb-3">Lookalike Audience Deliveries</div>
           
                 {/* column headers */}
                 <div className="grid grid-cols-3 text-xs font-semibold text-gray-500 border-b border-gray-200 pb-2 mb-2">
@@ -529,200 +531,205 @@ const CustomAudienceDelivery = () => {
               </div>
             )}
 
-            <label className="flex flex-col gap-2">
-              <span className="text-small sb">Audience Name</span>
-              <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
-                {audience.name_prefix && (
-                  <div className="flex h-10 bg-white whitespace-nowrap text-black border border-gray-400 rounded-md px-3 py-1 items-center">
-                    {audience.name_prefix}
-                  </div>
-                )}
-                <Input
-                  type="text"
-                  placeholder="Type here"
-                  name="name"
-                  value={form.name || ""}
-                  onChange={handleInputChange}
-                  required
-                />
-              </div>
+            <div className="rounded-md border border-gray-300 bg-white p-6 space-y-4">
+              <div className="text-medium sb mb-3">Standard Audience Delivery</div>
 
-              {errors.name !== null && (
-                <ErrorMessage>{errors.name}</ErrorMessage>
-              )}
-            </label>
-
-            <div className="flex  gap-4 items-center">
-              {Object.entries(deliveryCustomFields)?.length > 0 ? (
-                <label className="flex flex-col">
-                  <span className="text-small sb">Custom Fields</span>
-                  <div className="">
-                    <CustomFieldsSearchPopover
-                      className="max-h-[250px]"
-                      trigger={
-                        <Button
-                          className="mt-2 border-[1px] rounded-[6px]"
-                          variant="outline"
-                        >
-                          Enter Custom Fields
-                          <div
-                            className={cn(
-                              "ml-2 rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center"
-                            )}
-                          >
-                            {
-                              Object.entries(deliveryCustomFields).filter(
-                                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                                ([_, field]) =>
-                                  field.value && field.value.length > 0
-                              ).length
-                            }
-                          </div>
-                          <span className="ml-2">
-                            {" "}
-                            <ListFilterPlus size={16} />
-                          </span>
-                        </Button>
-                      }
-                      schema={Object.entries(deliveryCustomFields).map(
-                        ([key, field]) => {
-                          return {
-                            label: field.label,
-                            value: field.value || "",
-                            onchange: (inputValue: string) => {
-                              handleDeliveryCustomFieldFieldChange(
-                                key,
-                                inputValue
-                              );
-                            },
-                          };
-                        }
-                      )}
-                    />
-                  </div>
-                </label>
-              ) : null}
-
-              <label className="flex flex-col gap-2 w-full">
-                <span className="text-small sb">Tags</span>
-                <div className="input p-0 h-auto min-h-10">
-                  <Select
-                    name="tags"
-                    freeform
-                    isMulti
-                    placeholder="Select or Enter"
-                    value={form.tags}
-                    onChange={handleSelectChange("tags")}
-                    options={tagOptions}
-                    isLoading={isTagsLoading}
-                    menu={{ width: "100%" }}
+              <label className="flex flex-col gap-2">
+                <span className="text-small sb">Audience Name</span>
+                <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
+                  {audience.name_prefix && (
+                    <div className="flex h-10 bg-white whitespace-nowrap text-black border border-gray-400 rounded-md px-3 py-1 items-center">
+                      {audience.name_prefix}
+                    </div>
+                  )}
+                  <Input
+                    type="text"
+                    placeholder="Type here"
+                    name="name"
+                    value={form.name || ""}
+                    onChange={handleInputChange}
+                    required
                   />
                 </div>
-                {errors.tags !== null && (
-                  <ErrorMessage>{errors.tags}</ErrorMessage>
+
+                {errors.name !== null && (
+                  <ErrorMessage>{errors.name}</ErrorMessage>
                 )}
               </label>
-            </div>
 
-            <label
-              className={twMerge(
-                "flex flex-col gap-2",
-                !!audience.status &&
-                  audience.status !== "draft" &&
-                  audience.status !== "archived" &&
-                  "opacity-50 pointer-events-none"
-              )}
-            >
-              <span className="text-small sb">Destinations</span>
-              <div className="input p-0 h-auto min-h-10">
-                <Select
-                  name="destinations"
-                  isMulti
-                  value={form.destinations}
-                  onChange={handleSelectChange("destinations")}
-                  options={destinations}
-                  getOptionLabel={(data: Destination) => {
-                    return data.name;
-                  }}
-                  getOptionValue={(data: Destination) => {
-                    return data._id;
-                  }}
-                  isSearchable
-                  disabled={
-                    !!audience.status &&
-                    audience.status !== "draft" &&
-                    audience.status !== "archived"
-                  }
-                />
+              <div className="flex  gap-4 items-center">
+                {Object.entries(deliveryCustomFields)?.length > 0 ? (
+                  <label className="flex flex-col">
+                    <span className="text-small sb">Custom Fields</span>
+                    <div className="">
+                      <CustomFieldsSearchPopover
+                        className="max-h-[250px]"
+                        trigger={
+                          <Button
+                            className="mt-2 border-[1px] rounded-[6px]"
+                            variant="outline"
+                          >
+                            Enter Custom Fields
+                            <div
+                              className={cn(
+                                "ml-2 rounded-full bg-royal text-white w-6 h-6 text-sm flex items-center justify-center"
+                              )}
+                            >
+                              {
+                                Object.entries(deliveryCustomFields).filter(
+                                  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                                  ([_, field]) =>
+                                    field.value && field.value.length > 0
+                                ).length
+                              }
+                            </div>
+                            <span className="ml-2">
+                              {" "}
+                              <ListFilterPlus size={16} />
+                            </span>
+                          </Button>
+                        }
+                        schema={Object.entries(deliveryCustomFields).map(
+                          ([key, field]) => {
+                            return {
+                              label: field.label,
+                              value: field.value || "",
+                              onchange: (inputValue: string) => {
+                                handleDeliveryCustomFieldFieldChange(
+                                  key,
+                                  inputValue
+                                );
+                              },
+                            };
+                          }
+                        )}
+                      />
+                    </div>
+                  </label>
+                ) : null}
+
+                <label className="flex flex-col gap-2 w-full">
+                  <span className="text-small sb">Tags</span>
+                  <div className="input p-0 h-auto min-h-10">
+                    <Select
+                      name="tags"
+                      freeform
+                      isMulti
+                      placeholder="Select or Enter"
+                      value={form.tags}
+                      onChange={handleSelectChange("tags")}
+                      options={tagOptions}
+                      isLoading={isTagsLoading}
+                      menu={{ width: "100%" }}
+                    />
+                  </div>
+                  {errors.tags !== null && (
+                    <ErrorMessage>{errors.tags}</ErrorMessage>
+                  )}
+                </label>
               </div>
-              {errors.destinations !== null && (
-                <ErrorMessage>{errors.destinations}</ErrorMessage>
-              )}
-            </label>
 
-            {destinationFields.length > 0 && (
-              <div
+              <label
                 className={twMerge(
-                  "flex flex-wrap gap-2",
+                  "flex flex-col gap-2",
                   !!audience.status &&
                     audience.status !== "draft" &&
                     audience.status !== "archived" &&
                     "opacity-50 pointer-events-none"
                 )}
               >
-                {destinationFields.map((field) => (
-                  <label
-                    key={field.field}
-                    className="flex flex-col flex-1 gap-2 min-w-[100px] relative"
-                  >
-                    <span className="text-small sb">{field.name}</span>
-                    <Input
-                      type={field.type === "number" ? "number" : "text"}
-                      name={field.field}
-                      value={fields[field.field] || ""}
-                      onChange={handleFieldChange}
-                      required
-                      disabled={
-                        !!audience.status &&
-                        audience.status !== "draft" &&
-                        audience.status !== "archived"
-                      }
-                    />
-                    {errors[field.name] !== null && (
-                      <ErrorMessage className="absolute top-full left-0 translate-y-2">
-                        {errors[field.name]}
-                      </ErrorMessage>
-                    )}
-                  </label>
-                ))}
-              </div>
-            )}
-
-            <div className="flex justify-end gap-2 items-center">
-              {!!audience.status &&
-                audience.status !== "draft" &&
-                audience.status !== "archived" && (
-                  <Button
-                    type="button"
-                    onClick={handleArchive}
-                    className="bg-white text-red-600 border-red-600 border hover:bg-red-50"
-                    loading={isArchiveLoading}
-                  >
-                    Archive
-                  </Button>
+                <span className="text-small sb">Destinations</span>
+                <div className="input p-0 h-auto min-h-10">
+                  <Select
+                    name="destinations"
+                    isMulti
+                    value={form.destinations}
+                    onChange={handleSelectChange("destinations")}
+                    options={destinations}
+                    getOptionLabel={(data: Destination) => {
+                      return data.name;
+                    }}
+                    getOptionValue={(data: Destination) => {
+                      return data._id;
+                    }}
+                    isSearchable
+                    disabled={
+                      !!audience.status &&
+                      audience.status !== "draft" &&
+                      audience.status !== "archived"
+                    }
+                  />
+                </div>
+                {errors.destinations !== null && (
+                  <ErrorMessage>{errors.destinations}</ErrorMessage>
                 )}
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                loading={isSubmitting}
-              >
+              </label>
+
+              {destinationFields.length > 0 && (
+                <div
+                  className={twMerge(
+                    "flex flex-wrap gap-2",
+                    !!audience.status &&
+                      audience.status !== "draft" &&
+                      audience.status !== "archived" &&
+                      "opacity-50 pointer-events-none"
+                  )}
+                >
+                  {destinationFields.map((field) => (
+                    <label
+                      key={field.field}
+                      className="flex flex-col flex-1 gap-2 min-w-[100px] relative"
+                    >
+                      <span className="text-small sb">{field.name}</span>
+                      <Input
+                        type={field.type === "number" ? "number" : "text"}
+                        name={field.field}
+                        value={fields[field.field] || ""}
+                        onChange={handleFieldChange}
+                        required
+                        disabled={
+                          !!audience.status &&
+                          audience.status !== "draft" &&
+                          audience.status !== "archived"
+                        }
+                      />
+                      {errors[field.name] !== null && (
+                        <ErrorMessage className="absolute top-full left-0 translate-y-2">
+                          {errors[field.name]}
+                        </ErrorMessage>
+                      )}
+                    </label>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 items-center">
                 {!!audience.status &&
-                audience.status !== "draft" &&
-                audience.status !== "archived"
-                  ? "Save"
-                  : "Submit"}
-              </Button>
+                  audience.status !== "draft" &&
+                  audience.status !== "archived" && (
+                    <Button
+                      type="button"
+                      onClick={handleArchive}
+                      className="bg-white text-red-600 border-red-600 border hover:bg-red-50"
+                      loading={isArchiveLoading}
+                    >
+                      Archive
+                    </Button>
+                  )}
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  loading={isSubmitting}
+                >
+                  {!!audience.status &&
+                  audience.status !== "draft" &&
+                  audience.status !== "archived"
+                    ? "Save"
+                    : "Submit"}
+                </Button>
+              </div>
             </div>
+
           </form>
         </div>
       </div>
