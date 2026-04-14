@@ -6,7 +6,8 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
-import { BadgeProps, Badge } from "@/components/Badge";
+import { StatusBadge } from "@/components/StatusBadge";
+import { datasetStatusToIntent } from "@/lib/statusIntentMaps";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
 import SimplePagination from "@/components/SimplePagination";
@@ -62,11 +63,9 @@ const columns: Column<Dataset>[] = [
       return  history[0] ? history[0]['status'] : "";
     },
     render: (_value: unknown, formatted: string) => (
-      <Badge
-        variant={new String(formatted).toLocaleLowerCase() as BadgeProps["variant"]}
-      >
+      <StatusBadge intent={datasetStatusToIntent(String(formatted))}>
         {String(formatted)}
-      </Badge>
+      </StatusBadge>
     ),
   },
   {

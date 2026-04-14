@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { Badge } from "@/components/Badge";
-import { twMerge } from "tailwind-merge";
+import { StatusBadge } from "@/components/StatusBadge";
+import { audienceDeliveryStatusToIntent } from "@/lib/statusIntentMaps";
 
 export type Status =
   | "draft"
@@ -32,14 +33,6 @@ const STATUS_LABELS: Record<Status, string> = {
   deleted: "Deleted",
 };
 
-const STATUS_CLASSES: Record<Status, string> = {
-  draft: "bg-neutral-600 text-neutral-100",
-  approved: "bg-yellow-500 text-white",
-  processed: "bg-green-600 text-white",
-  archived: "bg-transparent border border-red-500 text-red-500",
-  deleted: "bg-red-500 text-white",
-};
-
 function getStatusLabel(status?: string) {
   if (!status) return "-";
   return (STATUS_LABELS as Record<string, string>)[status] ?? status;
@@ -47,16 +40,20 @@ function getStatusLabel(status?: string) {
 
 function StatusPill({ status }: { status?: Status }) {
   const label = getStatusLabel(status);
+  if (!status) {
+    return (
+      <StatusBadge intent="unknown" className="w-32 justify-center text-sm">
+        {label}
+      </StatusBadge>
+    );
+  }
   return (
-    <Badge
-      variant="outline"
-      className={twMerge(
-        "rounded-lg p-1.5 font-semibold w-32 justify-center text-sm",
-        status ? STATUS_CLASSES[status] : ""
-      )}
+    <StatusBadge
+      intent={audienceDeliveryStatusToIntent(status)}
+      className="w-32 justify-center text-sm"
     >
       {label}
-    </Badge>
+    </StatusBadge>
   );
 }
 

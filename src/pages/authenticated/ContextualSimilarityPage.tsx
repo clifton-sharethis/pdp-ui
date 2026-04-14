@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
-import { Archive, Link2, Loader2, PackageCheck } from "lucide-react";
+import { Link2, Loader2, PackageCheck, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
@@ -10,9 +10,11 @@ import ListViewPageLayout from "@/components/ListViewPageLayout";
 import { SearchInput } from "@/components/SearchInput";
 import Select from "@/components/Select";
 import SimpleTooltip from "@/components/SimpleTooltip";
+import { StatusBadge } from "@/components/StatusBadge";
 import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { API } from "@/lib/services/api";
+import { contextualSimilarityStatusToIntent } from "@/lib/statusIntentMaps";
 import {
   contextualSimilarityModelToDetailForm,
   type ContextualSimilarityDetailForm,
@@ -21,7 +23,6 @@ import {
 
 import { CreateSimilarUrlsModal } from "./CreateSimilarUrlsModal";
 import { ContextualSimilarityDeliveryModal } from "./contextual-similarity/ContextualSimilarityDeliveryModal";
-import { getContextualSimilarityStatusChipClass } from "./contextual-similarity/statusChips";
 
 dayjs.extend(RelativeTime);
 
@@ -42,6 +43,7 @@ const STATUS_ORDER: Record<string, number> = {
   invalid: 7,
   size_low: 8,
   archived: 9,
+  deleted: 10,
 };
 
 function getCreatedByLabel(model: ContextualSimilarityModel): string {
@@ -79,7 +81,7 @@ export function ContextualSimilarityPage() {
   const [deliveryModelId, setDeliveryModelId] = useState<string | null>(null);
   const [deliveryForm, setDeliveryForm] =
     useState<ContextualSimilarityDetailForm | null>(null);
-  const [archivingId, setArchivingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const {
     data: models,
@@ -87,7 +89,10 @@ export function ContextualSimilarityPage() {
     isError,
   } = useQuery({
     queryKey: ["contextualSimilarityModels"],
-    queryFn: () => API.listContextualSimilarityModels(),
+    queryFn: async () => {
+      const list = await API.listContextualSimilarityModels();
+      return list.filter((m) => m.status !== "deleted");
+    },
   });
 
   const items = useMemo(() => models ?? [], [models]);
@@ -171,28 +176,31 @@ export function ContextualSimilarityPage() {
     setDeliveryOpen(true);
   };
 
-  const handleArchive = (item: ContextualSimilarityModel) => {
+  const handleDelete = (item: ContextualSimilarityModel) => {
     const rowId = item.id ?? item._id;
     if (!rowId) return;
     confirm({
-      title: "Archive Similar URL model",
-      description: "Are you sure you want to archive this model?",
+      title: "Delete Similar URL model",
+      description:
+        "This marks the model as deleted and removes it from this list. Continue?",
+      confirmLabel: "Delete",
+      confirmPreset: "error",
       onConfirm: async () => {
         try {
-          setArchivingId(rowId);
+          setDeletingId(rowId);
           await API.updateContextualSimilarityModel(rowId, {
-            status: "archived",
+            status: "deleted",
           });
           await queryClient.invalidateQueries({
             queryKey: ["contextualSimilarityModels"],
           });
-          toast.success("Model archived");
+          toast.success("Model deleted");
         } catch (e) {
           // eslint-disable-next-line no-console
-          console.error("Failed to archive contextual similarity model", e);
-          toast.error("Could not archive model.");
+          console.error("Failed to delete contextual similarity model", e);
+          toast.error("Could not delete model.");
         } finally {
-          setArchivingId(null);
+          setDeletingId(null);
         }
       },
     });
@@ -329,7 +337,7 @@ export function ContextualSimilarityPage() {
                     const rowId = item.id ?? item._id ?? "";
                     const updatedAt = getUpdatedAt(item);
                     const canDeliver = item.status === "processed";
-                    const isArchived = item.status === "archived";
+                    const isDeleted = item.status === "deleted";
 
                     return (
                       <tr
@@ -345,13 +353,13 @@ export function ContextualSimilarityPage() {
                           </Link>
                         </td>
                         <td className="px-4 py-3">
-                          <span
-                            className={`inline-flex w-max rounded-md px-2.5 py-1 text-xs font-semibold leading-none text-center ${getContextualSimilarityStatusChipClass(
+                          <StatusBadge
+                            intent={contextualSimilarityStatusToIntent(
                               item.status
-                            )}`}
+                            )}
                           >
                             {item.status || "—"}
-                          </span>
+                          </StatusBadge>
                         </td>
                         <td className="px-4 py-3">
                           {updatedAt ? dayjs(updatedAt).fromNow() : "—"}
@@ -364,7 +372,7 @@ export function ContextualSimilarityPage() {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  disabled={!canDeliver || isArchived}
+                                  disabled={!canDeliver || isDeleted}
                                   onClick={() => openDeliverModal(item)}
                                   aria-label="Deliver"
                                   title="Deliver"
@@ -374,18 +382,18 @@ export function ContextualSimilarityPage() {
                                 </Button>
                               </span>
                             </SimpleTooltip>
-                            <SimpleTooltip value="Archive">
+                            <SimpleTooltip value="Delete">
                               <span>
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  disabled={isArchived || archivingId === rowId}
-                                  onClick={() => handleArchive(item)}
-                                  aria-label="Archive"
-                                  title="Archive"
+                                  disabled={isDeleted || deletingId === rowId}
+                                  onClick={() => handleDelete(item)}
+                                  aria-label="Delete"
+                                  title="Delete"
                                   className="h-9 w-9 rounded-full border-0 p-0"
                                 >
-                                  <Archive size={18} />
+                                  <Trash2 size={18} />
                                 </Button>
                               </span>
                             </SimpleTooltip>

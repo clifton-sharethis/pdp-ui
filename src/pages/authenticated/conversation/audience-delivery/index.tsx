@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 import { useQuery } from "@tanstack/react-query";
 
-import { Badge } from "@/components/Badge";
+import { StatusBadge } from "@/components/StatusBadge";
+import { audienceDeliveryStatusToIntent } from "@/lib/statusIntentMaps";
 import CustomFieldsSearchPopover from "@/components/CustomFieldsSearchPopover";
 import ErrorMessage from "@/components/ErrorMessage";
 import { Input } from "@/components/Input";
@@ -440,20 +441,14 @@ const CustomAudienceDelivery = () => {
       </div>
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-7xl mx-auto p-4">
-          <Badge
-            className={twMerge(
-              "rounded-md text-xs font-normal mb-4",
-              !audience.status || audience.status === "draft"
-                ? "bg-neutral-400 text-neutral-100"
-                : "",
-              audience.status === "approved" && "bg-yellow-500 text-white",
-              audience.status === "processed" && "bg-green-600 text-white",
-              audience.status === "archived" &&
-                "bg-transparent border border-red-500 text-red-500"
+          <StatusBadge
+            intent={audienceDeliveryStatusToIntent(
+              audience.status || "draft"
             )}
+            className="mb-4"
           >
             {uppercaseFirstLetter(audience.status || "draft")}
-          </Badge>
+          </StatusBadge>
 
           <form className="grid gap-4" onSubmit={handleSubmit}>
             {hasLookalikeModel && featureFlags.lookalike_model_deliveries === true && (

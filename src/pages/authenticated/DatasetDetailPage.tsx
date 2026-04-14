@@ -25,7 +25,9 @@ import React, {
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
-import { Badge, BadgeProps } from "@/components/Badge";
+import { Badge, type BadgeProps } from "@/components/Badge";
+import { StatusBadge } from "@/components/StatusBadge";
+import { datasetStatusToIntent } from "@/lib/statusIntentMaps";
 import Checkbox from "@/components/Checkbox";
 import { Input } from "@/components/Input";
 import Modal from "@/components/Modal";
@@ -141,11 +143,9 @@ const datasetHistoryColumns: Column<Dataset["history"][number]>[] = [
     key: "status",
     label: "Status",
     render: (value: unknown) => (
-      <Badge
-        variant={new String(value).toLocaleLowerCase() as BadgeProps["variant"]}
-      >
+      <StatusBadge intent={datasetStatusToIntent(String(value))}>
         {String(value)}
-      </Badge>
+      </StatusBadge>
     ),
   },
   {
