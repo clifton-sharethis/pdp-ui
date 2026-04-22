@@ -12,6 +12,7 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
+import Button from "@/components/ui/ShadcnButton";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
@@ -167,34 +168,32 @@ export function QuickActions() {
 
           if (pill.primary) {
             return (
-              <button
+              <Button
                 key={pill.label}
                 type="button"
-                disabled={isCreating}
+                variant="default"
+                loading={isCreating}
                 onClick={() => handlePillClick(pill)}
-                className="inline-flex items-center gap-2 h-9 rounded-full bg-royal px-4 text-small font-medium text-neutral-white hover:bg-royal-light transition disabled:opacity-70"
+                className="gap-2"
               >
                 <Icon size={15} />
                 {pill.label}
-              </button>
+              </Button>
             );
           }
 
           return (
-            <button
+            <Button
               key={pill.label}
               type="button"
+              variant="outline"
               disabled={!enabled}
               onClick={() => enabled && handlePillClick(pill)}
-              className={`inline-flex items-center gap-2 h-9 rounded-full border px-4 text-small font-medium transition ${
-                enabled
-                  ? "border-neutral-400 bg-neutral-white text-neutral-200 hover:border-royal-200 hover:text-royal"
-                  : "border-neutral-400 bg-neutral-white text-neutral-300 opacity-50 cursor-not-allowed"
-              }`}
+              className="gap-2"
             >
               <Icon size={15} />
               {pill.label}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -248,16 +247,17 @@ export function QuickActions() {
               </p>
 
               {!available && (
-                <button
+                <Button
                   type="button"
+                  variant="default"
                   onClick={(e) => {
                     e.stopPropagation();
                     navigate("/upgrade-plan");
                   }}
-                  className="mt-4 w-full h-9 rounded-full bg-mint text-small font-medium text-neutral-white hover:bg-mint/90 transition"
+                  className="mt-4 w-full bg-mint hover:bg-mint/90"
                 >
                   Contact Support
-                </button>
+                </Button>
               )}
             </div>
           );
