@@ -20,7 +20,6 @@ import { calcDatasetSize } from "@/lib/data-onboarding/calcDatasetSize";
 import { API } from "@/lib/services/api";
 import {
   audienceDeliveryStatusToIntent,
-  conversationDeliveryStatusToIntent,
   datasetStatusToIntent,
 } from "@/lib/statusIntentMaps";
 import { Audience } from "@/models/Audience";
@@ -105,19 +104,12 @@ export function RecentActivities() {
       emptyText: "No recent conversations.",
       items: (conversationsQuery.data ?? [])
         .slice(0, RECENT_LIMIT)
-        .map((c) => {
-          const updated = c.updatedAt ?? c.updated_at;
-          return {
-            key: c._id ?? c.name ?? "",
-            name: c.name || "Untitled",
-            statusIntent: c.status
-              ? conversationDeliveryStatusToIntent(c.status)
-              : undefined,
-            statusLabel: humanizeStatus(c.status),
-            meta: updated ? dayjs(updated).fromNow() : "",
-            href: `/conversations/${c._id}/assistant`,
-          };
-        }),
+        .map((c) => ({
+          key: c._id ?? c.name ?? "",
+          name: c.name || "Untitled",
+          meta: c.updatedAt ? dayjs(c.updatedAt).fromNow() : "",
+          href: `/conversations/${c._id}/assistant`,
+        })),
     });
 
     if (featureFlags.audience_delivery_destination === true) {
@@ -175,7 +167,7 @@ export function RecentActivities() {
         href: "/datasets",
         viewAllLabel: "View all datasets",
         emptyText: "No recent datasets.",
-        items: (datasetsQuery.data?.items ?? [])
+        items: (datasetsQuery.query.data?.items ?? [])
           .slice(0, RECENT_LIMIT)
           .map((d) => {
             const size = calcDatasetSize({ history: d.history ?? [] });
@@ -197,7 +189,7 @@ export function RecentActivities() {
     conversationsQuery.data,
     audiencesQuery.data,
     lookalikeQuery.data,
-    datasetsQuery.data,
+    datasetsQuery.query.data,
     featureFlags,
   ]);
 
