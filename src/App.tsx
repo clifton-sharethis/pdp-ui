@@ -32,6 +32,7 @@ import LookalikeModelsPage from "./pages/authenticated/LookalikeModelsPage";
 import Article from "./pages/authenticated/help/Article";
 import GuidePage from "./pages/authenticated/help/index";
 import HelpLayout from "./pages/authenticated/help/Layout";
+import { Home } from "./pages/authenticated/Home";
 import { AuthenticatedLayout } from "./pages/authenticated/Layout";
 import { OrganizationsPage } from "./pages/authenticated/organization";
 import { TaxonomyDetailPage } from "./pages/authenticated/TaxonomyDetailPage";
@@ -95,7 +96,7 @@ function App() {
                           <Helmet>
                             <title>Predactiv Data Platform - Home</title>
                           </Helmet>
-                          <Navigate to="/conversations" replace />
+                          <Navigate to="/home" replace />
                         </>
                       }
                     />
@@ -202,6 +203,7 @@ function App() {
                     />
 
                     <Route element={<AuthenticatedLayout />}>
+                      <Route path="/home" element={<Home />} />
                       <Route path="/help/*" element={<HelpLayout />}>
                         <Route index element={<GuidePage />} />
                         <Route path="*" element={<Article />} />
