@@ -2,6 +2,7 @@ import {
   Clock,
   Crown,
   Database,
+  Home,
   LandPlot,
   Network,
   Link2,
@@ -258,6 +259,11 @@ const Sidebar = ({ logoSrc = "" }) => {
           loading={isCreateLoading}
           disabled={isCreateLoading || !currentOrganization?._id}
           onClick={handleCreateNewAudience}
+        />
+        <SidebarItem
+          icon={<Home size={24} />}
+          label="Home"
+          href="/home"
         />
         {featureFlags.data_onboarding === true && (
           <CollapsibleSidebarItem
