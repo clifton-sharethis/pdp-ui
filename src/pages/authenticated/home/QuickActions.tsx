@@ -55,7 +55,7 @@ const PILLS: QuickActionPill[] = [
     label: "Create similar URLs",
     icon: LinkIcon,
     featureFlag: "contextual_similarity_models",
-    href: "/conversations",
+    href: "/contextual-similarity",
   },
 ];
 

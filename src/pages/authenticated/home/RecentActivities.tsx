@@ -4,6 +4,7 @@ import RelativeTime from "dayjs/plugin/relativeTime";
 import {
   ArrowRight,
   Database,
+  Link2,
   MessageSquare,
   Rocket,
   Sparkles,
@@ -20,9 +21,11 @@ import { calcDatasetSize } from "@/lib/data-onboarding/calcDatasetSize";
 import { API } from "@/lib/services/api";
 import {
   audienceDeliveryStatusToIntent,
+  contextualSimilarityStatusToIntent,
   datasetStatusToIntent,
 } from "@/lib/statusIntentMaps";
 import { Audience } from "@/models/Audience";
+import { ContextualSimilarityModel } from "@/models/ContextualSimilarityModel";
 import { useDatasetsSearchQuery } from "@/queries/dataset";
 
 dayjs.extend(RelativeTime);
@@ -79,6 +82,16 @@ export function RecentActivities() {
         fields: ["_id", "name", "status", "updated_at", "apa"],
       }),
     enabled: featureFlags.audience_delivery_destination === true,
+  });
+
+  const contextualSimilarityQuery = useQuery({
+    queryKey: ["contextual-similarity-models", "recent", RECENT_LIMIT],
+    queryFn: () =>
+      API.getCrud<ContextualSimilarityModel>("contextual_similarity_models", {
+        limit: RECENT_LIMIT,
+        sort: "updated_at,-1",
+      }),
+    enabled: featureFlags.contextual_similarity_models === true,
   });
 
   const lookalikeQuery = useQuery({
@@ -184,11 +197,34 @@ export function RecentActivities() {
       });
     }
 
+    if (featureFlags.contextual_similarity_models === true) {
+      list.push({
+        title: "Recent Similar URLs",
+        icon: Link2,
+        iconColor: "text-blue-100",
+        href: "/contextual-similarity",
+        viewAllLabel: "View all similar URL models",
+        emptyText: "No recent similar URL models.",
+        items: (contextualSimilarityQuery.data?.items ?? []).map((m) => {
+          const updatedAt = (m as ContextualSimilarityModel & { updatedAt?: string }).updatedAt;
+          return {
+            key: m._id ?? m.id ?? m.name,
+            name: m.name || "Untitled",
+            statusIntent: contextualSimilarityStatusToIntent(m.status),
+            statusLabel: humanizeStatus(m.status),
+            meta: updatedAt ? dayjs(updatedAt).fromNow() : "",
+            href: `/contextual-similarity/${m._id ?? m.id}`,
+          };
+        }),
+      });
+    }
+
     return list;
   }, [
     conversationsQuery.data,
     audiencesQuery.data,
     lookalikeQuery.data,
+    contextualSimilarityQuery.data,
     datasetsQuery.query.data,
     featureFlags,
   ]);
