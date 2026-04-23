@@ -33,6 +33,7 @@ import { PredictorAttribute } from "@/models/PredictorAttribute";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
+import { ClientKey } from "@/models/ClientKey";
 import {
   Taxonomy,
   TaxonomyNode,
@@ -211,7 +212,7 @@ export const API = {
       "custom_attributes",
       "audience_insights",
       "models",
-      "purchase_based_data"
+      "purchase_based_data",
     ];
 
     const queryParams = new URLSearchParams({
@@ -423,9 +424,12 @@ export const API = {
   async deleteDatasetConversations(id: string) {
     // Archives associated audiences/deliveries linked to the dataset,
     // enabling the dataset to be safely deleted afterwards.
-    return request<{ message?: string }>(`${baseUrl}/datasets/${id}/conversations`, {
-      method: "DELETE",
-    });
+    return request<{ message?: string }>(
+      `${baseUrl}/datasets/${id}/conversations`,
+      {
+        method: "DELETE",
+      }
+    );
   },
 
   async createDataset(dataset: Dataset) {
@@ -958,6 +962,47 @@ export const API = {
     );
   },
 
+  async getOrganizationClientKeys(organizationId: string, clientType?: string) {
+    const queryParams = new URLSearchParams();
+    if (clientType) {
+      queryParams.set("client_type", clientType);
+    }
+    const queryString = queryParams.toString();
+    return request<ClientKey[]>(
+      `${baseUrl}/organizations/${organizationId}/client-keys${queryString ? `?${queryString}` : ""}`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async generateOrganizationClientKey(
+    organizationId: string,
+    name: string,
+    createdBy: string,
+    clientType: string = "confidential"
+  ) {
+    return request<ClientKey>(
+      `${baseUrl}/organizations/${organizationId}/client-keys`,
+      {
+        body: { name, created_by: createdBy, client_type: clientType },
+        method: "POST",
+      }
+    );
+  },
+
+  async deleteOrganizationClientKey(
+    clientKeyId: string,
+    organizationId: string
+  ) {
+    return request<any>(
+      `${baseUrl}/organizations/${organizationId}/client-keys/${clientKeyId}`,
+      {
+        method: "DELETE",
+      }
+    );
+  },
+
   async getPredictorAttributes(query: string) {
     return request<PredictorAttribute[]>(
       `${baseUrl}/predictors?query=${query}`,
@@ -1350,42 +1395,36 @@ export const API = {
   async submitLookalikeModelDelivery({
     conversation_id,
     model_key,
-    percentile
+    percentile,
   }: {
     conversation_id: string;
     model_key: string;
     percentile: number;
   }) {
-    return request<any>(
-      `${baseUrl}/lookalike-model-deliveries/`,
-      {
-        method: "POST",
-        body: {
-          conversation_id,
-          model_key,
-          percentile
-        },
-      }
-    );
+    return request<any>(`${baseUrl}/lookalike-model-deliveries/`, {
+      method: "POST",
+      body: {
+        conversation_id,
+        model_key,
+        percentile,
+      },
+    });
   },
 
   async submitLookalikeModelByDatasetId({
     dataset_id,
-    percentile
+    percentile,
   }: {
     dataset_id: string;
     percentile: number;
   }) {
-    return request<any>(
-      `${baseUrl}/lookalike-model-deliveries/`,
-      {
-        method: "POST",
-        body: {
-          dataset_id,
-          percentile
-        },
-      }
-    );
+    return request<any>(`${baseUrl}/lookalike-model-deliveries/`, {
+      method: "POST",
+      body: {
+        dataset_id,
+        percentile,
+      },
+    });
   },
 
   async listContextualSimilarityModels() {
@@ -1417,7 +1456,9 @@ export const API = {
     );
   },
 
-  async createContextualSimilarityModel(body: ContextualSimilarityModelPayload) {
+  async createContextualSimilarityModel(
+    body: ContextualSimilarityModelPayload
+  ) {
     return request<ContextualSimilarityModel>(
       `${baseUrl}/contextual_similarity_models`,
       {
@@ -1428,12 +1469,9 @@ export const API = {
   },
 
   async getLookalikeModels({}: {}) {
-    return request<any>(
-      `${baseUrl}/datasets/lookalike-models`,
-      {
-        method: "GET"
-      }
-    );
+    return request<any>(`${baseUrl}/datasets/lookalike-models`, {
+      method: "GET",
+    });
   },
 
   async getLookalikeModelDeliveriesForConversation({
@@ -1444,7 +1482,7 @@ export const API = {
     return request<any>(
       `${baseUrl}/lookalike-model-deliveries/?conversation_id=${conversation_id}`,
       {
-        method: "GET"
+        method: "GET",
       }
     );
   },
@@ -1457,26 +1495,19 @@ export const API = {
     return request<any>(
       `${baseUrl}/lookalike-model-deliveries/?organization_id=${organization_id}`,
       {
-        method: "GET"
+        method: "GET",
       }
     );
   },
 
-  async createLookalikeModel({
-    name,
-  }: {
-    name: string;
-  }) {
-    return request<any>(
-      `${baseUrl}/datasets`,
-      {
-        body: {
-          category: "Single Seed Data",
-          name: name
-        },
-        method: "POST"
-      }
-    );
+  async createLookalikeModel({ name }: { name: string }) {
+    return request<any>(`${baseUrl}/datasets`, {
+      body: {
+        category: "Single Seed Data",
+        name: name,
+      },
+      method: "POST",
+    });
   },
 
   async updateLookalikeModel({
@@ -1484,7 +1515,7 @@ export const API = {
     description,
     name,
     suppressSeedIds,
-    turbo
+    turbo,
   }: {
     dataset_id: string;
     description: string;
@@ -1492,31 +1523,21 @@ export const API = {
     suppressSeedIds: boolean;
     turbo: boolean;
   }) {
-    return request<any>(
-      `${baseUrl}/datasets/${dataset_id}`,
-      {
-        body: {
-          description: description,
-          model_name: name,
-          suppress_seed: suppressSeedIds,
-          turbo: turbo
-        },
-        method: "PUT"
-      }
-    );
+    return request<any>(`${baseUrl}/datasets/${dataset_id}`, {
+      body: {
+        description: description,
+        model_name: name,
+        suppress_seed: suppressSeedIds,
+        turbo: turbo,
+      },
+      method: "PUT",
+    });
   },
 
-  async getDatasetS3Size({
-    dataset_id,
-  }: {
-    dataset_id: string;
-  }) {
-    return request<any>(
-      `${baseUrl}/datasets/${dataset_id}/s3-size`,
-      {
-        method: "GET"
-      }
-    );
+  async getDatasetS3Size({ dataset_id }: { dataset_id: string }) {
+    return request<any>(`${baseUrl}/datasets/${dataset_id}/s3-size`, {
+      method: "GET",
+    });
   },
 
   async updateContextualSimilarityModel(
