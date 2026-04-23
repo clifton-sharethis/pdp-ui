@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import cookies from "js-cookie";
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { useEffect } from "react";
-import { Outlet, useNavigate } from "react-router";
+import { Navigate, Outlet, useNavigate } from "react-router";
 import { Toaster } from "sonner";
 
 import Sidebar from "@/components/Sidebar";
@@ -58,6 +58,14 @@ export function AuthenticatedLayout() {
       setUser(data);
     }
   }, [data, setUser]);
+
+  // Render-time guard: if there's no token, redirect before rendering any
+  // authenticated content. useEffect runs *after* the render, so without this,
+  // stale React Query cache causes a flash of the home page while the background
+  // refetch is in flight returning 401.
+  if (!cookies.get("apa_token")) {
+    return <Navigate to="/login" replace />;
+  }
 
   if (isUserLoading || isOrgLoading) {
     return (
