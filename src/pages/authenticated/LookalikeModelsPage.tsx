@@ -183,7 +183,7 @@ const copyToClipboard = async (text?: string) => {
   }
 };
 
-const LookalikeModelsPage = () => {
+const LookalikeModelsPage = ({ initialCreateOpen = false }: { initialCreateOpen?: boolean }) => {
   const queryClient = useQueryClient();
   const featureFlags = useOrganizationFeatureFlags();
   const { data: currentOrganization } = useCurrentOrganization();
@@ -194,7 +194,7 @@ const LookalikeModelsPage = () => {
   const [lookalikeModelDeliveriesPage, setLookalikeModelDeliveriesPage] =
     useState(1);
 
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(initialCreateOpen);
   const [newModelName, setNewModelName] = useState("");
   const [newModelDescription, setNewModelDescription] = useState("");
   const [newModelSuppressSeedIds, setNewModelSuppressSeedIds] = useState(true);

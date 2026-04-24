@@ -370,6 +370,17 @@ function App() {
                         }
                       />
                       <Route
+                        path="/datasets/new"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>Predactiv Data Platform - Data</title>
+                            </Helmet>
+                            <DatasetsPage initialCreateOpen />
+                          </>
+                        }
+                      />
+                      <Route
                         path="/datasets/:id"
                         element={
                           <>
@@ -465,6 +476,19 @@ function App() {
                         }
                       />
                       <Route
+                        path="/contextual-similarity/new"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Contextual Similarity
+                              </title>
+                            </Helmet>
+                            <ContextualSimilarityPage initialCreateOpen />
+                          </>
+                        }
+                      />
+                      <Route
                         path="/contextual-similarity/:id/insights/:chartId"
                         element={
                           <>
@@ -500,6 +524,19 @@ function App() {
                               </title>
                             </Helmet>
                             <LookalikeModelsPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/lookalike-models/new"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Lookalike Models
+                              </title>
+                            </Helmet>
+                            <LookalikeModelsPage initialCreateOpen />
                           </>
                         }
                       />
