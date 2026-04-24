@@ -81,11 +81,12 @@ const settingsConfig = [
 ];
 
 const Sidebar = ({ logoSrc = "" }) => {
+  // MARK: resources
   const navigate = useNavigate();
   const location = useLocation();
-
   const mouseInside = useRef(false);
 
+  // MARK: stores
   const { currentOrganization } = useUserStore();
   const { logout } = useAuth();
   const {
@@ -98,24 +99,19 @@ const Sidebar = ({ logoSrc = "" }) => {
     autoExpandLocked,
   } = useSidebarStore();
 
-  const { data: recentConversations, isLoading: isRecentLoading } =
-    useRecentConversations();
-  const { query: datasetsListQuery } = useDatasetsListQuery();
-
+  // MARK: state
   const [settingsOpen, setSettingsOpen] = useState(
     !!settingsConfig.find((setting) => setting.href === location.pathname)
   );
   const [isCreateLoading, setIsCreateLoading] = useState(false);
-
   const [newDatasetModalOpen, setNewDatasetModalOpen] = useState(false);
-
-  //TODO: make it cleaner
   const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
     "datasets" | "conversations" | "models" | null
   >(
     location.pathname.startsWith("/datasets")
       ? "datasets"
-      : location.pathname.startsWith("/contextual-similarity")
+      : location.pathname.startsWith("/contextual-similarity") ||
+          location.pathname.startsWith("/lookalike-models")
         ? "models"
       : location.pathname.startsWith("/conversations") ||
           location.pathname.startsWith("/deliveries") ||
@@ -124,21 +120,53 @@ const Sidebar = ({ logoSrc = "" }) => {
         ? "conversations"
         : null
   );
+
+  // MARK: memos
+  const isDynamic = mode === "dynamic";
+
+  // MARK: queries
+  const { data: recentConversations, isLoading: isRecentLoading } =
+    useRecentConversations();
+  const { query: datasetsListQuery } = useDatasetsListQuery();
   const { data: organizationData } = useCurrentOrganization();
   const featureFlags = useOrganizationFeatureFlags();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     organizationData?.organization?._id
   );
-
   const windowSize = useWindowSize();
 
-  useEffect(() => {
+  // MARK: effects
+  useEffect(function syncSidebarGroupToPathname() {
+    if (location.pathname.startsWith("/datasets")) {
+      setSidebarGroupOpen("datasets");
+    } else if (
+      location.pathname.startsWith("/contextual-similarity") ||
+      location.pathname.startsWith("/lookalike-models")
+    ) {
+      setSidebarGroupOpen("models");
+    } else if (
+      location.pathname.startsWith("/conversations") ||
+      location.pathname.startsWith("/deliveries") ||
+      location.pathname.startsWith("/taxonomy-management") ||
+      location.pathname === "/"
+    ) {
+      setSidebarGroupOpen("conversations");
+    }
+  }, [location.pathname]);
+
+  useEffect(function syncMobileState() {
     const newIsMobile = windowSize.width < 768;
     setIsMobile(newIsMobile);
   }, [windowSize.width, setIsMobile]);
 
-  const isDynamic = mode === "dynamic";
+  useEffect(function syncAutoExpandState() {
+    if (isDynamic && !isMobile && mouseInside.current === true && !autoExpandLocked) {
+      openSidebar();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoExpandLocked]);
 
+  // MARK: handlers
   const maybeClose = () => {
     if (isMobile) {
       closeSidebar();
@@ -200,18 +228,7 @@ const Sidebar = ({ logoSrc = "" }) => {
     }
   };
 
-  useEffect(() => {
-    if (
-      isDynamic &&
-      !isMobile &&
-      mouseInside.current === true &&
-      !autoExpandLocked
-    ) {
-      openSidebar();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoExpandLocked]);
-
+  // MARK: render
   const sidebarClasses = {
     mobile: {
       base: "fixed top-0 left-0 h-full z-20 w-[280px] transform transition-transform duration-200 ease-in-out",
