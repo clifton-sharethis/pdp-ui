@@ -66,10 +66,10 @@ function getUpdatedAt(model: ContextualSimilarityModel): string | null {
   return value;
 }
 
-export function ContextualSimilarityPage() {
+export function ContextualSimilarityPage({ initialCreateOpen = false }: { initialCreateOpen?: boolean }) {
   const queryClient = useQueryClient();
   const confirm = useConfirmDialog();
-  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [createModalOpen, setCreateModalOpen] = useState(initialCreateOpen);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [createdByFilter, setCreatedByFilter] = useState("");
