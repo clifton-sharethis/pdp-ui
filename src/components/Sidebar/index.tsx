@@ -321,6 +321,7 @@ const Sidebar = ({ logoSrc = "" }) => {
                   href="/datasets"
                   onClick={maybeClose}
                   icon={<Database size={18} />}
+                  exact={false}
                 >
                   All Datasets
                 </SidebarGroupItem>
