@@ -1,5 +1,7 @@
 import {
   BarChart3,
+  Check,
+  Copy,
   Globe,
   Layers,
   Link as LinkIcon,
@@ -12,6 +14,7 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
+import Modal from "@/components/Modal";
 import Button from "@/components/ui/ShadcnButton";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
@@ -34,28 +37,22 @@ const PILLS: QuickActionPill[] = [
     primary: true,
   },
   {
-    label: "Analyze insights",
-    icon: BarChart3,
-    featureFlag: "show_custom_insights",
-    href: "/conversations",
-  },
-  {
     label: "Upload data",
     icon: Upload,
     featureFlag: "data_onboarding",
-    href: "/datasets",
+    href: "/datasets/new",
   },
   {
     label: "Create a lookalike model",
     icon: UserPlus,
     featureFlag: "lookalike_models",
-    href: "/lookalike-models",
+    href: "/lookalike-models/new",
   },
   {
     label: "Create similar URLs",
     icon: LinkIcon,
     featureFlag: "contextual_similarity_models",
-    href: "/contextual-similarity",
+    href: "/contextual-similarity/new",
   },
 ];
 
@@ -66,6 +63,15 @@ type FeatureCard = {
   iconBg: string;
   iconColor: string;
   featureFlag: string | null;
+  audienceType: string;
+};
+
+const AUDIENCE_MESSAGES: Record<string, string> = {
+  behavioral: "I want to build a behavioral audience",
+  lookalike:  "I want to build a lookalike audience",
+  url:        "I want to build a URL audience",
+  syndicated: "I want to build a syndicated audience",
+  purchase:   "I want to build a purchase-based audience",
 };
 
 const FEATURE_CARDS: FeatureCard[] = [
@@ -77,6 +83,7 @@ const FEATURE_CARDS: FeatureCard[] = [
     iconBg: "bg-royal-300",
     iconColor: "text-royal",
     featureFlag: null,
+    audienceType: "behavioral",
   },
   {
     title: "Lookalike Audience",
@@ -86,6 +93,7 @@ const FEATURE_CARDS: FeatureCard[] = [
     iconBg: "bg-green-200",
     iconColor: "text-green-50",
     featureFlag: "lookalike_models",
+    audienceType: "lookalike",
   },
   {
     title: "URL Audience",
@@ -95,6 +103,7 @@ const FEATURE_CARDS: FeatureCard[] = [
     iconBg: "bg-pink-300",
     iconColor: "text-pink-50",
     featureFlag: "contextual_similarity_models",
+    audienceType: "url",
   },
   {
     title: "Syndicated Audience",
@@ -104,6 +113,7 @@ const FEATURE_CARDS: FeatureCard[] = [
     iconBg: "bg-blue-300",
     iconColor: "text-blue-50",
     featureFlag: "syndicated_audiences",
+    audienceType: "syndicated",
   },
   {
     title: "Purchase-Based Audience",
@@ -113,6 +123,7 @@ const FEATURE_CARDS: FeatureCard[] = [
     iconBg: "bg-yellow-200",
     iconColor: "text-yellow-50",
     featureFlag: "purchase_based_data",
+    audienceType: "purchase",
   },
 ];
 
@@ -124,8 +135,10 @@ export function QuickActions() {
     organizationData?.organization?._id,
   );
   const [isCreating, setIsCreating] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
+  const [emailCopied, setEmailCopied] = useState(false);
 
-  const handleCreateAudience = async () => {
+  const handleCreateAudience = async (audienceType?: string) => {
     if (isCreating) return;
     setIsCreating(true);
 
@@ -142,7 +155,9 @@ export function QuickActions() {
       setIsCreating(false);
     });
 
-    navigate(`/conversations/${conversation._id}/assistant`);
+    const path = `/conversations/${conversation._id}/assistant`;
+    const message = audienceType ? AUDIENCE_MESSAGES[audienceType] : undefined;
+    navigate(path, message ? { state: { initialMessage: message } } : undefined);
   };
 
   const handlePillClick = (pill: QuickActionPill) => {
@@ -212,7 +227,9 @@ export function QuickActions() {
                   ? "border-neutral-500 cursor-pointer hover:border-royal-200 transition"
                   : "border-mint/30"
               }`}
-              onClick={available ? handleCreateAudience : undefined}
+              onClick={
+                available ? () => handleCreateAudience(card.audienceType) : undefined
+              }
               role={available ? "button" : undefined}
               tabIndex={available ? 0 : undefined}
               onKeyDown={
@@ -220,7 +237,7 @@ export function QuickActions() {
                   ? (e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
-                        handleCreateAudience();
+                        handleCreateAudience(card.audienceType);
                       }
                     }
                   : undefined
@@ -252,7 +269,7 @@ export function QuickActions() {
                   variant="default"
                   onClick={(e) => {
                     e.stopPropagation();
-                    navigate("/upgrade-plan");
+                    setSupportOpen(true);
                   }}
                   className="mt-4 w-full bg-mint hover:bg-mint/90"
                 >
@@ -263,6 +280,48 @@ export function QuickActions() {
           );
         })}
       </div>
+
+      <Modal
+        open={supportOpen}
+        onOpenChange={setSupportOpen}
+        title="Contact Support"
+        wrapperClassName="max-w-sm"
+        footer={
+          <Button
+            type="button"
+            variant="default"
+            className="w-full"
+            onClick={() => setSupportOpen(false)}
+          >
+            Close
+          </Button>
+        }
+      >
+        <p className="text-sm text-neutral-300">
+          Our support team is here to help you with any questions or issues.
+        </p>
+        <div className="mt-3 rounded-lg bg-neutral-600 p-3 flex items-center justify-between gap-2">
+          <a
+            href="mailto:platform-support@predactiv.com"
+            className="text-sm text-royal-100 hover:underline truncate"
+          >
+            platform-support@predactiv.com
+          </a>
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            className="shrink-0"
+            onClick={() => {
+              navigator.clipboard.writeText("platform-support@predactiv.com");
+              setEmailCopied(true);
+              setTimeout(() => setEmailCopied(false), 2000);
+            }}
+          >
+            {emailCopied ? <Check size={14} /> : <Copy size={14} />}
+          </Button>
+        </div>
+      </Modal>
     </section>
   );
 }
