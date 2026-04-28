@@ -70,6 +70,10 @@ export const useDatasetsListQuery = () => {
 };
 
 export const useDatasetsSearchQuery = () => {
+  const featureFlags = useOrganizationFeatureFlags();
   const { endpoint, params, options } = datasetsSearchQueryConfig;
+  if (options) {
+    options.enabled = featureFlags?.data_onboarding || false;
+  }
   return useCrudQuery<Dataset>(endpoint, params, options);
 };

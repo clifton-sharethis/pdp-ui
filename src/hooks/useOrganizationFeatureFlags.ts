@@ -25,6 +25,7 @@ function useOrganizationFeatureFlags() {
       }, {} as FeatureFlags);
 
       featureFlags.purchase_based_data = curOrg?.purchaseBasedData ?? false;
+      featureFlags.syndicated_audiences = curOrg?.taxonomyFeatures?.enabled ?? false;
 
       return featureFlags;
     },
