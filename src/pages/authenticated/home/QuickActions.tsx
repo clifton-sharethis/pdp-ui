@@ -130,7 +130,7 @@ const FEATURE_CARDS: FeatureCard[] = [
 export function QuickActions() {
   const navigate = useNavigate();
   const featureFlags = useOrganizationFeatureFlags();
-  const { data: organizationData } = useCurrentOrganization();
+  const { data: organizationData, isPending: flagsPending } = useCurrentOrganization();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     organizationData?.organization?._id,
   );
@@ -215,7 +215,14 @@ export function QuickActions() {
 
       {/* Feature cards */}
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {FEATURE_CARDS.map((card) => {
+        {flagsPending
+          ? Array.from({ length: FEATURE_CARDS.length }).map((_, i) => (
+              <div
+                key={i}
+                className="rounded-xl border border-neutral-500 bg-neutral-white p-5 shadow-sm animate-pulse h-44"
+              />
+            ))
+          : FEATURE_CARDS.map((card) => {
           const Icon = card.icon;
           const available = isEnabled(card.featureFlag);
 

@@ -282,7 +282,7 @@ export function DatasetsPage({
           variant="default"
           size="sm"
           className="ml-auto"
-          onClick={() => setNewDatasetOpen(true)}
+          onClick={() => navigate("/datasets/new")}
         >
           <Plus size={12} />
           New Dataset

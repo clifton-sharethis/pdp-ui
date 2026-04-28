@@ -29,7 +29,6 @@ import useRecentConversations from "@/hooks/useRecentConversations";
 import useWindowSize from "@/hooks/useWindowSize";
 import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
-import NewDatasetModal from "@/pages/authenticated/NewDatasetModal";
 import { useDatasetsListQuery } from "@/queries/dataset";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
@@ -93,8 +92,7 @@ const Sidebar = ({ logoSrc = "" }) => {
     !!settingsConfig.find((setting) => setting.href === location.pathname)
   );
   const [isCreateLoading, setIsCreateLoading] = useState(false);
-  const [newDatasetModalOpen, setNewDatasetModalOpen] = useState(false);
-  const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
+const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
     "datasets" | "conversations" | "models" | null
   >(
     location.pathname.startsWith("/datasets")
@@ -301,8 +299,8 @@ const Sidebar = ({ logoSrc = "" }) => {
                 <SidebarGroupItem
                   variant="subitem"
                   className="italic"
+                  href="/datasets/new"
                   icon={<PlusCircle size={18} />}
-                  onClick={() => setNewDatasetModalOpen(true)}
                 >
                   New Dataset
                 </SidebarGroupItem>
@@ -310,6 +308,7 @@ const Sidebar = ({ logoSrc = "" }) => {
                   href="/datasets"
                   onClick={maybeClose}
                   icon={<Database size={18} />}
+                  exact={false}
                 >
                   All Datasets
                 </SidebarGroupItem>
@@ -545,10 +544,6 @@ const Sidebar = ({ logoSrc = "" }) => {
         />
       </div>
 
-      <NewDatasetModal
-        open={newDatasetModalOpen}
-        onOpenChange={setNewDatasetModalOpen}
-      />
     </aside>
   );
 };
