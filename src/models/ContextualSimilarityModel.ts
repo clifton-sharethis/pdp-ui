@@ -9,17 +9,35 @@ export type CandidateUrlItem = {
   eventsPct: number;
 };
 
+/**
+ * Model status (new pipeline).
+ * Keep legacy values in the union for backwards compatibility with older API data.
+ */
 export type ContextualSimilarityStatus =
-  | "draft"
-  | "submitted for processing"
+  | "submitted"
   | "processing"
   | "processed"
+  | "error"
+  | "draft"
+  | "submitted for processing"
   | "submitted for delivery"
   | "delivered"
   | "invalid"
   | "size_low"
   | "archived"
   | "deleted";
+
+export type ContextualSimilarityDeliveryStatus =
+  | "approved"
+  | "processing"
+  | "processed"
+  | "delivered";
+
+export type ContextualSimilarityInsightsStatus =
+  | "submitted"
+  | "processing"
+  | "processed"
+  | "error";
 
 /** Nested counts for target vs insight delivery (e.g. HEM). */
 export type ContextualSimilarityDeliverySize = {
@@ -57,9 +75,9 @@ export const contextualSimilarityDeliveryDetailsSchema = z.object({
   deliveryPath: contextualSimilarityDeliveryPathSchema.optional(),
 });
 
-/** StatSocial delivery sub-object on contextual similarity models (API camelCase). */
+/** StatSocial delivery sub-object on contextual similarity models. */
 export type StatsocialDelivery = {
-  status?: string;
+  status?: ContextualSimilarityDeliveryStatus | string;
 };
 
 export const statsocialDeliverySchema = z
@@ -67,6 +85,10 @@ export const statsocialDeliverySchema = z
     status: z.string().optional(),
   })
   .passthrough();
+
+export type ContextualSimilarityDataSource = {
+  status?: ContextualSimilarityInsightsStatus | string;
+};
 
 export type ContextualSimilarityModel = {
   id?: string;
@@ -80,6 +102,7 @@ export type ContextualSimilarityModel = {
   /** Set when delivery completes or is submitted (shape from API). */
   deliveryDetails?: ContextualSimilarityDeliveryDetails;
   statsocialDelivery?: StatsocialDelivery;
+  dataSource?: ContextualSimilarityDataSource;
   description: string;
   inputUrls: string[];
   keywords: string[];
@@ -94,7 +117,7 @@ export type ContextualSimilarityModel = {
  */
 export type ContextualSimilarityModelPayload = Omit<
   ContextualSimilarityModel,
-  "id" | "_id" | "deliveryDetails"
+  "id" | "_id" | "deliveryDetails" | "dataSource"
 >;
 
 /** UI form state. */
@@ -110,6 +133,7 @@ export type ContextualSimilarityDetailForm = {
   deliveryDestination: string;
   deliveryDetails?: ContextualSimilarityDeliveryDetails;
   statsocialDelivery?: StatsocialDelivery;
+  dataSource?: ContextualSimilarityDataSource;
   category: string;
   status: ContextualSimilarityStatus;
   description: string;
@@ -133,6 +157,7 @@ export function contextualSimilarityModelToDetailForm(
     deliveryDestination: model.deliveryDestination ?? "StatSocial",
     deliveryDetails: model.deliveryDetails,
     statsocialDelivery: model.statsocialDelivery,
+    dataSource: model.dataSource,
     category,
     status: model.status ?? "",
     description: model.description ?? "",

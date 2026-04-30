@@ -53,7 +53,7 @@ export function ContextualSimilarityDeliveryDetailsPanel({
         <div className="flex gap-6">
           <div className="w-2/3 space-y-2">
             <span className="text-sm font-semibold text-neutral-100">
-              Similar URL Name
+              Model Name
             </span>
             {nameParts ? (
               <div className="flex flex-col gap-1">
@@ -68,7 +68,7 @@ export function ContextualSimilarityDeliveryDetailsPanel({
                   className="min-w-[12rem] flex-1"
                   value={nameParts.suffix}
                   disabled
-                  aria-label="Similar URL name suffix"
+                  aria-label="Model name suffix"
                 />
               </div>
             ) : (

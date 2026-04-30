@@ -19,6 +19,8 @@ type GeoMapTileProps = {
   disabled?: boolean;
   chartId: string;
   detailView?: boolean;
+  useConversationStoreForVisibility?: boolean;
+  onRemoveFromLayout?: () => void;
 } & WorldMapGraph;
 
 interface Datum {
@@ -58,14 +60,18 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
   disabled = false,
   chartId,
   detailView = false,
+  useConversationStoreForVisibility = true,
+  onRemoveFromLayout,
 }) => {
-  const { isHidden, remove } = useChartVisibility(chartId);
   const { data: conversation } = useCurrentConversation();
+  const { isHidden, remove } = useChartVisibility(chartId, {
+    useConversationStore: useConversationStoreForVisibility,
+  });
+  const handleRemove = onRemoveFromLayout ?? remove;
   const { savedSettings: saved, update: updateSettings } = useChartSettings(
     conversation?._id,
     chartId
   );
-
   const [showTable, setShowTable] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [newTitle, setNewTitle] = useState(saved?.title ?? title);
@@ -131,7 +137,7 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
           updateSettings({ description: d });
         }}
         disabled={disabled || !detailView}
-        onRemove={detailView ? undefined : remove}
+        onRemove={detailView ? undefined : handleRemove}
       />
       {detailView && (
         <Graph.Actions className="justify-end">

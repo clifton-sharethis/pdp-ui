@@ -1,27 +1,61 @@
 import type { ContextualSimilarityStatus } from "@/models/ContextualSimilarityModel";
 import type { StatusIntent } from "@/components/StatusBadge";
+import type {
+  ContextualSimilarityDeliveryStatus,
+  ContextualSimilarityInsightsStatus,
+} from "@/models/ContextualSimilarityModel";
 
 /** Contextual Similarity model statuses → chip intent. */
 export function contextualSimilarityStatusToIntent(
   status: ContextualSimilarityStatus | string | undefined | null
 ): StatusIntent {
-  if (status == null || status === "") return "unknown";
+  if (status == null) return "unknown";
+  const key = String(status).trim().toLowerCase();
+  if (!key) return "unknown";
 
-  const s = status as ContextualSimilarityStatus;
-
-  if (s === "draft") return "idle";
-  if (["archived"].includes(s)) return "inactive";
-  if (["invalid", "size_low", "deleted"].includes(s)) return "needsAttention";
+  // Order: most specific / terminal states before broad buckets so legacy strings
+  // stay stable (e.g. "submitted for processing" before generic "submitted" if we ever normalize).
+  if (key === "draft") return "idle";
+  if (key === "archived") return "inactive";
+  if (["invalid", "size_low", "deleted", "error"].includes(key)) {
+    return "needsAttention";
+  }
   if (
     [
       "submitted for processing",
-      "processing",
       "submitted for delivery",
-    ].includes(s)
+      "submitted",
+      "processing",
+    ].includes(key)
   ) {
     return "inProgress";
   }
-  if (["processed", "delivered"].includes(s)) return "succeeded";
+  if (["processed", "delivered"].includes(key)) return "succeeded";
+  return "unknown";
+}
+
+export function contextualSimilarityDeliveryStatusToIntent(
+  status: ContextualSimilarityDeliveryStatus | string | undefined | null
+): StatusIntent {
+  if (status == null || status === "") return "unknown";
+  const key = String(status).trim().toLowerCase();
+  if (!key) return "unknown";
+  if (key === "approved") return "succeeded";
+  if (key === "processing") return "inProgress";
+  if (key === "processed" || key === "delivered") return "succeeded";
+  return "unknown";
+}
+
+export function contextualSimilarityInsightsStatusToIntent(
+  status: ContextualSimilarityInsightsStatus | string | undefined | null
+): StatusIntent {
+  if (status == null || status === "") return "unknown";
+  const key = String(status).trim().toLowerCase();
+  if (!key) return "unknown";
+  if (key === "submitted") return "inProgress";
+  if (key === "processing") return "inProgress";
+  if (key === "processed") return "succeeded";
+  if (key === "error") return "needsAttention";
   return "unknown";
 }
 

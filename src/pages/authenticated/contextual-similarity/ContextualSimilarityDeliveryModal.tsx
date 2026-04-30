@@ -97,7 +97,6 @@ export function ContextualSimilarityDeliveryModal({
       const nextForm: ContextualSimilarityDetailForm = {
         ...form,
         name: fullName,
-        status: "submitted for delivery",
         statsocialDelivery: { status: "approved" },
       };
       const payload = contextualSimilarityDetailFormToPayload(nextForm);
@@ -261,7 +260,7 @@ export function ContextualSimilarityDeliveryModal({
           </div>
 
           <div className="w-full rounded-xl border border-royal/20 bg-royal/5 px-4 py-3 text-sm text-royal">
-            You’ll receive a notification once your Similar URL is delivered.
+            You’ll receive a notification once your model is delivered.
             You can track progress in your Contextual Similarity dashboard.
           </div>
         </div>
@@ -269,7 +268,7 @@ export function ContextualSimilarityDeliveryModal({
         <div className="flex flex-col gap-4">
           <label className="flex flex-col gap-2">
             <span className="text-small sb">
-              Similar URL Name <span className="text-red-500">*</span>
+              Model Name <span className="text-red-500">*</span>
             </span>
 
             <div className="flex flex-col gap-1">
@@ -290,7 +289,7 @@ export function ContextualSimilarityDeliveryModal({
                   );
                   if (nameError) setNameError(null);
                 }}
-                aria-label="Similar URL name"
+                aria-label="Model name"
                 aria-required
               />
             </div>
