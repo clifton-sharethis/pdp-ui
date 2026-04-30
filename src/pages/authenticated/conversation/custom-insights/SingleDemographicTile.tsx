@@ -9,20 +9,29 @@ import downloadCSV from "@/lib/downloadCSV";
 import formatMetric from "@/lib/formatMetric";
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
-import { DemographicChartType } from "@/models/DemographicsInsightsData";
+import {
+  type DemographicChartType,
+  type DemographicsInsightsData,
+} from "@/models/DemographicsInsightsData";
 import { useChartSettings } from "@/stores/use-chart-settings-store";
 import { useChartVisibility } from "@/stores/use-insights-store";
 
 import Graph from "../assistant/atoms/Graph";
 
 interface SingleDemographicTileProps {
-  conversation: Conversation;
+  conversation?: Conversation;
+  /** When set, skips conversation demographics fetch. */
+  externalDemographicsData?: DemographicsInsightsData;
+  /** Required when using external data (e.g. model name). */
+  audienceLabel: string;
   demographicType: DemographicChartType;
   title: string;
   description: string;
   disabled?: boolean;
   chartId: string;
   detailView?: boolean;
+  useConversationStoreForVisibility?: boolean;
+  onRemoveFromLayout?: () => void;
 }
 
 type DemographicsMetric = "percentage" | "total" | "overindex";
@@ -49,13 +58,20 @@ function isEmpty(obj: any) {
 
 const SingleDemographicTile = ({
   conversation,
+  externalDemographicsData,
+  audienceLabel,
   demographicType,
   title,
   disabled = false,
   chartId,
   detailView = false,
+  useConversationStoreForVisibility = true,
+  onRemoveFromLayout,
 }: SingleDemographicTileProps) => {
-  const { isHidden, remove } = useChartVisibility(chartId);
+  const { isHidden, remove } = useChartVisibility(chartId, {
+    useConversationStore: useConversationStoreForVisibility,
+  });
+  const handleRemove = onRemoveFromLayout ?? remove;
   const { savedSettings: saved, update: updateSettings } = useChartSettings(
     conversation?._id,
     chartId
@@ -75,10 +91,24 @@ const SingleDemographicTile = ({
     queryFn: () => API.getAudienceFiltersSchema(),
   });
 
-  const { data, isLoading, isError } = useDemographicsData({
-    conversation,
-    enabled: !isHidden,
+  const fromConversation = useDemographicsData({
+    conversation: conversation ?? ({} as Conversation),
+    enabled:
+      externalDemographicsData === undefined &&
+      !isHidden &&
+      !!conversation?._id,
   });
+
+  const data =
+    externalDemographicsData !== undefined
+      ? externalDemographicsData
+      : fromConversation.data;
+  const isLoading = externalDemographicsData !== undefined
+    ? false
+    : fromConversation.isLoading;
+  const isError = externalDemographicsData !== undefined
+    ? false
+    : fromConversation.isError;
 
   const chartData = useMemo(() => {
     if (!data) return {};
@@ -113,13 +143,13 @@ const SingleDemographicTile = ({
   }, [chartData, selectedKeys]);
 
   const chartTitle = useMemo(() => {
-    return `${title} for ${conversation.name}`;
-  }, [title, conversation.name]);
+    return `${title} for ${audienceLabel}`;
+  }, [title, audienceLabel]);
 
   const chartDescription = useMemo(() => {
     const chartLabel = CHART_TYPE_LABELS[demographicType];
-    return `This chart shows the distribution of ${chartLabel} among people interested in ${conversation.name}.`;
-  }, [demographicType, conversation.name]);
+    return `This chart shows the distribution of ${chartLabel} among people interested in ${audienceLabel}.`;
+  }, [demographicType, audienceLabel]);
 
   const tableData = useMemo(() => {
     if (!chartData || isEmpty(chartData)) return [];
@@ -185,7 +215,7 @@ const SingleDemographicTile = ({
     ]);
 
     const chartLabel = CHART_TYPE_LABELS[demographicType];
-    downloadCSV(csvHeaders, csvData, `${chartLabel} - ${conversation.name}`);
+    downloadCSV(csvHeaders, csvData, `${chartLabel} - ${audienceLabel}`);
   };
 
   if (isHidden) {
@@ -217,7 +247,7 @@ const SingleDemographicTile = ({
         onChangeTitle={() => {}}
         onChangeDescription={() => {}}
         disabled={disabled || !detailView}
-        onRemove={detailView ? undefined : remove}
+        onRemove={detailView ? undefined : handleRemove}
       />
       {detailView && (
         <Graph.Actions className="justify-end">

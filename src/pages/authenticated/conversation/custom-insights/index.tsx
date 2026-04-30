@@ -9,7 +9,7 @@ import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
-import exportCustomInsights from "@/lib/pptx-export/exportCustomInsights";
+import { useExportInsightsPptx } from "@/features/insights/hooks/useExportInsightsPptx";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
 import { ConversationOutletContext } from "@/pages/authenticated/conversation/layout";
 import { useInsightsStore } from "@/stores/use-insights-store";
@@ -45,6 +45,7 @@ export const CustomInsights: React.FC = () => {
 
   // MARK: stores
   const user = useUserStore();
+  const exportPptx = useExportInsightsPptx();
   const initFromConversation = useInsightsStore(
     (state) => state.initFromConversation
   );
@@ -123,20 +124,14 @@ export const CustomInsights: React.FC = () => {
   );
 
   // MARK: handlers
-  const handleExportToPPTX = async () => {
+  const handleExportToPPTX = () => {
     if (!containerRef.current || !conversation) {
       toast.error(
         "There was a problem exporting your insights, please contact support."
       );
       return;
     }
-
-    exportCustomInsights(containerRef.current, {
-      conversationName: conversation.name,
-      userName: user.name,
-      email: user.email,
-      orgName: user.currentOrganization?.name || "",
-    });
+    exportPptx(containerRef.current, conversation.name);
   };
 
   // MARK: render
@@ -191,6 +186,7 @@ export const CustomInsights: React.FC = () => {
               {graph.type === "demographics" ? (
                 <SingleDemographicTile
                   conversation={conversation}
+                  audienceLabel={conversation.name}
                   demographicType={graph.field as DemographicChartType}
                   title={graph.title}
                   description={graph.description}

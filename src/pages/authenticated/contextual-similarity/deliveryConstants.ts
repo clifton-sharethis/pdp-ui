@@ -11,7 +11,7 @@ export function buildContextualSimilarityNamePrefix(
 }
 
 /**
- * Parses a stored Similar URL name into prefix + suffix only when it matches
+ * Parses a stored model name into prefix + suffix only when it matches
  * the same shape as {@link buildContextualSimilarityNamePrefix} (data from DB/API).
  * Used for read-only display; does not invent a prefix from current org context.
  */

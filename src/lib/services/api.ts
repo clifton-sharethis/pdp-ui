@@ -61,6 +61,35 @@ import {
 const baseUrl = getApiUrl();
 // const baseUrl = "http://localhost:7010";
 
+/**
+ * DEV-only: accumulates conversation insight responses into one copyable JSON blob.
+ * Keys: `{conversationId}/demographics`, `{id}/query?...`, etc.
+ */
+const conversationInsightsMergedEntries: Record<
+  string,
+  { request: Record<string, unknown>; response: unknown }
+> = {};
+
+function mergeConversationInsightAndLog(
+  key: string,
+  request: Record<string, unknown>,
+  response: unknown
+) {
+  if (!import.meta.env.DEV) return;
+  conversationInsightsMergedEntries[key] = { request, response };
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    description:
+      "Conversation custom-insights API responses (request metadata + response per key). Copy the stringified output below.",
+    entries: { ...conversationInsightsMergedEntries },
+  };
+  const stringified = JSON.stringify(payload, null, 2);
+  console.log(
+    "[Conversation insights API] Merged JSON (copy everything after the line)\n" +
+      stringified
+  );
+}
+
 export const API = {
   async getApiToken() {
     return request<User>(`${baseUrl}/token`, {
@@ -619,22 +648,34 @@ export const API = {
   },
 
   async getDemographics(id: string) {
-    return request<DemographicsInsightsData>(
+    const response = await request<DemographicsInsightsData>(
       `${baseUrl}/conversations/${id}/demographics`,
       {
         method: "GET",
         transformPayload: false,
       }
     );
+    mergeConversationInsightAndLog(
+      `${id}/demographics`,
+      { method: "GET", path: `/conversations/${id}/demographics` },
+      response
+    );
+    return response;
   },
 
   async getScale(id: string) {
-    return request<{
+    const response = await request<{
       description: string;
       value: number;
     }>(`${baseUrl}/conversations/${id}/scale`, {
       method: "GET",
     });
+    mergeConversationInsightAndLog(
+      `${id}/scale`,
+      { method: "GET", path: `/conversations/${id}/scale` },
+      response
+    );
+    return response;
   },
 
   async calculateScale(payload: {
@@ -670,12 +711,23 @@ export const API = {
       query.set("metric", metric);
     }
 
-    return request<DataTypes>(
-      `${baseUrl}/conversations/${id}/query?${query.toString()}`,
+    const qs = query.toString();
+    const path = `/conversations/${id}/query?${qs}`;
+    const response = await request<DataTypes>(`${baseUrl}${path}`, {
+      method: "GET",
+    });
+    mergeConversationInsightAndLog(
+      `${id}/query?${qs}`,
       {
         method: "GET",
-      }
+        path,
+        field,
+        metric: metric ?? null,
+        type,
+      },
+      response
     );
+    return response;
   },
 
   async getEnhancedQuery(
@@ -698,14 +750,28 @@ export const API = {
       query.set("metric", metric);
     }
 
-    return request<{
+    const qs = query.toString();
+    const path = `/conversations/${id}/enhanced-query?${qs}`;
+    const response = await request<{
       data: DataTypes;
       selectedData: string[];
       title?: string;
       description?: string;
-    }>(`${baseUrl}/conversations/${id}/enhanced-query?${query.toString()}`, {
+    }>(`${baseUrl}${path}`, {
       method: "GET",
     });
+    mergeConversationInsightAndLog(
+      `${id}/enhanced-query?${qs}`,
+      {
+        method: "GET",
+        path,
+        field,
+        metric: metric ?? null,
+        type,
+      },
+      response
+    );
+    return response;
   },
 
   async getDataSourceInsightsQuery(
@@ -728,14 +794,28 @@ export const API = {
       query.set("metric", metric);
     }
 
-    return request<{
+    const qs = query.toString();
+    const path = `/conversations/${id}/data-source-query?${qs}`;
+    const response = await request<{
       data: DataTypes;
       selectedData: string[];
       title?: string;
       description?: string;
-    }>(`${baseUrl}/conversations/${id}/data-source-query?${query.toString()}`, {
+    }>(`${baseUrl}${path}`, {
       method: "GET",
     });
+    mergeConversationInsightAndLog(
+      `${id}/data-source-query?${qs}`,
+      {
+        method: "GET",
+        path,
+        field,
+        metric: metric ?? null,
+        type,
+      },
+      response
+    );
+    return response;
   },
 
   async getEntryData<Data>({
@@ -1449,6 +1529,58 @@ export const API = {
         method: "PUT",
         body,
       }
+    );
+  },
+
+  /** Insights: audience scale (POST body `{ urls: string[] }`, canonical URLs). */
+  async postContextualSimilarityInsightsScale(id: string, body: { urls: string[] }) {
+    return request<unknown>(
+      `${baseUrl}/contextual_similarity_models/${id}/scale`,
+      { method: "POST", body }
+    );
+  },
+
+  /** Insights: model vs baseline for bar/overindex dimensions (no `urls` in body). */
+  async postContextualSimilarityInsightsDataSourceComparison(
+    id: string,
+    body: { field: string; metric?: string; type?: string }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/contextual_similarity_models/${id}/data-source-comparison`,
+      { method: "POST", body }
+    );
+  },
+
+  /** Insights: demographics blob (all charts in one response). */
+  async postContextualSimilarityInsightsDemographics(
+    id: string,
+    body: { urls: string[] }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/contextual_similarity_models/${id}/demographic-insights`,
+      { method: "POST", body }
+    );
+  },
+
+  /** Insights: selection vs full model for bar/overindex dimensions. */
+  async postContextualSimilarityInsightsEnhanced(
+    id: string,
+    body: { field: string; metric?: string; type?: string; urls: string[] }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/contextual_similarity_models/${id}/enhanced-insights`,
+      { method: "POST", body }
+    );
+  },
+
+  /** Insights: geo and other raw `field` payloads (e.g. geo_iso, geo_subiso). */
+  async postContextualSimilarityInsightsRaw(
+    id: string,
+    body: { field: string; metric?: string; type?: string; urls: string[] }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/contextual_similarity_models/${id}/raw-insights`,
+      { method: "POST", body }
     );
   },
 };
