@@ -123,7 +123,8 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
     metric,
     initialSelectedKeys: saved?.selectedKeys,
     initialSavedMetric: saved?.metric as GraphMetric | undefined,
-    onSettingsChange: (s) => updateSettings(s),
+    onSettingsChange: (s: { selectedKeys?: string[]; metric?: GraphMetric }) =>
+      updateSettings(s),
   });
   const [showTable, setShowTable] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
