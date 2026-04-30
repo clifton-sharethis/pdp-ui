@@ -1,4 +1,4 @@
-import type { ContextualSimilarityStatus } from "@/models/ContextualSimilarityModel";
+import type { ContextualSimilarityModelStatus } from "@/models/ContextualSimilarityModel";
 import type { StatusIntent } from "@/components/StatusBadge";
 import type {
   ContextualSimilarityDeliveryStatus,
@@ -7,27 +7,18 @@ import type {
 
 /** Contextual Similarity model statuses → chip intent. */
 export function contextualSimilarityStatusToIntent(
-  status: ContextualSimilarityStatus | string | undefined | null
+  status: ContextualSimilarityModelStatus | string | undefined | null
 ): StatusIntent {
   if (status == null) return "unknown";
   const key = String(status).trim().toLowerCase();
   if (!key) return "unknown";
 
-  // Order: most specific / terminal states before broad buckets so legacy strings
-  // stay stable (e.g. "submitted for processing" before generic "submitted" if we ever normalize).
   if (key === "draft") return "idle";
   if (key === "archived") return "inactive";
   if (["invalid", "size_low", "deleted", "error"].includes(key)) {
     return "needsAttention";
   }
-  if (
-    [
-      "submitted for processing",
-      "submitted for delivery",
-      "submitted",
-      "processing",
-    ].includes(key)
-  ) {
+  if (["submitted", "processing"].includes(key)) {
     return "inProgress";
   }
   if (["processed", "delivered"].includes(key)) return "succeeded";
@@ -42,7 +33,7 @@ export function contextualSimilarityDeliveryStatusToIntent(
   if (!key) return "unknown";
   if (key === "approved") return "succeeded";
   if (key === "processing") return "inProgress";
-  if (key === "processed" || key === "delivered") return "succeeded";
+  if (key === "delivered") return "succeeded";
   return "unknown";
 }
 
@@ -93,10 +84,15 @@ export function conversationDeliveryStatusToIntent(
  * Maps common values; unknown strings use **unknown** intent.
  */
 function normalizeDatasetStatusKey(raw: string): string {
-  return raw.toLowerCase().trim().replace(/[\s-]+/g, "_");
+  return raw
+    .toLowerCase()
+    .trim()
+    .replace(/[\s-]+/g, "_");
 }
 
-export function datasetStatusToIntent(status: string | undefined | null): StatusIntent {
+export function datasetStatusToIntent(
+  status: string | undefined | null
+): StatusIntent {
   if (status == null || status === "") return "unknown";
 
   const key = normalizeDatasetStatusKey(String(status));
@@ -106,13 +102,9 @@ export function datasetStatusToIntent(status: string | undefined | null): Status
   }
   /** System / pipeline work — not “ready for user action”. */
   if (
-    [
-      "processing",
-      "running",
-      "in_progress",
-      "uploading",
-      "submitted",
-    ].includes(key)
+    ["processing", "running", "in_progress", "uploading", "submitted"].includes(
+      key
+    )
   ) {
     return "inProgress";
   }
