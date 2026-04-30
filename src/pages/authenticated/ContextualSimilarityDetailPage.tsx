@@ -43,8 +43,9 @@ import {
   CreateSimilarUrlsModal,
   type CreateSimilarUrlsFormData,
 } from "./CreateSimilarUrlsModal";
-import { DemoCloneButton } from "./contextual-similarity/DemoCloneButton";
-import { DemoProcessButton } from "./contextual-similarity/DemoProcessButton";
+// import { DemoCloneButton } from "./contextual-similarity/DemoCloneButton";
+// import { DemoInsightsProcessedButton } from "./contextual-similarity/DemoInsightsProcessedButton";
+// import { DemoProcessButton } from "./contextual-similarity/DemoProcessButton";
 import { CsmInsightsPanel } from "./contextual-similarity/CsmInsightsPanel";
 
 type SelectOption = { label: string; value: string };
@@ -297,46 +298,15 @@ export function ContextualSimilarityDetailPage() {
   const deliveryStatus = form?.statsocialDelivery?.status;
   const insightsStatus = form?.dataSource?.status;
 
-  const modelStatusKey = modelStatus?.trim().toLowerCase() ?? "";
-  const deliveryStatusNorm =
-    deliveryStatus != null ? String(deliveryStatus).trim() : "";
-  const insightsStatusNorm =
-    insightsStatus != null ? String(insightsStatus).trim() : "";
-
-  /** New pipeline + legacy strings that mean “finding / scoring URLs”. */
   const isModelInProgress =
-    modelStatusKey === "submitted" ||
-    modelStatusKey === "processing" ||
-    modelStatusKey === "submitted for processing";
-
-  /**
-   * Candidate URLs (and downstream tabs) after model work: new `processed` plus
-   * legacy monolithic statuses that already implied candidates/insights existed.
-   */
-  const isModelProcessed =
-    modelStatusKey === "processed" ||
-    modelStatusKey === "delivered" ||
-    modelStatusKey === "submitted for delivery" ||
-    modelStatusKey === "invalid" ||
-    modelStatusKey === "size_low";
-
-  const hasDelivery =
-    Boolean(deliveryStatusNorm) ||
-    Boolean(form?.deliveryDetails) ||
-    modelStatusKey === "delivered" ||
-    modelStatusKey === "submitted for delivery";
-
-  /** Insights tab follows `dataSource.status` only (new pipeline); no legacy fallback. */
-  const areInsightsProcessed =
-    insightsStatusNorm.toLowerCase() === "processed";
+    modelStatus === "submitted" || modelStatus === "processing";
+  const isModelProcessed = modelStatus === "processed";
+  const isDelivered = deliveryStatus === "delivered";
+  const isPendingDelivery = deliveryStatus === "approved";
+  const areInsightsProcessed = insightsStatus === "processed";
 
   const processing = Boolean(form && isModelInProgress);
-  /** Editable settings: new `submitted` plus legacy queued-for-processing. */
-  const isSettingsEditable =
-    modelStatusKey === "submitted" ||
-    modelStatusKey === "submitted for processing";
-  const formDisabled = !isSettingsEditable;
-  const candidateUrlsSelectionLocked = hasDelivery;
+  const formDisabled = modelStatus !== "draft";
   const effectiveTab: TabValue = activeTab;
 
   const candidateCanonicalUrls = useMemo(
@@ -396,10 +366,10 @@ export function ContextualSimilarityDetailPage() {
       setActiveTab(TAB_SETTINGS);
       return;
     }
-    if (activeTab === TAB_DELIVERY_DETAILS && !hasDelivery) {
+    if (activeTab === TAB_DELIVERY_DETAILS && !isDelivered) {
       setActiveTab(TAB_SETTINGS);
     }
-  }, [form, activeTab, isModelProcessed, areInsightsProcessed, hasDelivery]);
+  }, [form, activeTab, isModelProcessed, areInsightsProcessed, isDelivered]);
 
   // If tabs become available after updates, keep the user on Settings by default.
 
@@ -427,20 +397,23 @@ export function ContextualSimilarityDetailPage() {
         label: "Insights",
         value: TAB_INSIGHTS as TabValue,
         disabled: !areInsightsProcessed,
-        notify: insightsHasUpdates && effectiveTab !== TAB_INSIGHTS,
+        notify:
+          areInsightsProcessed &&
+          insightsHasUpdates &&
+          effectiveTab !== TAB_INSIGHTS,
         title: !areInsightsProcessed ? "Insights in process." : undefined,
       },
       {
         label: "Delivery Details",
         value: TAB_DELIVERY_DETAILS as TabValue,
-        disabled: !hasDelivery,
-        title: !hasDelivery ? "Delivery in process." : undefined,
+        disabled: !isDelivered,
+        title: !isDelivered ? "Delivery in process." : undefined,
       },
     ],
     [
       isModelProcessed,
       areInsightsProcessed,
-      hasDelivery,
+      isDelivered,
       insightsHasUpdates,
       effectiveTab,
     ]
@@ -521,9 +494,10 @@ export function ContextualSimilarityDetailPage() {
               </StatusBadge>
             </div>
             <div className="flex-1 flex flex-row justify-end gap-2 min-w-[8rem]">
-              <DemoCloneButton form={form} />
+              {/* <DemoCloneButton form={form} />
               <DemoProcessButton form={form} modelId={id} />
-              {isSettingsEditable && (
+              <DemoInsightsProcessedButton form={form} modelId={id} /> */}
+              {!formDisabled && (
                 <Button
                   variant="default"
                   type="button"
@@ -737,7 +711,7 @@ export function ContextualSimilarityDetailPage() {
                   }
                   detailForm={form}
                   setDetailForm={setForm}
-                  selectionLocked={candidateUrlsSelectionLocked}
+                  selectionLocked={isPendingDelivery || isDelivered}
                 />
               )}
             </div>
@@ -753,8 +727,9 @@ export function ContextualSimilarityDetailPage() {
             />
           )}
 
-          {effectiveTab === TAB_DELIVERY_DETAILS &&
-            hasDelivery && <ContextualSimilarityDeliveryDetailsPanel form={form} />}
+          {effectiveTab === TAB_DELIVERY_DETAILS && isDelivered && (
+            <ContextualSimilarityDeliveryDetailsPanel form={form} />
+          )}
         </div>
 
         <CreateSimilarUrlsModal

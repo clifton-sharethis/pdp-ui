@@ -33,7 +33,7 @@ const CATEGORY_OPTIONS = [
   { label: "Online Media Measurement", value: "online_media_measurement" },
 ];
 
-type SortKey = "name" | "status" | "updatedAt";
+type SortKey = "name" | "status" | "delivery" | "updatedAt";
 type SortDirection = "asc" | "desc";
 
 /** Sort order: earlier = earlier in pipeline (new + legacy strings). */
@@ -52,6 +52,17 @@ const MODEL_STATUS_ORDER: Record<string, number> = {
   deleted: 8,
 };
 
+/**
+ * Delivery sort order (lower is earlier):
+ * empty/unknown (1) → approved (2) → processing (3) → delivered (4)
+ */
+const DELIVERY_STATUS_ORDER: Record<string, number> = {
+  "": 1,
+  approved: 2,
+  processing: 3,
+  delivered: 4,
+};
+
 function matchesModelStatusFilter(
   itemStatus: string | undefined,
   filter: string
@@ -62,12 +73,6 @@ function matchesModelStatusFilter(
   if (s === f) return true;
   if (f === "submitted" && s === "submitted for processing") return true;
   if (f === "error" && (s === "error" || s === "invalid" || s === "size_low")) {
-    return true;
-  }
-  if (
-    f === "processed" &&
-    (s === "delivered" || s === "submitted for delivery")
-  ) {
     return true;
   }
   return false;
@@ -85,27 +90,18 @@ const DELIVERY_STATUS_OPTIONS = [
   { label: "All", value: "" },
   { label: "approved", value: "approved" },
   { label: "processing", value: "processing" },
-  { label: "processed", value: "processed" },
+  { label: "delivered", value: "delivered" },
 ] as const;
 
 function getCreatedByLabel(model: ContextualSimilarityModel): string {
-  const createdBy = (
-    model as ContextualSimilarityModel & { createdBy?: unknown }
-  ).createdBy;
+  const createdBy = model.createdBy;
   if (!createdBy) return "—";
   if (typeof createdBy === "string") return createdBy;
-  if (typeof createdBy === "object") {
-    const maybe = createdBy as { email?: string; name?: string };
-    return maybe.email || maybe.name || "—";
-  }
-  return "—";
+  return createdBy.email || createdBy.name || "—";
 }
 
 function getUpdatedAt(model: ContextualSimilarityModel): string | null {
-  const value = (model as ContextualSimilarityModel & { updatedAt?: string })
-    .updatedAt;
-  if (!value) return null;
-  return value;
+  return model.updatedAt ?? null;
 }
 
 export function ContextualSimilarityPage() {
@@ -178,6 +174,15 @@ export function ContextualSimilarityPage() {
         const bKey = (b.status ?? "").trim().toLowerCase();
         const orderDiff =
           (MODEL_STATUS_ORDER[aKey] ?? 999) - (MODEL_STATUS_ORDER[bKey] ?? 999);
+        if (orderDiff !== 0) return orderDiff * dir;
+        return a.name.localeCompare(b.name) * dir;
+      }
+      if (effectiveSort.key === "delivery") {
+        const aKey = (a.statsocialDelivery?.status ?? "").trim().toLowerCase();
+        const bKey = (b.statsocialDelivery?.status ?? "").trim().toLowerCase();
+        const orderDiff =
+          (DELIVERY_STATUS_ORDER[aKey] ?? 4) -
+          (DELIVERY_STATUS_ORDER[bKey] ?? 4);
         if (orderDiff !== 0) return orderDiff * dir;
         return a.name.localeCompare(b.name) * dir;
       }
@@ -274,8 +279,11 @@ export function ContextualSimilarityPage() {
       <div className="p-6 space-y-6">
         <div className="grid gap-3 md:grid-cols-4">
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-600 invisible">
-              Search by Name
+            <label
+              htmlFor="contextual-similarity-list-search"
+              className="text-xs font-medium text-gray-600"
+            >
+              Find Models
             </label>
             <SearchInput
               placeholder="Search by name..."
@@ -374,7 +382,17 @@ export function ContextualSimilarityPage() {
                       <span className="text-xs">{sortIndicator("status")}</span>
                     </button>
                   </th>
-                  <th className="px-4 py-3">Delivery</th>
+                  <th className="px-4 py-3">
+                    <button
+                      className="inline-flex items-center gap-1"
+                      onClick={() => handleSortClick("delivery")}
+                    >
+                      Delivery{" "}
+                      <span className="text-xs">
+                        {sortIndicator("delivery")}
+                      </span>
+                    </button>
+                  </th>
                   <th className="px-4 py-3">
                     <button
                       className="inline-flex items-center gap-1"
@@ -410,7 +428,7 @@ export function ContextualSimilarityPage() {
                     const canDeliver =
                       item.status === "processed" &&
                       !deliveryStatus &&
-                      !item.deliveryDetails;
+                      !item.statsocialDelivery?.deliveryDetails;
                     const isDeleted = item.status === "deleted";
 
                     return (

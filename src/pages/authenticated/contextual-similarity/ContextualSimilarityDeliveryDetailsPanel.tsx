@@ -8,21 +8,18 @@ import {
   parseSimilarUrlPrefixedName,
 } from "./deliveryConstants";
 
-function formatDeliveryDate(value: number | string | undefined): string {
-  if (value === undefined || value === null || value === "") return "—";
-  if (typeof value === "number") {
-    return dayjs(value).format("MMM D, YYYY h:mm A");
-  }
-  const asNum = Number(value);
+function formatDeliveryDate(value: string | undefined): string {
+  if (value === undefined || value === "") return "—";
+  const trimmed = value.trim();
+  const asNum = Number(trimmed);
   if (
     !Number.isNaN(asNum) &&
-    String(value).trim() !== "" &&
-    /^\d+$/.test(String(value).trim())
+    /^\d+$/.test(trimmed)
   ) {
     return dayjs(asNum).format("MMM D, YYYY h:mm A");
   }
   const d = dayjs(value);
-  return d.isValid() ? d.format("MMM D, YYYY h:mm A") : String(value);
+  return d.isValid() ? d.format("MMM D, YYYY h:mm A") : value;
 }
 
 function displayNum(n: number | undefined): string {
@@ -45,7 +42,7 @@ export function ContextualSimilarityDeliveryDetailsPanel({
 }) {
   const nameParts = parseSimilarUrlPrefixedName(form.name);
 
-  const dd = form.deliveryDetails;
+  const dd = form.statsocialDelivery?.deliveryDetails;
 
   return (
     <div className="space-y-6">

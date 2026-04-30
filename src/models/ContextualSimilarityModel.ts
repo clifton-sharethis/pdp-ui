@@ -1,4 +1,9 @@
-import { z } from "zod";
+/**
+ * Types for Contextual Similarity models (API + detail form).
+ *
+ * Order: URL / scoring row → status enums → delivery artifacts → nested API
+ * objects → document shape → payloads → form → mappers.
+ */
 
 export type CandidateUrlItem = {
   canonicalUrl: string;
@@ -9,83 +14,53 @@ export type CandidateUrlItem = {
   eventsPct: number;
 };
 
-/**
- * Model status (new pipeline).
- * Keep legacy values in the union for backwards compatibility with older API data.
- */
-export type ContextualSimilarityStatus =
+/** Main document lifecycle (model pipeline). */
+export type ContextualSimilarityModelStatus =
   | "submitted"
   | "processing"
   | "processed"
   | "error"
   | "draft"
-  | "submitted for processing"
-  | "submitted for delivery"
-  | "delivered"
   | "invalid"
   | "size_low"
-  | "archived"
   | "deleted";
 
+/** StatSocial delivery sub-pipeline. */
 export type ContextualSimilarityDeliveryStatus =
   | "approved"
   | "processing"
-  | "processed"
   | "delivered";
 
+/** Insights / data-source sub-pipeline. */
 export type ContextualSimilarityInsightsStatus =
   | "submitted"
   | "processing"
   | "processed"
   | "error";
 
-/** Nested counts for target vs insight delivery (e.g. HEM). */
 export type ContextualSimilarityDeliverySize = {
   target?: number;
   insight?: number;
 };
 
-/** Storage paths for target vs insight artifacts. */
 export type ContextualSimilarityDeliveryPath = {
   target?: string;
   insight?: string;
 };
 
-/** Persisted delivery metadata (camelCase in app; API may send snake_case). */
+/** Read-only delivery metadata (under `statsocialDelivery` from API). */
 export type ContextualSimilarityDeliveryDetails = {
-  /** Unix ms or ISO string from API */
-  deliveryDate?: number | string;
+  deliveryDate?: string;
   deliverySize?: ContextualSimilarityDeliverySize;
   deliveryPath?: ContextualSimilarityDeliveryPath;
 };
 
-export const contextualSimilarityDeliverySizeSchema = z.object({
-  target: z.number().optional(),
-  insight: z.number().optional(),
-});
-
-export const contextualSimilarityDeliveryPathSchema = z.object({
-  target: z.string().optional(),
-  insight: z.string().optional(),
-});
-
-export const contextualSimilarityDeliveryDetailsSchema = z.object({
-  deliveryDate: z.union([z.number(), z.string()]).optional(),
-  deliverySize: contextualSimilarityDeliverySizeSchema.optional(),
-  deliveryPath: contextualSimilarityDeliveryPathSchema.optional(),
-});
-
-/** StatSocial delivery sub-object on contextual similarity models. */
 export type StatsocialDelivery = {
   status?: ContextualSimilarityDeliveryStatus | string;
+  deliveryDetails?: ContextualSimilarityDeliveryDetails;
 };
 
-export const statsocialDeliverySchema = z
-  .object({
-    status: z.string().optional(),
-  })
-  .passthrough();
-
+/** Insights readiness / processing (from API). */
 export type ContextualSimilarityDataSource = {
   status?: ContextualSimilarityInsightsStatus | string;
 };
@@ -93,50 +68,52 @@ export type ContextualSimilarityDataSource = {
 export type ContextualSimilarityModel = {
   id?: string;
   _id?: string;
-  brands: string[];
+  name: string;
+  description: string;
   category: string;
   campaignObjective: string;
-  candidateUrls: CandidateUrlItem[];
+  brands: string[];
+  keywords: string[];
   countries: string[];
+  inputUrls: string[];
+  candidateUrls: CandidateUrlItem[];
+  selectedUrls: string[];
+  status: ContextualSimilarityModelStatus;
   deliveryDestination?: string;
-  /** Set when delivery completes or is submitted (shape from API). */
-  deliveryDetails?: ContextualSimilarityDeliveryDetails;
   statsocialDelivery?: StatsocialDelivery;
   dataSource?: ContextualSimilarityDataSource;
-  description: string;
-  inputUrls: string[];
-  keywords: string[];
-  name: string;
-  selectedUrls: string[];
-  status: ContextualSimilarityStatus;
+  /** List endpoint only; not sent on create/update. */
+  createdBy?: string | { email?: string; name?: string };
+  /** List endpoint only; not sent on create/update. */
+  updatedAt?: string;
 };
 
 /**
- * Payload for create / update (no id).
- * `deliveryDetails` is API-only (returned on GET); never sent from the client.
+ * Create / update body. Omits server-owned and read-only list fields.
+ * Nested `statsocialDelivery.deliveryDetails` is API-only; clients typically
+ * send `statsocialDelivery.status` (e.g. approved) when starting delivery.
  */
 export type ContextualSimilarityModelPayload = Omit<
   ContextualSimilarityModel,
-  "id" | "_id" | "deliveryDetails" | "dataSource"
+  "id" | "_id" | "dataSource" | "createdBy" | "updatedAt"
 >;
 
-/** UI form state. */
+/** Editable detail view state (includes read-only `dataSource` from GET). */
 export type ContextualSimilarityDetailForm = {
   name: string;
+  description: string;
+  category: string;
   campaignObjective: string;
-  countries: string[];
   brands: string[];
   keywords: string[];
+  countries: string[];
   inputUrls: string[];
   candidateUrls: CandidateUrlItem[];
   selectedUrls: string[];
+  status: ContextualSimilarityModelStatus;
   deliveryDestination: string;
-  deliveryDetails?: ContextualSimilarityDeliveryDetails;
   statsocialDelivery?: StatsocialDelivery;
   dataSource?: ContextualSimilarityDataSource;
-  category: string;
-  status: ContextualSimilarityStatus;
-  description: string;
 };
 
 export function contextualSimilarityModelToDetailForm(
@@ -147,20 +124,19 @@ export function contextualSimilarityModelToDetailForm(
 
   return {
     name: model.name ?? "",
+    description: model.description ?? "",
+    category,
     campaignObjective: model.campaignObjective ?? "",
-    countries: (model.countries ?? []).map((c) => c.trim()).filter(Boolean),
     brands: model.brands ?? [],
     keywords: model.keywords ?? [],
+    countries: (model.countries ?? []).map((c) => c.trim()).filter(Boolean),
     inputUrls: model.inputUrls ?? [],
     candidateUrls: model.candidateUrls ?? [],
     selectedUrls: model.selectedUrls ?? [],
+    status: model.status,
     deliveryDestination: model.deliveryDestination ?? "StatSocial",
-    deliveryDetails: model.deliveryDetails,
     statsocialDelivery: model.statsocialDelivery,
     dataSource: model.dataSource,
-    category,
-    status: model.status ?? "",
-    description: model.description ?? "",
   };
 }
 
@@ -169,19 +145,19 @@ export function contextualSimilarityDetailFormToPayload(
   overrides?: Partial<ContextualSimilarityModelPayload>
 ): ContextualSimilarityModelPayload {
   return {
-    brands: form.brands,
+    name: form.name,
+    description: form.description,
     category: form.category,
     campaignObjective: form.campaignObjective,
-    candidateUrls: form.candidateUrls,
-    countries: form.countries,
-    deliveryDestination: form.deliveryDestination,
-    statsocialDelivery: form.statsocialDelivery,
-    description: form.description,
-    inputUrls: form.inputUrls,
+    brands: form.brands,
     keywords: form.keywords,
-    name: form.name,
+    countries: form.countries,
+    inputUrls: form.inputUrls,
+    candidateUrls: form.candidateUrls,
     selectedUrls: form.selectedUrls,
     status: form.status,
+    deliveryDestination: form.deliveryDestination,
+    statsocialDelivery: form.statsocialDelivery,
     ...overrides,
   };
 }

@@ -85,7 +85,7 @@ export function CsmInsightsPanel({
 
   if (isPending) {
     return (
-      <div className="flex min-h-[320px] items-center justify-center rounded-xl border border-neutral-200 bg-white">
+      <div className="flex min-h-[320px] items-center justify-center">
         <Loader2 className="h-10 w-10 animate-spin text-royal" />
       </div>
     );
