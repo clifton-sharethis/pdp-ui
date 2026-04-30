@@ -13,6 +13,7 @@ import {
   type DragEvent,
   type KeyboardEvent,
   type MouseEvent,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -33,6 +34,7 @@ import {
 } from "@/models/countriesOptions";
 import {
   contextualSimilarityDetailFormToPayload,
+  type ContextualSimilarityDetailForm,
   type ContextualSimilarityModelPayload,
   type ContextualSimilarityStatus,
 } from "@/models/ContextualSimilarityModel";
@@ -48,6 +50,11 @@ export type CreateSimilarUrlsStep = 1 | 2 | 3;
 export interface CreateSimilarUrlsModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /**
+   * When the modal opens, seeds step 1 / URL fields from these values only
+   * (no candidate URLs, selection, or delivery metadata).
+   */
+  initialFormData?: CreateSimilarUrlsFormData | null;
 }
 
 function FieldLabel({
@@ -105,8 +112,25 @@ const INITIAL_DATA: CreateSimilarUrlsFormData = {
   keywords: [],
   inputUrls: [],
   description: "",
-  status: "submitted for processing",
+  status: "submitted",
 };
+
+/** Maps detail form → create-modal fields only (no post-processing / delivery fields). */
+export function contextualSimilarityDetailFormToCreateModalSeed(
+  form: ContextualSimilarityDetailForm
+): CreateSimilarUrlsFormData {
+  return {
+    name: form.name,
+    campaignObjective: form.campaignObjective,
+    countries: [...form.countries],
+    brands: [...form.brands],
+    keywords: [...form.keywords],
+    inputUrls: [...form.inputUrls],
+    description: form.description,
+    category: form.category || CATEGORY_OPTIONS[0]?.value || "",
+    status: INITIAL_DATA.status,
+  };
+}
 
 type SimilarUrlsStepProps = {
   urls: string[];
@@ -334,6 +358,7 @@ function SimilarUrlsStep({
 export function CreateSimilarUrlsModal({
   open,
   onOpenChange,
+  initialFormData = null,
 }: CreateSimilarUrlsModalProps) {
   const [step, setStep] = useState<CreateSimilarUrlsStep>(1);
   const [data, setData] = useState<CreateSimilarUrlsFormData>(INITIAL_DATA);
@@ -346,8 +371,43 @@ export function CreateSimilarUrlsModal({
     null
   );
   const queryClient = useQueryClient();
+  const prevOpenRef = useRef(false);
 
   const regionSelectOptions = useMemo(() => buildRegionSelectOptions(), []);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      prevOpenRef.current = false;
+      return;
+    }
+
+    if (prevOpenRef.current) return;
+    prevOpenRef.current = true;
+
+    if (initialFormData) {
+      const urls = [...initialFormData.inputUrls];
+      setData({
+        ...INITIAL_DATA,
+        name: initialFormData.name,
+        campaignObjective: initialFormData.campaignObjective,
+        countries: [...initialFormData.countries],
+        brands: [...initialFormData.brands],
+        keywords: [...initialFormData.keywords],
+        inputUrls: urls,
+        description: initialFormData.description,
+        category: initialFormData.category || INITIAL_DATA.category,
+      });
+      setStep2Urls(urls);
+      setStep2InputDraft("");
+    } else {
+      setData({ ...INITIAL_DATA });
+      setStep2Urls([]);
+      setStep2InputDraft("");
+    }
+    setStep(1);
+    setStep3Status("idle");
+    setStep3ErrorMessage(null);
+  }, [open, initialFormData]);
 
   const commitUrlsFromDraft = () => {
     const inputUrls = mergeUniqueUrls(
@@ -361,9 +421,7 @@ export function CreateSimilarUrlsModal({
     payload: CreateSimilarUrlsFormData
   ): Promise<void> => {
     if (!payload.inputUrls?.length) {
-      throw new Error(
-        "Please provide at least one URL to create Similar URLs."
-      );
+      throw new Error("Please provide at least one URL to create a model.");
     }
 
     const body: ContextualSimilarityModelPayload =
@@ -485,7 +543,7 @@ export function CreateSimilarUrlsModal({
     } catch (err) {
       setStep3Status("error");
       setStep3ErrorMessage(
-        err instanceof Error ? err.message : "Failed to create Similar URLs."
+        err instanceof Error ? err.message : "Failed to create model."
       );
     }
   };
@@ -494,7 +552,7 @@ export function CreateSimilarUrlsModal({
     <Modal
       open={open}
       onOpenChange={handleClose}
-      title="Create Similar URLs"
+      title="New Contextual Similarity Model"
       description={`Step ${step} of 3`}
       wrapperClassName={
         step === 2
@@ -570,9 +628,9 @@ export function CreateSimilarUrlsModal({
           <div className="flex gap-6">
             <div className="w-2/3 space-y-2">
               <FieldLabel
-                label="Similar URL Name"
+                label="Model Name"
                 required
-                tooltip="Name for this Similar URL set"
+                tooltip="Name for this model"
               />
               <Input
                 value={data.name}
@@ -684,9 +742,7 @@ export function CreateSimilarUrlsModal({
           {step3Status === "loading" && (
             <div className="flex flex-col items-center text-center gap-3">
               <Loader2 className="animate-spin text-royal" size={36} />
-              <p className="font-semibold text-neutral-100">
-                Creating Similar URLs…
-              </p>
+              <p className="font-semibold text-neutral-100">Creating model…</p>
               <p className="text-sm text-neutral-300">
                 Submitting your request and preparing the URLs.
               </p>
@@ -698,16 +754,15 @@ export function CreateSimilarUrlsModal({
               <div className="rounded-full bg-mint/20 p-3">
                 <CheckCircle className="text-mint w-7 h-7" />
               </div>
-              <p className="text-h4 sb">Similar URLs Created!</p>
+              <p className="text-h4 sb">Model created!</p>
               <div className="flex items-center gap-2 text-sm text-neutral-300">
                 <Clock size={16} className="text-neutral-300" />
-                <span>Your Similar URLs will be processed within 2 hours.</span>
+                <span>Your model will be processed within 2 hours.</span>
               </div>
 
               <div className="w-full rounded-lg border border-royal/30 bg-royal/5 px-4 py-3 text-sm text-royal">
                 <p className="text-neutral-100">
-                  You’ll receive a notification once your Similar URLs are
-                  complete.
+                  You’ll receive a notification once your model is complete.
                 </p>
                 <p className="text-neutral-300 mt-1">
                   You can track the progress in your Contextual Similarity
@@ -724,7 +779,7 @@ export function CreateSimilarUrlsModal({
                 Something went wrong
               </p>
               <p className="text-sm text-neutral-300">
-                {step3ErrorMessage || "Failed to create Similar URLs."}
+                {step3ErrorMessage || "Failed to create model."}
               </p>
               <p className="text-xs text-neutral-300 mt-1">
                 You can go back and try again.

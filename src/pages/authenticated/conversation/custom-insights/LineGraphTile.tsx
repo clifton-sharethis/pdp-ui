@@ -18,6 +18,8 @@ type LineGraphAtomProps = {
   disabled?: boolean;
   chartId: string;
   detailView?: boolean;
+  useConversationStoreForVisibility?: boolean;
+  onRemoveFromLayout?: () => void;
 } & LineGraph;
 
 type Interval = "daily" | "weekly" | "monthly";
@@ -54,9 +56,14 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
   disabled = false,
   chartId,
   detailView = false,
+  useConversationStoreForVisibility = true,
+  onRemoveFromLayout,
 }) => {
-  const { isHidden, remove } = useChartVisibility(chartId);
   const { data: conversation } = useCurrentConversation();
+  const { isHidden, remove } = useChartVisibility(chartId, {
+    useConversationStore: useConversationStoreForVisibility,
+  });
+  const handleRemove = onRemoveFromLayout ?? remove;
   const { savedSettings: saved, update: updateSettings } = useChartSettings(
     conversation?._id,
     chartId
@@ -144,7 +151,7 @@ const LineGraphTile: React.FC<LineGraphAtomProps> = ({
           updateSettings({ description: d });
         }}
         disabled={disabled || !detailView}
-        onRemove={detailView ? undefined : remove}
+        onRemove={detailView ? undefined : handleRemove}
       />
       {detailView && (
         <Graph.Actions className="justify-end">

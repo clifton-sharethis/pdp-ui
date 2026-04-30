@@ -14,10 +14,11 @@ export function useCurrentConversation() {
   const audienceId = params.audienceId as string;
 
   const isTaxonomyRoute = pathname.includes("/taxonomy-management/");
+  const isConversationRoute = pathname.startsWith("/conversations/");
 
   const regularConversationQuery = useConversationQuery(
     conversationId,
-    !isTaxonomyRoute
+    !isTaxonomyRoute && isConversationRoute
   );
   const taxonomyConversationQuery = useTaxonomyConversationQuery(
     taxonomyId,

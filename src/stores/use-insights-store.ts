@@ -7,7 +7,7 @@ import {
   CHART_VALUE_MAP,
   VALUE_TO_CHART_MAP,
   IMPLEMENTED_CHARTS,
-} from "@/pages/authenticated/conversation/custom-insights/chartConfigs";
+} from "@/features/insights/chart-configs";
 
 export type ChartSettings = {
   selectedKeys?: string[];
@@ -333,15 +333,30 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
   },
 }));
 
-export function useChartVisibility(chartId: string) {
-  const isHidden = useInsightsStore((state) =>
+const noop = () => {};
+
+export function useChartVisibility(
+  chartId: string,
+  options?: { useConversationStore: boolean }
+) {
+  const useStore = options?.useConversationStore !== false;
+
+  const isHiddenFromStore = useInsightsStore((state) =>
     state.isInitialized ? !state.visibleCharts.has(chartId) : true
   );
   const hideChart = useInsightsStore((state) => state.hideChart);
   const showChart = useInsightsStore((state) => state.showChart);
 
+  if (!useStore) {
+    return {
+      isHidden: false,
+      remove: noop,
+      restore: noop,
+    };
+  }
+
   return {
-    isHidden,
+    isHidden: isHiddenFromStore,
     remove: () => hideChart(chartId),
     restore: () => showChart(chartId),
   };

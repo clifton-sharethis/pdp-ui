@@ -1,0 +1,149 @@
+import { API } from "@/lib/services/api";
+import { useQueries, type QueryKey } from "@tanstack/react-query";
+import { useMemo } from "react";
+
+export const CSM_INSIGHTS_BAR_FIELDS = [
+  "concepts",
+  "categories",
+  "channel",
+  "domain",
+  "asn_org",
+  "city",
+  "postal_code",
+  "language",
+  "device_type",
+  "os",
+] as const;
+
+export const CSM_INSIGHTS_GEO_FIELDS = ["geo_iso", "geo_subiso"] as const;
+
+function useCsmSelection(
+  candidateCanonicalUrls: string[],
+  selectedUrls: string[]
+) {
+  return useMemo(() => {
+    const n = candidateCanonicalUrls.length;
+    const selN = selectedUrls.length;
+    const isBaseline = selN === 0 || selN === n;
+    const urls = isBaseline ? [] : [...selectedUrls];
+    const urlsKey = urls.length ? [...urls].sort().join("\n") : "__baseline__";
+    return { isBaseline, urls, urlsKey };
+  }, [candidateCanonicalUrls, selectedUrls]);
+}
+
+const SCALE = 0;
+const DEMO = 1;
+const BAR0 = 2;
+const nBar = CSM_INSIGHTS_BAR_FIELDS.length;
+const GEO0 = BAR0 + nBar;
+
+export function useContextualSimilarityInsights({
+  modelId,
+  candidateCanonicalUrls,
+  selectedUrls,
+  enabled,
+}: {
+  modelId: string | undefined;
+  candidateCanonicalUrls: string[];
+  selectedUrls: string[];
+  enabled: boolean;
+}) {
+  const { isBaseline, urls, urlsKey } = useCsmSelection(
+    candidateCanonicalUrls,
+    selectedUrls
+  );
+
+  const baseEnabled = Boolean(enabled && modelId);
+
+  const queries = useQueries({
+    queries: [
+      {
+        queryKey: [
+          "contextual-similarity-insights",
+          modelId,
+          "scale",
+          urlsKey,
+        ] as QueryKey,
+        enabled: baseEnabled,
+        queryFn: async (): Promise<unknown> =>
+          API.postContextualSimilarityInsightsScale(modelId!, { urls }),
+      },
+      {
+        queryKey: [
+          "contextual-similarity-insights",
+          modelId,
+          "demographics",
+          urlsKey,
+        ] as QueryKey,
+        enabled: baseEnabled,
+        queryFn: async (): Promise<unknown> =>
+          API.postContextualSimilarityInsightsDemographics(modelId!, { urls }),
+      },
+      ...CSM_INSIGHTS_BAR_FIELDS.map((field) => ({
+        queryKey: [
+          "contextual-similarity-insights",
+          modelId,
+          "bar",
+          field,
+          isBaseline ? "baseline" : "enhanced",
+          urlsKey,
+        ] as QueryKey,
+        enabled: baseEnabled,
+        queryFn: async (): Promise<unknown> =>
+          isBaseline
+            ? API.postContextualSimilarityInsightsDataSourceComparison(
+                modelId!,
+                { field }
+              )
+            : API.postContextualSimilarityInsightsEnhanced(modelId!, {
+                field,
+                urls,
+              }),
+      })),
+      ...CSM_INSIGHTS_GEO_FIELDS.map((field) => ({
+        queryKey: [
+          "contextual-similarity-insights",
+          modelId,
+          "geo",
+          field,
+          urlsKey,
+        ] as QueryKey,
+        enabled: baseEnabled,
+        queryFn: async (): Promise<unknown> =>
+          API.postContextualSimilarityInsightsRaw(modelId!, {
+            field,
+            urls,
+          }),
+      })),
+    ],
+  });
+
+  const scale = queries[SCALE];
+  const demographics = queries[DEMO];
+  const isPending = queries.some((q) => q.isPending);
+  const isError = queries.some((q) => q.isError);
+
+  const getBar = (i: number) => queries[BAR0 + i];
+  const getGeo = (i: number) => queries[GEO0 + i];
+
+  return {
+    queries,
+    isBaseline,
+    urls,
+    urlsKey,
+    scale,
+    demographics,
+    isPending,
+    isError,
+    getBar,
+    getGeo,
+  };
+}
+
+export function csmBarFieldIndex(field: (typeof CSM_INSIGHTS_BAR_FIELDS)[number]) {
+  return CSM_INSIGHTS_BAR_FIELDS.indexOf(field);
+}
+
+export function csmGeoFieldIndex(field: (typeof CSM_INSIGHTS_GEO_FIELDS)[number]) {
+  return CSM_INSIGHTS_GEO_FIELDS.indexOf(field);
+}

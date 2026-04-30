@@ -1,15 +1,13 @@
 import { Plus } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import { HorizontalBarChart } from "@/components/charts/HorizontalBarChart";
 import TableData from "@/components/charts/TableData";
-import { useCurrentConversation } from "@/hooks/useCurrentConversation";
-import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { formatCategories } from "@/lib/categories";
 import { createLabelFormatter } from "@/lib/chartUtils";
 import formatMetric from "@/lib/formatMetric";
 import { BarGraph, GraphMetric } from "@/models/HistoryItem/Graph";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useChartSettings } from "@/stores/use-chart-settings-store";
 import { useChartVisibility } from "@/stores/use-insights-store";
 
@@ -21,6 +19,10 @@ type BarGraphAtomProps = {
   disabled?: boolean;
   chartId: string;
   detailView?: boolean;
+  onAddTopicAsKeyword?: (topic: string) => void;
+  useConversationStoreForVisibility?: boolean;
+  /** When set (e.g. CSM), "Remove chart" uses this instead of the conversation insights store. */
+  onRemoveFromLayout?: () => void;
 } & BarGraph;
 
 interface Datum {
@@ -41,11 +43,15 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   disabled = false,
   chartId,
   detailView = false,
+  onAddTopicAsKeyword: onAddTopicAsKeywordProp,
+  useConversationStoreForVisibility = true,
+  onRemoveFromLayout,
 }) => {
   const { data: conversation } = useCurrentConversation();
-  const { mutate } = useCurrentConversationMutation();
-
-  const { isHidden, remove } = useChartVisibility(chartId);
+  const { isHidden, remove } = useChartVisibility(chartId, {
+    useConversationStore: useConversationStoreForVisibility,
+  });
+  const handleRemove = onRemoveFromLayout ?? remove;
   const { savedSettings: saved, update: updateSettings } = useChartSettings(
     conversation?._id,
     chartId
@@ -79,22 +85,9 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   ];
 
   const addTopicAsKeyword = (topic: string) => {
-    if (conversation) {
-      const existingKeywords = conversation?.audience?.keywords || [];
-
-      if (!existingKeywords.includes(topic)) {
-        const newConversation = {
-          ...conversation,
-          audience: {
-            ...conversation.audience,
-            keywords: [...existingKeywords, topic],
-          },
-        };
-        mutate(newConversation);
-        toast.success(`Topic "${topic}" added as a keyword.`);
-      } else {
-        toast.warning(`Topic "${topic}" is already a keyword.`);
-      }
+    if (onAddTopicAsKeywordProp) {
+      onAddTopicAsKeywordProp(topic);
+      return;
     }
   };
 
@@ -151,13 +144,15 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
       width,
       formatLabel: (name) =>
         shouldFormatLabels ? formatCategories(name) : name,
-      actions: [
-        {
-          icon: <Plus className="text-purple-700" size={18} />,
-          onClick: (name) => addTopicAsKeyword(name),
-          className: "p-0 remove-from-png",
-        },
-      ],
+      actions: onAddTopicAsKeywordProp
+        ? [
+            {
+              icon: <Plus className="text-purple-700" size={18} />,
+              onClick: (name) => addTopicAsKeyword(name),
+              className: "p-0 remove-from-png",
+            },
+          ]
+        : [],
     });
 
   if (isHidden) {
@@ -178,7 +173,7 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
           updateSettings({ description: d });
         }}
         disabled={disabled || !detailView}
-        onRemove={detailView ? undefined : remove}
+        onRemove={detailView ? undefined : handleRemove}
       />
       {detailView && (
         <Graph.Actions className="justify-end">

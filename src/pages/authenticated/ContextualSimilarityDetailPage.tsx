@@ -32,12 +32,20 @@ import {
 } from "react";
 import { Link, useParams } from "react-router";
 import { CandidateUrlsTab } from "./contextual-similarity/CandidateUrlsTab";
+import { CandidateUrlsInvalidEmptyState } from "./contextual-similarity/CandidateUrlsInvalidEmptyState";
 import { ContextualSimilarityDeliveryDetailsPanel } from "./contextual-similarity/ContextualSimilarityDeliveryDetailsPanel";
 import {
   mergeUniqueUrls,
   parseUrlsFromInput,
 } from "./contextual-similarity/inputUrls";
 
+import {
+  CreateSimilarUrlsModal,
+  type CreateSimilarUrlsFormData,
+} from "./CreateSimilarUrlsModal";
+import { DemoCloneButton } from "./contextual-similarity/DemoCloneButton";
+import { DemoProcessButton } from "./contextual-similarity/DemoProcessButton";
+import { CsmInsightsPanel } from "./contextual-similarity/CsmInsightsPanel";
 
 type SelectOption = { label: string; value: string };
 
@@ -257,6 +265,9 @@ export function ContextualSimilarityDetailPage() {
 
   const [form, setForm] = useState<ContextualSimilarityDetailForm | null>(null);
   const [urlsTextDraft, setUrlsTextDraft] = useState("");
+  const [createSimilarModalOpen, setCreateSimilarModalOpen] = useState(false);
+  const [createSimilarModalSeed, setCreateSimilarModalSeed] =
+    useState<CreateSimilarUrlsFormData | null>(null);
 
   const {
     data: model,
@@ -282,15 +293,74 @@ export function ContextualSimilarityDetailPage() {
 
   const regionSelectOptions = useMemo(() => buildRegionSelectOptions(), []);
 
-  const processing = form
-    ? ["submitted for processing", "processing"].includes(form.status)
-    : false;
-  const formDisabled = form ? form.status !== "draft" : true;
-  const candidateUrlsSelectionLocked = form
-    ? form.status === "submitted for delivery" || form.status === "delivered"
-    : false;
-  const isDraft = form?.status === "draft";
-  const effectiveTab: TabValue = isDraft ? TAB_SETTINGS : activeTab;
+  const modelStatus = form?.status;
+  const deliveryStatus = form?.statsocialDelivery?.status;
+  const insightsStatus = form?.dataSource?.status;
+
+  const modelStatusKey = modelStatus?.trim().toLowerCase() ?? "";
+  const deliveryStatusNorm =
+    deliveryStatus != null ? String(deliveryStatus).trim() : "";
+  const insightsStatusNorm =
+    insightsStatus != null ? String(insightsStatus).trim() : "";
+
+  /** New pipeline + legacy strings that mean “finding / scoring URLs”. */
+  const isModelInProgress =
+    modelStatusKey === "submitted" ||
+    modelStatusKey === "processing" ||
+    modelStatusKey === "submitted for processing";
+
+  /**
+   * Candidate URLs (and downstream tabs) after model work: new `processed` plus
+   * legacy monolithic statuses that already implied candidates/insights existed.
+   */
+  const isModelProcessed =
+    modelStatusKey === "processed" ||
+    modelStatusKey === "delivered" ||
+    modelStatusKey === "submitted for delivery" ||
+    modelStatusKey === "invalid" ||
+    modelStatusKey === "size_low";
+
+  const hasDelivery =
+    Boolean(deliveryStatusNorm) ||
+    Boolean(form?.deliveryDetails) ||
+    modelStatusKey === "delivered" ||
+    modelStatusKey === "submitted for delivery";
+
+  /** Insights tab follows `dataSource.status` only (new pipeline); no legacy fallback. */
+  const areInsightsProcessed =
+    insightsStatusNorm.toLowerCase() === "processed";
+
+  const processing = Boolean(form && isModelInProgress);
+  /** Editable settings: new `submitted` plus legacy queued-for-processing. */
+  const isSettingsEditable =
+    modelStatusKey === "submitted" ||
+    modelStatusKey === "submitted for processing";
+  const formDisabled = !isSettingsEditable;
+  const candidateUrlsSelectionLocked = hasDelivery;
+  const effectiveTab: TabValue = activeTab;
+
+  const candidateCanonicalUrls = useMemo(
+    () => form?.candidateUrls.map((c) => c.canonicalUrl) ?? [],
+    [form?.candidateUrls]
+  );
+
+  const [insightsHasUpdates, setInsightsHasUpdates] = useState(false);
+  const lastSelectionKeyRef = useRef<string>("");
+
+  useEffect(() => {
+    const sel = form?.selectedUrls ?? [];
+    const key = [...sel].sort().join("\n");
+    if (lastSelectionKeyRef.current === "") {
+      lastSelectionKeyRef.current = key;
+      return;
+    }
+    if (key !== lastSelectionKeyRef.current) {
+      lastSelectionKeyRef.current = key;
+      if (effectiveTab !== TAB_INSIGHTS) {
+        setInsightsHasUpdates(true);
+      }
+    }
+  }, [form?.selectedUrls, effectiveTab]);
 
   const saveMutation = useMutation({
     mutationFn: async (payload: ContextualSimilarityModelPayload) => {
@@ -312,20 +382,26 @@ export function ContextualSimilarityDetailPage() {
   });
 
   const handleSaveDraft = () => {
-    if (!form || form.status !== "draft") return;
+    if (!form) return;
     saveMutation.mutate(contextualSimilarityDetailFormToPayload(form));
   };
 
   useEffect(() => {
     if (!form) return;
-    if (form.status === "draft" && activeTab !== TAB_SETTINGS) {
+    if (activeTab === TAB_CANDIDATE_URLS && !isModelProcessed) {
       setActiveTab(TAB_SETTINGS);
       return;
     }
-    if (activeTab === TAB_DELIVERY_DETAILS && form.status !== "delivered") {
+    if (activeTab === TAB_INSIGHTS && !areInsightsProcessed) {
+      setActiveTab(TAB_SETTINGS);
+      return;
+    }
+    if (activeTab === TAB_DELIVERY_DETAILS && !hasDelivery) {
       setActiveTab(TAB_SETTINGS);
     }
-  }, [form, activeTab]);
+  }, [form, activeTab, isModelProcessed, areInsightsProcessed, hasDelivery]);
+
+  // If tabs become available after updates, keep the user on Settings by default.
 
   const header = (
     <div className="flex w-full flex-row items-center gap-4">
@@ -344,34 +420,30 @@ export function ContextualSimilarityDetailPage() {
       {
         label: "Candidate URLs",
         value: TAB_CANDIDATE_URLS as TabValue,
-        disabled: processing || isDraft,
-        title: isDraft
-          ? "Submit this model for processing to access candidate URLs."
-          : processing
-            ? "Processing in progress. Candidate URLs will be available once the request is complete."
-            : undefined,
+        disabled: !isModelProcessed,
+        title: !isModelProcessed ? "Model processing." : undefined,
       },
       {
         label: "Insights",
         value: TAB_INSIGHTS as TabValue,
-        disabled: processing || isDraft,
-        title: isDraft
-          ? "Submit this model for processing to access insights."
-          : processing
-            ? "Processing in progress. Insights will be available once the request is complete."
-            : undefined,
+        disabled: !areInsightsProcessed,
+        notify: insightsHasUpdates && effectiveTab !== TAB_INSIGHTS,
+        title: !areInsightsProcessed ? "Insights in process." : undefined,
       },
       {
         label: "Delivery Details",
         value: TAB_DELIVERY_DETAILS as TabValue,
-        disabled: form?.status !== "delivered",
-        title:
-          form?.status !== "delivered"
-            ? "Available when status is delivered."
-            : undefined,
+        disabled: !hasDelivery,
+        title: !hasDelivery ? "Delivery in process." : undefined,
       },
     ],
-    [processing, form?.status, isDraft]
+    [
+      isModelProcessed,
+      areInsightsProcessed,
+      hasDelivery,
+      insightsHasUpdates,
+      effectiveTab,
+    ]
   );
 
   if (!id) {
@@ -449,7 +521,9 @@ export function ContextualSimilarityDetailPage() {
               </StatusBadge>
             </div>
             <div className="flex-1 flex flex-row justify-end gap-2 min-w-[8rem]">
-              {form.status === "draft" && (
+              <DemoCloneButton form={form} />
+              <DemoProcessButton form={form} modelId={id} />
+              {isSettingsEditable && (
                 <Button
                   variant="default"
                   type="button"
@@ -469,7 +543,12 @@ export function ContextualSimilarityDetailPage() {
             options={tabs}
             active={effectiveTab}
             hidden={[]}
-            onClick={setActiveTab}
+            onClick={(next) => {
+              if (next === TAB_INSIGHTS) {
+                setInsightsHasUpdates(false);
+              }
+              setActiveTab(next);
+            }}
           />
 
           {effectiveTab === TAB_SETTINGS && (
@@ -478,7 +557,7 @@ export function ContextualSimilarityDetailPage() {
                 <div className="flex gap-6">
                   <div className="w-2/3 space-y-2">
                     <span className="text-sm font-semibold text-neutral-100">
-                      Similar URL Name
+                      Model Name
                     </span>
                     <Input
                       value={form.name}
@@ -646,31 +725,46 @@ export function ContextualSimilarityDetailPage() {
 
           {effectiveTab === TAB_CANDIDATE_URLS && !processing && (
             <div className="flex min-h-0 flex-1 flex-col">
-              <CandidateUrlsTab
-                modelId={id}
-                candidateUrls={form.candidateUrls}
-                selectedUrls={form.selectedUrls}
-                onSelectedUrlsChange={(selectedUrls) =>
-                  setForm((prev) => (prev ? { ...prev, selectedUrls } : prev))
-                }
-                detailForm={form}
-                setDetailForm={setForm}
-                selectionLocked={candidateUrlsSelectionLocked}
-              />
+              {form.candidateUrls.length === 0 ? (
+                <CandidateUrlsInvalidEmptyState />
+              ) : (
+                <CandidateUrlsTab
+                  modelId={id}
+                  candidateUrls={form.candidateUrls}
+                  selectedUrls={form.selectedUrls}
+                  onSelectedUrlsChange={(selectedUrls) =>
+                    setForm((prev) => (prev ? { ...prev, selectedUrls } : prev))
+                  }
+                  detailForm={form}
+                  setDetailForm={setForm}
+                  selectionLocked={candidateUrlsSelectionLocked}
+                />
+              )}
             </div>
           )}
 
-          {effectiveTab === TAB_INSIGHTS && !processing && (
-            <div className="rounded-xl border bg-white p-6">
-              TODO: Insights content comes later
-            </div>
+          {effectiveTab === TAB_INSIGHTS && !processing && form && (
+            <CsmInsightsPanel
+              modelId={id}
+              modelDisplayName={getDisplayModelName(form.name)}
+              candidateCanonicalUrls={candidateCanonicalUrls}
+              selectedUrls={form.selectedUrls}
+              enabled
+            />
           )}
 
           {effectiveTab === TAB_DELIVERY_DETAILS &&
-            form.status === "delivered" && (
-              <ContextualSimilarityDeliveryDetailsPanel form={form} />
-            )}
+            hasDelivery && <ContextualSimilarityDeliveryDetailsPanel form={form} />}
         </div>
+
+        <CreateSimilarUrlsModal
+          open={createSimilarModalOpen}
+          onOpenChange={(next) => {
+            setCreateSimilarModalOpen(next);
+            if (!next) setCreateSimilarModalSeed(null);
+          }}
+          initialFormData={createSimilarModalSeed}
+        />
       </ListViewPageLayout>
     </div>
   );
