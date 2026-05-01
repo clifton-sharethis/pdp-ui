@@ -36,7 +36,7 @@ import {
   contextualSimilarityDetailFormToPayload,
   type ContextualSimilarityDetailForm,
   type ContextualSimilarityModelPayload,
-  type ContextualSimilarityStatus,
+  type ContextualSimilarityModelStatus,
 } from "@/models/ContextualSimilarityModel";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -95,7 +95,7 @@ export interface CreateSimilarUrlsFormData {
   keywords: string[];
   inputUrls: string[];
   description: string;
-  status: ContextualSimilarityStatus;
+  status: ContextualSimilarityModelStatus;
   category: string;
 }
 
