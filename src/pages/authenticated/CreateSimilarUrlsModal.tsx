@@ -259,7 +259,7 @@ function SimilarUrlsStep({
             aria-label="URLs"
             onPaste={handleChipAreaPaste}
             onClick={handleChipAreaClick}
-            className="flex min-h-[10rem] w-full flex-1 cursor-text flex-wrap content-start items-start gap-2 overflow-y-auto rounded-md border border-neutral-200 bg-white px-2 py-2 text-sm text-neutral-100"
+            className="flex min-h-[15.5rem] max-h-[15.5rem] w-full flex-1 cursor-text flex-wrap content-start items-start gap-2 overflow-y-auto rounded-md border border-neutral-300 bg-white px-2 py-2 text-sm text-neutral-100"
           >
             {urls.map((url, index) => (
               <span
@@ -301,7 +301,7 @@ function SimilarUrlsStep({
           </p>
         </div>
 
-        <div className="relative w-px shrink-0 self-stretch bg-neutral-200">
+        <div className="relative w-px shrink-0 self-stretch bg-neutral-300">
           <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-xs font-semibold uppercase tracking-wide text-neutral-300 bg-white px-2">
             OR
           </span>
@@ -323,7 +323,7 @@ function SimilarUrlsStep({
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
             className={cn(
-              "flex min-h-[10rem] flex-1 cursor-pointer flex-col items-center justify-center rounded-lg border border-neutral-200 bg-white p-6 text-center transition-colors",
+              "flex min-h-[10rem] flex-1 cursor-pointer flex-col items-center justify-center rounded-lg border border-neutral-300 bg-white p-6 text-center transition-colors",
               dragActive && "border-royal bg-royal/5"
             )}
           >

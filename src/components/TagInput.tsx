@@ -49,8 +49,8 @@ export function TagInput({
       role={ariaLabel ? "group" : undefined}
       aria-label={ariaLabel}
       className={cn(
-        "input min-h-[38px] flex flex-wrap items-center gap-2 py-1.5 px-2",
-        "border border-neutral-200 rounded-md bg-white",
+        "flex w-full min-h-[38px] flex-wrap items-start content-start gap-2 rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm text-neutral-100",
+        "focus-within:border-royal-200 focus-within:ring-2 focus-within:ring-royal-300",
         isDisabled && "border-[#A4A4B8] opacity-50",
         className
       )}
@@ -93,7 +93,8 @@ export function TagInput({
           onBlur={() => addTag(inputValue)}
           placeholder={placeholder}
           className={cn(
-            "flex-1 min-w-[120px] border-0 outline-none bg-transparent text-sm placeholder:text-neutral-400",
+            "flex-1 min-w-[120px] border-0 outline-none bg-transparent placeholder:text-neutral-400",
+            "resize-none overflow-hidden leading-6 py-0",
             isDisabled
               ? "text-neutral-400 cursor-not-allowed"
               : "text-neutral-100"
