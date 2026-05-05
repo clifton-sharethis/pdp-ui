@@ -1,4 +1,6 @@
 import dayjs from "dayjs";
+import advancedFormat from "dayjs/plugin/advancedFormat";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 
 import { Input } from "@/components/Input";
 import type { ContextualSimilarityDetailForm } from "@/models/ContextualSimilarityModel";
@@ -8,19 +10,8 @@ import {
   parseSimilarUrlPrefixedName,
 } from "./deliveryConstants";
 
-function formatDeliveryDate(value: string | undefined): string {
-  if (value === undefined || value === "") return "—";
-  const trimmed = value.trim();
-  const asNum = Number(trimmed);
-  if (
-    !Number.isNaN(asNum) &&
-    /^\d+$/.test(trimmed)
-  ) {
-    return dayjs(asNum).format("MMM D, YYYY h:mm A");
-  }
-  const d = dayjs(value);
-  return d.isValid() ? d.format("MMM D, YYYY h:mm A") : value;
-}
+dayjs.extend(customParseFormat);
+dayjs.extend(advancedFormat);
 
 function displayNum(n: number | undefined): string {
   if (n === undefined || Number.isNaN(n)) return "—";
@@ -102,7 +93,7 @@ export function ContextualSimilarityDeliveryDetailsPanel({
             </span>
             <Input
               type="text"
-              value={formatDeliveryDate(dd?.deliveryDate)}
+              value={dayjs(dd?.deliveryDate).format("MMM Do, YYYY")}
               disabled
             />
           </div>
