@@ -272,7 +272,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                             !isExpanded
                           );
                         }}
-                        className="flex items-center justify-center"
+                        className="inline-flex cursor-pointer items-center justify-center"
                       >
                         <ChevronDown
                           size={20}
