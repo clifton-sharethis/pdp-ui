@@ -1,16 +1,16 @@
-import defaultsDeep from "lodash.defaultsdeep";
+import { motion } from "framer-motion";
 import get from "lodash.get";
 import {
   ArrowDownNarrowWide,
   ArrowDownUp,
   ArrowUpNarrowWide,
+  ChevronDown,
 } from "lucide-react";
 import React from "react";
 import { twMerge } from "tailwind-merge";
 
 import { cn } from "@/lib/utils";
 
-import SimpleCollapsible from "./SimpleCollapsible";
 import SimpleTooltip from "./SimpleTooltip";
 import { Skeleton } from "./Skeleton";
 import {
@@ -63,21 +63,12 @@ export interface SimpleTableProps<T> {
   rowDetailsOpen?: number | null;
   onRowDetailsOpenChange?: (index: number | null, open: boolean) => void;
   rowDetailsConfig?: {
-    height?: number;
-    top?: number;
-    left?: number;
     render: (row: T) => React.ReactNode;
   };
   onSortedByChange?: (sortBy: SortBy) => void;
   onActionTrigger?: (actionId: string, row: T) => void;
   onRowClick?: (row: T) => void;
 }
-
-const rowDetailsConfigDefaults = {
-  height: 28,
-  top: 50,
-  left: 64,
-};
 
 export default function SimpleTable<T extends Record<string, unknown>>({
   className,
@@ -98,7 +89,10 @@ export default function SimpleTable<T extends Record<string, unknown>>({
   onRowClick,
   onRowDetailsOpenChange,
 }: SimpleTableProps<T>) {
-  rowDetailsConfig = defaultsDeep(rowDetailsConfig, rowDetailsConfigDefaults);
+  const detailsColSpan =
+    columns.length +
+    (rowDetailsConfig?.render ? 1 : 0) +
+    (actions ? 1 : 0);
 
   const hasValueToRender = (value: unknown) => {
     return (
@@ -242,39 +236,53 @@ export default function SimpleTable<T extends Record<string, unknown>>({
               </TableCell>
             </TableRow>
           ) : (
-            data.map((row, index) => (
+            data.map((row, index) => {
+              const renderRowDetails = rowDetailsConfig?.render;
+              const isExpansionEnabled =
+                !!renderRowDetails && !rowDetailsDisabled?.includes(index);
+              const isExpanded =
+                isExpansionEnabled && rowDetailsOpen === index;
+
+              return (
+              <React.Fragment key={index}>
               <TableRow
-                key={index}
                 className={cn(
-                  "group/row relative align-middle",
-                  onRowClick && "cursor-pointer"
+                  "group/row align-middle",
+                  onRowClick && "cursor-pointer",
+                  isExpanded && "border-b-0"
                 )}
                 onClick={onRowClick && (() => onRowClick(row))}
                 data-testid={`table-row-${index}`}
               >
                 {rowDetailsConfig?.render && (
                   <TableCell className="w-10">
-                    <SimpleCollapsible
-                      isOpen={!rowDetailsDisabled?.includes(index)}
-                      open={rowDetailsOpen === index}
-                      onOpenChange={(open) => {
-                        onRowDetailsOpenChange?.(open ? index : null, open);
-                      }}
-                    >
-                      <div
-                        style={{ width: 0, height: rowDetailsConfig.height }}
-                      />
-                      <div
-                        className="absolute right-0 ml-1.5 h-20 text-gray-500 flex flex-row gap-4"
-                        style={{
-                          height: rowDetailsConfig.height,
-                          top: rowDetailsConfig.top,
-                          left: rowDetailsConfig.left,
+                    {isExpansionEnabled && (
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        aria-label={
+                          isExpanded
+                            ? "Collapse row details"
+                            : "Expand row details"
+                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onRowDetailsOpenChange?.(
+                            isExpanded ? null : index,
+                            !isExpanded
+                          );
                         }}
+                        className="flex items-center justify-center"
                       >
-                        {rowDetailsConfig.render(row)}
-                      </div>
-                    </SimpleCollapsible>
+                        <ChevronDown
+                          size={20}
+                          className={cn(
+                            "transition-transform",
+                            isExpanded && "-rotate-180"
+                          )}
+                        />
+                      </button>
+                    )}
                   </TableCell>
                 )}
                 {columns.map((column) => {
@@ -339,7 +347,34 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                   </TableCell>
                 )}
               </TableRow>
-            ))
+              {isExpansionEnabled && renderRowDetails && (
+                <TableRow
+                  className="hover:!bg-transparent"
+                  data-testid={`table-row-${index}-details`}
+                >
+                  <TableCell colSpan={detailsColSpan} className="p-0">
+                    <motion.div
+                      initial={false}
+                      animate={{
+                        height: isExpanded ? "auto" : 0,
+                        opacity: isExpanded ? 1 : 0,
+                      }}
+                      transition={{
+                        height: { duration: 0.2, ease: "easeOut" },
+                        opacity: { duration: 0.2, ease: "easeInOut" },
+                      }}
+                      style={{ overflow: "hidden" }}
+                    >
+                      <div className="pl-16 pr-4 pb-4 text-gray-500">
+                        {renderRowDetails(row)}
+                      </div>
+                    </motion.div>
+                  </TableCell>
+                </TableRow>
+              )}
+              </React.Fragment>
+              );
+            })
           )}
         </TableBody>
       </Table>
