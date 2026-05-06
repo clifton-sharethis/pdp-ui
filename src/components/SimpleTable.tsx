@@ -348,7 +348,10 @@ export default function SimpleTable<T extends Record<string, unknown>>({
               </TableRow>
               {isExpansionEnabled && renderRowDetails && (
                 <TableRow
-                  className="hover:!bg-transparent"
+                  className={cn(
+                    "hover:!bg-transparent",
+                    !isExpanded && "border-b-0"
+                  )}
                   data-testid={`table-row-${index}-details`}
                 >
                   <TableCell colSpan={detailsColSpan} className="p-0">
