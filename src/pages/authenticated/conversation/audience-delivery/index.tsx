@@ -775,9 +775,12 @@ const CustomAudienceDelivery = () => {
 
 export const AudienceDelivery = () => {
   const { data: conversation } = useCurrentConversation();
+  const { id: conversationId } = useParams();
 
   if (conversation?.taxonomy?._id) {
     return <TaxonomyAudienceDelivery />;
   }
-  return <CustomAudienceDelivery />;
+  // key isolates draft state to the conversation; switching conversations
+  // remounts the form so initializers re-read the correct draft.
+  return <CustomAudienceDelivery key={conversationId} />;
 };
