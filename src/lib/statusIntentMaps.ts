@@ -25,6 +25,12 @@ export function contextualSimilarityModelStatusToIntent(
   return "unknown";
 }
 
+/** Alias for imports developed in parallel in dev (e.g. home / recent activity feeds).
+ * DEPRECATED: to be cleaned up later, can't be removed yet because it's used in the home / recent activity feeds. which is not part of this task, fixing it would demand homepage work to be part of contextual release.
+ */
+export const contextualSimilarityStatusToIntent =
+  contextualSimilarityModelStatusToIntent;
+
 export function contextualSimilarityDeliveryStatusToIntent(
   status: ContextualSimilarityDeliveryStatus | string | undefined | null
 ): StatusIntent {
