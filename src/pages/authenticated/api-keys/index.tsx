@@ -125,7 +125,7 @@ export function ApiKeysPage() {
                       This action cannot be undone.
                       Are you sure you want to proceed?`,
         onConfirm: async () => {
-          await deleteClientKey.mutateAsync(clientKey._id);
+          await deleteClientKey.mutateAsync(clientKey.clientId);
         },
       });
     }
