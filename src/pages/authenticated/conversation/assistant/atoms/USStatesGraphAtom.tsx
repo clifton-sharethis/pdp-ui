@@ -94,7 +94,7 @@ interface StatesData {
   id: string;
   name: string;
   size: number;
-  index_score: number;
+  indexScore: number;
   percent: number;
 }
 
@@ -113,7 +113,7 @@ const tableHeaders = [
     format: (value: number) => formatMetric(value, "size"),
   },
   {
-    key: "index_score" as const,
+    key: "indexScore" as const,
     label: "Index",
     format: (value: number) => formatMetric(value, "overindex"),
   },

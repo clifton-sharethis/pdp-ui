@@ -84,12 +84,15 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
 
   const chartData = useMemo(() => {
     if (!data?.countries) return [];
-    return Object.entries(data.countries).map(([key, country]) => ({
-      ...country,
-      name: countryIsoA2ToName(key),
-      key,
-      region: country.region || "",
-    }));
+    return Object.entries(data.countries)
+      .filter(([iso]) => Boolean(iso?.trim()))
+      .map(([key, country]) => ({
+        ...country,
+        id: country.id || key,
+        name: countryIsoA2ToName(key),
+        key,
+        region: country.region || "",
+      }));
   }, [data]);
 
   const isEmpty = chartData.length === 0;

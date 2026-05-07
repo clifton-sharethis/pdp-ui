@@ -2,10 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
-import {
-  GraphMetric,
-  GraphType,
-} from "@/models/HistoryItem/Graph";
+import { GraphMetric, GraphType } from "@/models/HistoryItem/Graph";
 import { useChartVisibility } from "@/stores/use-insights-store";
 
 export function useConversationFieldInsightsQuery({

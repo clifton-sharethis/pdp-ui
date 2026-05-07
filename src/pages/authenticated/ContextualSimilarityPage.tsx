@@ -16,7 +16,7 @@ import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { API } from "@/lib/services/api";
 import {
   contextualSimilarityDeliveryStatusToIntent,
-  contextualSimilarityStatusToIntent,
+  contextualSimilarityModelStatusToIntent,
 } from "@/lib/statusIntentMaps";
 import {
   contextualSimilarityModelToDetailForm,
@@ -44,7 +44,6 @@ const MODEL_STATUS_ORDER: Record<string, number> = {
   processing: 2,
   "submitted for delivery": 3,
   processed: 4,
-  delivered: 5,
   error: 6,
   invalid: 6,
   size_low: 6,
@@ -54,13 +53,13 @@ const MODEL_STATUS_ORDER: Record<string, number> = {
 
 /**
  * Delivery sort order (lower is earlier):
- * empty/unknown (1) → approved (2) → processing (3) → delivered (4)
+ * empty/unknown (1) → approved (2) → processing (3) → processed (4)
  */
 const DELIVERY_STATUS_ORDER: Record<string, number> = {
   "": 1,
   approved: 2,
   processing: 3,
-  delivered: 4,
+  processed: 4,
 };
 
 function matchesModelStatusFilter(
@@ -90,7 +89,7 @@ const DELIVERY_STATUS_OPTIONS = [
   { label: "All", value: "" },
   { label: "approved", value: "approved" },
   { label: "processing", value: "processing" },
-  { label: "delivered", value: "delivered" },
+  { label: "processed", value: "processed" },
 ] as const;
 
 function getCreatedByLabel(model: ContextualSimilarityModel): string {
@@ -447,7 +446,7 @@ export function ContextualSimilarityPage() {
                         <td className="px-4 py-3">
                           {item.status?.trim() ? (
                             <StatusBadge
-                              intent={contextualSimilarityStatusToIntent(
+                              intent={contextualSimilarityModelStatusToIntent(
                                 item.status
                               )}
                             >

@@ -61,6 +61,11 @@ const coordOffsets: Record<string, number[]> = {
   TN: [0, 4],
 };
 
+function fips2(id: string | number | undefined): string {
+  if (id === undefined || id === null) return "";
+  return String(id).padStart(2, "0");
+}
+
 const ignoredStates = [
   "VT",
   "NH",
@@ -82,7 +87,7 @@ interface StatesData {
   id: string;
   name: string;
   size: number;
-  index_score: number;
+  indexScore: number;
   percent: number;
 }
 
@@ -152,6 +157,13 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
     if (!data?.states) return [];
     const key = getMetricName(metric);
     return Object.values(data.states as Record<string, StatesData>)
+      .map((row) => {
+        const indexVal = row.indexScore ?? 0;
+        return {
+          ...row,
+          indexScore: row.indexScore ?? indexVal,
+        };
+      })
       .sort((a, b) => (a[key] > b[key] ? -1 : 1))
       .slice(0, 9)
       .map((d) => ({ name: d.name, value: formatMetric(d[key], metric) }));
@@ -159,26 +171,31 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
 
   const chartData = useMemo(() => {
     if (!data?.states) return [];
-    return Object.values(data.states as Record<string, StatesData>).map(
-      (d) => ({
+    return Object.values(data.states as Record<string, StatesData>).map((d) => {
+      const id = fips2(d.id);
+      const indexVal = d.indexScore ?? 0;
+      return {
         ...d,
+        id,
+        indexScore: d.indexScore ?? indexVal,
         // @ts-expect-error The stateAbbrs is not typed
-        abbr: stateAbbrs[d.id],
-        key: d.id,
-      })
-    );
+        abbr: stateAbbrs[id],
+        key: id,
+      };
+    });
   }, [data]);
 
   const isEmpty = chartData.length === 0;
 
-  const maxValue = chartData.map((d) => d[normalizedMetric]);
-  const colorScale = scaleQuantize<string>([0, Math.max(...maxValue)], colors);
+  const maxValue = chartData.map((d) => Number(d[normalizedMetric]) || 0);
+  const maxMetric = maxValue.length ? Math.max(...maxValue) : 0;
+  const colorScale = scaleQuantize<string>([0, maxMetric || 1], colors);
 
   const handleDownloadCSV = () => {
     const csvData = chartData.map((value) => [
       value.name,
       value.size,
-      value.index_score,
+      value.indexScore,
       value.percent,
     ]);
 
@@ -282,10 +299,11 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
                             features.map(({ feature, path, projection }, i) => {
                               const coords: [number, number] | null =
                                 projection(geoCentroid(feature));
+                              const featureFips = fips2(feature.id);
                               // @ts-expect-error The stateAbbrs is not typed
-                              const abbr: string = stateAbbrs[feature.id];
+                              const abbr: string = stateAbbrs[featureFips];
                               const hasData = chartData.find(
-                                (d) => d.id === feature.id
+                                (d) => d.id === featureFips
                               );
 
                               const color =
