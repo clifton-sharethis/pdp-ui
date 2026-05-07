@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { TagInput } from "@/components/TagInput";
 import Button from "@/components/ui/ShadcnButton";
 import { API } from "@/lib/services/api";
-import { contextualSimilarityStatusToIntent } from "@/lib/statusIntentMaps";
+import { contextualSimilarityModelStatusToIntent } from "@/lib/statusIntentMaps";
 import { cn } from "@/lib/utils";
 import {
   buildRegionSelectOptions,
@@ -301,7 +301,7 @@ export function ContextualSimilarityDetailPage() {
   const isModelInProgress =
     modelStatus === "submitted" || modelStatus === "processing";
   const isModelProcessed = modelStatus === "processed";
-  const isDelivered = deliveryStatus === "delivered";
+  const isDelivered = deliveryStatus === "processed";
   const isPendingDelivery = deliveryStatus === "approved";
   const areInsightsProcessed = insightsStatus === "processed";
 
@@ -487,7 +487,7 @@ export function ContextualSimilarityDetailPage() {
                 {displayName}
               </span>
               <StatusBadge
-                intent={contextualSimilarityStatusToIntent(form.status)}
+                intent={contextualSimilarityModelStatusToIntent(form.status)}
                 className="shrink-0"
               >
                 {form.status}

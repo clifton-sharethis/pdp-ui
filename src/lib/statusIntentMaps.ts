@@ -6,7 +6,7 @@ import type {
 } from "@/models/ContextualSimilarityModel";
 
 /** Contextual Similarity model statuses → chip intent. */
-export function contextualSimilarityStatusToIntent(
+export function contextualSimilarityModelStatusToIntent(
   status: ContextualSimilarityModelStatus | string | undefined | null
 ): StatusIntent {
   if (status == null) return "unknown";
@@ -21,7 +21,7 @@ export function contextualSimilarityStatusToIntent(
   if (["submitted", "processing"].includes(key)) {
     return "inProgress";
   }
-  if (["processed", "delivered"].includes(key)) return "succeeded";
+  if (["processed"].includes(key)) return "succeeded";
   return "unknown";
 }
 
@@ -33,7 +33,7 @@ export function contextualSimilarityDeliveryStatusToIntent(
   if (!key) return "unknown";
   if (key === "approved") return "succeeded";
   if (key === "processing") return "inProgress";
-  if (key === "delivered") return "succeeded";
+  if (key === "processed") return "succeeded";
   return "unknown";
 }
 

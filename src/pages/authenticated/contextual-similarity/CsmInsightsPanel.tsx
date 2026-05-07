@@ -32,6 +32,11 @@ import {
 } from "./useContextualSimilarityInsights";
 import { useCsmInsightsVisibility } from "./useCsmInsightsVisibility";
 
+/** Raw CSM insights payloads are the graph body; conversation queries wrap as `{ data, selectedData }`. */
+function csmFieldResponse(raw: unknown): InsightsFieldResponse {
+  return { data: raw, selectedData: [] };
+}
+
 const DEMO_SNAPSHOT: { chartId: string; field: DemographicChartType }[] = [
   { chartId: "20-dashboard", field: "ages" },
   { chartId: "23-dashboard", field: "genders" },
@@ -184,7 +189,7 @@ export function CsmInsightsPanel({
               type={g.type}
               title={g.title}
               description={g.description}
-              data={q.data as InsightsFieldResponse}
+              data={csmFieldResponse(q.data)}
               chartId={`csm-${modelId}-geo-${field}`}
               useConversationStoreForVisibility={false}
               onRemoveFromLayout={() => hideChart(id)}

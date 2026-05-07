@@ -2,10 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { API } from "@/lib/services/api";
 import { Conversation } from "@/models/Conversation";
-import {
-  GraphMetric,
-  GraphType,
-} from "@/models/HistoryItem/Graph";
+import { GraphMetric, GraphType } from "@/models/HistoryItem/Graph";
 import { useChartVisibility } from "@/stores/use-insights-store";
 
 export function useConversationFieldInsightsQuery({
@@ -40,6 +37,15 @@ export function useConversationFieldInsightsQuery({
       conversation?.updatedAt,
     ],
     queryFn: async () => {
+      if (isGeoChart) {
+        const response = await API.queryConversation(conversation._id, {
+          field,
+          metric,
+          type,
+        });
+        return { data: response, selectedData: [] };
+      }
+
       if (isEmptyConversation) {
         const response = await API.getDataSourceInsightsQuery(
           conversation._id,
@@ -50,15 +56,6 @@ export function useConversationFieldInsightsQuery({
           }
         );
         return response;
-      }
-
-      if (isGeoChart) {
-        const response = await API.queryConversation(conversation._id, {
-          field,
-          metric,
-          type,
-        });
-        return { data: response, selectedData: [] };
       }
 
       const response = await API.getEnhancedQuery(conversation._id, {
