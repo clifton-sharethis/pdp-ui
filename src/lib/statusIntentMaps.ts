@@ -6,7 +6,7 @@ import type {
 } from "@/models/ContextualSimilarityModel";
 
 /** Contextual Similarity model statuses → chip intent. */
-export function contextualSimilarityStatusToIntent(
+export function contextualSimilarityModelStatusToIntent(
   status: ContextualSimilarityModelStatus | string | undefined | null
 ): StatusIntent {
   if (status == null) return "unknown";
@@ -21,9 +21,15 @@ export function contextualSimilarityStatusToIntent(
   if (["submitted", "processing"].includes(key)) {
     return "inProgress";
   }
-  if (["processed", "delivered"].includes(key)) return "succeeded";
+  if (["processed"].includes(key)) return "succeeded";
   return "unknown";
 }
+
+/** Alias for imports developed in parallel in dev (e.g. home / recent activity feeds).
+ * DEPRECATED: to be cleaned up later, can't be removed yet because it's used in the home / recent activity feeds. which is not part of this task, fixing it would demand homepage work to be part of contextual release.
+ */
+export const contextualSimilarityStatusToIntent =
+  contextualSimilarityModelStatusToIntent;
 
 export function contextualSimilarityDeliveryStatusToIntent(
   status: ContextualSimilarityDeliveryStatus | string | undefined | null
@@ -33,7 +39,7 @@ export function contextualSimilarityDeliveryStatusToIntent(
   if (!key) return "unknown";
   if (key === "approved") return "succeeded";
   if (key === "processing") return "inProgress";
-  if (key === "delivered") return "succeeded";
+  if (key === "processed") return "succeeded";
   return "unknown";
 }
 

@@ -29,7 +29,7 @@ export type ContextualSimilarityModelStatus =
 export type ContextualSimilarityDeliveryStatus =
   | "approved"
   | "processing"
-  | "delivered";
+  | "processed";
 
 /** Insights / data-source sub-pipeline. */
 export type ContextualSimilarityInsightsStatus =
