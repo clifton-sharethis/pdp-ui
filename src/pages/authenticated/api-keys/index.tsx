@@ -143,13 +143,13 @@ export function ApiKeysPage() {
 
   const getClientTypeBadge = (clientType: string) => {
     const isConfidential = clientType === "confidential";
+    const intentClassName = isConfidential
+      ? "border border-[#FCA5A5] bg-[#FEE2E2] text-[#991B1B]"
+      : "border border-[#F0CF66] bg-[#FFF7D6] text-[#8A5A00]";
+
     return (
       <span
-        className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-          isConfidential
-            ? "bg-purple-500/20 text-purple-400 border border-purple-500/30"
-            : "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-        }`}
+        className={`inline-flex w-max max-w-full shrink-0 items-center rounded-md px-2.5 py-1 text-xs leading-none text-center antialiased font-semibold ${intentClassName}`}
       >
         {isConfidential ? "Confidential" : "Public"}
       </span>
