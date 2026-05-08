@@ -216,7 +216,7 @@ const USStatesTile: React.FC<USStatesTileProps> = ({
   return (
     <Graph>
       <Graph.Header
-        title={newTitle || "Events by US State"}
+        title={newTitle || "Users by US State"}
         description={newDescription || ""}
         onChangeTitle={(t) => {
           setNewTitle(t);

@@ -211,23 +211,23 @@ export const MOCKED_GRAPHS: {
     id: "30-dashboard",
   },
   {
-    question: "Where are this audience's events located globally?",
+    question: "Where are this audience's users located globally?",
     field: "geo_iso",
     metric: "total",
     type: "geo_map",
-    title: "Events by Country",
+    title: "Users by Country",
     description:
-      "Geographic distribution of events by country for this audience",
+      "Geographic distribution of users by country for this audience",
     id: "31-dashboard",
   },
   {
-    question: "Which US states have the most events for this audience?",
+    question: "Which US states have the most users for this audience?",
     field: "geo_subiso",
     metric: "total",
     type: "geo_map",
-    title: "Events by US State",
+    title: "Users by US State",
     description:
-      "Geographic distribution of events across US states for this audience",
+      "Geographic distribution of users across US states for this audience",
     id: "32-dashboard",
   },
 ];
@@ -528,23 +528,23 @@ export const MOCKED_GRAPHS_NO_TRENDS: {
     id: "30-dashboard",
   },
   {
-    question: "Where are this audience's events located globally?",
+    question: "Where are this audience's users located globally?",
     field: "geo_iso",
     metric: "total",
     type: "geo_map",
-    title: "Events by Country",
+    title: "Users by Country",
     description:
-      "Geographic distribution of events by country for this audience",
+      "Geographic distribution of users by country for this audience",
     id: "31-dashboard",
   },
   {
-    question: "Which US states have the most events for this audience?",
+    question: "Which US states have the most users for this audience?",
     field: "geo_subiso",
     metric: "total",
     type: "geo_map",
-    title: "Events by US State",
+    title: "Users by US State",
     description:
-      "Geographic distribution of events across US states for this audience",
+      "Geographic distribution of users across US states for this audience",
     id: "32-dashboard",
   },
 ];

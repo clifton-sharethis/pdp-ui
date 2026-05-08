@@ -129,7 +129,7 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
   return (
     <Graph>
       <Graph.Header
-        title={newTitle || "Events by Country"}
+        title={newTitle || "Users by Country"}
         description={newDescription || ""}
         onChangeTitle={(t) => {
           setNewTitle(t);
