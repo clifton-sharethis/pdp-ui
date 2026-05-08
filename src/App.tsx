@@ -29,6 +29,7 @@ import { Destinations } from "./pages/authenticated/Destinations";
 import { ContextualSimilarityDetailPage } from "./pages/authenticated/ContextualSimilarityDetailPage";
 import { ContextualSimilarityPage } from "./pages/authenticated/ContextualSimilarityPage";
 import LookalikeModelsPage from "./pages/authenticated/LookalikeModelsPage";
+import { ApiKeysPage } from "./pages/authenticated/api-keys";
 import Article from "./pages/authenticated/help/Article";
 import GuidePage from "./pages/authenticated/help/index";
 import HelpLayout from "./pages/authenticated/help/Layout";
@@ -291,6 +292,19 @@ function App() {
                               </title>
                             </Helmet>
                             <OrganizationsPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/api-keys"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - API Keys
+                              </title>
+                            </Helmet>
+                            <ApiKeysPage />
                           </>
                         }
                       />
