@@ -26,8 +26,8 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
   };
 
   const handleCopyAccessKey = () => {
-    if (!keyData?.clientSecret) return;
-    navigator.clipboard.writeText(keyData.clientSecret).then(
+    if (!keyData?.accessKey) return;
+    navigator.clipboard.writeText(keyData.accessKey).then(
       () => toast.success("Successfully copied the value."),
       () => toast.error("Error while copying the value.")
     );
@@ -56,49 +56,76 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
     <Modal
       className="text-neutral-200"
       wrapperClassName="max-w-2xl"
-      title="Client Secret Created"
-      description=""
+      title="Client Key Created"
+      description="Save these credentials now. They will not be shown again."
       onOpenChange={onOpenChange}
       {...props}
     >
-      <div className="flex flex-col items-center gap-6 text-center">
-        <p className="text-lg font-semibold text-mint">
-          Save these credentials now! They will not be shown again.
-          {isConfidential &&
-            " Never expose client secrets in client-side code."}
-        </p>
+      <div className="flex flex-col gap-4">
+        {isConfidential && (
+          <p className="text-sm text-mint">
+            Never expose client secrets in client-side code.
+          </p>
+        )}
 
-        <div className="flex items-center gap-2 rounded-md border border-neutral-400 px-4 py-3">
-          <span className="font-semibold">Client Id:</span>
-          <span className="max-w-[430px] truncate">{keyData?.clientId}</span>
-          <Copy
-            className="cursor-pointer"
-            size={18}
-            onClick={handleCopyClientId}
-          />
+        <div className="rounded-md border border-neutral-400 px-4 py-3">
+          <div className="mb-1 text-sm font-semibold text-neutral-300">
+            Client ID
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate text-sm">
+              {keyData?.clientId}
+            </span>
+            <button
+              type="button"
+              aria-label="Copy client ID"
+              className="text-neutral-300 transition-colors hover:text-white"
+              onClick={handleCopyClientId}
+            >
+              <Copy size={18} />
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-md border border-neutral-400 px-4 py-3">
-          <span className="font-semibold">Client Secret:</span>
-          <span className="max-w-[430px] truncate">{keyData?.clientSecret}</span>
-          <Copy
-            className="cursor-pointer"
-            size={18}
-            onClick={handleCopyAccessKey}
-          />
-        </div>
+        {keyData?.accessKey && (
+          <div className="rounded-md border border-neutral-400 px-4 py-3">
+            <div className="mb-1 text-sm font-semibold text-neutral-300">
+              Access Key
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="min-w-0 flex-1 truncate text-sm">
+                {keyData.accessKey}
+              </span>
+              <button
+                type="button"
+                aria-label="Copy access key"
+                className="text-neutral-300 transition-colors hover:text-white"
+                onClick={handleCopyAccessKey}
+              >
+                <Copy size={18} />
+              </button>
+            </div>
+          </div>
+        )}
 
         {isConfidential && keyData?.clientSecret && (
-          <div className="flex items-center gap-2 rounded-md border border-neutral-400 px-4 py-3">
-            <span className="font-semibold">Client Secret:</span>
-            <span className="max-w-[430px] truncate">
-              {keyData.clientSecret}
-            </span>
-            <Copy
-              className="cursor-pointer"
-              size={18}
-              onClick={handleCopyClientSecret}
-            />
+          <div className="rounded-md border border-neutral-400 px-4 py-3">
+            <div className="mb-1 text-sm font-semibold text-neutral-300">
+              Client Secret
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="min-w-0 flex-1 truncate text-sm">
+                {keyData.clientSecret}
+              </span>
+              <button
+                type="button"
+                aria-label="Copy client secret"
+                className="text-neutral-300 transition-colors hover:text-white"
+                onClick={handleCopyClientSecret}
+              >
+                <Copy size={18} />
+              </button>
+            </div>
           </div>
         )}
 
@@ -109,9 +136,9 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
           </div>
         )}
 
-        <Button preset="green" onClick={handleDownload}>
-          Download Credentials
-        </Button>
+        <div className="pt-2 flex flex-row justify-end">
+          <Button onClick={handleDownload}>Download Credentials</Button>
+        </div>
       </div>
     </Modal>
   );
