@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
-import { Link2, Loader2, PackageCheck, Trash2 } from "lucide-react";
+import { Link2, Loader2, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
@@ -18,20 +18,12 @@ import {
   contextualSimilarityDeliveryStatusToIntent,
   contextualSimilarityModelStatusToIntent,
 } from "@/lib/statusIntentMaps";
-import {
-  contextualSimilarityModelToDetailForm,
-  type ContextualSimilarityDetailForm,
-  type ContextualSimilarityModel,
-} from "@/models/ContextualSimilarityModel";
+import type { ContextualSimilarityModel } from "@/models/ContextualSimilarityModel";
 
 import { CreateSimilarUrlsModal } from "./CreateSimilarUrlsModal";
-import { ContextualSimilarityDeliveryModal } from "./contextual-similarity/ContextualSimilarityDeliveryModal";
+// import { ContextualSimilarityDeliveryModal } from "./contextual-similarity/ContextualSimilarityDeliveryModal";
 
 dayjs.extend(RelativeTime);
-
-const CATEGORY_OPTIONS = [
-  { label: "Online Media Measurement", value: "online_media_measurement" },
-];
 
 type SortKey = "name" | "status" | "delivery" | "updatedAt";
 type SortDirection = "asc" | "desc";
@@ -115,10 +107,12 @@ export function ContextualSimilarityPage() {
     key: SortKey;
     direction: SortDirection;
   } | null>({ key: "updatedAt", direction: "desc" });
+  /* List-view deliver flow (temporary): gated off for release.
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   const [deliveryModelId, setDeliveryModelId] = useState<string | null>(null);
   const [deliveryForm, setDeliveryForm] =
     useState<ContextualSimilarityDetailForm | null>(null);
+  */
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const {
@@ -216,7 +210,7 @@ export function ContextualSimilarityPage() {
     return sortState.direction === "asc" ? "↑" : "↓";
   };
 
-  const openDeliverModal = (item: ContextualSimilarityModel) => {
+  /* const openDeliverModal = (item: ContextualSimilarityModel) => {
     const rowId = item.id ?? item._id;
     if (!rowId) return;
     setDeliveryModelId(rowId);
@@ -224,7 +218,7 @@ export function ContextualSimilarityPage() {
       contextualSimilarityModelToDetailForm(item, CATEGORY_OPTIONS)
     );
     setDeliveryOpen(true);
-  };
+  }; */
 
   const handleDelete = (item: ContextualSimilarityModel) => {
     const rowId = item.id ?? item._id;
@@ -424,10 +418,6 @@ export function ContextualSimilarityPage() {
                     const deliveryStatus = (
                       item.statsocialDelivery?.status ?? ""
                     ).trim();
-                    const canDeliver =
-                      item.status === "processed" &&
-                      !deliveryStatus &&
-                      !item.statsocialDelivery?.deliveryDetails;
                     const isDeleted = item.status === "deleted";
 
                     return (
@@ -471,12 +461,18 @@ export function ContextualSimilarityPage() {
                         <td className="px-4 py-3">{getCreatedByLabel(item)}</td>
                         <td className="px-4 py-3">
                           <div className="flex items-center justify-end gap-2">
+                            {/*
                             <SimpleTooltip value="Deliver">
                               <span>
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  disabled={!canDeliver || isDeleted}
+                                  disabled={
+                                    !(item.status === "processed" &&
+                                      !deliveryStatus &&
+                                      !item.statsocialDelivery
+                                        ?.deliveryDetails) || isDeleted
+                                  }
                                   onClick={() => openDeliverModal(item)}
                                   aria-label="Deliver"
                                   title="Deliver"
@@ -486,6 +482,7 @@ export function ContextualSimilarityPage() {
                                 </Button>
                               </span>
                             </SimpleTooltip>
+                            */}
                             <SimpleTooltip value="Delete">
                               <span>
                                 <Button
@@ -516,7 +513,7 @@ export function ContextualSimilarityPage() {
           open={createModalOpen}
           onOpenChange={setCreateModalOpen}
         />
-        {deliveryModelId && deliveryForm && (
+        {/* {deliveryModelId && deliveryForm && (
           <ContextualSimilarityDeliveryModal
             modelId={deliveryModelId}
             open={deliveryOpen}
@@ -531,7 +528,7 @@ export function ContextualSimilarityPage() {
             form={deliveryForm}
             setForm={setDeliveryForm}
           />
-        )}
+        )} */}
       </div>
     </ListViewPageLayout>
   );

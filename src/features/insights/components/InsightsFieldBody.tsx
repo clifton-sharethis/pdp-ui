@@ -79,16 +79,26 @@ export function InsightsFieldBody({
 
   const withVisibility = { ...base, useConversationStoreForVisibility };
 
+  const geoTileProps = {
+    ...(withVisibility as ComponentProps<typeof GeoMapTile>),
+    onRemoveFromLayout,
+  };
+
   if (field === "geo_iso" && type === "geo_map") {
-    return <GeoMapTile {...(withVisibility as ComponentProps<typeof GeoMapTile>)} />;
+    return <GeoMapTile {...geoTileProps} />;
   }
 
   if (isWorldMapGraph(base)) {
-    return <GeoMapTile {...(withVisibility as ComponentProps<typeof GeoMapTile>)} />;
+    return <GeoMapTile {...geoTileProps} />;
   }
 
   if (isSubISOGraph(base)) {
-    return <USStatesTile {...(withVisibility as ComponentProps<typeof USStatesTile>)} />;
+    return (
+      <USStatesTile
+        {...(withVisibility as ComponentProps<typeof USStatesTile>)}
+        onRemoveFromLayout={onRemoveFromLayout}
+      />
+    );
   }
 
   if (isLineGraph(base)) {

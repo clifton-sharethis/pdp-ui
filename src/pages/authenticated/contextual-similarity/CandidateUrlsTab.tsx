@@ -158,6 +158,7 @@ export function CandidateUrlsTab({
   }, [candidateUrls, search, sortState]);
 
   const selectedSet = useMemo(() => new Set(selectedUrls), [selectedUrls]);
+  /** URLs with score === 1 (exact match row label). */
   const exactMatchUrls = useMemo(
     () =>
       candidateUrls
@@ -165,13 +166,15 @@ export function CandidateUrlsTab({
         .map((r) => r.canonicalUrl),
     [candidateUrls]
   );
-  /** Exact + strict high (score ≥ 0.6), used when applying the “high similarity” preset. */
+  const hasExactMatch = exactMatchUrls.length > 0;
+
+  /** All URLs with score ≥ 0.6 (exact match + non-exact high). Selecting this preset selects the full high bucket. */
   const highSimilarityUrls = useMemo(
     () =>
       candidateUrls.filter((r) => r.score >= 0.6).map((r) => r.canonicalUrl),
     [candidateUrls]
   );
-  /** Rows labeled “High Similarity” only (excludes exact match / score === 1). */
+  /** Non-exact rows in the high band (0.6 ≤ score < 1) — preset is disabled if this set is empty. */
   const highSimilarityExclusiveUrls = useMemo(
     () =>
       candidateUrls
@@ -179,7 +182,7 @@ export function CandidateUrlsTab({
         .map((r) => r.canonicalUrl),
     [candidateUrls]
   );
-  const hasStrictHighSimilarity = highSimilarityExclusiveUrls.length > 0;
+  const hasNonExactHighSimilarity = highSimilarityExclusiveUrls.length > 0;
   const allUrls = useMemo(
     () => candidateUrls.map((r) => r.canonicalUrl),
     [candidateUrls]
@@ -188,10 +191,9 @@ export function CandidateUrlsTab({
   const isActionActive = (urls: string[]) =>
     urls.length > 0 && urls.every((u) => selectedSet.has(u));
 
-  const isExactActionActive = isActionActive(exactMatchUrls);
-  /** Avoid showing “high similarity” as active when every ≥0.6 row is exact-only (no strict-high tier). */
+  const isExactActionActive = hasExactMatch && isActionActive(exactMatchUrls);
   const isHighActionActive =
-    hasStrictHighSimilarity && isActionActive(highSimilarityUrls);
+    hasNonExactHighSimilarity && isActionActive(highSimilarityUrls);
   const isAllActionActive = isActionActive(allUrls);
   const isClearActionActive = selectedUrls.length === 0;
   const selectedRows = useMemo(
@@ -248,13 +250,13 @@ export function CandidateUrlsTab({
 
   const selectByMatch = (type: MatchType) => {
     if (selectionLocked) return;
-    // Reset selection first, then apply action.
     if (type === "EXACT_MATCH") {
+      if (!hasExactMatch) return;
       onSelectedUrlsChange(exactMatchUrls);
       return;
     }
     if (type === "HIGH_SIMILARITY") {
-      if (!hasStrictHighSimilarity) return;
+      if (!hasNonExactHighSimilarity) return;
       onSelectedUrlsChange(highSimilarityUrls);
       return;
     }
@@ -305,34 +307,46 @@ export function CandidateUrlsTab({
                 isClearActionActive &&
                   "bg-royal text-white border-royal hover:bg-royal"
               )}
+              title={
+                selectionLocked ? "Selection locked" : "Clear selection"
+              }
             >
               clear
             </Button>
             <Button
               variant="outline"
               size="sm"
-              disabled={selectionLocked}
+              disabled={selectionLocked || !hasExactMatch}
               onClick={() => selectByMatch("EXACT_MATCH")}
               className={cn(
                 isExactActionActive &&
                   "bg-royal text-white border-royal hover:bg-royal"
               )}
+              title={
+                selectionLocked
+                  ? "Selection locked"
+                  : !hasExactMatch
+                    ? "No exact matches"
+                    : "Match score = 1"
+              }
             >
               exact match ({exactMatchUrls.length})
             </Button>
             <Button
               variant="outline"
               size="sm"
-              disabled={selectionLocked || !hasStrictHighSimilarity}
+              disabled={selectionLocked || !hasNonExactHighSimilarity}
               onClick={() => selectByMatch("HIGH_SIMILARITY")}
               className={cn(
                 isHighActionActive &&
                   "bg-royal text-white border-royal hover:bg-royal"
               )}
               title={
-                !hasStrictHighSimilarity
-                  ? "No high-similarity URLs (non–exact match with score ≥ 0.6). Use Exact match or All."
-                  : undefined
+                selectionLocked
+                  ? "Selection locked"
+                  : !hasNonExactHighSimilarity
+                    ? "No scores 60–99%"
+                    : "Score ≥ 60%"
               }
             >
               high similarity ({highSimilarityUrls.length})
@@ -340,12 +354,21 @@ export function CandidateUrlsTab({
             <Button
               variant="outline"
               size="sm"
-              disabled={selectionLocked}
+              disabled={
+                selectionLocked || candidateUrls.length === 0
+              }
               onClick={selectAll}
               className={cn(
                 isAllActionActive &&
                   "bg-royal text-white border-royal hover:bg-royal"
               )}
+              title={
+                selectionLocked
+                  ? "Selection locked"
+                  : candidateUrls.length === 0
+                    ? "No URLs"
+                    : "Select all URLs"
+              }
             >
               all ({allUrls.length})
             </Button>
