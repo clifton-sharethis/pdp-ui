@@ -78,14 +78,14 @@ const GenerateClientKeyModal: React.FC<GenerateClientKeyModalProps> = ({
     <Modal
       className="text-neutral-200"
       wrapperClassName="max-w-md"
-      title="Generate API Key"
-      description="Create a new API key for external integrations"
+      title="Create Client Credential"
+      description="Create new OAuth Client Credential to access OAuth APIs"
       onOpenChange={handleClose}
       {...props}
     >
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <div>
-          <label className="block text-sm font-medium mb-1">Key Name</label>
+          <label className="block text-sm font-medium mb-1">Name</label>
           <Input
             className="w-full"
             placeholder="e.g., Production API, Development Test"
@@ -99,16 +99,12 @@ const GenerateClientKeyModal: React.FC<GenerateClientKeyModalProps> = ({
           </p>
         </div>
 
-        <p className="text-sm text-neutral-300">
-          This will generate a public client key for SPA and mobile use cases.
-        </p>
-
         <div className="flex justify-end gap-2">
           <Button type="button" preset="ghost" onClick={handleClose}>
             Cancel
           </Button>
           <Button type="submit" disabled={generating}>
-            {generating ? "Generating..." : "Generate Key"}
+            {generating ? "Generating..." : "Generate Client Credential"}
           </Button>
         </div>
       </form>

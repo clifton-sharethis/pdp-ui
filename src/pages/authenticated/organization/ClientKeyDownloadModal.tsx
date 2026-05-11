@@ -47,7 +47,7 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
     const headers = ["name", "clientId", "clientSecret"];
     const data = [[keyData.name, keyData.clientId, keyData.clientSecret || ""]];
 
-    downloadCSV(headers, data, `client-key-${keyData.name}`);
+    downloadCSV(headers, data, `${keyData.name}-oauth-client-credential`);
   };
 
   const isConfidential = keyData?.clientType === "confidential";
@@ -56,7 +56,7 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
     <Modal
       className="text-neutral-200"
       wrapperClassName="max-w-2xl"
-      title="Client Key Created"
+      title="Client Credential Generated"
       description="Save these credentials now. They will not be shown again."
       onOpenChange={onOpenChange}
       {...props}
@@ -137,7 +137,7 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
         )}
 
         <div className="pt-2 flex flex-row justify-end">
-          <Button onClick={handleDownload}>Download Credentials</Button>
+          <Button onClick={handleDownload}>Download OAuth Client Credential</Button>
         </div>
       </div>
     </Modal>
