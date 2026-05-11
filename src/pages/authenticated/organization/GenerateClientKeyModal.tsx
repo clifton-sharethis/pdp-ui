@@ -107,7 +107,7 @@ const GenerateClientKeyModal: React.FC<GenerateClientKeyModalProps> = ({
           <Button type="button" preset="ghost" onClick={handleClose}>
             Cancel
           </Button>
-          <Button type="submit" preset="green" disabled={generating}>
+          <Button type="submit" disabled={generating}>
             {generating ? "Generating..." : "Generate Key"}
           </Button>
         </div>
