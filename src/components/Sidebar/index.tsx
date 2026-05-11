@@ -81,7 +81,7 @@ const settingsConfig = [
     title: "OAuth Client Credentials",
     href: "/api-keys",
     checkPermissions: (featureFlags: FeatureFlags) =>
-      featureFlags.platform_api_keys,
+      featureFlags.platform_api_access,
   },
 ];
 
