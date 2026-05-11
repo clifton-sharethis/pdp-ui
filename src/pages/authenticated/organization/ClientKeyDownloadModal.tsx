@@ -108,7 +108,7 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
           </div>
         )}
 
-        {isConfidential && keyData?.clientSecret && (
+        {keyData?.clientSecret && (
           <div className="rounded-md border border-neutral-400 px-4 py-3">
             <div className="mb-1 text-sm font-semibold text-neutral-300">
               Client Secret
