@@ -78,8 +78,8 @@ const GenerateClientKeyModal: React.FC<GenerateClientKeyModalProps> = ({
     <Modal
       className="text-neutral-200"
       wrapperClassName="max-w-md"
-      title="Create Client Credential"
-      description="Create new OAuth Client Credential to access OAuth APIs"
+      title="Create Client Credentials"
+      description="Create new OAuth Client Credentials to access OAuth APIs"
       onOpenChange={handleClose}
       {...props}
     >
@@ -99,12 +99,16 @@ const GenerateClientKeyModal: React.FC<GenerateClientKeyModalProps> = ({
           </p>
         </div>
 
+        <p className="text-sm text-neutral-300">
+          This will generate a client credentials for SPA and mobile use cases.
+        </p>
+
         <div className="flex justify-end gap-2">
           <Button type="button" preset="ghost" onClick={handleClose}>
             Cancel
           </Button>
           <Button type="submit" disabled={generating}>
-            {generating ? "Generating..." : "Generate Client Credential"}
+            {generating ? "Generating..." : "Generate Client Credentials"}
           </Button>
         </div>
       </form>

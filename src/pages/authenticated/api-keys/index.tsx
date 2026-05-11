@@ -222,7 +222,7 @@ export function ApiKeysPage() {
             <div className="flex flex-row items-center gap-2">
               {isAdmin && (
                 <Button preset="royal" onClick={handleGenerateClientKey}>
-                  Create new Client Credential
+                  Create New Client Credentials
                 </Button>
               )}
             </div>
@@ -253,7 +253,7 @@ export function ApiKeysPage() {
         }
         onGenerated={(key) => {
           setGeneratedClientKey(key);
-          toast.success("OAuth Client Credential generated successfully");
+          toast.success("OAuth Client Credentials generated successfully.");
         }}
       />
       <ClientKeyDownloadModal
