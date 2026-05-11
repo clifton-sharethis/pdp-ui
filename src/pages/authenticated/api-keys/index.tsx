@@ -193,6 +193,18 @@ export function ApiKeysPage() {
       },
     },
     {
+      label: "Client Secret",
+      key: "clientSecret",
+      headClassName: "w-full",
+      cellClassName: "w-full",
+      render: (_value: unknown, _formatted: string, row: ClientKey) => {
+        if (!row.clientSecret) {
+          return <span className="text-neutral-400">—</span>;
+        }
+        return <span className="truncate">{row.clientSecret}</span>;
+      },
+    },
+    {
       label: "Expires",
       key: "expiresAt",
       headClassName: "w-40",
