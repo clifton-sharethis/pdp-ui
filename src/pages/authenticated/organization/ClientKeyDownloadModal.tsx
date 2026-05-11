@@ -50,8 +50,6 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
     downloadCSV(headers, data, `${keyData.name}-oauth-client-credentials`);
   };
 
-  const isConfidential = keyData?.clientType === "confidential";
-
   return (
     <Modal
       className="text-neutral-200"
@@ -62,11 +60,9 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
       {...props}
     >
       <div className="flex flex-col gap-4">
-        {isConfidential && (
-          <p className="text-sm text-mint">
-            Never expose client secrets in client-side code.
-          </p>
-        )}
+        <p className="text-sm text-mint">
+          Never expose client secrets in client-side code.
+        </p>
 
         <div className="rounded-md border border-neutral-400 px-4 py-3">
           <div className="mb-1 text-sm font-semibold text-neutral-300">
@@ -126,13 +122,6 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
                 <Copy size={18} />
               </button>
             </div>
-          </div>
-        )}
-
-        {!isConfidential && keyData?.expiresAt && (
-          <div className="text-sm text-neutral-400">
-            This key expires on {dayjs(keyData.expiresAt).format("YYYY-MM-DD")}.
-            You will need to regenerate it after expiration.
           </div>
         )}
 
