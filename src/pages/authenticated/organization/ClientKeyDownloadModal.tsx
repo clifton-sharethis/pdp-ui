@@ -47,26 +47,22 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
     const headers = ["name", "clientId", "clientSecret"];
     const data = [[keyData.name, keyData.clientId, keyData.clientSecret || ""]];
 
-    downloadCSV(headers, data, `client-key-${keyData.name}`);
+    downloadCSV(headers, data, `${keyData.name}-oauth-client-credentials`);
   };
-
-  const isConfidential = keyData?.clientType === "confidential";
 
   return (
     <Modal
       className="text-neutral-200"
       wrapperClassName="max-w-2xl"
-      title="Client Key Created"
+      title="Client Credentials Generated"
       description="Save these credentials now. They will not be shown again."
       onOpenChange={onOpenChange}
       {...props}
     >
       <div className="flex flex-col gap-4">
-        {isConfidential && (
-          <p className="text-sm text-mint">
-            Never expose client secrets in client-side code.
-          </p>
-        )}
+        <p className="text-sm text-mint">
+          Never expose client secrets in client-side code.
+        </p>
 
         <div className="rounded-md border border-neutral-400 px-4 py-3">
           <div className="mb-1 text-sm font-semibold text-neutral-300">
@@ -108,7 +104,7 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
           </div>
         )}
 
-        {isConfidential && keyData?.clientSecret && (
+        {keyData?.clientSecret && (
           <div className="rounded-md border border-neutral-400 px-4 py-3">
             <div className="mb-1 text-sm font-semibold text-neutral-300">
               Client Secret
@@ -129,15 +125,8 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
           </div>
         )}
 
-        {!isConfidential && keyData?.expiresAt && (
-          <div className="text-sm text-neutral-400">
-            This key expires on {dayjs(keyData.expiresAt).format("YYYY-MM-DD")}.
-            You will need to regenerate it after expiration.
-          </div>
-        )}
-
         <div className="pt-2 flex flex-row justify-end">
-          <Button onClick={handleDownload}>Download Credentials</Button>
+          <Button onClick={handleDownload}>Download OAuth Client Credentials</Button>
         </div>
       </div>
     </Modal>
