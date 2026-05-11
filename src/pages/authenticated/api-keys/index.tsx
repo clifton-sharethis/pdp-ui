@@ -91,14 +91,10 @@ export function ApiKeysPage() {
     clientKey: ClientKey
   ) => {
     if (actionId === "delete-client-key") {
-      const typeInfo =
-        clientKey.clientType === "public"
-          ? `Type: Public${clientKey.expiresAt ? ` (expires ${dayjs(clientKey.expiresAt).format("YYYY-MM-DD")})` : ""}`
-          : "Type: Confidential";
 
       confirm({
         title: "Confirm Delete Action",
-        description: `You are about to delete the Client Secret "${clientKey.name}" (${typeInfo}).
+        description: `You are about to delete the Client Secret "${clientKey.name}".
                       This action cannot be undone.
                       Are you sure you want to proceed?`,
         onConfirm: async () => {
