@@ -11,7 +11,6 @@ import { toast } from "sonner";
 
 import Button from "@/components/Button";
 import Navbar from "@/components/Navbar";
-import Select from "@/components/Select";
 import SimpleTable from "@/components/SimpleTable";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
@@ -31,17 +30,6 @@ const copyToClipboard = (text: string) => {
   );
 };
 
-type ClientTypeFilter = "all" | "confidential" | "public";
-
-const clientTypeFilterOptions: Array<{
-  label: string;
-  value: ClientTypeFilter;
-}> = [
-  { label: "All Types", value: "all" },
-  { label: "Confidential", value: "confidential" },
-  { label: "Public", value: "public" },
-];
-
 export function ApiKeysPage() {
   const queryClient = useQueryClient();
   const confirm = useConfirmDialog();
@@ -50,8 +38,6 @@ export function ApiKeysPage() {
     useState(false);
   const [generatedClientKey, setGeneratedClientKey] =
     useState<ClientKey | null>(null);
-  const [clientTypeFilter, setClientTypeFilter] =
-    useState<ClientTypeFilter>("all");
 
   const { data } = useCurrentOrganization();
   const currentOrganization = data?.organization;
@@ -62,22 +48,13 @@ export function ApiKeysPage() {
       "active",
       "clientkeys",
       currentOrganization?._id,
-      clientTypeFilter,
     ],
-    queryFn: () =>
-      API.getOrganizationClientKeys(
-        currentOrganization!._id,
-        clientTypeFilter === "all" ? undefined : clientTypeFilter
-      ),
+    queryFn: () => API.getOrganizationClientKeys(currentOrganization!._id),
     enabled: !!currentOrganization?._id,
     placeholderData: keepPreviousData,
     select: (data) =>
       data
         .filter((item) => !item.deleted)
-        .filter(
-          (item) =>
-            clientTypeFilter === "all" || item.clientType === clientTypeFilter
-        )
         .sort(
           (a, b) =>
             new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -141,36 +118,12 @@ export function ApiKeysPage() {
 
   const isAdmin = userCurrentOrg?.role === ROLE_ADMIN;
 
-  const getClientTypeBadge = (clientType: string) => {
-    const isConfidential = clientType === "confidential";
-    const intentClassName = isConfidential
-      ? "border border-[#FCA5A5] bg-[#FEE2E2] text-[#991B1B]"
-      : "border border-[#F0CF66] bg-[#FFF7D6] text-[#8A5A00]";
-
-    return (
-      <span
-        className={`inline-flex w-max max-w-full shrink-0 items-center rounded-md px-2.5 py-1 text-xs leading-none text-center antialiased font-semibold ${intentClassName}`}
-      >
-        {isConfidential ? "Confidential" : "Public"}
-      </span>
-    );
-  };
-
   const clientActiveKeysColumns = [
     {
       label: "Name",
       key: "name",
       headClassName: "w-full",
       cellClassName: "w-full",
-    },
-    {
-      label: "Client Type",
-      key: "clientType",
-      headClassName: "w-32",
-      cellClassName: "w-32",
-      render: (_value: unknown, _formatted: string, row: ClientKey) => {
-        return getClientTypeBadge(row.clientType);
-      },
     },
     {
       label: "Client Id",
@@ -262,16 +215,6 @@ export function ApiKeysPage() {
           <div className="flex flex-row gap-8 items-start m-4 px-0.5">
             <div className="flex flex-col gap-3">
               <h2 className="text-h5 sb">Client Secret Management</h2>
-              <Select
-                className="min-w-44 border border-neutral-400 !rounded-md text-sm"
-                options={clientTypeFilterOptions}
-                value={clientTypeFilterOptions.find(
-                  (option) => option.value === clientTypeFilter
-                )}
-                onChange={({ value }: { value: ClientTypeFilter }) =>
-                  setClientTypeFilter(value)
-                }
-              />
             </div>
             <div className="flex-1" />
             <div className="flex flex-row items-center gap-2">
