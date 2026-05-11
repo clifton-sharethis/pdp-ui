@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Copy, Trash } from "lucide-react";
+import { Copy, Info, Trash } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -207,15 +207,17 @@ export function ApiKeysPage() {
   return (
     <>
       <Navbar>
-        <h2 className="text-h5 sb">API Keys</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="text-h5 sb">OAuth Client Credentials</h2>
+          <SimpleTooltip value="Client Credentials used for Oauth authentication.">
+            <Info className="cursor-help text-neutral-300" size={16} />
+          </SimpleTooltip>
+        </div>
       </Navbar>
 
       <div className="px-7 py-8 space-y-4">
         <div className="border border-neutral-400 rounded-lg p-6 space-y-4">
           <div className="flex flex-row gap-8 items-start m-4 px-0.5">
-            <div className="flex flex-col gap-3">
-              <h2 className="text-h5 sb">Client Secret Management</h2>
-            </div>
             <div className="flex-1" />
             <div className="flex flex-row items-center gap-2">
               {isAdmin && (
