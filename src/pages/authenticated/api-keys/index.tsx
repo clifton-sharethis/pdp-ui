@@ -158,28 +158,6 @@ export function ApiKeysPage() {
       },
     },
     {
-      label: "Expires",
-      key: "expiresAt",
-      headClassName: "w-40",
-      cellClassName: "w-40",
-      render: (_value: unknown, _formatted: string, row: ClientKey) => {
-        if (!row.expiresAt)
-          return <span className="text-neutral-400">Never</span>;
-
-        const expiresAt = dayjs(row.expiresAt);
-        const now = dayjs();
-        const daysUntilExpiry = expiresAt.diff(now, "day");
-        const isExpiringSoon = daysUntilExpiry <= 7;
-
-        return (
-          <span className={isExpiringSoon ? "text-yellow-400" : ""}>
-            {expiresAt.format("YYYY-MM-DD")}
-            {isExpiringSoon && " (soon)"}
-          </span>
-        );
-      },
-    },
-    {
       label: "Created By",
       key: "createdBy",
       headClassName: "w-full",
