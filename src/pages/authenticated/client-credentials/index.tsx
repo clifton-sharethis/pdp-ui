@@ -30,7 +30,7 @@ const copyToClipboard = (text: string) => {
   );
 };
 
-export function ApiKeysPage() {
+export function ClientCredentialsPage() {
   const queryClient = useQueryClient();
   const confirm = useConfirmDialog();
   const { currentOrganization: userCurrentOrg } = useUserStore();
@@ -213,7 +213,7 @@ export function ApiKeysPage() {
                   ? "There was an error while fetching client keys."
                   : undefined
               }
-              emptyMessage="No Client Secrets"
+              emptyMessage="No Client Credentials"
               onActionTrigger={handleActiveClientKeysActions}
             />
           </div>

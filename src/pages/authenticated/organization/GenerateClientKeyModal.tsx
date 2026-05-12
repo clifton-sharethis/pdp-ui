@@ -99,10 +99,6 @@ const GenerateClientKeyModal: React.FC<GenerateClientKeyModalProps> = ({
           </p>
         </div>
 
-        <p className="text-sm text-neutral-300">
-          This will generate a client credentials for SPA and mobile use cases.
-        </p>
-
         <div className="flex justify-end gap-2">
           <Button type="button" preset="ghost" onClick={handleClose}>
             Cancel
