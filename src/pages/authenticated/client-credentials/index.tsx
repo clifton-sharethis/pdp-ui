@@ -30,7 +30,7 @@ const copyToClipboard = (text: string) => {
   );
 };
 
-export function ApiKeysPage() {
+export function ClientCredentialsPage() {
   const queryClient = useQueryClient();
   const confirm = useConfirmDialog();
   const { currentOrganization: userCurrentOrg } = useUserStore();
