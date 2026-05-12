@@ -1,6 +1,5 @@
 import { Copy } from "lucide-react";
 import React from "react";
-import dayjs from "dayjs";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
