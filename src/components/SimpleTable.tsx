@@ -206,6 +206,11 @@ export default function SimpleTable<T extends Record<string, unknown>>({
           {loading ? (
             new Array(loadingSkeletonCount || 10).fill(0).map((_, index) => (
               <TableRow key={index}>
+                {rowDetailsConfig?.render && (
+                  <TableCell className="w-10">
+                    <Skeleton className="w-5 h-5 rounded-full" />
+                  </TableCell>
+                )}
                 {columns.map((column) => {
                   return (
                     <TableCell
@@ -216,11 +221,13 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                     </TableCell>
                   );
                 })}
-                <TableCell className="flex gap-2">
-                  {actions?.map((_action, index) => (
-                    <Skeleton key={index} className="w-8 h-8" />
-                  ))}
-                </TableCell>
+                {actions && (
+                  <TableCell className="flex gap-2">
+                    {actions.map((_action, index) => (
+                      <Skeleton key={index} className="w-8 h-8" />
+                    ))}
+                  </TableCell>
+                )}
               </TableRow>
             ))
           ) : error ? (
@@ -242,6 +249,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                 !!renderRowDetails && !rowDetailsDisabled?.includes(index);
               const isExpanded =
                 isExpansionEnabled && rowDetailsOpen === index;
+              const isLastRow = index === data.length - 1;
 
               return (
               <React.Fragment key={index}>
@@ -249,7 +257,8 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                 className={cn(
                   "group/row align-middle",
                   onRowClick && "cursor-pointer",
-                  isExpanded && "border-b-0"
+                  isExpanded && "border-b-0",
+                  isLastRow && !isExpanded && "border-b-0"
                 )}
                 onClick={onRowClick && (() => onRowClick(row))}
                 data-testid={`table-row-${index}`}
