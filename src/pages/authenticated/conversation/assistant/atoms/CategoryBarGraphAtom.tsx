@@ -111,7 +111,8 @@ const CategoryGraphActions = ({
   }
 };
 
-export function useCategoryGraphActions() {
+export function useCategoryGraphActions(options?: { readOnly?: boolean }) {
+  const readOnly = options?.readOnly === true;
   const [levels, setLevels] = useState<Array<Levels>>(["L2", "L3"]);
   const [view, setView] = useState<View>(null);
   const featureFlags = useOrganizationFeatureFlags();
@@ -128,6 +129,7 @@ export function useCategoryGraphActions() {
   const { data: conversation } = useCurrentConversation();
 
   const addCategoryAsPredictor = (category: string) => {
+    if (readOnly) return;
     if (featureFlags?.predictors && conversation) {
       const existingPredictors = Array.isArray(
         conversation?.audience?.predictors
@@ -184,7 +186,7 @@ export function useCategoryGraphActions() {
           onClick: (name) => handleOpenWordCloud(name),
           className: "p-0 remove-from-png",
         },
-        ...(featureFlags?.predictors
+        ...(!readOnly && featureFlags?.predictors
           ? [
               {
                 icon: <Plus className="text-purple-700" size={18} />,

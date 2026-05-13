@@ -2,7 +2,8 @@ import dayjs from "dayjs";
 import { Edit, Archive } from "lucide-react";
 import React, { useState } from "react";
 
-import { Badge } from "@/components/Badge";
+import { StatusBadge } from "@/components/StatusBadge";
+import { conversationDeliveryStatusToIntent } from "@/lib/statusIntentMaps";
 import Card from "@/components/Card";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import CountryBadges from "@/components/CountryBadges";
@@ -87,9 +88,9 @@ const DeliveryCard: React.FC<DeliveryCardProps> = ({
 
         <div className="text-sm text-gray-600 flex items-center gap-2">
           <span className="font-medium">Status:</span>
-          <Badge variant={delivery.status === "active" ? "default" : "archived"}>
+          <StatusBadge intent={conversationDeliveryStatusToIntent(delivery.status)}>
             {uppercaseFirstLetter(delivery.status)}
-          </Badge>
+          </StatusBadge>
         </div>
 
         {children && (

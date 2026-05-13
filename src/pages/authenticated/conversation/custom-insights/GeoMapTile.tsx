@@ -19,6 +19,8 @@ type GeoMapTileProps = {
   disabled?: boolean;
   chartId: string;
   detailView?: boolean;
+  useConversationStoreForVisibility?: boolean;
+  onRemoveFromLayout?: () => void;
 } & WorldMapGraph;
 
 interface Datum {
@@ -58,14 +60,18 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
   disabled = false,
   chartId,
   detailView = false,
+  useConversationStoreForVisibility = true,
+  onRemoveFromLayout,
 }) => {
-  const { isHidden, remove } = useChartVisibility(chartId);
+  const { isHidden, remove } = useChartVisibility(chartId, {
+    useConversationStore: useConversationStoreForVisibility,
+  });
+  const handleRemove = onRemoveFromLayout ?? remove;
   const { data: conversation } = useCurrentConversation();
   const { savedSettings: saved, update: updateSettings } = useChartSettings(
     conversation?._id,
     chartId
   );
-
   const [showTable, setShowTable] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [newTitle, setNewTitle] = useState(saved?.title ?? title);
@@ -78,12 +84,15 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
 
   const chartData = useMemo(() => {
     if (!data?.countries) return [];
-    return Object.entries(data.countries).map(([key, country]) => ({
-      ...country,
-      name: countryIsoA2ToName(key),
-      key,
-      region: country.region || "",
-    }));
+    return Object.entries(data.countries)
+      .filter(([iso]) => Boolean(iso?.trim()))
+      .map(([key, country]) => ({
+        ...country,
+        id: country.id || key,
+        name: countryIsoA2ToName(key),
+        key,
+        region: country.region || "",
+      }));
   }, [data]);
 
   const isEmpty = chartData.length === 0;
@@ -120,7 +129,7 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
   return (
     <Graph>
       <Graph.Header
-        title={newTitle || "Events by Country"}
+        title={newTitle || "Users by Country"}
         description={newDescription || ""}
         onChangeTitle={(t) => {
           setNewTitle(t);
@@ -131,7 +140,7 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
           updateSettings({ description: d });
         }}
         disabled={disabled || !detailView}
-        onRemove={detailView ? undefined : remove}
+        onRemove={detailView ? undefined : handleRemove}
       />
       {detailView && (
         <Graph.Actions className="justify-end">

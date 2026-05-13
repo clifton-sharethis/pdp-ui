@@ -22,6 +22,10 @@ type BarGraphAtomProps = {
   disabled?: boolean;
   chartId: string;
   detailView?: boolean;
+  onAddTopicAsKeyword?: (topic: string) => void;
+  useConversationStoreForVisibility?: boolean;
+  /** When set (e.g. CSM), "Remove chart" uses this instead of the conversation insights store. */
+  onRemoveFromLayout?: () => void;
 } & BarGraph;
 
 interface Datum {
@@ -42,12 +46,19 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   disabled = false,
   chartId,
   detailView = false,
+  onAddTopicAsKeyword: onAddTopicAsKeywordProp,
+  useConversationStoreForVisibility = true,
+  onRemoveFromLayout,
 }) => {
   const queryClient = useQueryClient();
   const { data: conversation } = useCurrentConversation();
   const { applyChanges } = useApplyConversationChanges();
 
-  const { isHidden, remove } = useChartVisibility(chartId);
+  const { isHidden, remove } = useChartVisibility(chartId, {
+    useConversationStore: useConversationStoreForVisibility,
+  });
+  const handleRemove = onRemoveFromLayout ?? remove;
+
   const { savedSettings: saved, update: updateSettings } = useChartSettings(
     conversation?._id,
     chartId
@@ -81,6 +92,10 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   ];
 
   const addTopicAsKeyword = async (topic: string) => {
+    if (onAddTopicAsKeywordProp) {
+      onAddTopicAsKeywordProp(topic);
+      return;
+    }
     if (!conversation) return;
 
     const existingKeywords = conversation.audience?.keywords || [];
@@ -92,8 +107,12 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
 
     try {
       await applyChanges({ thread: "keywords", delta: { additions: [topic] } });
-      queryClient.invalidateQueries({ queryKey: ["suggested-predictors", conversation._id] });
-      queryClient.invalidateQueries({ queryKey: ["keywordSizes", conversation._id] });
+      queryClient.invalidateQueries({
+        queryKey: ["suggested-predictors", conversation._id],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["keywordSizes", conversation._id],
+      });
       toast.success(`Topic "${topic}" added as a keyword.`);
     } catch {
       toast.error(`Failed to add topic "${topic}" as a keyword.`);
@@ -132,7 +151,8 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
     metric,
     initialSelectedKeys: saved?.selectedKeys,
     initialSavedMetric: saved?.metric as GraphMetric | undefined,
-    onSettingsChange: (s) => updateSettings(s),
+    onSettingsChange: (s: { selectedKeys?: string[]; metric?: GraphMetric }) =>
+      updateSettings(s),
   });
   const [showTable, setShowTable] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -153,13 +173,17 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
       width,
       formatLabel: (name) =>
         shouldFormatLabels ? formatCategories(name) : name,
-      actions: [
-        {
-          icon: <Plus className="text-purple-700" size={18} />,
-          onClick: (name) => addTopicAsKeyword(name),
-          className: "p-0 remove-from-png",
-        },
-      ],
+      actions:
+        field === "concepts" &&
+        (onAddTopicAsKeywordProp || conversation)
+          ? [
+              {
+                icon: <Plus className="text-purple-700" size={18} />,
+                onClick: (name) => void addTopicAsKeyword(name),
+                className: "p-0 remove-from-png",
+              },
+            ]
+          : [],
     });
 
   if (isHidden) {
@@ -180,7 +204,7 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
           updateSettings({ description: d });
         }}
         disabled={disabled || !detailView}
-        onRemove={detailView ? undefined : remove}
+        onRemove={detailView ? undefined : handleRemove}
       />
       {detailView && (
         <Graph.Actions className="justify-end">

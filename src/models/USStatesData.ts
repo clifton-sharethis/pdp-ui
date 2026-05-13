@@ -24,6 +24,6 @@ export const getMetricName = (metric: "total" | "percentage" | "overindex") => {
     case "percentage":
       return "percent";
     case "overindex":
-      return "index_score";
+      return "indexScore";
   }
 };

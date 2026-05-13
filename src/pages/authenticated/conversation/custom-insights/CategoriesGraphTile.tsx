@@ -23,6 +23,9 @@ type CategoryBarGraphAtom = {
   disabled?: boolean;
   chartId: string;
   detailView?: boolean;
+  readOnly?: boolean;
+  onRemoveFromLayout?: () => void;
+  useConversationStoreForVisibility?: boolean;
 } & CategoryBarGraph;
 
 export const categoryColors = ["#590094", "#CE4789", "#2F82C4"];
@@ -42,8 +45,14 @@ const CategoryGraphTile = ({
   disabled = false,
   chartId,
   detailView = false,
+  readOnly = false,
+  useConversationStoreForVisibility = true,
+  onRemoveFromLayout,
 }: CategoryBarGraphAtom) => {
-  const { isHidden, remove } = useChartVisibility(chartId);
+  const { isHidden, remove } = useChartVisibility(chartId, {
+    useConversationStore: useConversationStoreForVisibility,
+  });
+  const handleRemove = onRemoveFromLayout ?? remove;
   const { data: conversation } = useCurrentConversation();
   const { savedSettings: saved, update: updateSettings } = useChartSettings(
     conversation?._id,
@@ -75,7 +84,7 @@ const CategoryGraphTile = ({
   ];
 
   const { view, levels, Actions, createLabelFormatter } =
-    useCategoryGraphActions();
+    useCategoryGraphActions({ readOnly });
 
   const {
     dataIterator,
@@ -167,7 +176,7 @@ const CategoryGraphTile = ({
           updateSettings({ description: d });
         }}
         disabled={disabled || !detailView}
-        onRemove={detailView ? undefined : remove}
+        onRemove={detailView ? undefined : handleRemove}
       />
       {detailView && (
         <Graph.Actions>

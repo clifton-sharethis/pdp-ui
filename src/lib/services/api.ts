@@ -41,6 +41,10 @@ import {
   UpdateTaxonomyConversationDeliveryParams,
   UpdateTaxonomyConversationDeliveryResponse,
 } from "@/models/Taxonomy";
+import {
+  ContextualSimilarityModel,
+  ContextualSimilarityModelPayload,
+} from "@/models/ContextualSimilarityModel";
 import { User } from "@/models/User";
 import type { InsightEntry } from "@/stores/use-insights-store";
 
@@ -55,7 +59,6 @@ import {
 } from "./request";
 
 const baseUrl = getApiUrl();
-// const baseUrl = "http://localhost:7010";
 
 export const API = {
   async getApiToken() {
@@ -178,7 +181,7 @@ export const API = {
       "custom_attributes",
       "audience_insights",
       "models",
-      "purchase_based_data"
+      "purchase_based_data",
     ];
 
     const queryParams = new URLSearchParams({
@@ -390,9 +393,12 @@ export const API = {
   async deleteDatasetConversations(id: string) {
     // Archives associated audiences/deliveries linked to the dataset,
     // enabling the dataset to be safely deleted afterwards.
-    return request<{ message?: string }>(`${baseUrl}/datasets/${id}/conversations`, {
-      method: "DELETE",
-    });
+    return request<{ message?: string }>(
+      `${baseUrl}/datasets/${id}/conversations`,
+      {
+        method: "DELETE",
+      }
+    );
   },
 
   async createDataset(dataset: Dataset) {
@@ -666,12 +672,11 @@ export const API = {
       query.set("metric", metric);
     }
 
-    return request<DataTypes>(
-      `${baseUrl}/conversations/${id}/query?${query.toString()}`,
-      {
-        method: "GET",
-      }
-    );
+    const qs = query.toString();
+    const path = `/conversations/${id}/query?${qs}`;
+    return request<DataTypes>(`${baseUrl}${path}`, {
+      method: "GET",
+    });
   },
 
   async getEnhancedQuery(
@@ -694,12 +699,14 @@ export const API = {
       query.set("metric", metric);
     }
 
+    const qs = query.toString();
+    const path = `/conversations/${id}/enhanced-query?${qs}`;
     return request<{
       data: DataTypes;
       selectedData: string[];
       title?: string;
       description?: string;
-    }>(`${baseUrl}/conversations/${id}/enhanced-query?${query.toString()}`, {
+    }>(`${baseUrl}${path}`, {
       method: "GET",
     });
   },
@@ -724,12 +731,14 @@ export const API = {
       query.set("metric", metric);
     }
 
+    const qs = query.toString();
+    const path = `/conversations/${id}/data-source-query?${qs}`;
     return request<{
       data: DataTypes;
       selectedData: string[];
       title?: string;
       description?: string;
-    }>(`${baseUrl}/conversations/${id}/data-source-query?${query.toString()}`, {
+    }>(`${baseUrl}${path}`, {
       method: "GET",
     });
   },
@@ -1266,51 +1275,42 @@ export const API = {
   async submitLookalikeModelDelivery({
     conversation_id,
     model_key,
-    percentile
+    percentile,
   }: {
     conversation_id: string;
     model_key: string;
     percentile: number;
   }) {
-    return request<any>(
-      `${baseUrl}/lookalike-model-deliveries/`,
-      {
-        method: "POST",
-        body: {
-          conversation_id,
-          model_key,
-          percentile
-        },
-      }
-    );
+    return request<any>(`${baseUrl}/lookalike-model-deliveries/`, {
+      method: "POST",
+      body: {
+        conversation_id,
+        model_key,
+        percentile,
+      },
+    });
   },
 
   async submitLookalikeModelByDatasetId({
     dataset_id,
-    percentile
+    percentile,
   }: {
     dataset_id: string;
     percentile: number;
   }) {
-    return request<any>(
-      `${baseUrl}/lookalike-model-deliveries/`,
-      {
-        method: "POST",
-        body: {
-          dataset_id,
-          percentile
-        },
-      }
-    );
+    return request<any>(`${baseUrl}/lookalike-model-deliveries/`, {
+      method: "POST",
+      body: {
+        dataset_id,
+        percentile,
+      },
+    });
   },
 
   async getLookalikeModels({}: {}) {
-    return request<any>(
-      `${baseUrl}/datasets/lookalike-models`,
-      {
-        method: "GET"
-      }
-    );
+    return request<any>(`${baseUrl}/datasets/lookalike-models`, {
+      method: "GET",
+    });
   },
 
   async getLookalikeModelDeliveriesForConversation({
@@ -1321,7 +1321,7 @@ export const API = {
     return request<any>(
       `${baseUrl}/lookalike-model-deliveries/?conversation_id=${conversation_id}`,
       {
-        method: "GET"
+        method: "GET",
       }
     );
   },
@@ -1334,26 +1334,19 @@ export const API = {
     return request<any>(
       `${baseUrl}/lookalike-model-deliveries/?organization_id=${organization_id}`,
       {
-        method: "GET"
+        method: "GET",
       }
     );
   },
 
-  async createLookalikeModel({
-    name,
-  }: {
-    name: string;
-  }) {
-    return request<any>(
-      `${baseUrl}/datasets`,
-      {
-        body: {
-          category: "Single Seed Data",
-          name: name
-        },
-        method: "POST"
-      }
-    );
+  async createLookalikeModel({ name }: { name: string }) {
+    return request<any>(`${baseUrl}/datasets`, {
+      body: {
+        category: "Single Seed Data",
+        name: name,
+      },
+      method: "POST",
+    });
   },
 
   async updateLookalikeModel({
@@ -1361,7 +1354,7 @@ export const API = {
     description,
     name,
     suppressSeedIds,
-    turbo
+    turbo,
   }: {
     dataset_id: string;
     description: string;
@@ -1369,31 +1362,127 @@ export const API = {
     suppressSeedIds: boolean;
     turbo: boolean;
   }) {
-    return request<any>(
-      `${baseUrl}/datasets/${dataset_id}`,
+    return request<any>(`${baseUrl}/datasets/${dataset_id}`, {
+      body: {
+        description: description,
+        model_name: name,
+        suppress_seed: suppressSeedIds,
+        turbo: turbo,
+      },
+      method: "PUT",
+    });
+  },
+
+  async getDatasetS3Size({ dataset_id }: { dataset_id: string }) {
+    return request<any>(`${baseUrl}/datasets/${dataset_id}/s3-size`, {
+      method: "GET",
+    });
+  },
+
+  async listContextualSimilarityModels() {
+    const response = await request<
+      ContextualSimilarityModel[] | { items?: ContextualSimilarityModel[] }
+    >(`${baseUrl}/contextual_similarity_models`, {
+      method: "GET",
+    });
+
+    if (Array.isArray(response)) {
+      return response;
+    }
+    if (
+      response &&
+      typeof response === "object" &&
+      Array.isArray(response.items)
+    ) {
+      return response.items;
+    }
+    return [];
+  },
+
+  async getContextualSimilarityModel(id: string) {
+    return request<ContextualSimilarityModel>(
+      `${baseUrl}/contextual_similarity_models/${id}`,
       {
-        body: {
-          description: description,
-          model_name: name,
-          suppress_seed: suppressSeedIds,
-          turbo: turbo
-        },
-        method: "PUT"
+        method: "GET",
       }
     );
   },
 
-  async getDatasetS3Size({
-    dataset_id,
-  }: {
-    dataset_id: string;
-  }) {
-    return request<any>(
-      `${baseUrl}/datasets/${dataset_id}/s3-size`,
+  async createContextualSimilarityModel(body: ContextualSimilarityModelPayload) {
+    return request<ContextualSimilarityModel>(
+      `${baseUrl}/contextual_similarity_models`,
       {
-        method: "GET"
+        method: "POST",
+        body,
       }
     );
   },
 
+  async updateContextualSimilarityModel(
+    id: string,
+    body: Partial<ContextualSimilarityModelPayload>
+  ) {
+    return request<ContextualSimilarityModel>(
+      `${baseUrl}/contextual_similarity_models/${id}`,
+      {
+        method: "PUT",
+        body,
+      }
+    );
+  },
+
+  /** Insights: audience scale (POST body `{ urls: string[] }`, canonical URLs). */
+  async postContextualSimilarityInsightsScale(
+    id: string,
+    body: { urls: string[] }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/contextual_similarity_models/${id}/scale`,
+      { method: "POST", body }
+    );
+  },
+
+  /** Insights: model vs baseline for bar/overindex dimensions (no `urls` in body). */
+  async postContextualSimilarityInsightsDataSourceComparison(
+    id: string,
+    body: { field: string; metric?: string; type?: string }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/contextual_similarity_models/${id}/data-source-comparison`,
+      { method: "POST", body }
+    );
+  },
+
+  /** Insights: demographics blob (all charts in one response). */
+  async postContextualSimilarityInsightsDemographics(
+    id: string,
+    body: { urls: string[] }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/contextual_similarity_models/${id}/demographic-insights`,
+      { method: "POST", body }
+    );
+  },
+
+  /** Insights: selection vs full model for bar/overindex dimensions. */
+  async postContextualSimilarityInsightsEnhanced(
+    id: string,
+    body: { field: string; metric?: string; type?: string; urls: string[] }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/contextual_similarity_models/${id}/enhanced-insights`,
+      { method: "POST", body }
+    );
+  },
+
+  /** Insights: geo and other raw `field` payloads (e.g. geo_iso, geo_subiso). */
+  async postContextualSimilarityInsightsRaw(
+    id: string,
+    body: { field: string; metric?: string; type?: string; urls: string[] }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/contextual_similarity_models/${id}/raw-insights`,
+      { method: "POST", body }
+    );
+  },
 };

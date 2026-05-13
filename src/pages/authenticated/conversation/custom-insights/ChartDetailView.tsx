@@ -143,6 +143,7 @@ export function ChartDetailView() {
           {chartConfig.type === "demographics" ? (
             <SingleDemographicTile
               conversation={conversation}
+              audienceLabel={conversation.name}
               demographicType={chartConfig.field as DemographicChartType}
               title={chartConfig.title}
               description={chartConfig.description}

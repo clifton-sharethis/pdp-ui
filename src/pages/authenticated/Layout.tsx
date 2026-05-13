@@ -112,7 +112,7 @@ export function AuthenticatedLayout() {
       <div className="relative flex h-full w-full">
         <Sidebar logoSrc={orgData?.logo} />
         <main
-          className={cn("flex-1 h-full overflow-auto z-10 flex flex-col", {
+          className={cn("flex min-h-0 flex-1 flex-col overflow-auto z-10 h-full", {
             "transition-all duration-200 ease-linear": isDynamic && !isMobile,
             "ml-[280px] w-[calc(100%-280px)]": isDynamic && !isMobile && isOpen,
             "ml-[60px] w-[calc(100%-60px)]": isDynamic && !isMobile && !isOpen,
