@@ -41,6 +41,9 @@ type InsightsState = {
   /** Draft settings updated by chart tiles (not yet saved) */
   draftSettings: Record<string, ChartSettings>;
   isInitialized: boolean;
+  /** When non-null, chart settings are scoped to a CSM model and persisted in localStorage. */
+  csmModelId: string | null;
+  csmChartSettings: Record<string, ChartSettings>;
 
   // Actions
   initFromConversation: (
@@ -48,6 +51,8 @@ type InsightsState = {
     orgId: string,
     orgDefaultCharts?: string[]
   ) => void;
+  initFromModel: (modelId: string) => void;
+  clearModelScope: () => void;
   isChartHidden: (chartId: string) => boolean;
   hideChart: (chartId: string) => void;
   showChart: (chartId: string) => void;
@@ -192,7 +197,39 @@ const initialState = {
   chartSettings: {} as Record<string, ChartSettings>,
   draftSettings: {} as Record<string, ChartSettings>,
   isInitialized: false,
+  csmModelId: null as string | null,
+  csmChartSettings: {} as Record<string, ChartSettings>,
 };
+
+const csmSettingsStorageKey = (modelId: string) =>
+  `csm-insights-settings::${modelId}`;
+
+function readCsmSettingsFromStorage(
+  modelId: string
+): Record<string, ChartSettings> {
+  try {
+    const raw = localStorage.getItem(csmSettingsStorageKey(modelId));
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeCsmSettingsToStorage(
+  modelId: string,
+  settings: Record<string, ChartSettings>
+) {
+  try {
+    localStorage.setItem(
+      csmSettingsStorageKey(modelId),
+      JSON.stringify(settings)
+    );
+  } catch {
+    // Storage may be full or disabled — silently ignore.
+  }
+}
 
 export const useInsightsStore = create<InsightsState>((set, get) => ({
   ...initialState,
@@ -256,6 +293,19 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
     });
   },
 
+  initFromModel: (modelId: string) => {
+    const { csmModelId } = get();
+    if (csmModelId === modelId) return;
+    set({
+      csmModelId: modelId,
+      csmChartSettings: readCsmSettingsFromStorage(modelId),
+    });
+  },
+
+  clearModelScope: () => {
+    set({ csmModelId: null, csmChartSettings: {} });
+  },
+
   isChartHidden: (chartId: string) => {
     const { visibleCharts } = get();
     return !visibleCharts.has(chartId);
@@ -298,6 +348,18 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
   },
 
   updateDraftSettings: (chartId: string, settings: Partial<ChartSettings>) => {
+    const { csmModelId } = get();
+    if (csmModelId) {
+      set((state) => {
+        const merged = {
+          ...state.csmChartSettings,
+          [chartId]: { ...state.csmChartSettings[chartId], ...settings },
+        };
+        writeCsmSettingsToStorage(csmModelId, merged);
+        return { csmChartSettings: merged };
+      });
+      return;
+    }
     set((state) => ({
       draftSettings: {
         ...state.draftSettings,
