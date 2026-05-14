@@ -454,19 +454,7 @@ function App() {
                           }
                         />
                       </Route>
-                      <Route
-                        path="/lookalike-models"
-                        element={
-                          <>
-                            <Helmet>
-                              <title>
-                                Predactiv Data Platform - Lookalike Models
-                              </title>
-                            </Helmet>
-                            <LookalikeModelsPage />
-                          </>
-                        }
-                      />
+
                       <Route
                         path="/contextual-similarity"
                         element={
@@ -481,7 +469,20 @@ function App() {
                         }
                       />
                       <Route
-                        path="/contextual-similarity/:id"
+                        path="/contextual-similarity/new"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Contextual Similarity
+                              </title>
+                            </Helmet>
+                            <ContextualSimilarityPage initialCreateOpen />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/contextual-similarity/:id/:tab?"
                         element={
                           <>
                             <Helmet>
@@ -490,6 +491,19 @@ function App() {
                               </title>
                             </Helmet>
                             <ContextualSimilarityDetailPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/lookalike-models"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Lookalike Models
+                              </title>
+                            </Helmet>
+                            <LookalikeModelsPage />
                           </>
                         }
                       />

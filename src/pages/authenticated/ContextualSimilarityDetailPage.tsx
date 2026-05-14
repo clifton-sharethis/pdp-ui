@@ -30,7 +30,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { CandidateUrlsTab } from "./contextual-similarity/CandidateUrlsTab";
 import { CandidateUrlsInvalidEmptyState } from "./contextual-similarity/CandidateUrlsInvalidEmptyState";
 import { ContextualSimilarityDeliveryDetailsPanel } from "./contextual-similarity/ContextualSimilarityDeliveryDetailsPanel";
@@ -56,6 +56,13 @@ const TAB_SETTINGS: TabValue = "settings";
 const TAB_CANDIDATE_URLS: TabValue = "candidate-urls";
 const TAB_INSIGHTS: TabValue = "insights";
 const TAB_DELIVERY_DETAILS: TabValue = "delivery-details";
+
+const VALID_TABS: readonly TabValue[] = [
+  TAB_SETTINGS,
+  TAB_CANDIDATE_URLS,
+  TAB_INSIGHTS,
+  TAB_DELIVERY_DETAILS,
+];
 
 const CATEGORY_OPTIONS: SelectOption[] = [
   { label: "Online Media Measurement", value: "online_media_measurement" },
@@ -259,10 +266,18 @@ function CandidateUrlsStep({
 }
 
 export function ContextualSimilarityDetailPage() {
-  const { id } = useParams();
+  const { id, tab } = useParams();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [activeTab, setActiveTab] = useState<TabValue>(TAB_SETTINGS);
+  const effectiveTab: TabValue = VALID_TABS.includes(tab as TabValue)
+    ? (tab as TabValue)
+    : TAB_SETTINGS;
+
+  const tabHref = (next: TabValue) =>
+    next === TAB_SETTINGS
+      ? `/contextual-similarity/${id}`
+      : `/contextual-similarity/${id}/${next}`;
 
   const [form, setForm] = useState<ContextualSimilarityDetailForm | null>(null);
   const [urlsTextDraft, setUrlsTextDraft] = useState("");
@@ -307,7 +322,6 @@ export function ContextualSimilarityDetailPage() {
 
   const processing = Boolean(form && isModelInProgress);
   const formDisabled = modelStatus !== "draft";
-  const effectiveTab: TabValue = activeTab;
 
   const candidateCanonicalUrls = useMemo(
     () => form?.candidateUrls.map((c) => c.canonicalUrl) ?? [],
@@ -358,18 +372,25 @@ export function ContextualSimilarityDetailPage() {
 
   useEffect(() => {
     if (!form) return;
-    if (activeTab === TAB_CANDIDATE_URLS && !isModelProcessed) {
-      setActiveTab(TAB_SETTINGS);
-      return;
+    const invalid =
+      tab !== undefined && !VALID_TABS.includes(tab as TabValue);
+    const blocked =
+      (effectiveTab === TAB_CANDIDATE_URLS && !isModelProcessed) ||
+      (effectiveTab === TAB_INSIGHTS && !areInsightsProcessed) ||
+      (effectiveTab === TAB_DELIVERY_DETAILS && !isDelivered);
+    if (invalid || blocked) {
+      navigate(`/contextual-similarity/${id}`, { replace: true });
     }
-    if (activeTab === TAB_INSIGHTS && !areInsightsProcessed) {
-      setActiveTab(TAB_SETTINGS);
-      return;
-    }
-    if (activeTab === TAB_DELIVERY_DETAILS && !isDelivered) {
-      setActiveTab(TAB_SETTINGS);
-    }
-  }, [form, activeTab, isModelProcessed, areInsightsProcessed, isDelivered]);
+  }, [
+    form,
+    tab,
+    effectiveTab,
+    isModelProcessed,
+    areInsightsProcessed,
+    isDelivered,
+    id,
+    navigate,
+  ]);
 
   // If tabs become available after updates, keep the user on Settings by default.
 
@@ -521,7 +542,7 @@ export function ContextualSimilarityDetailPage() {
               if (next === TAB_INSIGHTS) {
                 setInsightsHasUpdates(false);
               }
-              setActiveTab(next);
+              navigate(tabHref(next));
             }}
           />
 

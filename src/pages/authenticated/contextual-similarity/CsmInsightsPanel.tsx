@@ -1,28 +1,27 @@
 import { useIsFetching } from "@tanstack/react-query";
 import { Download, Loader2 } from "lucide-react";
-import { useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
+import { toast } from "sonner";
 
 import Button from "@/components/Button";
+import { MOCKED_GRAPHS } from "@/features/insights/chart-configs";
+import { InsightsChartVisibilityPopover } from "@/features/insights/components/InsightsChartVisibilityPopover";
 import {
   InsightsFieldBody,
   type InsightsFieldResponse,
 } from "@/features/insights/components/InsightsFieldBody";
-import { InsightsChartVisibilityPopover } from "@/features/insights/components/InsightsChartVisibilityPopover";
 import { useExportInsightsPptx } from "@/features/insights/hooks/useExportInsightsPptx";
-import { MOCKED_GRAPHS } from "@/features/insights/chart-configs";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import type {
   DemographicChartType,
   DemographicsInsightsData,
 } from "@/models/DemographicsInsightsData";
-import { toast } from "sonner";
 
 import {
   csmBarFieldToChartId,
   csmGeoFieldToChartId,
   getCsmInsightsChartIds,
 } from "./csmInsightChartIds";
-import SingleDemographicTile from "../conversation/custom-insights/SingleDemographicTile";
 import {
   CSM_INSIGHTS_BAR_FIELDS,
   CSM_INSIGHTS_GEO_FIELDS,
@@ -31,10 +30,34 @@ import {
   useContextualSimilarityInsights,
 } from "./useContextualSimilarityInsights";
 import { useCsmInsightsVisibility } from "./useCsmInsightsVisibility";
+import SingleDemographicTile from "../conversation/custom-insights/SingleDemographicTile";
 
 /** Raw CSM insights payloads are the graph body; conversation queries wrap as `{ data, selectedData }`. */
 function csmFieldResponse(raw: unknown): InsightsFieldResponse {
   return { data: raw, selectedData: [] };
+}
+
+function tileSkeleton(key: string) {
+  return (
+    <div
+      key={key}
+      className="p-4 text-p border border-neutral-400 rounded-md w-full text-center grid place-items-center min-h-[640px]"
+    >
+      <Loader2 className="animate-spin text-royal" />
+    </div>
+  );
+}
+
+function tileError(key: string) {
+  return (
+    <div
+      key={key}
+      className="p-4 text-p bg-red-50 border border-red-600 rounded-md w-full text-center grid place-items-center"
+    >
+      There was an error trying to get your data, please try again or contact
+      support.
+    </div>
+  );
 }
 
 const DEMO_SNAPSHOT: { chartId: string; field: DemographicChartType }[] = [
@@ -61,18 +84,15 @@ export function CsmInsightsPanel({
   const exportPptx = useExportInsightsPptx();
 
   const csmChartIds = useMemo(() => getCsmInsightsChartIds(), []);
-  const { isChartHidden, applyBulkChanges, hideChart } = useCsmInsightsVisibility(
-    modelId,
-    csmChartIds
-  );
+  const { isChartHidden, applyBulkChanges, hideChart } =
+    useCsmInsightsVisibility(modelId, csmChartIds);
 
-  const { demographics, isPending, getBar, getGeo } =
-    useContextualSimilarityInsights({
-      modelId,
-      candidateCanonicalUrls,
-      selectedUrls,
-      enabled,
-    });
+  const { demographics, getBar, getGeo } = useContextualSimilarityInsights({
+    modelId,
+    candidateCanonicalUrls,
+    selectedUrls,
+    enabled,
+  });
 
   const isDataFetching = useIsFetching({
     predicate: (q) => q.queryKey[0] === "contextual-similarity-insights",
@@ -88,15 +108,32 @@ export function CsmInsightsPanel({
     exportPptx(containerRef.current, modelDisplayName);
   };
 
-  if (isPending) {
-    return (
-      <div className="flex min-h-[320px] items-center justify-center">
-        <Loader2 className="h-10 w-10 animate-spin text-royal" />
-      </div>
-    );
-  }
+  const demoBlob = demographics.data as DemographicsInsightsData | undefined;
 
-  const demoBlob = demographics.data as DemographicsInsightsData;
+  const csmDataCache = useRef(new WeakMap<object, InsightsFieldResponse>());
+  const wrapResponse = useCallback((raw: unknown): InsightsFieldResponse => {
+    if (raw && typeof raw === "object") {
+      const key = raw as object;
+      const cached = csmDataCache.current.get(key);
+      if (cached) return cached;
+      const wrapped = csmFieldResponse(raw);
+      csmDataCache.current.set(key, wrapped);
+      return wrapped;
+    }
+    return csmFieldResponse(raw);
+  }, []);
+
+  const hideChartRef = useRef(hideChart);
+  hideChartRef.current = hideChart;
+  const removeHandlerCache = useRef(new Map<string, () => void>());
+  const getRemoveHandler = useCallback((id: string) => {
+    let h = removeHandlerCache.current.get(id);
+    if (!h) {
+      h = () => hideChartRef.current(id);
+      removeHandlerCache.current.set(id, h);
+    }
+    return h;
+  }, []);
 
   return (
     <div
@@ -130,11 +167,13 @@ export function CsmInsightsPanel({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 auto-rows-[640px]">
         {DEMO_SNAPSHOT.map(({ chartId, field }) => {
           if (isChartHidden(chartId)) return null;
           const g = MOCKED_GRAPHS.find((x) => x.id === chartId);
           if (!g) return null;
+          if (demographics.isPending) return tileSkeleton(chartId);
+          if (demographics.isError || !demoBlob) return tileError(chartId);
           return (
             <SingleDemographicTile
               key={chartId}
@@ -145,7 +184,7 @@ export function CsmInsightsPanel({
               description={g.description}
               chartId={`csm-${modelId}-${chartId}`}
               useConversationStoreForVisibility={false}
-              onRemoveFromLayout={() => hideChart(chartId)}
+              onRemoveFromLayout={getRemoveHandler(chartId)}
             />
           );
         })}
@@ -155,8 +194,11 @@ export function CsmInsightsPanel({
           const g = MOCKED_GRAPHS.find(
             (x) => x.field === field && x.type === "bar"
           );
+          if (!g) return null;
           const q = getBar(csmBarFieldIndex(field));
-          if (!g || q.data === undefined) return null;
+          if (q.isPending) return tileSkeleton(field);
+          if (q.isError) return tileError(field);
+          if (q.data === undefined) return null;
           return (
             <InsightsFieldBody
               key={field}
@@ -169,7 +211,7 @@ export function CsmInsightsPanel({
               chartId={`csm-${modelId}-bar-${field}`}
               useConversationStoreForVisibility={false}
               categoryGraphReadOnly={field === "categories"}
-              onRemoveFromLayout={() => hideChart(id)}
+              onRemoveFromLayout={getRemoveHandler(id)}
             />
           );
         })}
@@ -179,8 +221,11 @@ export function CsmInsightsPanel({
           const g = MOCKED_GRAPHS.find(
             (x) => x.field === field && x.type === "geo_map"
           );
+          if (!g) return null;
           const q = getGeo(csmGeoFieldIndex(field));
-          if (!g || q.data === undefined) return null;
+          if (q.isPending) return tileSkeleton(field);
+          if (q.isError) return tileError(field);
+          if (q.data === undefined) return null;
           return (
             <InsightsFieldBody
               key={field}
@@ -189,10 +234,10 @@ export function CsmInsightsPanel({
               type={g.type}
               title={g.title}
               description={g.description}
-              data={csmFieldResponse(q.data)}
+              data={wrapResponse(q.data)}
               chartId={`csm-${modelId}-geo-${field}`}
               useConversationStoreForVisibility={false}
-              onRemoveFromLayout={() => hideChart(id)}
+              onRemoveFromLayout={getRemoveHandler(id)}
             />
           );
         })}
