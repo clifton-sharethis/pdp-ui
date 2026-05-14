@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { memo, type ComponentProps } from "react";
 
 import {
   isBarGraph,
@@ -39,7 +39,7 @@ export type InsightsFieldBodyProps = {
   onRemoveFromLayout?: () => void;
 };
 
-export function InsightsFieldBody({
+export const InsightsFieldBody = memo(function InsightsFieldBody({
   field,
   metric,
   type,
@@ -118,4 +118,4 @@ export function InsightsFieldBody({
   }
 
   return null;
-}
+});

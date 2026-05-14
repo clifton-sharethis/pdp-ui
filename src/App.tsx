@@ -509,7 +509,7 @@ function App() {
                         }
                       />
                       <Route
-                        path="/contextual-similarity/:id"
+                        path="/contextual-similarity/:id/:tab?"
                         element={
                           <>
                             <Helmet>

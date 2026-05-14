@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { CircleOff, Loader2 } from "lucide-react";
-import { useState, useMemo } from "react";
+import { memo, useState, useMemo } from "react";
 
 import BarChartComponent from "@/components/charts/BarChart";
 import TableData from "@/components/charts/TableData";
@@ -332,4 +332,4 @@ const SingleDemographicTile = ({
   );
 };
 
-export default SingleDemographicTile;
+export default memo(SingleDemographicTile);
