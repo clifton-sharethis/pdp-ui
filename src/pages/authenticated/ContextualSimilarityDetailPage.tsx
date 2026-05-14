@@ -1,27 +1,5 @@
-import { Input } from "@/components/Input";
-import ListViewPageLayout from "@/components/ListViewPageLayout";
-import Select from "@/components/Select";
-import { SimpleTabs } from "@/components/SimpleTabs";
-import { StatusBadge } from "@/components/StatusBadge";
-import { TagInput } from "@/components/TagInput";
-import Button from "@/components/ui/ShadcnButton";
-import { API } from "@/lib/services/api";
-import { contextualSimilarityModelStatusToIntent } from "@/lib/statusIntentMaps";
-import { cn } from "@/lib/utils";
-import {
-  buildRegionSelectOptions,
-  findRegionSelectValue,
-  type RegionSelectOption,
-} from "@/models/countriesOptions";
-import {
-  contextualSimilarityDetailFormToPayload,
-  contextualSimilarityModelToDetailForm,
-  type ContextualSimilarityDetailForm,
-  type ContextualSimilarityModelPayload,
-} from "@/models/ContextualSimilarityModel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Loader2, Upload } from "lucide-react";
-import { toast } from "sonner";
+import { Loader2, Upload } from "lucide-react";
 import {
   type ChangeEvent,
   type DragEvent,
@@ -31,14 +9,37 @@ import {
   useState,
 } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { CandidateUrlsTab } from "./contextual-similarity/CandidateUrlsTab";
+import { toast } from "sonner";
+
+import { Input } from "@/components/Input";
+import ListViewPageLayout from "@/components/ListViewPageLayout";
+import Select from "@/components/Select";
+import { SimpleTabs } from "@/components/SimpleTabs";
+import { TagInput } from "@/components/TagInput";
+import Button from "@/components/ui/ShadcnButton";
+import { API } from "@/lib/services/api";
+import { cn } from "@/lib/utils";
+import {
+  contextualSimilarityDetailFormToPayload,
+  contextualSimilarityModelToDetailForm,
+  type ContextualSimilarityDetailForm,
+  type ContextualSimilarityModelPayload,
+} from "@/models/ContextualSimilarityModel";
+import {
+  buildRegionSelectOptions,
+  findRegionSelectValue,
+  type RegionSelectOption,
+} from "@/models/countriesOptions";
+
 import { CandidateUrlsInvalidEmptyState } from "./contextual-similarity/CandidateUrlsInvalidEmptyState";
+import { CandidateUrlsTab } from "./contextual-similarity/CandidateUrlsTab";
 import { ContextualSimilarityDeliveryDetailsPanel } from "./contextual-similarity/ContextualSimilarityDeliveryDetailsPanel";
+import { CsmInsightsPanel } from "./contextual-similarity/CsmInsightsPanel";
+import { CsmModelHeader } from "./contextual-similarity/CsmModelHeader";
 import {
   mergeUniqueUrls,
   parseUrlsFromInput,
 } from "./contextual-similarity/inputUrls";
-
 import {
   CreateSimilarUrlsModal,
   type CreateSimilarUrlsFormData,
@@ -46,7 +47,6 @@ import {
 // import { DemoCloneButton } from "./contextual-similarity/DemoCloneButton";
 // import { DemoInsightsProcessedButton } from "./contextual-similarity/DemoInsightsProcessedButton";
 // import { DemoProcessButton } from "./contextual-similarity/DemoProcessButton";
-import { CsmInsightsPanel } from "./contextual-similarity/CsmInsightsPanel";
 
 type SelectOption = { label: string; value: string };
 
@@ -295,9 +295,25 @@ export function ContextualSimilarityDetailPage() {
     enabled: !!id,
   });
 
+  const [visitedTabs, setVisitedTabs] = useState<Set<TabValue>>(
+    () => new Set([effectiveTab])
+  );
+
+  useEffect(() => {
+    setVisitedTabs((prev) => {
+      if (prev.has(effectiveTab)) return prev;
+      const next = new Set(prev);
+      next.add(effectiveTab);
+      return next;
+    });
+  }, [effectiveTab]);
+
   useEffect(() => {
     setForm(null);
     setUrlsTextDraft("");
+    setVisitedTabs(new Set([effectiveTab]));
+    // effectiveTab intentionally excluded — only reset on id change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   useEffect(() => {
@@ -487,38 +503,11 @@ export function ContextualSimilarityDetailPage() {
     <div className="flex h-full min-h-0 w-full flex-1 flex-col">
       <ListViewPageLayout
         header={
-          <div className="flex flex-row items-center gap-3 w-full flex-wrap">
-            <div className="flex flex-row items-center gap-2 flex-wrap min-w-0">
-              <Link
-                to="/contextual-similarity"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-gray-50 text-neutral-300 hover:text-neutral-100 transition-colors shrink-0"
-                aria-label="Back to Contextual Similarity list"
-                title="Back"
-              >
-                <ArrowLeft className="h-5 w-5" aria-hidden />
-              </Link>
-              <span className="text-h5 sb shrink-0">Contextual Similarity</span>
-              <span className="shrink-0 text-neutral-300" aria-hidden>
-                &gt;
-              </span>
-              <span
-                className="min-w-0 truncate text-h5 sb text-neutral-100"
-                title={displayName}
-              >
-                {displayName}
-              </span>
-              <StatusBadge
-                intent={contextualSimilarityModelStatusToIntent(form.status)}
-                className="shrink-0"
-              >
-                {form.status}
-              </StatusBadge>
-            </div>
-            <div className="flex-1 flex flex-row justify-end gap-2 min-w-[8rem]">
-              {/* <DemoCloneButton form={form} />
-              <DemoProcessButton form={form} modelId={id} />
-              <DemoInsightsProcessedButton form={form} modelId={id} /> */}
-              {!formDisabled && (
+          <CsmModelHeader
+            displayName={displayName}
+            status={form.status}
+            rightContent={
+              !formDisabled && (
                 <Button
                   variant="default"
                   type="button"
@@ -528,9 +517,9 @@ export function ContextualSimilarityDetailPage() {
                 >
                   Save
                 </Button>
-              )}
-            </div>
-          </div>
+              )
+            }
+          />
         }
       >
         <div className="flex min-h-0 flex-1 flex-col gap-6 p-6">
@@ -546,8 +535,13 @@ export function ContextualSimilarityDetailPage() {
             }}
           />
 
-          {effectiveTab === TAB_SETTINGS && (
-            <div className="space-y-6">
+          {visitedTabs.has(TAB_SETTINGS) && (
+            <div
+              className={cn(
+                "space-y-6",
+                effectiveTab !== TAB_SETTINGS && "hidden"
+              )}
+            >
               <div className="rounded-xl border bg-white p-6 space-y-4">
                 <div className="flex gap-6">
                   <div className="w-2/3 space-y-2">
@@ -718,8 +712,13 @@ export function ContextualSimilarityDetailPage() {
             </div>
           )}
 
-          {effectiveTab === TAB_CANDIDATE_URLS && !processing && (
-            <div className="flex min-h-0 flex-1 flex-col">
+          {visitedTabs.has(TAB_CANDIDATE_URLS) && !processing && (
+            <div
+              className={cn(
+                "flex min-h-0 flex-1 flex-col",
+                effectiveTab !== TAB_CANDIDATE_URLS && "hidden"
+              )}
+            >
               {form.candidateUrls.length === 0 ? (
                 <CandidateUrlsInvalidEmptyState />
               ) : (
@@ -738,18 +737,31 @@ export function ContextualSimilarityDetailPage() {
             </div>
           )}
 
-          {effectiveTab === TAB_INSIGHTS && !processing && form && (
-            <CsmInsightsPanel
-              modelId={id}
-              modelDisplayName={getDisplayModelName(form.name)}
-              candidateCanonicalUrls={candidateCanonicalUrls}
-              selectedUrls={form.selectedUrls}
-              enabled
-            />
+          {visitedTabs.has(TAB_INSIGHTS) && !processing && form && (
+            <div
+              className={cn(
+                "flex min-h-0 flex-1 flex-col",
+                effectiveTab !== TAB_INSIGHTS && "hidden"
+              )}
+            >
+              <CsmInsightsPanel
+                modelId={id}
+                modelDisplayName={getDisplayModelName(form.name)}
+                candidateCanonicalUrls={candidateCanonicalUrls}
+                selectedUrls={form.selectedUrls}
+                enabled
+              />
+            </div>
           )}
 
-          {effectiveTab === TAB_DELIVERY_DETAILS && isDelivered && (
-            <ContextualSimilarityDeliveryDetailsPanel form={form} />
+          {visitedTabs.has(TAB_DELIVERY_DETAILS) && isDelivered && (
+            <div
+              className={cn(
+                effectiveTab !== TAB_DELIVERY_DETAILS && "hidden"
+              )}
+            >
+              <ContextualSimilarityDeliveryDetailsPanel form={form} />
+            </div>
           )}
         </div>
 

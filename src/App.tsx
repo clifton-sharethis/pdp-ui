@@ -28,6 +28,7 @@ import { Deliveries } from "./pages/authenticated/Deliveries";
 import { Destinations } from "./pages/authenticated/Destinations";
 import { ContextualSimilarityDetailPage } from "./pages/authenticated/ContextualSimilarityDetailPage";
 import { ContextualSimilarityPage } from "./pages/authenticated/ContextualSimilarityPage";
+import { CsmChartDetailView } from "./pages/authenticated/contextual-similarity/CsmChartDetailView";
 import LookalikeModelsPage from "./pages/authenticated/LookalikeModelsPage";
 import Article from "./pages/authenticated/help/Article";
 import GuidePage from "./pages/authenticated/help/index";
@@ -478,6 +479,19 @@ function App() {
                               </title>
                             </Helmet>
                             <ContextualSimilarityPage initialCreateOpen />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/contextual-similarity/:id/insights/:chartId"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Contextual Similarity
+                              </title>
+                            </Helmet>
+                            <CsmChartDetailView />
                           </>
                         }
                       />

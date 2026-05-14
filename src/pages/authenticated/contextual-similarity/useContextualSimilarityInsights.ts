@@ -1,6 +1,10 @@
-import { API } from "@/lib/services/api";
 import { useQueries, type QueryKey } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+import { API } from "@/lib/services/api";
+
+const SLOT_STAGGER_MS = 150;
+const INITIAL_OPEN_SLOTS = 2;
 
 export const CSM_INSIGHTS_BAR_FIELDS = [
   "concepts",
@@ -55,6 +59,29 @@ export function useContextualSimilarityInsights({
 
   const baseEnabled = Boolean(enabled && modelId);
 
+  const totalSlots = 2 + CSM_INSIGHTS_BAR_FIELDS.length + CSM_INSIGHTS_GEO_FIELDS.length;
+  const [slotsOpen, setSlotsOpen] = useState(0);
+
+  useEffect(() => {
+    if (!baseEnabled) {
+      setSlotsOpen(0);
+      return;
+    }
+    setSlotsOpen(Math.min(INITIAL_OPEN_SLOTS, totalSlots));
+    if (INITIAL_OPEN_SLOTS >= totalSlots) return;
+    const interval = window.setInterval(() => {
+      setSlotsOpen((prev) => {
+        const next = prev + 1;
+        if (next >= totalSlots) {
+          window.clearInterval(interval);
+          return totalSlots;
+        }
+        return next;
+      });
+    }, SLOT_STAGGER_MS);
+    return () => window.clearInterval(interval);
+  }, [baseEnabled, totalSlots, urlsKey]);
+
   const queries = useQueries({
     queries: [
       {
@@ -64,7 +91,7 @@ export function useContextualSimilarityInsights({
           "scale",
           urlsKey,
         ] as QueryKey,
-        enabled: baseEnabled,
+        enabled: baseEnabled && SCALE < slotsOpen,
         staleTime: Infinity,
         queryFn: async (): Promise<unknown> =>
           API.postContextualSimilarityInsightsScale(modelId!, { urls }),
@@ -76,12 +103,12 @@ export function useContextualSimilarityInsights({
           "demographics",
           urlsKey,
         ] as QueryKey,
-        enabled: baseEnabled,
+        enabled: baseEnabled && DEMO < slotsOpen,
         staleTime: Infinity,
         queryFn: async (): Promise<unknown> =>
           API.postContextualSimilarityInsightsDemographics(modelId!, { urls }),
       },
-      ...CSM_INSIGHTS_BAR_FIELDS.map((field) => ({
+      ...CSM_INSIGHTS_BAR_FIELDS.map((field, i) => ({
         queryKey: [
           "contextual-similarity-insights",
           modelId,
@@ -90,7 +117,7 @@ export function useContextualSimilarityInsights({
           isBaseline ? "baseline" : "enhanced",
           urlsKey,
         ] as QueryKey,
-        enabled: baseEnabled,
+        enabled: baseEnabled && BAR0 + i < slotsOpen,
         staleTime: Infinity,
         queryFn: async (): Promise<unknown> =>
           isBaseline
@@ -103,7 +130,7 @@ export function useContextualSimilarityInsights({
                 urls,
               }),
       })),
-      ...CSM_INSIGHTS_GEO_FIELDS.map((field) => ({
+      ...CSM_INSIGHTS_GEO_FIELDS.map((field, i) => ({
         queryKey: [
           "contextual-similarity-insights",
           modelId,
@@ -111,7 +138,7 @@ export function useContextualSimilarityInsights({
           field,
           urlsKey,
         ] as QueryKey,
-        enabled: baseEnabled,
+        enabled: baseEnabled && GEO0 + i < slotsOpen,
         staleTime: Infinity,
         queryFn: async (): Promise<unknown> =>
           API.postContextualSimilarityInsightsRaw(modelId!, {
