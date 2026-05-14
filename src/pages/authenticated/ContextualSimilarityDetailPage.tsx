@@ -295,9 +295,25 @@ export function ContextualSimilarityDetailPage() {
     enabled: !!id,
   });
 
+  const [visitedTabs, setVisitedTabs] = useState<Set<TabValue>>(
+    () => new Set([effectiveTab])
+  );
+
+  useEffect(() => {
+    setVisitedTabs((prev) => {
+      if (prev.has(effectiveTab)) return prev;
+      const next = new Set(prev);
+      next.add(effectiveTab);
+      return next;
+    });
+  }, [effectiveTab]);
+
   useEffect(() => {
     setForm(null);
     setUrlsTextDraft("");
+    setVisitedTabs(new Set([effectiveTab]));
+    // effectiveTab intentionally excluded — only reset on id change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   useEffect(() => {
@@ -546,8 +562,8 @@ export function ContextualSimilarityDetailPage() {
             }}
           />
 
-          {effectiveTab === TAB_SETTINGS && (
-            <div className="space-y-6">
+          {visitedTabs.has(TAB_SETTINGS) && (
+            <div className="space-y-6" hidden={effectiveTab !== TAB_SETTINGS}>
               <div className="rounded-xl border bg-white p-6 space-y-4">
                 <div className="flex gap-6">
                   <div className="w-2/3 space-y-2">
@@ -718,8 +734,11 @@ export function ContextualSimilarityDetailPage() {
             </div>
           )}
 
-          {effectiveTab === TAB_CANDIDATE_URLS && !processing && (
-            <div className="flex min-h-0 flex-1 flex-col">
+          {visitedTabs.has(TAB_CANDIDATE_URLS) && !processing && (
+            <div
+              className="flex min-h-0 flex-1 flex-col"
+              hidden={effectiveTab !== TAB_CANDIDATE_URLS}
+            >
               {form.candidateUrls.length === 0 ? (
                 <CandidateUrlsInvalidEmptyState />
               ) : (
@@ -738,18 +757,25 @@ export function ContextualSimilarityDetailPage() {
             </div>
           )}
 
-          {effectiveTab === TAB_INSIGHTS && !processing && form && (
-            <CsmInsightsPanel
-              modelId={id}
-              modelDisplayName={getDisplayModelName(form.name)}
-              candidateCanonicalUrls={candidateCanonicalUrls}
-              selectedUrls={form.selectedUrls}
-              enabled
-            />
+          {visitedTabs.has(TAB_INSIGHTS) && !processing && form && (
+            <div
+              className="flex min-h-0 flex-1 flex-col"
+              hidden={effectiveTab !== TAB_INSIGHTS}
+            >
+              <CsmInsightsPanel
+                modelId={id}
+                modelDisplayName={getDisplayModelName(form.name)}
+                candidateCanonicalUrls={candidateCanonicalUrls}
+                selectedUrls={form.selectedUrls}
+                enabled
+              />
+            </div>
           )}
 
-          {effectiveTab === TAB_DELIVERY_DETAILS && isDelivered && (
-            <ContextualSimilarityDeliveryDetailsPanel form={form} />
+          {visitedTabs.has(TAB_DELIVERY_DETAILS) && isDelivered && (
+            <div hidden={effectiveTab !== TAB_DELIVERY_DETAILS}>
+              <ContextualSimilarityDeliveryDetailsPanel form={form} />
+            </div>
           )}
         </div>
 
