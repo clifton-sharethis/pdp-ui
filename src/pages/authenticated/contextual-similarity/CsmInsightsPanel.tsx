@@ -1,6 +1,7 @@
 import { useIsFetching } from "@tanstack/react-query";
 import { Download, Loader2 } from "lucide-react";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
@@ -16,6 +17,7 @@ import type {
   DemographicChartType,
   DemographicsInsightsData,
 } from "@/models/DemographicsInsightsData";
+import { useInsightsStore } from "@/stores/use-insights-store";
 
 import {
   csmBarFieldToChartId,
@@ -65,6 +67,34 @@ const DEMO_SNAPSHOT: { chartId: string; field: DemographicChartType }[] = [
   { chartId: "23-dashboard", field: "genders" },
 ];
 
+function CsmChartGridItem({
+  detailHref,
+  children,
+}: {
+  detailHref: string;
+  children: React.ReactNode;
+}) {
+  const navigate = useNavigate();
+  const handleClick = (e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+    if (
+      target.closest("button") ||
+      target.closest('[data-graph-component="actions"]')
+    ) {
+      return;
+    }
+    navigate(detailHref);
+  };
+  return (
+    <div
+      onClick={handleClick}
+      className="cursor-pointer rounded-2xl transition-shadow hover:shadow-lg"
+    >
+      {children}
+    </div>
+  );
+}
+
 export function CsmInsightsPanel({
   modelId,
   modelDisplayName,
@@ -86,6 +116,14 @@ export function CsmInsightsPanel({
   const csmChartIds = useMemo(() => getCsmInsightsChartIds(), []);
   const { isChartHidden, applyBulkChanges, hideChart } =
     useCsmInsightsVisibility(modelId, csmChartIds);
+
+  useEffect(() => {
+    if (!modelId) return;
+    useInsightsStore.getState().initFromModel(modelId);
+    return () => {
+      useInsightsStore.getState().clearModelScope();
+    };
+  }, [modelId]);
 
   const { demographics, getBar, getGeo } = useContextualSimilarityInsights({
     modelId,
@@ -175,17 +213,21 @@ export function CsmInsightsPanel({
           if (demographics.isPending) return tileSkeleton(chartId);
           if (demographics.isError || !demoBlob) return tileError(chartId);
           return (
-            <SingleDemographicTile
+            <CsmChartGridItem
               key={chartId}
-              externalDemographicsData={demoBlob}
-              audienceLabel={modelDisplayName}
-              demographicType={field}
-              title={g.title}
-              description={g.description}
-              chartId={`csm-${modelId}-${chartId}`}
-              useConversationStoreForVisibility={false}
-              onRemoveFromLayout={getRemoveHandler(chartId)}
-            />
+              detailHref={`/contextual-similarity/${modelId}/insights/${chartId}`}
+            >
+              <SingleDemographicTile
+                externalDemographicsData={demoBlob}
+                audienceLabel={modelDisplayName}
+                demographicType={field}
+                title={g.title}
+                description={g.description}
+                chartId={`csm-${modelId}-${chartId}`}
+                useConversationStoreForVisibility={false}
+                onRemoveFromLayout={getRemoveHandler(chartId)}
+              />
+            </CsmChartGridItem>
           );
         })}
         {CSM_INSIGHTS_BAR_FIELDS.map((field) => {
@@ -200,19 +242,23 @@ export function CsmInsightsPanel({
           if (q.isError) return tileError(field);
           if (q.data === undefined) return null;
           return (
-            <InsightsFieldBody
+            <CsmChartGridItem
               key={field}
-              field={g.field}
-              metric={g.metric}
-              type={g.type}
-              title={g.title}
-              description={g.description}
-              data={q.data as InsightsFieldResponse}
-              chartId={`csm-${modelId}-bar-${field}`}
-              useConversationStoreForVisibility={false}
-              categoryGraphReadOnly={field === "categories"}
-              onRemoveFromLayout={getRemoveHandler(id)}
-            />
+              detailHref={`/contextual-similarity/${modelId}/insights/${g.id}`}
+            >
+              <InsightsFieldBody
+                field={g.field}
+                metric={g.metric}
+                type={g.type}
+                title={g.title}
+                description={g.description}
+                data={q.data as InsightsFieldResponse}
+                chartId={`csm-${modelId}-bar-${field}`}
+                useConversationStoreForVisibility={false}
+                categoryGraphReadOnly={field === "categories"}
+                onRemoveFromLayout={getRemoveHandler(id)}
+              />
+            </CsmChartGridItem>
           );
         })}
         {CSM_INSIGHTS_GEO_FIELDS.map((field) => {
@@ -227,18 +273,22 @@ export function CsmInsightsPanel({
           if (q.isError) return tileError(field);
           if (q.data === undefined) return null;
           return (
-            <InsightsFieldBody
+            <CsmChartGridItem
               key={field}
-              field={g.field}
-              metric={g.metric}
-              type={g.type}
-              title={g.title}
-              description={g.description}
-              data={wrapResponse(q.data)}
-              chartId={`csm-${modelId}-geo-${field}`}
-              useConversationStoreForVisibility={false}
-              onRemoveFromLayout={getRemoveHandler(id)}
-            />
+              detailHref={`/contextual-similarity/${modelId}/insights/${g.id}`}
+            >
+              <InsightsFieldBody
+                field={g.field}
+                metric={g.metric}
+                type={g.type}
+                title={g.title}
+                description={g.description}
+                data={wrapResponse(q.data)}
+                chartId={`csm-${modelId}-geo-${field}`}
+                useConversationStoreForVisibility={false}
+                onRemoveFromLayout={getRemoveHandler(id)}
+              />
+            </CsmChartGridItem>
           );
         })}
       </div>

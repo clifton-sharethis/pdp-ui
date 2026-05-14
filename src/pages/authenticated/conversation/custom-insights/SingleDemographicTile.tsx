@@ -50,6 +50,12 @@ const CHART_TYPE_LABELS: Record<DemographicChartType, string> = {
   political_parties: "Political Party",
 };
 
+const FALLBACK_DEMOGRAPHIC_ORDER: Partial<
+  Record<DemographicChartType, string[]>
+> = {
+  ages: ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"],
+};
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isEmpty(obj: any) {
   if (!obj) return true;
@@ -123,6 +129,11 @@ const SingleDemographicTile = ({
     if (audienceFiltersSchema && audienceFiltersSchema[demographicType]) {
       const schemaOrder = audienceFiltersSchema[demographicType];
       return schemaOrder.filter((key) => chartDataKeys.includes(key));
+    }
+
+    const fallback = FALLBACK_DEMOGRAPHIC_ORDER[demographicType];
+    if (fallback) {
+      return fallback.filter((key) => chartDataKeys.includes(key));
     }
 
     return chartDataKeys;
