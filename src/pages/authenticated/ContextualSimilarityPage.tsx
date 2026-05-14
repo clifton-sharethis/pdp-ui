@@ -147,7 +147,7 @@ export function ContextualSimilarityPage({ initialCreateOpen = false }: { initia
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
     const filtered = items.filter((item) => {
-      const byName = item.name.toLowerCase().includes(q);
+      const byName = (item.name ?? "").toLowerCase().includes(q);
       const byModelStatus = matchesModelStatusFilter(
         item.status,
         modelStatusFilter
@@ -166,15 +166,16 @@ export function ContextualSimilarityPage({ initialCreateOpen = false }: { initia
     };
     const dir = effectiveSort.direction === "asc" ? 1 : -1;
     return [...filtered].sort((a, b) => {
-      if (effectiveSort.key === "name")
-        return a.name.localeCompare(b.name) * dir;
+      const aName = a.name ?? "";
+      const bName = b.name ?? "";
+      if (effectiveSort.key === "name") return aName.localeCompare(bName) * dir;
       if (effectiveSort.key === "status") {
         const aKey = (a.status ?? "").trim().toLowerCase();
         const bKey = (b.status ?? "").trim().toLowerCase();
         const orderDiff =
           (MODEL_STATUS_ORDER[aKey] ?? 999) - (MODEL_STATUS_ORDER[bKey] ?? 999);
         if (orderDiff !== 0) return orderDiff * dir;
-        return a.name.localeCompare(b.name) * dir;
+        return aName.localeCompare(bName) * dir;
       }
       if (effectiveSort.key === "delivery") {
         const aKey = (a.statsocialDelivery?.status ?? "").trim().toLowerCase();
