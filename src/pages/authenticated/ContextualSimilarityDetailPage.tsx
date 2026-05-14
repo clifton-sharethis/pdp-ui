@@ -563,7 +563,12 @@ export function ContextualSimilarityDetailPage() {
           />
 
           {visitedTabs.has(TAB_SETTINGS) && (
-            <div className="space-y-6" hidden={effectiveTab !== TAB_SETTINGS}>
+            <div
+              className={cn(
+                "space-y-6",
+                effectiveTab !== TAB_SETTINGS && "hidden"
+              )}
+            >
               <div className="rounded-xl border bg-white p-6 space-y-4">
                 <div className="flex gap-6">
                   <div className="w-2/3 space-y-2">
@@ -736,8 +741,10 @@ export function ContextualSimilarityDetailPage() {
 
           {visitedTabs.has(TAB_CANDIDATE_URLS) && !processing && (
             <div
-              className="flex min-h-0 flex-1 flex-col"
-              hidden={effectiveTab !== TAB_CANDIDATE_URLS}
+              className={cn(
+                "flex min-h-0 flex-1 flex-col",
+                effectiveTab !== TAB_CANDIDATE_URLS && "hidden"
+              )}
             >
               {form.candidateUrls.length === 0 ? (
                 <CandidateUrlsInvalidEmptyState />
@@ -759,8 +766,10 @@ export function ContextualSimilarityDetailPage() {
 
           {visitedTabs.has(TAB_INSIGHTS) && !processing && form && (
             <div
-              className="flex min-h-0 flex-1 flex-col"
-              hidden={effectiveTab !== TAB_INSIGHTS}
+              className={cn(
+                "flex min-h-0 flex-1 flex-col",
+                effectiveTab !== TAB_INSIGHTS && "hidden"
+              )}
             >
               <CsmInsightsPanel
                 modelId={id}
@@ -773,7 +782,11 @@ export function ContextualSimilarityDetailPage() {
           )}
 
           {visitedTabs.has(TAB_DELIVERY_DETAILS) && isDelivered && (
-            <div hidden={effectiveTab !== TAB_DELIVERY_DETAILS}>
+            <div
+              className={cn(
+                effectiveTab !== TAB_DELIVERY_DETAILS && "hidden"
+              )}
+            >
               <ContextualSimilarityDeliveryDetailsPanel form={form} />
             </div>
           )}
