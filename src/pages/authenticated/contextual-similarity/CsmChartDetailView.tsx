@@ -3,6 +3,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useNavigate, useParams } from "react-router";
 
+import ListViewPageLayout from "@/components/ListViewPageLayout";
 import { MOCKED_GRAPHS } from "@/features/insights/chart-configs";
 import {
   InsightsFieldBody,
@@ -15,6 +16,7 @@ import type {
 } from "@/models/DemographicsInsightsData";
 import { useInsightsStore } from "@/stores/use-insights-store";
 
+import { CsmModelHeader } from "./CsmModelHeader";
 import {
   CSM_INSIGHTS_BAR_FIELDS,
   CSM_INSIGHTS_GEO_FIELDS,
@@ -120,111 +122,130 @@ export function CsmChartDetailView() {
   const modelDisplayName = getDisplayModelName(model?.name);
 
   return (
-    <div className="flex h-full flex-col overflow-auto custom-scrollbar">
-      <div className="sticky top-0 z-10 flex items-center justify-between bg-white p-4 pb-0">
-        <button
-          onClick={handleBack}
-          className="group flex items-center gap-2 text-royal hover:text-royal-dark"
-        >
-          <ArrowLeft
-            size={20}
-            className="transition-transform group-hover:-translate-x-1"
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col">
+      <ListViewPageLayout
+        header={
+          <CsmModelHeader
+            displayName={modelDisplayName}
+            status={model?.status}
           />
-          <span>Back to Insights</span>
-        </button>
-      </div>
+        }
+      >
+        <div className="flex min-h-0 flex-1 flex-col overflow-auto custom-scrollbar">
+          <div className="flex items-center justify-between bg-white p-4 pb-0">
+            <button
+              onClick={handleBack}
+              className="group flex items-center gap-2 text-royal hover:text-royal-dark"
+            >
+              <ArrowLeft
+                size={20}
+                className="transition-transform group-hover:-translate-x-1"
+              />
+              <span>Back to Insights</span>
+            </button>
+          </div>
 
-      <div className="flex-1 p-4">
-        <div className="mx-auto max-w-7xl">
-          {!chartConfig ? (
-            <NotFound onBack={handleBack} />
-          ) : isLoading || !model ? (
-            <CenteredSpinner />
-          ) : chartConfig.type === "demographics" ? (
-            (() => {
-              if (demographics.isPending) return <CenteredSpinner />;
-              const demoBlob = demographics.data as
-                | DemographicsInsightsData
-                | undefined;
-              if (demographics.isError || !demoBlob) {
-                return (
-                  <div className="grid w-full place-items-center rounded-md border border-red-600 bg-red-50 p-4 text-center text-p">
-                    There was an error trying to get your data, please try again
-                    or contact support.
-                  </div>
-                );
-              }
-              return (
-                <SingleDemographicTile
-                  externalDemographicsData={demoBlob}
-                  audienceLabel={modelDisplayName}
-                  demographicType={chartConfig.field as DemographicChartType}
-                  title={chartConfig.title}
-                  description={chartConfig.description}
-                  chartId={`csm-${modelId}-${chartConfig.id}`}
-                  detailView={true}
-                  useConversationStoreForVisibility={false}
-                />
-              );
-            })()
-          ) : chartConfig.type === "bar" && isBarField(chartConfig.field) ? (
-            (() => {
-              const q = getBar(csmBarFieldIndex(chartConfig.field as BarField));
-              if (q.isPending) return <CenteredSpinner />;
-              if (q.isError || q.data === undefined) {
-                return (
-                  <div className="grid w-full place-items-center rounded-md border border-red-600 bg-red-50 p-4 text-center text-p">
-                    There was an error trying to get your data, please try again
-                    or contact support.
-                  </div>
-                );
-              }
-              return (
-                <InsightsFieldBody
-                  field={chartConfig.field}
-                  metric={chartConfig.metric}
-                  type={chartConfig.type}
-                  title={chartConfig.title}
-                  description={chartConfig.description}
-                  data={q.data as InsightsFieldResponse}
-                  chartId={`csm-${modelId}-bar-${chartConfig.field}`}
-                  detailView={true}
-                  useConversationStoreForVisibility={false}
-                  categoryGraphReadOnly={chartConfig.field === "categories"}
-                />
-              );
-            })()
-          ) : chartConfig.type === "geo_map" && isGeoField(chartConfig.field) ? (
-            (() => {
-              const q = getGeo(csmGeoFieldIndex(chartConfig.field as GeoField));
-              if (q.isPending) return <CenteredSpinner />;
-              if (q.isError || q.data === undefined) {
-                return (
-                  <div className="grid w-full place-items-center rounded-md border border-red-600 bg-red-50 p-4 text-center text-p">
-                    There was an error trying to get your data, please try again
-                    or contact support.
-                  </div>
-                );
-              }
-              return (
-                <InsightsFieldBody
-                  field={chartConfig.field}
-                  metric={chartConfig.metric}
-                  type={chartConfig.type}
-                  title={chartConfig.title}
-                  description={chartConfig.description}
-                  data={csmFieldResponse(q.data)}
-                  chartId={`csm-${modelId}-geo-${chartConfig.field}`}
-                  detailView={true}
-                  useConversationStoreForVisibility={false}
-                />
-              );
-            })()
-          ) : (
-            <NotFound onBack={handleBack} />
-          )}
+          <div className="flex-1 p-4">
+            <div className="mx-auto max-w-7xl">
+              {!chartConfig ? (
+                <NotFound onBack={handleBack} />
+              ) : isLoading || !model ? (
+                <CenteredSpinner />
+              ) : chartConfig.type === "demographics" ? (
+                (() => {
+                  if (demographics.isPending) return <CenteredSpinner />;
+                  const demoBlob = demographics.data as
+                    | DemographicsInsightsData
+                    | undefined;
+                  if (demographics.isError || !demoBlob) {
+                    return (
+                      <div className="grid w-full place-items-center rounded-md border border-red-600 bg-red-50 p-4 text-center text-p">
+                        There was an error trying to get your data, please try
+                        again or contact support.
+                      </div>
+                    );
+                  }
+                  return (
+                    <SingleDemographicTile
+                      externalDemographicsData={demoBlob}
+                      audienceLabel={modelDisplayName}
+                      demographicType={
+                        chartConfig.field as DemographicChartType
+                      }
+                      title={chartConfig.title}
+                      description={chartConfig.description}
+                      chartId={`csm-${modelId}-${chartConfig.id}`}
+                      detailView={true}
+                      useConversationStoreForVisibility={false}
+                    />
+                  );
+                })()
+              ) : chartConfig.type === "bar" &&
+                isBarField(chartConfig.field) ? (
+                (() => {
+                  const q = getBar(
+                    csmBarFieldIndex(chartConfig.field as BarField)
+                  );
+                  if (q.isPending) return <CenteredSpinner />;
+                  if (q.isError || q.data === undefined) {
+                    return (
+                      <div className="grid w-full place-items-center rounded-md border border-red-600 bg-red-50 p-4 text-center text-p">
+                        There was an error trying to get your data, please try
+                        again or contact support.
+                      </div>
+                    );
+                  }
+                  return (
+                    <InsightsFieldBody
+                      field={chartConfig.field}
+                      metric={chartConfig.metric}
+                      type={chartConfig.type}
+                      title={chartConfig.title}
+                      description={chartConfig.description}
+                      data={q.data as InsightsFieldResponse}
+                      chartId={`csm-${modelId}-bar-${chartConfig.field}`}
+                      detailView={true}
+                      useConversationStoreForVisibility={false}
+                      categoryGraphReadOnly={chartConfig.field === "categories"}
+                    />
+                  );
+                })()
+              ) : chartConfig.type === "geo_map" &&
+                isGeoField(chartConfig.field) ? (
+                (() => {
+                  const q = getGeo(
+                    csmGeoFieldIndex(chartConfig.field as GeoField)
+                  );
+                  if (q.isPending) return <CenteredSpinner />;
+                  if (q.isError || q.data === undefined) {
+                    return (
+                      <div className="grid w-full place-items-center rounded-md border border-red-600 bg-red-50 p-4 text-center text-p">
+                        There was an error trying to get your data, please try
+                        again or contact support.
+                      </div>
+                    );
+                  }
+                  return (
+                    <InsightsFieldBody
+                      field={chartConfig.field}
+                      metric={chartConfig.metric}
+                      type={chartConfig.type}
+                      title={chartConfig.title}
+                      description={chartConfig.description}
+                      data={csmFieldResponse(q.data)}
+                      chartId={`csm-${modelId}-geo-${chartConfig.field}`}
+                      detailView={true}
+                      useConversationStoreForVisibility={false}
+                    />
+                  );
+                })()
+              ) : (
+                <NotFound onBack={handleBack} />
+              )}
+            </div>
+          </div>
         </div>
-      </div>
+      </ListViewPageLayout>
     </div>
   );
 }
