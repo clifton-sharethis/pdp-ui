@@ -65,6 +65,7 @@ export function useContextualSimilarityInsights({
           urlsKey,
         ] as QueryKey,
         enabled: baseEnabled,
+        staleTime: Infinity,
         queryFn: async (): Promise<unknown> =>
           API.postContextualSimilarityInsightsScale(modelId!, { urls }),
       },
@@ -76,6 +77,7 @@ export function useContextualSimilarityInsights({
           urlsKey,
         ] as QueryKey,
         enabled: baseEnabled,
+        staleTime: Infinity,
         queryFn: async (): Promise<unknown> =>
           API.postContextualSimilarityInsightsDemographics(modelId!, { urls }),
       },
@@ -89,6 +91,7 @@ export function useContextualSimilarityInsights({
           urlsKey,
         ] as QueryKey,
         enabled: baseEnabled,
+        staleTime: Infinity,
         queryFn: async (): Promise<unknown> =>
           isBaseline
             ? API.postContextualSimilarityInsightsDataSourceComparison(
@@ -109,6 +112,7 @@ export function useContextualSimilarityInsights({
           urlsKey,
         ] as QueryKey,
         enabled: baseEnabled,
+        staleTime: Infinity,
         queryFn: async (): Promise<unknown> =>
           API.postContextualSimilarityInsightsRaw(modelId!, {
             field,

@@ -179,7 +179,7 @@ export const CustomInsights: React.FC = () => {
             </Button>
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 auto-rows-[640px]">
           {graphsToDisplay.map((graph) => (
             <ChartGridItem key={graph.id} chartId={graph.id}>
               {/* Demographics uses a different API endpoint and data structure */}
