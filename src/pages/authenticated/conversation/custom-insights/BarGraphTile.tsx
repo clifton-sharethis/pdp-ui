@@ -129,20 +129,6 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   const [showTable, setShowTable] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
-  // TEMP DEBUG: investigate "Show data shows no rows" on CSM detail view.
-  if (typeof window !== "undefined" && (window as unknown as { __debugBarTile?: boolean }).__debugBarTile) {
-    // eslint-disable-next-line no-console
-    console.log("[BarGraphTile]", chartId, {
-      showTable,
-      dataKind: data === undefined ? "undefined" : typeof data,
-      dataKeys: data && typeof data === "object" ? Object.keys(data).slice(0, 5) : null,
-      dataIteratorLen: dataIterator.length,
-      chartDataLen: chartData.length,
-      selectedKeys,
-      isEmpty,
-    });
-  }
-
   const height = chartData.length * 40 + 80;
   const [newTitle, setNewTitle] = useState(saved?.title ?? title);
   const [newDescription, setNewDescription] = useState(

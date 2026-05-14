@@ -53,7 +53,7 @@ const CHART_TYPE_LABELS: Record<DemographicChartType, string> = {
 const FALLBACK_DEMOGRAPHIC_ORDER: Partial<
   Record<DemographicChartType, string[]>
 > = {
-  ages: ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"],
+  ages: ["18To24", "25To34", "35To44", "45To54", "55To64", "greaterThan64"],
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -128,12 +128,14 @@ const SingleDemographicTile = ({
 
     if (audienceFiltersSchema && audienceFiltersSchema[demographicType]) {
       const schemaOrder = audienceFiltersSchema[demographicType];
-      return schemaOrder.filter((key) => chartDataKeys.includes(key));
+      const filtered = schemaOrder.filter((key) => chartDataKeys.includes(key));
+      if (filtered.length > 0) return filtered;
     }
 
     const fallback = FALLBACK_DEMOGRAPHIC_ORDER[demographicType];
     if (fallback) {
-      return fallback.filter((key) => chartDataKeys.includes(key));
+      const filtered = fallback.filter((key) => chartDataKeys.includes(key));
+      if (filtered.length > 0) return filtered;
     }
 
     return chartDataKeys;
@@ -165,7 +167,9 @@ const SingleDemographicTile = ({
   const tableData = useMemo(() => {
     if (!chartData || isEmpty(chartData)) return [];
 
-    const orderedKeys = chartOrder || Object.keys(chartData);
+    const orderedKeys = chartOrder?.length
+      ? chartOrder
+      : Object.keys(chartData);
     return orderedKeys.map((key) => ({
       key,
       name: key,
