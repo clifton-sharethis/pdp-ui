@@ -47,7 +47,7 @@ import {
   ContextualSimilarityModelPayload,
 } from "@/models/ContextualSimilarityModel";
 import { User } from "@/models/User";
-import type { InsightEntry } from "@/stores/use-insights-store";
+import type { ChartSettings, InsightEntry } from "@/stores/use-insights-store";
 
 import deleteUndefinedProps from "../deleteUndefinedProps";
 import { validate } from "../validate";
@@ -1374,6 +1374,20 @@ export const API = {
       `${baseUrl}/contextual_similarity_models/${id}`,
       {
         method: "GET",
+      }
+    );
+  },
+
+  async saveCsmModelInsights(
+    modelId: string,
+    insights: Record<string, ChartSettings>,
+    orgId?: string
+  ) {
+    return request<ContextualSimilarityModel>(
+      `${baseUrl}/contextual_similarity_models/${modelId}/insights`,
+      {
+        method: "PUT",
+        body: { insights, ...(orgId && { orgId }) },
       }
     );
   },
