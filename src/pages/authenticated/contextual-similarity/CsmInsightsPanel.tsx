@@ -5,7 +5,10 @@ import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
-import { MOCKED_GRAPHS } from "@/features/insights/chart-configs";
+import {
+  CATEGORY_CHART_IDS,
+  MOCKED_GRAPHS,
+} from "@/features/insights/chart-configs";
 import { InsightsChartVisibilityPopover } from "@/features/insights/components/InsightsChartVisibilityPopover";
 import {
   InsightsFieldBody,
@@ -117,7 +120,28 @@ export function CsmInsightsPanel({
   const user = useUserStore();
   const orgId = user.currentOrganization?._id;
 
-  const csmChartIds = useMemo(() => getCsmInsightsChartIds(), []);
+  const disabledChartIds = useMemo(() => {
+    if (!audienceInsights) return new Set<string>();
+    const disabled = new Set<string>();
+    const flagMap: Record<string, boolean | undefined> = {
+      onlineBehavior: audienceInsights.onlineBehavior,
+      demographics: audienceInsights.demographics,
+      geographics: audienceInsights.geographics,
+    };
+    for (const [key, enabled] of Object.entries(flagMap)) {
+      if (enabled === false && CATEGORY_CHART_IDS[key]) {
+        for (const id of CATEGORY_CHART_IDS[key]) {
+          disabled.add(id);
+        }
+      }
+    }
+    return disabled;
+  }, [audienceInsights]);
+
+  const csmChartIds = useMemo(
+    () => getCsmInsightsChartIds().filter((id) => !disabledChartIds.has(id)),
+    [disabledChartIds]
+  );
   const { isChartHidden, applyBulkChanges, hideChart } =
     useCsmInsightsVisibility(modelId, csmChartIds);
 
@@ -228,6 +252,7 @@ export function CsmInsightsPanel({
           </>
         )}
         {isStoreReady && DEMO_SNAPSHOT.map(({ chartId, field }) => {
+          if (disabledChartIds.has(chartId)) return null;
           if (isChartHidden(chartId)) return null;
           const g = MOCKED_GRAPHS.find((x) => x.id === chartId);
           if (!g) return null;
@@ -253,7 +278,8 @@ export function CsmInsightsPanel({
         })}
         {isStoreReady && CSM_INSIGHTS_BAR_FIELDS.map((field) => {
           const id = csmBarFieldToChartId(field);
-          if (id == null || isChartHidden(id)) return null;
+          if (id == null || disabledChartIds.has(id) || isChartHidden(id))
+            return null;
           const g = MOCKED_GRAPHS.find(
             (x) => x.field === field && x.type === "bar"
           );
@@ -284,7 +310,8 @@ export function CsmInsightsPanel({
         })}
         {isStoreReady && CSM_INSIGHTS_GEO_FIELDS.map((field) => {
           const id = csmGeoFieldToChartId(field);
-          if (id == null || isChartHidden(id)) return null;
+          if (id == null || disabledChartIds.has(id) || isChartHidden(id))
+            return null;
           const g = MOCKED_GRAPHS.find(
             (x) => x.field === field && x.type === "geo_map"
           );
