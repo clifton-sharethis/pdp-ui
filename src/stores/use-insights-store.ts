@@ -5,6 +5,7 @@ import {
   VALUE_TO_CHART_MAP,
   IMPLEMENTED_CHARTS,
 } from "@/features/insights/chart-configs";
+import { queryClient } from "@/lib/queryClient";
 import { API } from "@/lib/services/api";
 import { create } from "@/lib/zustand-wrappers";
 import { ContextualSimilarityModel } from "@/models/ContextualSimilarityModel";
@@ -213,6 +214,17 @@ function saveCsmInsights(
   settings: Record<string, ChartSettings>
 ) {
   if (!modelId) return;
+  // Optimistically seed the cached model so a remount (e.g. Back to grid)
+  // re-hydrates from the just-saved settings instead of the pre-save snapshot.
+  if (orgId) {
+    queryClient.setQueryData<ContextualSimilarityModel | undefined>(
+      ["contextualSimilarityModel", modelId],
+      (old) =>
+        old
+          ? { ...old, insights: { ...(old.insights ?? {}), [orgId]: settings } }
+          : old
+    );
+  }
   debouncedSaveCsmInsights(modelId, settings, orgId ?? undefined);
 }
 

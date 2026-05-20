@@ -135,6 +135,10 @@ export function CsmInsightsPanel({
     };
   }, [modelId, model, orgId]);
 
+  const isStoreReady = useInsightsStore(
+    (s) => s.csmModelId === modelId && s.csmOrgId === orgId
+  );
+
   const { demographics, getBar, getGeo } = useContextualSimilarityInsights({
     modelId,
     candidateCanonicalUrls,
@@ -216,7 +220,14 @@ export function CsmInsightsPanel({
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 auto-rows-[640px]">
-        {DEMO_SNAPSHOT.map(({ chartId, field }) => {
+        {isStoreReady ? null : (
+          <>
+            {csmChartIds
+              .filter((id) => !isChartHidden(id))
+              .map((id) => tileSkeleton(id))}
+          </>
+        )}
+        {isStoreReady && DEMO_SNAPSHOT.map(({ chartId, field }) => {
           if (isChartHidden(chartId)) return null;
           const g = MOCKED_GRAPHS.find((x) => x.id === chartId);
           if (!g) return null;
@@ -240,7 +251,7 @@ export function CsmInsightsPanel({
             </CsmChartGridItem>
           );
         })}
-        {CSM_INSIGHTS_BAR_FIELDS.map((field) => {
+        {isStoreReady && CSM_INSIGHTS_BAR_FIELDS.map((field) => {
           const id = csmBarFieldToChartId(field);
           if (id == null || isChartHidden(id)) return null;
           const g = MOCKED_GRAPHS.find(
@@ -271,7 +282,7 @@ export function CsmInsightsPanel({
             </CsmChartGridItem>
           );
         })}
-        {CSM_INSIGHTS_GEO_FIELDS.map((field) => {
+        {isStoreReady && CSM_INSIGHTS_GEO_FIELDS.map((field) => {
           const id = csmGeoFieldToChartId(field);
           if (id == null || isChartHidden(id)) return null;
           const g = MOCKED_GRAPHS.find(

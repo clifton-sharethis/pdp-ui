@@ -90,6 +90,9 @@ export function CsmChartDetailView() {
   const saveChartSettings = useInsightsStore((s) => s.saveChartSettings);
   const clearDraftSettings = useInsightsStore((s) => s.clearDraftSettings);
   const dirty = useInsightsStore((s) => Object.keys(s.draftSettings).length > 0);
+  const isStoreReady = useInsightsStore(
+    (s) => s.csmModelId === modelId && s.csmOrgId === orgId
+  );
 
   const { data: model, isLoading } = useQuery({
     queryKey: ["contextualSimilarityModel", modelId],
@@ -190,7 +193,7 @@ export function CsmChartDetailView() {
             <div className="mx-auto max-w-7xl">
               {!chartConfig ? (
                 <NotFound onBack={handleBack} />
-              ) : isLoading || !model ? (
+              ) : isLoading || !model || !isStoreReady ? (
                 <CenteredSpinner />
               ) : chartConfig.type === "demographics" ? (
                 (() => {
