@@ -1,4 +1,4 @@
-import { useIsFetching } from "@tanstack/react-query";
+import { useIsFetching, useQuery } from "@tanstack/react-query";
 import { Download, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
@@ -13,11 +13,13 @@ import {
 } from "@/features/insights/components/InsightsFieldBody";
 import { useExportInsightsPptx } from "@/features/insights/hooks/useExportInsightsPptx";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import { API } from "@/lib/services/api";
 import type {
   DemographicChartType,
   DemographicsInsightsData,
 } from "@/models/DemographicsInsightsData";
 import { useInsightsStore } from "@/stores/use-insights-store";
+import { useUserStore } from "@/stores/use-user-store";
 
 import {
   csmBarFieldToChartId,
@@ -112,18 +114,30 @@ export function CsmInsightsPanel({
   const { data: orgData } = useCurrentOrganization();
   const audienceInsights = orgData?.organization?.audienceInsights;
   const exportPptx = useExportInsightsPptx();
+  const user = useUserStore();
+  const orgId = user.currentOrganization?._id;
 
   const csmChartIds = useMemo(() => getCsmInsightsChartIds(), []);
   const { isChartHidden, applyBulkChanges, hideChart } =
     useCsmInsightsVisibility(modelId, csmChartIds);
 
+  const { data: model } = useQuery({
+    queryKey: ["contextualSimilarityModel", modelId],
+    queryFn: () => API.getContextualSimilarityModel(modelId!),
+    enabled: !!modelId,
+  });
+
   useEffect(() => {
-    if (!modelId) return;
-    useInsightsStore.getState().initFromModel(modelId);
+    if (!modelId || !model || !orgId) return;
+    useInsightsStore.getState().initFromModel(modelId, model, orgId);
     return () => {
       useInsightsStore.getState().clearModelScope();
     };
-  }, [modelId]);
+  }, [modelId, model, orgId]);
+
+  const isStoreReady = useInsightsStore(
+    (s) => s.csmModelId === modelId && s.csmOrgId === orgId
+  );
 
   const { demographics, getBar, getGeo } = useContextualSimilarityInsights({
     modelId,
@@ -206,7 +220,14 @@ export function CsmInsightsPanel({
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 auto-rows-[640px]">
-        {DEMO_SNAPSHOT.map(({ chartId, field }) => {
+        {isStoreReady ? null : (
+          <>
+            {csmChartIds
+              .filter((id) => !isChartHidden(id))
+              .map((id) => tileSkeleton(id))}
+          </>
+        )}
+        {isStoreReady && DEMO_SNAPSHOT.map(({ chartId, field }) => {
           if (isChartHidden(chartId)) return null;
           const g = MOCKED_GRAPHS.find((x) => x.id === chartId);
           if (!g) return null;
@@ -230,7 +251,7 @@ export function CsmInsightsPanel({
             </CsmChartGridItem>
           );
         })}
-        {CSM_INSIGHTS_BAR_FIELDS.map((field) => {
+        {isStoreReady && CSM_INSIGHTS_BAR_FIELDS.map((field) => {
           const id = csmBarFieldToChartId(field);
           if (id == null || isChartHidden(id)) return null;
           const g = MOCKED_GRAPHS.find(
@@ -261,7 +282,7 @@ export function CsmInsightsPanel({
             </CsmChartGridItem>
           );
         })}
-        {CSM_INSIGHTS_GEO_FIELDS.map((field) => {
+        {isStoreReady && CSM_INSIGHTS_GEO_FIELDS.map((field) => {
           const id = csmGeoFieldToChartId(field);
           if (id == null || isChartHidden(id)) return null;
           const g = MOCKED_GRAPHS.find(
