@@ -1374,6 +1374,7 @@ export const API = {
       `${baseUrl}/contextual_similarity_models/${id}`,
       {
         method: "GET",
+        skipTransformPaths: ["insights"],
       }
     );
   },
@@ -1383,11 +1384,18 @@ export const API = {
     insights: Record<string, ChartSettings>,
     orgId?: string
   ) {
+    // Stringify manually so customDecamelizeKeys does not mangle chartId keys
+    // (dash-separated) or camelCase fields (sortBy, selectedKeys, ...).
+    const body = JSON.stringify({
+      insights,
+      ...(orgId && { org_id: orgId }),
+    });
     return request<ContextualSimilarityModel>(
       `${baseUrl}/contextual_similarity_models/${modelId}/insights`,
       {
         method: "PUT",
-        body: { insights, ...(orgId && { orgId }) },
+        body,
+        skipTransformPaths: ["insights"],
       }
     );
   },
