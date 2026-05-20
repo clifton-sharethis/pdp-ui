@@ -86,6 +86,8 @@ export type ContextualSimilarityModel = {
   createdBy?: string | { email?: string; name?: string };
   /** List endpoint only; not sent on create/update. */
   updatedAt?: string;
+  /** Per-org chart settings: { [orgId]: { [chartId]: ChartSettings } }. */
+  insights?: Record<string, Record<string, unknown>>;
 };
 
 /**

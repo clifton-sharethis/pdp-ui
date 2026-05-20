@@ -1,9 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, Save } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useNavigate, useParams } from "react-router";
+import { toast } from "sonner";
 
+import Button from "@/components/Button";
 import ListViewPageLayout from "@/components/ListViewPageLayout";
+import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { MOCKED_GRAPHS } from "@/features/insights/chart-configs";
 import {
   InsightsFieldBody,
@@ -15,6 +18,7 @@ import type {
   DemographicsInsightsData,
 } from "@/models/DemographicsInsightsData";
 import { useInsightsStore } from "@/stores/use-insights-store";
+import { useUserStore } from "@/stores/use-user-store";
 
 import { CsmModelHeader } from "./CsmModelHeader";
 import {
@@ -77,20 +81,32 @@ export function CsmChartDetailView() {
     chartId: string;
   }>();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!modelId) return;
-    useInsightsStore.getState().initFromModel(modelId);
-    return () => {
-      useInsightsStore.getState().clearModelScope();
-    };
-  }, [modelId]);
+  const user = useUserStore();
+  const orgId = user.currentOrganization?._id;
+  const confirm = useConfirmDialog();
+  const initFromModel = useInsightsStore((s) => s.initFromModel);
+  const clearModelScope = useInsightsStore((s) => s.clearModelScope);
+  const isDirty = useInsightsStore((s) => s.isDirty);
+  const saveChartSettings = useInsightsStore((s) => s.saveChartSettings);
+  const clearDraftSettings = useInsightsStore((s) => s.clearDraftSettings);
+  const dirty = useInsightsStore((s) => Object.keys(s.draftSettings).length > 0);
+  const isStoreReady = useInsightsStore(
+    (s) => s.csmModelId === modelId && s.csmOrgId === orgId
+  );
 
   const { data: model, isLoading } = useQuery({
     queryKey: ["contextualSimilarityModel", modelId],
     queryFn: () => API.getContextualSimilarityModel(modelId!),
     enabled: !!modelId,
   });
+
+  useEffect(() => {
+    if (!modelId || !model || !orgId) return;
+    initFromModel(modelId, model, orgId);
+    return () => {
+      clearModelScope();
+    };
+  }, [modelId, model, orgId, initFromModel, clearModelScope]);
 
   const candidateCanonicalUrls = useMemo(
     () => model?.candidateUrls?.map((c) => c.canonicalUrl) ?? [],
@@ -113,8 +129,26 @@ export function CsmChartDetailView() {
     [chartId]
   );
 
+  const handleSaveSettings = () => {
+    saveChartSettings();
+    toast.success("Chart settings saved.");
+  };
+
   const handleBack = () => {
-    navigate(`/contextual-similarity/${modelId}/insights`);
+    const goBack = () => navigate(`/contextual-similarity/${modelId}/insights`);
+    if (isDirty()) {
+      confirm({
+        title: "Unsaved changes",
+        description:
+          "You have unsaved changes. Are you sure you want to discard them?",
+        onConfirm: () => {
+          clearDraftSettings();
+          goBack();
+        },
+      });
+    } else {
+      goBack();
+    }
   };
 
   if (!modelId || !chartId) return null;
@@ -143,13 +177,23 @@ export function CsmChartDetailView() {
               />
               <span>Back to Insights</span>
             </button>
+            <Button
+              preset="royal"
+              onClick={handleSaveSettings}
+              className="gap-2"
+              disabled={!dirty}
+              data-testid="save-settings"
+            >
+              <Save size={20} />
+              <span>Save</span>
+            </Button>
           </div>
 
           <div className="flex-1 p-4">
             <div className="mx-auto max-w-7xl">
               {!chartConfig ? (
                 <NotFound onBack={handleBack} />
-              ) : isLoading || !model ? (
+              ) : isLoading || !model || !isStoreReady ? (
                 <CenteredSpinner />
               ) : chartConfig.type === "demographics" ? (
                 (() => {
