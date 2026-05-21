@@ -463,19 +463,6 @@ function App() {
                         }
                       />
                       <Route
-                        path="/contextual-similarity/new"
-                        element={
-                          <>
-                            <Helmet>
-                              <title>
-                                Predactiv Data Platform - Contextual Similarity
-                              </title>
-                            </Helmet>
-                            <ContextualSimilarityPage initialCreateOpen />
-                          </>
-                        }
-                      />
-                      <Route
                         path="/contextual-similarity/:id/insights/:chartId"
                         element={
                           <>
