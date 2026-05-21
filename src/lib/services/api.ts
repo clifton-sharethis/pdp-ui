@@ -46,7 +46,7 @@ import {
   ContextualSimilarityModelPayload,
 } from "@/models/ContextualSimilarityModel";
 import { User } from "@/models/User";
-import type { InsightEntry } from "@/stores/use-insights-store";
+import type { ChartSettings, InsightEntry } from "@/stores/use-insights-store";
 
 import deleteUndefinedProps from "../deleteUndefinedProps";
 import { validate } from "../validate";
@@ -1307,6 +1307,63 @@ export const API = {
     });
   },
 
+  async listContextualSimilarityModels() {
+    const response = await request<
+      ContextualSimilarityModel[] | { items?: ContextualSimilarityModel[] }
+    >(`${baseUrl}/contextual_similarity_models`, {
+      method: "GET",
+    });
+
+    if (Array.isArray(response)) {
+      return response;
+    }
+    if (
+      response &&
+      typeof response === "object" &&
+      Array.isArray(response.items)
+    ) {
+      return response.items;
+    }
+    return [];
+  },
+
+  async getContextualSimilarityModel(id: string) {
+    return request<ContextualSimilarityModel>(
+      `${baseUrl}/contextual_similarity_models/${id}`,
+      {
+        method: "GET",
+        skipTransformPaths: ["insights"],
+      }
+    );
+  },
+
+  async saveCsmModelInsights(
+    modelId: string,
+    insights: Record<string, ChartSettings>,
+    orgId?: string
+  ) {
+    return request<ContextualSimilarityModel>(
+      `${baseUrl}/contextual_similarity_models/${modelId}/insights`,
+      {
+        method: "PUT",
+        body: { insights, ...(orgId && { orgId }) },
+        skipTransformPaths: ["insights"],
+      }
+    );
+  },
+
+  async createContextualSimilarityModel(
+    body: ContextualSimilarityModelPayload
+  ) {
+    return request<ContextualSimilarityModel>(
+      `${baseUrl}/contextual_similarity_models`,
+      {
+        method: "POST",
+        body,
+      }
+    );
+  },
+
   async getLookalikeModels({}: {}) {
     return request<any>(`${baseUrl}/datasets/lookalike-models`, {
       method: "GET",
@@ -1377,45 +1434,6 @@ export const API = {
     return request<any>(`${baseUrl}/datasets/${dataset_id}/s3-size`, {
       method: "GET",
     });
-  },
-
-  async listContextualSimilarityModels() {
-    const response = await request<
-      ContextualSimilarityModel[] | { items?: ContextualSimilarityModel[] }
-    >(`${baseUrl}/contextual_similarity_models`, {
-      method: "GET",
-    });
-
-    if (Array.isArray(response)) {
-      return response;
-    }
-    if (
-      response &&
-      typeof response === "object" &&
-      Array.isArray(response.items)
-    ) {
-      return response.items;
-    }
-    return [];
-  },
-
-  async getContextualSimilarityModel(id: string) {
-    return request<ContextualSimilarityModel>(
-      `${baseUrl}/contextual_similarity_models/${id}`,
-      {
-        method: "GET",
-      }
-    );
-  },
-
-  async createContextualSimilarityModel(body: ContextualSimilarityModelPayload) {
-    return request<ContextualSimilarityModel>(
-      `${baseUrl}/contextual_similarity_models`,
-      {
-        method: "POST",
-        body,
-      }
-    );
   },
 
   async updateContextualSimilarityModel(

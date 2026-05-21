@@ -88,6 +88,7 @@ const getConfig = ({
   body,
   headers = {},
   credentials = "include",
+  skipTransformPaths = [],
 }: ConfigInit): RequestInit => {
   const token = cookies.get("apa_token");
   const userToken = cookies.get("apa_user_token");
@@ -105,7 +106,7 @@ const getConfig = ({
     body: isFormData
       ? body
       : typeof body === "object"
-        ? JSON.stringify(customDecamelizeKeys(body))
+        ? JSON.stringify(customDecamelizeKeys(body, skipTransformPaths))
         : body,
     credentials,
   };
