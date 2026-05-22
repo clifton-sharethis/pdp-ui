@@ -80,8 +80,6 @@ const settingsConfig = [
   {
     title: "API Keys",
     href: "/api-keys",
-    checkPermissions: (featureFlags: FeatureFlags) =>
-      featureFlags.platform_api_access,
   },
 ];
 
