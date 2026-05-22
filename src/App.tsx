@@ -1,8 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle } from "lucide-react";
 import { HelmetProvider, Helmet } from "react-helmet-async";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
+
+import { queryClient } from "@/lib/queryClient";
 
 import { AuthProvider } from "./contexts/Auth";
 import { ConfirmDialogProvider } from "./contexts/ConfirmDialog";
@@ -15,6 +17,9 @@ import { RecoverPassword } from "./pages/auth/RecoverPassword";
 import { Register } from "./pages/auth/Register";
 import { RegisterInfo } from "./pages/auth/RegisterInfo";
 import { ResetPassword } from "./pages/auth/ResetPassword";
+import { CsmChartDetailView } from "./pages/authenticated/contextual-similarity/CsmChartDetailView";
+import { ContextualSimilarityDetailPage } from "./pages/authenticated/ContextualSimilarityDetailPage";
+import { ContextualSimilarityPage } from "./pages/authenticated/ContextualSimilarityPage";
 import { Assistant } from "./pages/authenticated/conversation/assistant";
 import { AudienceDelivery } from "./pages/authenticated/conversation/audience-delivery";
 import { CustomInsights } from "./pages/authenticated/conversation/custom-insights";
@@ -26,8 +31,6 @@ import { DatasetsPage } from "./pages/authenticated/DatasetsPage";
 import { DataSources } from "./pages/authenticated/DataSources";
 import { Deliveries } from "./pages/authenticated/Deliveries";
 import { Destinations } from "./pages/authenticated/Destinations";
-import { ContextualSimilarityDetailPage } from "./pages/authenticated/ContextualSimilarityDetailPage";
-import { ContextualSimilarityPage } from "./pages/authenticated/ContextualSimilarityPage";
 import LookalikeModelsPage from "./pages/authenticated/LookalikeModelsPage";
 import LookalikeModelsV2Page from "./pages/authenticated/LookalikeModelsV2Page";
 import LookalikeModelV2DetailPage from "./pages/authenticated/lookalike-models-v2/LookalikeModelV2DetailPage";
@@ -46,15 +49,6 @@ import { RequestEnterprise } from "./pages/RequestEnterprise";
 import { RequestEnterpriseSuccess } from "./pages/RequestEnterpriseSuccess";
 import { TrialExpired } from "./pages/TrialExpired";
 import { MDXContentProvider } from "./providers/MDXProvider";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnReconnect: false,
-      retry: 2,
-    },
-  },
-});
 
 function App() {
   return (
@@ -456,6 +450,46 @@ function App() {
                           }
                         />
                       </Route>
+
+                      <Route
+                        path="/contextual-similarity"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Contextual Similarity
+                              </title>
+                            </Helmet>
+                            <ContextualSimilarityPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/contextual-similarity/:id/insights/:chartId"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Contextual Similarity
+                              </title>
+                            </Helmet>
+                            <CsmChartDetailView />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/contextual-similarity/:id/:tab?"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Contextual Similarity
+                              </title>
+                            </Helmet>
+                            <ContextualSimilarityDetailPage />
+                          </>
+                        }
+                      />
                       <Route
                         path="/lookalike-models"
                         element={
@@ -492,32 +526,6 @@ function App() {
                               </title>
                             </Helmet>
                             <LookalikeModelV2DetailPage />
-                          </>
-                        }
-                      />
-                      <Route
-                        path="/contextual-similarity"
-                        element={
-                          <>
-                            <Helmet>
-                              <title>
-                                Predactiv Data Platform - Contextual Similarity
-                              </title>
-                            </Helmet>
-                            <ContextualSimilarityPage />
-                          </>
-                        }
-                      />
-                      <Route
-                        path="/contextual-similarity/:id"
-                        element={
-                          <>
-                            <Helmet>
-                              <title>
-                                Predactiv Data Platform - Contextual Similarity
-                              </title>
-                            </Helmet>
-                            <ContextualSimilarityDetailPage />
                           </>
                         }
                       />

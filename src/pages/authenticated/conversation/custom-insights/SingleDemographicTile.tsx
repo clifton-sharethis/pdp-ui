@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { CircleOff, Loader2 } from "lucide-react";
-import { useState, useMemo } from "react";
+import { memo, useState, useMemo } from "react";
 
 import BarChartComponent from "@/components/charts/BarChart";
 import TableData from "@/components/charts/TableData";
@@ -49,6 +49,34 @@ const CHART_TYPE_LABELS: Record<DemographicChartType, string> = {
   occupation_categories: "Occupation",
   political_parties: "Political Party",
 };
+
+const FALLBACK_DEMOGRAPHIC_ORDER: Partial<
+  Record<DemographicChartType, string[]>
+> = {
+  ages: ["18To24", "25To34", "35To44", "45To54", "55To64", "greaterThan64"],
+};
+
+/** Maps API-returned camelCase keys to the human-readable labels the Audience Builder shows. */
+const DEMOGRAPHIC_LABEL_MAPPING: Partial<
+  Record<DemographicChartType, Record<string, string>>
+> = {
+  ages: {
+    "18To24": "18 to 24",
+    "25To34": "25 to 34",
+    "35To44": "35 to 44",
+    "45To54": "45 to 54",
+    "55To64": "55 to 64",
+    greaterThan64: "Greater than 64",
+  },
+  genders: {
+    male: "Male",
+    female: "Female",
+  },
+};
+
+function prettyLabel(demographicType: DemographicChartType, key: string): string {
+  return DEMOGRAPHIC_LABEL_MAPPING[demographicType]?.[key] ?? key;
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isEmpty(obj: any) {
@@ -122,7 +150,14 @@ const SingleDemographicTile = ({
 
     if (audienceFiltersSchema && audienceFiltersSchema[demographicType]) {
       const schemaOrder = audienceFiltersSchema[demographicType];
-      return schemaOrder.filter((key) => chartDataKeys.includes(key));
+      const filtered = schemaOrder.filter((key) => chartDataKeys.includes(key));
+      if (filtered.length > 0) return filtered;
+    }
+
+    const fallback = FALLBACK_DEMOGRAPHIC_ORDER[demographicType];
+    if (fallback) {
+      const filtered = fallback.filter((key) => chartDataKeys.includes(key));
+      if (filtered.length > 0) return filtered;
     }
 
     return chartDataKeys;
@@ -154,15 +189,22 @@ const SingleDemographicTile = ({
   const tableData = useMemo(() => {
     if (!chartData || isEmpty(chartData)) return [];
 
-    const orderedKeys = chartOrder || Object.keys(chartData);
+    const orderedKeys = chartOrder?.length
+      ? chartOrder
+      : Object.keys(chartData);
     return orderedKeys.map((key) => ({
       key,
-      name: key,
+      name: prettyLabel(demographicType, key),
       value: chartData[key].value,
       percentage: chartData[key].percentage,
       overindex: chartData[key].overindex,
     }));
-  }, [chartData, chartOrder]);
+  }, [chartData, chartOrder, demographicType]);
+
+  const labelMapping = useMemo(() => {
+    const mapping = DEMOGRAPHIC_LABEL_MAPPING[demographicType];
+    return mapping ?? undefined;
+  }, [demographicType]);
 
   const tableHeaders = [
     {
@@ -206,9 +248,11 @@ const SingleDemographicTile = ({
 
     const csvHeaders = ["Name", "Total", "Percentage", "Index"];
 
-    const orderedKeys = chartOrder || Object.keys(chartData);
+    const orderedKeys = chartOrder?.length
+      ? chartOrder
+      : Object.keys(chartData);
     const csvData = orderedKeys.map((key) => [
-      key,
+      prettyLabel(demographicType, key),
       chartData[key].value,
       chartData[key].percentage,
       chartData[key].overindex,
@@ -316,6 +360,7 @@ const SingleDemographicTile = ({
                     <div className="h-full">
                       <BarChartComponent
                         data={filteredChartData}
+                        labelMapping={labelMapping}
                         metric={viewMode}
                         xAxisLabel={CHART_TYPE_LABELS[demographicType]}
                         order={chartOrder}
@@ -332,4 +377,4 @@ const SingleDemographicTile = ({
   );
 };
 
-export default SingleDemographicTile;
+export default memo(SingleDemographicTile);

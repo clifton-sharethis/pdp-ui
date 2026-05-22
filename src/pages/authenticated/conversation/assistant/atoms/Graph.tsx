@@ -341,7 +341,17 @@ Graph.Content = function GraphContent({
 }) {
   return (
     <div data-graph-component="content" className="bg-white flex-1 min-h-[300px]">
-      <ParentSize>{children}</ParentSize>
+      <ParentSize>
+        {({ width, height }) =>
+          width > 0 ? (
+            children({ width, height })
+          ) : (
+            <div className="w-full h-full grid place-items-center min-h-[300px]">
+              <Loader2 size={24} className="animate-spin text-royal" />
+            </div>
+          )
+        }
+      </ParentSize>
     </div>
   );
 };
