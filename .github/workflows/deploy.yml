@@ -70,6 +70,7 @@ jobs:
       - name: Build SPA Project
         env:
           VITE_API_URL: ${{ env.api_url }}
+          VITE_SSO_URL: ${{ env.sso_url }}
         run: npm run build
 
       - name: Upload Build Artifacts
