@@ -1,0 +1,272 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import dayjs from "dayjs";
+import { ArrowLeft, CheckCircle, ChevronDown, ChevronUp, Copy, Download, Loader2, Upload } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Link, useParams } from "react-router";
+
+import ListViewPageLayout from "@/components/ListViewPageLayout";
+import { ModelReportPlotGrid } from "@/components/ModelReportPlotGrid";
+import { SimpleTabs } from "@/components/SimpleTabs";
+import { StatusBadge } from "@/components/StatusBadge";
+import UploadBox from "@/components/UploadBox";
+import { API } from "@/lib/services/api";
+import { lookalikeModelV2StatusToIntent } from "@/lib/statusIntentMaps";
+import triggerDownload from "@/lib/utils/triggerDownload";
+
+type Tab = "configuration" | "reports" | "insights";
+
+export default function LookalikeModelV2DetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = useState<Tab>("configuration");
+  const [showUpload, setShowUpload] = useState(false);
+
+  const { data: model, isLoading: isModelLoading } = useQuery({
+    queryKey: ["lookalike-model-v2", id],
+    queryFn: () => API.getLookalikeModelV2(id!),
+    enabled: !!id,
+  });
+
+  const { data: dataset } = useQuery({
+    queryKey: ["dataset", model?.datasetId],
+    queryFn: () => API.loadDataset(model!.datasetId!),
+    enabled: !!model?.datasetId,
+  });
+
+  const { data: s3Size, isLoading: isS3SizeLoading } = useQuery({
+    queryKey: ["dataset-s3-size", model?.datasetId],
+    queryFn: () => API.getDatasetS3Size({ dataset_id: model!.datasetId! }),
+    enabled: !!model?.datasetId,
+  });
+
+  const uploadMutation = useMutation({
+    mutationFn: ({ datasetId, file }: { datasetId: string; file: File }) =>
+      API.uploadDatasetFile(datasetId, file),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["lookalike-models-v2"] }),
+        queryClient.invalidateQueries({ queryKey: ["dataset-s3-size", model?.datasetId] }),
+      ]);
+      toast.success("Seed data uploaded successfully.");
+    },
+    onError: (err: Error) => toast.error(err.message || "Failed to upload file."),
+  });
+
+  const copyToClipboard = async (text?: string) => {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("Copied to clipboard.");
+    } catch {
+      toast.error("Failed to copy.");
+    }
+  };
+
+  const hasUploadedData = (s3Size?.bytes || 0) > 0;
+
+  useEffect(() => {
+    if (s3Size !== undefined && !hasUploadedData) {
+      setShowUpload(true);
+    }
+  }, [s3Size, hasUploadedData]);
+
+  const REPORT_DATASET_ID = "69f4ec35cf5179af26cb1be7";
+
+  const { data: reportDataset } = useQuery({
+    queryKey: ["dataset", REPORT_DATASET_ID],
+    queryFn: () => API.loadDataset(REPORT_DATASET_ID),
+    enabled: activeTab === "reports",
+  });
+
+  // Use the first seed ID that has a completed report in the hardcoded dataset
+  const reportSeedId = Object.entries(
+    reportDataset?.metadata?.modelReportsGenerated ?? {}
+  ).find(([, done]) => done)?.[0];
+
+  const hasModelReport = !!reportSeedId;
+
+  const handleDownloadGain = async () => {
+    if (!reportSeedId) return;
+    const toastId = "gain-download";
+    try {
+      toast.loading("Generating gain.csv…", { id: toastId });
+      const { blob, filename } = await API.downloadModelGainCsv(REPORT_DATASET_ID, reportSeedId);
+      triggerDownload(blob, filename || "gain.csv");
+      toast.success("Download started", { id: toastId });
+    } catch (e) {
+      toast.error((e as Error).message || "Failed to download gain.csv", { id: toastId });
+    }
+  };
+
+  const s3Path = dataset?.s3StorageLocation
+    ? dataset.s3StorageLocation.replace("YYYYMMDD", dayjs().format("YYYYMMDD"))
+    : undefined;
+
+  const header = model && (
+    <div className="flex flex-row items-center gap-4 w-full overflow-x-auto scrollbar-none">
+      <Link
+        to="/lookalike-models-v2"
+        className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition-colors shrink-0"
+      >
+        <ArrowLeft size={14} />
+        Lookalike Models
+      </Link>
+      <span className="text-gray-300">/</span>
+      <h2 className="text-h4 whitespace-nowrap">{model.name}</h2>
+      <div className="flex items-center gap-2">
+        <StatusBadge intent={lookalikeModelV2StatusToIntent(model.status)}>
+          {model.status}
+        </StatusBadge>
+        {model.category && (
+          <span className="text-sm text-gray-500">{model.category}</span>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <ListViewPageLayout header={header ?? <div />}>
+      <div className="m-4">
+        {isModelLoading ? (
+          <div className="flex items-center gap-2 text-small">
+            <Loader2 size={16} className="animate-spin" />
+            Loading…
+          </div>
+        ) : !model ? (
+          <p className="text-small text-gray-500">Model not found.</p>
+        ) : (
+          <>
+            <SimpleTabs<Tab>
+              className="mt-2"
+              options={[
+                { label: "Configuration", value: "configuration" },
+                { label: "Model Report", value: "reports" },
+                { label: "Insights", value: "insights" },
+              ]}
+              active={activeTab}
+              onClick={setActiveTab}
+            />
+
+            {activeTab === "configuration" && model.datasetId && (
+              <div className="mt-4 border border-neutral-400 rounded-md divide-y divide-neutral-400">
+                {/* Dataset info — two-column grid */}
+                <div className="p-6 grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-small items-baseline">
+                  <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Dataset</span>
+                  <Link
+                    to={`/datasets/${model.datasetId}`}
+                    className="text-purple-500 hover:underline font-medium"
+                  >
+                    {dataset?.name ?? model.datasetId}
+                  </Link>
+
+                  {s3Path && (
+                    <>
+                      <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">S3 Path</span>
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="font-mono text-xs text-gray-700 truncate" title={s3Path}>
+                          {s3Path}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(s3Path)}
+                          className="shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
+                        >
+                          <Copy size={12} />
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Upload section */}
+                <div className="flex flex-col">
+                  <button
+                    type="button"
+                    onClick={() => setShowUpload((v) => !v)}
+                    className="flex items-center gap-3 p-6 text-left outline-none"
+                  >
+                    <div className="flex items-center justify-center w-8 h-8 rounded-md border border-gray-300 shrink-0">
+                      {isS3SizeLoading
+                        ? <Loader2 size={15} className="animate-spin text-gray-400" />
+                        : <Upload size={15} className="text-gray-500" />
+                      }
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-small">
+                        {hasUploadedData ? "Upload Additional Data" : "Upload Seed Data"}
+                      </p>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        {isS3SizeLoading
+                          ? "Checking uploaded data…"
+                          : hasUploadedData
+                          ? `${s3Size?.mb?.toFixed(2)} MB already uploaded — click to add more`
+                          : "No data uploaded yet. Click to add your seed file."
+                        }
+                      </p>
+                    </div>
+                    {!isS3SizeLoading && hasUploadedData && (
+                      <span className="flex items-center gap-1 text-xs text-green-600 font-medium shrink-0">
+                        <CheckCircle size={13} />
+                        Uploaded
+                      </span>
+                    )}
+                    {showUpload
+                      ? <ChevronUp size={15} className="text-neutral-400 shrink-0" />
+                      : <ChevronDown size={15} className="text-neutral-400 shrink-0" />
+                    }
+                  </button>
+
+                  {showUpload && (
+                    <div className="px-6 pb-6">
+                      <UploadBox
+                        loading={uploadMutation.isPending}
+                        onSelect={(file) =>
+                          uploadMutation.mutate({ datasetId: model.datasetId!, file })
+                        }
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "reports" && (
+              <div className="mt-4">
+                {!model?.seedId ? (
+                  <p className="text-small text-gray-500">No seed ID associated with this model.</p>
+                ) : !hasModelReport ? (
+                  <p className="text-small text-gray-500">No model report available yet. Reports are generated after scoring completes.</p>
+                ) : reportSeedId ? (
+                  <div className="flex flex-col gap-4">
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={handleDownloadGain}
+                        className="flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
+                      >
+                        <Download size={14} />
+                        Download Gain Table
+                      </button>
+                    </div>
+                    <ModelReportPlotGrid
+                      datasetId={REPORT_DATASET_ID}
+                      seedId={reportSeedId}
+                      isExpanded={true}
+                    />
+                  </div>
+                ) : null}
+              </div>
+            )}
+
+            {activeTab === "insights" && (
+              <div className="border border-neutral-400 rounded-md p-6 mt-4 text-center">
+                <p className="text-small text-gray-500">Insights coming soon.</p>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </ListViewPageLayout>
+  );
+}
