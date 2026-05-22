@@ -29,6 +29,8 @@ import { Destinations } from "./pages/authenticated/Destinations";
 import { ContextualSimilarityDetailPage } from "./pages/authenticated/ContextualSimilarityDetailPage";
 import { ContextualSimilarityPage } from "./pages/authenticated/ContextualSimilarityPage";
 import LookalikeModelsPage from "./pages/authenticated/LookalikeModelsPage";
+import LookalikeModelsV2Page from "./pages/authenticated/LookalikeModelsV2Page";
+import LookalikeModelV2DetailPage from "./pages/authenticated/lookalike-models-v2/LookalikeModelV2DetailPage";
 import Article from "./pages/authenticated/help/Article";
 import GuidePage from "./pages/authenticated/help/index";
 import HelpLayout from "./pages/authenticated/help/Layout";
@@ -464,6 +466,32 @@ function App() {
                               </title>
                             </Helmet>
                             <LookalikeModelsPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/lookalike-models-v2"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Lookalike Models
+                              </title>
+                            </Helmet>
+                            <LookalikeModelsV2Page />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/lookalike-models-v2/:id"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Lookalike Model
+                              </title>
+                            </Helmet>
+                            <LookalikeModelV2DetailPage />
                           </>
                         }
                       />
