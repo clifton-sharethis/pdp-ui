@@ -17,7 +17,7 @@ import { RecoverPassword } from "./pages/auth/RecoverPassword";
 import { Register } from "./pages/auth/Register";
 import { RegisterInfo } from "./pages/auth/RegisterInfo";
 import { ResetPassword } from "./pages/auth/ResetPassword";
-import { ClientCredentialsPage } from "./pages/authenticated/client-credentials";
+import { ApiKeysPage } from "./pages/authenticated/api-keys";
 import { CsmChartDetailView } from "./pages/authenticated/contextual-similarity/CsmChartDetailView";
 import { ContextualSimilarityDetailPage } from "./pages/authenticated/ContextualSimilarityDetailPage";
 import { ContextualSimilarityPage } from "./pages/authenticated/ContextualSimilarityPage";
@@ -290,15 +290,15 @@ function App() {
                         }
                       />
                       <Route
-                        path="/client-credentials"
+                        path="/api-keys"
                         element={
                           <>
                             <Helmet>
                               <title>
-                                Predactiv Data Platform - Client Credentials
+                                Predactiv Data Platform - API Keys
                               </title>
                             </Helmet>
-                            <ClientCredentialsPage />
+                            <ApiKeysPage />
                           </>
                         }
                       />

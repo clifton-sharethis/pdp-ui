@@ -46,14 +46,14 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
     const headers = ["name", "clientId", "clientSecret"];
     const data = [[keyData.name, keyData.clientId, keyData.clientSecret || ""]];
 
-    downloadCSV(headers, data, `${keyData.name}-oauth-client-credentials`);
+    downloadCSV(headers, data, `${keyData.name}-api-key`);
   };
 
   return (
     <Modal
       className="text-neutral-200"
       wrapperClassName="max-w-2xl"
-      title="Client Credentials Generated"
+      title="API Key Generated"
       description="Save these credentials now. They will not be shown again."
       onOpenChange={onOpenChange}
       {...props}
@@ -125,7 +125,7 @@ const ClientKeyDownloadModal: React.FC<ClientKeyDownloadModalProps> = ({
         )}
 
         <div className="pt-2 flex flex-row justify-end">
-          <Button onClick={handleDownload}>Download OAuth Client Credentials</Button>
+          <Button onClick={handleDownload}>Download API Key</Button>
         </div>
       </div>
     </Modal>
