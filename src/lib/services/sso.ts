@@ -1,6 +1,5 @@
 import { request } from "./request";
 
-console.log("SSO URL:", import.meta.env.VITE_SSO_URL);
 const baseUrl = import.meta.env.VITE_SSO_URL || "https://sso.sharethis.com/v2";
 
 export const SSO = {
