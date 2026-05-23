@@ -78,8 +78,8 @@ const GenerateClientKeyModal: React.FC<GenerateClientKeyModalProps> = ({
     <Modal
       className="text-neutral-200"
       wrapperClassName="max-w-md"
-      title="Create Client Credentials"
-      description="Create new OAuth Client Credentials to access OAuth APIs"
+      title="Create API Key"
+      description="Create a new API key to access OAuth APIs"
       onOpenChange={handleClose}
       {...props}
     >
@@ -104,7 +104,7 @@ const GenerateClientKeyModal: React.FC<GenerateClientKeyModalProps> = ({
             Cancel
           </Button>
           <Button type="submit" disabled={generating}>
-            {generating ? "Generating..." : "Generate Client Credentials"}
+            {generating ? "Generating..." : "Generate API Key"}
           </Button>
         </div>
       </form>

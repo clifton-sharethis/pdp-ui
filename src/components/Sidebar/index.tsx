@@ -78,10 +78,8 @@ const settingsConfig = [
       featureFlags.show_my_organization,
   },
   {
-    title: "OAuth Client Credentials",
-    href: "/client-credentials",
-    checkPermissions: (featureFlags: FeatureFlags) =>
-      featureFlags.platform_api_access,
+    title: "API Keys",
+    href: "/api-keys",
   },
 ];
 
