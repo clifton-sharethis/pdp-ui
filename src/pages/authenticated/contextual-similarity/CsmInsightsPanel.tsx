@@ -36,7 +36,6 @@ import {
   csmGeoFieldIndex,
   useContextualSimilarityInsights,
 } from "./useContextualSimilarityInsights";
-import { useCsmInsightsVisibility } from "./useCsmInsightsVisibility";
 import SingleDemographicTile from "../conversation/custom-insights/SingleDemographicTile";
 
 /** Raw CSM insights payloads are the graph body; conversation queries wrap as `{ data, selectedData }`. */
@@ -142,8 +141,16 @@ export function CsmInsightsPanel({
     () => getCsmInsightsChartIds().filter((id) => !disabledChartIds.has(id)),
     [disabledChartIds]
   );
-  const { isChartHidden, applyBulkChanges, hideChart } =
-    useCsmInsightsVisibility(modelId, csmChartIds);
+  // Subscribe directly to csmVisibleCharts so this panel re-renders when
+  // visibility toggles. The store's bare `isChartHidden` selector returns a
+  // stable function ref and would not trigger updates here.
+  const csmVisibleCharts = useInsightsStore((s) => s.csmVisibleCharts);
+  const isChartHidden = useCallback(
+    (id: string) => !csmVisibleCharts.has(id),
+    [csmVisibleCharts]
+  );
+  const applyBulkChanges = useInsightsStore((s) => s.applyBulkChanges);
+  const hideChart = useInsightsStore((s) => s.hideChart);
 
   const { data: model } = useQuery({
     queryKey: ["contextualSimilarityModel", modelId],
@@ -153,11 +160,11 @@ export function CsmInsightsPanel({
 
   useEffect(() => {
     if (!modelId || !model || !orgId) return;
-    useInsightsStore.getState().initFromModel(modelId, model, orgId);
+    useInsightsStore.getState().initFromModel(modelId, model, orgId, csmChartIds);
     return () => {
       useInsightsStore.getState().clearModelScope();
     };
-  }, [modelId, model, orgId]);
+  }, [modelId, model, orgId, csmChartIds]);
 
   const isStoreReady = useInsightsStore(
     (s) => s.csmModelId === modelId && s.csmOrgId === orgId
@@ -269,7 +276,7 @@ export function CsmInsightsPanel({
                 demographicType={field}
                 title={g.title}
                 description={g.description}
-                chartId={`csm-${modelId}-${chartId}`}
+                chartId={chartId}
                 useConversationStoreForVisibility={false}
                 onRemoveFromLayout={getRemoveHandler(chartId)}
               />
@@ -300,7 +307,7 @@ export function CsmInsightsPanel({
                 title={g.title}
                 description={g.description}
                 data={q.data as InsightsFieldResponse}
-                chartId={`csm-${modelId}-bar-${field}`}
+                chartId={g.id}
                 useConversationStoreForVisibility={false}
                 categoryGraphReadOnly={field === "categories"}
                 onRemoveFromLayout={getRemoveHandler(id)}
@@ -332,7 +339,7 @@ export function CsmInsightsPanel({
                 title={g.title}
                 description={g.description}
                 data={wrapResponse(q.data)}
-                chartId={`csm-${modelId}-geo-${field}`}
+                chartId={g.id}
                 useConversationStoreForVisibility={false}
                 onRemoveFromLayout={getRemoveHandler(id)}
               />
