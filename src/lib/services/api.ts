@@ -1,5 +1,10 @@
 import { AccessKey } from "@/models/AccessKey";
 import { AudienceFiltersSchema } from "@/models/Audience/AudienceFiltersSchema";
+import { ClientKey } from "@/models/ClientKey";
+import {
+  ContextualSimilarityModel,
+  ContextualSimilarityModelPayload,
+} from "@/models/ContextualSimilarityModel";
 import {
   Conversation,
   ConversationReply,
@@ -33,7 +38,6 @@ import { PredictorAttribute } from "@/models/PredictorAttribute";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
-import { ClientKey } from "@/models/ClientKey";
 import {
   Taxonomy,
   TaxonomyNode,
@@ -42,12 +46,8 @@ import {
   UpdateTaxonomyConversationDeliveryParams,
   UpdateTaxonomyConversationDeliveryResponse,
 } from "@/models/Taxonomy";
-import {
-  ContextualSimilarityModel,
-  ContextualSimilarityModelPayload,
-} from "@/models/ContextualSimilarityModel";
 import { User } from "@/models/User";
-import type { ChartSettings, InsightEntry } from "@/stores/use-insights-store";
+import type { InsightEntry } from "@/stores/use-insights-store";
 
 import deleteUndefinedProps from "../deleteUndefinedProps";
 import { validate } from "../validate";
@@ -1381,7 +1381,7 @@ export const API = {
 
   async saveCsmModelInsights(
     modelId: string,
-    insights: Record<string, ChartSettings>,
+    insights: InsightEntry[],
     orgId?: string
   ) {
     return request<ContextualSimilarityModel>(
