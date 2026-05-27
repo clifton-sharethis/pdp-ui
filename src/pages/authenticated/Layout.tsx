@@ -39,7 +39,7 @@ export function AuthenticatedLayout() {
 
     async function redirectToAuth(user: User) {
       const authStep = await getNextAuthStep(user);
-      const isOnAuth = authStep !== "/conversations";
+      const isOnAuth = authStep !== "/home";
 
       if (isOnAuth) {
         navigate(authStep);
