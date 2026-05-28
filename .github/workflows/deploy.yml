@@ -56,6 +56,17 @@ jobs:
           else
             echo "api_url=${{ secrets.PROD_API_URL }}" >> $GITHUB_ENV
           fi
+      
+      - name: Set SSO URL
+        id: set-sso-url
+        run: |
+          if [ "${{ matrix.environment }}" = "dev" ]; then
+            echo "sso_url=https://sso-dev.sharethis.com/v2"" >> $GITHUB_ENV
+          elif [ "${{ matrix.environment }}" = "staging" ]; then
+            echo "sso_url=https://sso-dev.sharethis.com/v2" >> $GITHUB_ENV
+          else
+            echo "sso_url=https://sso.sharethis.com/v2" >> $GITHUB_ENV
+          fi
 
       - name: Build SPA Project
         env:
