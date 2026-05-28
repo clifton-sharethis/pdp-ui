@@ -489,7 +489,7 @@ const CustomAudienceDelivery = () => {
                         </div>
                       ) : (
                         <div className="flex flex-col gap-1">
-                          <span className="text-sm">Select model</span>
+                          <span className="text-sm">Select Model</span>
                           <Select
                             name="lookalike_model"
                             value={

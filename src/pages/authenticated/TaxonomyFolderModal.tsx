@@ -163,7 +163,7 @@ const TaxonomyFolderModal: React.FC<TaxonomyFolderModalProps> = ({
       className="text-neutral-200"
       wrapperClassName="max-w-2xl"
       title={
-        isEditMode ? "Edit Taxonomy Folder" : "Create a new Taxonomy Folder"
+        isEditMode ? "Edit Taxonomy Folder" : "Create Taxonomy Folder"
       }
       description={
         isEditMode
