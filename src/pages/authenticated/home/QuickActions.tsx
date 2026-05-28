@@ -31,19 +31,19 @@ type QuickActionPill = {
 
 const PILLS: QuickActionPill[] = [
   {
-    label: "Build an audience",
+    label: "Build Audience",
     icon: Users,
     featureFlag: null,
     primary: true,
   },
   {
-    label: "Upload data",
+    label: "Upload Data",
     icon: Upload,
     featureFlag: "data_onboarding",
     href: "/datasets/new",
   },
   {
-    label: "Create a lookalike model",
+    label: "Create Lookalike Model",
     icon: UserPlus,
     featureFlag: "lookalike_models",
     href: "/lookalike-models/new",
