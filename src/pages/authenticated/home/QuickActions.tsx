@@ -49,7 +49,7 @@ const PILLS: QuickActionPill[] = [
     href: "/lookalike-models/new",
   },
   {
-    label: "Create similar URLs",
+    label: "Create Contextual Similarity Model",
     icon: LinkIcon,
     featureFlag: "contextual_similarity_models",
     href: "/contextual-similarity/new",
@@ -64,6 +64,7 @@ type FeatureCard = {
   iconColor: string;
   featureFlag: string | null;
   audienceType: string;
+  comingSoon?: boolean;
 };
 
 const AUDIENCE_MESSAGES: Record<string, string> = {
@@ -104,6 +105,7 @@ const FEATURE_CARDS: FeatureCard[] = [
     iconColor: "text-pink-50",
     featureFlag: "contextual_similarity_models",
     audienceType: "url",
+    comingSoon: true,
   },
   {
     title: "Syndicated Audience",
@@ -225,22 +227,24 @@ export function QuickActions() {
           : FEATURE_CARDS.map((card) => {
           const Icon = card.icon;
           const available = isEnabled(card.featureFlag);
+          const comingSoon = available && card.comingSoon === true;
+          const interactive = available && !comingSoon;
 
           return (
             <div
               key={card.title}
               className={`rounded-xl border bg-neutral-white p-5 shadow-sm flex flex-col ${
-                available
+                interactive
                   ? "border-neutral-500 cursor-pointer hover:border-royal-200 transition"
                   : "border-mint/30"
               }`}
               onClick={
-                available ? () => handleCreateAudience(card.audienceType) : undefined
+                interactive ? () => handleCreateAudience(card.audienceType) : undefined
               }
-              role={available ? "button" : undefined}
-              tabIndex={available ? 0 : undefined}
+              role={interactive ? "button" : undefined}
+              tabIndex={interactive ? 0 : undefined}
               onKeyDown={
-                available
+                interactive
                   ? (e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
@@ -256,6 +260,11 @@ export function QuickActions() {
                 >
                   <Icon size={20} className={card.iconColor} />
                 </div>
+                {comingSoon && (
+                  <span className="shrink-0 text-mini sb rounded-full bg-royal-300 text-royal px-2.5 py-1">
+                    Coming Soon
+                  </span>
+                )}
                 {!available && (
                   <span className="shrink-0 text-mini sb rounded-full bg-[#FFF0E6] text-[#E67E22] px-2.5 py-1">
                     Upgrade required
