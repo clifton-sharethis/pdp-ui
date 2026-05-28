@@ -130,7 +130,7 @@ const TaxonomyAudienceModal: React.FC<TaxonomyAudienceModalProps> = ({
       className="text-neutral-200"
       wrapperClassName="max-w-2xl"
       title={
-        isEditMode ? "Edit Taxonomy Audience" : "Create a new Taxonomy Audience"
+        isEditMode ? "Edit Taxonomy Audience" : "Create Taxonomy Audience"
       }
       description={
         isEditMode

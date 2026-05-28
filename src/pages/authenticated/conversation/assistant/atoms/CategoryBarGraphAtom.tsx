@@ -83,7 +83,7 @@ const CategoryGraphActions = ({
         </IconButton>
         <span>{formatCategories(view.category)}</span>
         <span>{">"}</span>
-        <span>Top topics</span>
+        <span>Top Topics</span>
       </div>
     );
   }

@@ -29,8 +29,8 @@ export const CollapsibleList: React.FC<{ items: string[] | string }> = ({
           className="font-normal hover:underline mt-2 text-small"
         >
           {isCollapsed
-            ? `Show more (+${items.length - visibleItems.length} hidden)`
-            : "Show less"}
+            ? `Show More (+${items.length - visibleItems.length} hidden)`
+            : "Show Less"}
         </button>
       )}
     </div>
