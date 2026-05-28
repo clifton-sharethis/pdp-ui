@@ -58,18 +58,18 @@ const ShowMorePanel = <T,>({
         <div className="flex gap-1 mt-1 text-blue-900">
           {hasMoreItems && (
             <Button variant="link" size="xs" onClick={handleShowMore}>
-              Show more ({Math.min(increment, items.length - visibleCount)}{" "}
+              Show More ({Math.min(increment, items.length - visibleCount)}{" "}
               more)
             </Button>
           )}
           {canShowAll && (
             <Button variant="link" size="xs" onClick={handleShowAll}>
-              Show all ({items.length} total)
+              Show All ({items.length} total)
             </Button>
           )}
           {canShowLess && (
             <Button variant="link" size="xs" onClick={handleShowLess}>
-              Show less
+              Show Less
             </Button>
           )}
         </div>

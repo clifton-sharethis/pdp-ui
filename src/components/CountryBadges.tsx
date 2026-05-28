@@ -53,8 +53,8 @@ const CountryBadges: React.FC<CountryBadgesProps> = ({
           onClick={() => setIsExpanded(!isExpanded)}
         >
           {isExpanded
-            ? "Show less"
-            : `Show more (${countries.length - maxVisible} more)`}
+            ? "Show Less"
+            : `Show More (${countries.length - maxVisible} more)`}
         </Button>
       )}
     </div>
