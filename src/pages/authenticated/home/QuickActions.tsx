@@ -49,7 +49,7 @@ const PILLS: QuickActionPill[] = [
     href: "/lookalike-models/new",
   },
   {
-    label: "Create Contextual Similarity",
+    label: "Create Contextual Similarity Model",
     icon: LinkIcon,
     featureFlag: "contextual_similarity_models",
     href: "/contextual-similarity/new",
