@@ -5,6 +5,8 @@
  * objects → document shape → payloads → form → mappers.
  */
 
+import type { InsightEntry } from "@/stores/use-insights-store";
+
 export type CandidateUrlItem = {
   canonicalUrl: string;
   score: number;
@@ -86,6 +88,8 @@ export type ContextualSimilarityModel = {
   createdBy?: string | { email?: string; name?: string };
   /** List endpoint only; not sent on create/update. */
   updatedAt?: string;
+  /** Per-org insights: { [orgId]: InsightEntry[] }. Presence in the array means the chart is visible. */
+  insights?: Record<string, InsightEntry[]>;
 };
 
 /**

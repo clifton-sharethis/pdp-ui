@@ -102,7 +102,7 @@ type AuthStep =
   // When user has no invitations and organizations or declines pending invitation and has no organization
   | "/not-authorized"
   // When user has organization and no pending invitations
-  | "/conversations";
+  | "/home";
 
 export async function getNextAuthStep(user: User): Promise<AuthStep> {
   if (!user.name || user.name === "") {
@@ -119,7 +119,7 @@ export async function getNextAuthStep(user: User): Promise<AuthStep> {
     return "/not-authorized";
   }
 
-  return "/conversations";
+  return "/home";
 }
 
 export const authEvents = new EventTarget();

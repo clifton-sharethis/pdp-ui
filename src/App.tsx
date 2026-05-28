@@ -1,8 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle } from "lucide-react";
 import { HelmetProvider, Helmet } from "react-helmet-async";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
+
+import { queryClient } from "@/lib/queryClient";
 
 import { AuthProvider } from "./contexts/Auth";
 import { ConfirmDialogProvider } from "./contexts/ConfirmDialog";
@@ -15,6 +17,10 @@ import { RecoverPassword } from "./pages/auth/RecoverPassword";
 import { Register } from "./pages/auth/Register";
 import { RegisterInfo } from "./pages/auth/RegisterInfo";
 import { ResetPassword } from "./pages/auth/ResetPassword";
+import { ApiKeysPage } from "./pages/authenticated/api-keys";
+import { CsmChartDetailView } from "./pages/authenticated/contextual-similarity/CsmChartDetailView";
+import { ContextualSimilarityDetailPage } from "./pages/authenticated/ContextualSimilarityDetailPage";
+import { ContextualSimilarityPage } from "./pages/authenticated/ContextualSimilarityPage";
 import { Assistant } from "./pages/authenticated/conversation/assistant";
 import { AudienceDelivery } from "./pages/authenticated/conversation/audience-delivery";
 import { CustomInsights } from "./pages/authenticated/conversation/custom-insights";
@@ -26,16 +32,12 @@ import { DatasetsPage } from "./pages/authenticated/DatasetsPage";
 import { DataSources } from "./pages/authenticated/DataSources";
 import { Deliveries } from "./pages/authenticated/Deliveries";
 import { Destinations } from "./pages/authenticated/Destinations";
-import { ContextualSimilarityDetailPage } from "./pages/authenticated/ContextualSimilarityDetailPage";
-import { ContextualSimilarityPage } from "./pages/authenticated/ContextualSimilarityPage";
-import { CsmChartDetailView } from "./pages/authenticated/contextual-similarity/CsmChartDetailView";
-import LookalikeModelsPage from "./pages/authenticated/LookalikeModelsPage";
-import { ClientCredentialsPage } from "./pages/authenticated/client-credentials";
 import Article from "./pages/authenticated/help/Article";
 import GuidePage from "./pages/authenticated/help/index";
 import HelpLayout from "./pages/authenticated/help/Layout";
 import { Home } from "./pages/authenticated/Home";
 import { AuthenticatedLayout } from "./pages/authenticated/Layout";
+import LookalikeModelsPage from "./pages/authenticated/LookalikeModelsPage";
 import { OrganizationsPage } from "./pages/authenticated/organization";
 import { TaxonomyDetailPage } from "./pages/authenticated/TaxonomyDetailPage";
 import { TaxonomyManagementPage } from "./pages/authenticated/TaxonomyManagementPage";
@@ -47,15 +49,6 @@ import { RequestEnterprise } from "./pages/RequestEnterprise";
 import { RequestEnterpriseSuccess } from "./pages/RequestEnterpriseSuccess";
 import { TrialExpired } from "./pages/TrialExpired";
 import { MDXContentProvider } from "./providers/MDXProvider";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnReconnect: false,
-      retry: 2,
-    },
-  },
-});
 
 function App() {
   return (
@@ -297,15 +290,15 @@ function App() {
                         }
                       />
                       <Route
-                        path="/client-credentials"
+                        path="/api-keys"
                         element={
                           <>
                             <Helmet>
                               <title>
-                                Predactiv Data Platform - Client Credentials
+                                Predactiv Data Platform - API Keys
                               </title>
                             </Helmet>
-                            <ClientCredentialsPage />
+                            <ApiKeysPage />
                           </>
                         }
                       />

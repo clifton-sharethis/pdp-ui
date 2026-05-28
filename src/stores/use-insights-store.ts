@@ -1,13 +1,15 @@
 import debouncePromise from "debounce-promise";
 
-import { API } from "@/lib/services/api";
-import { create } from "@/lib/zustand-wrappers";
-import { Conversation } from "@/models/Conversation";
 import {
   CHART_VALUE_MAP,
   VALUE_TO_CHART_MAP,
   IMPLEMENTED_CHARTS,
 } from "@/features/insights/chart-configs";
+import { queryClient } from "@/lib/queryClient";
+import { API } from "@/lib/services/api";
+import { create } from "@/lib/zustand-wrappers";
+import { ContextualSimilarityModel } from "@/models/ContextualSimilarityModel";
+import { Conversation } from "@/models/Conversation";
 
 export type ChartSettings = {
   selectedKeys?: string[];
@@ -41,9 +43,11 @@ type InsightsState = {
   /** Draft settings updated by chart tiles (not yet saved) */
   draftSettings: Record<string, ChartSettings>;
   isInitialized: boolean;
-  /** When non-null, chart settings are scoped to a CSM model and persisted in localStorage. */
+  /** When non-null, chart settings are scoped to a CSM model and persisted on the backend. */
   csmModelId: string | null;
+  csmOrgId: string | null;
   csmChartSettings: Record<string, ChartSettings>;
+  csmVisibleCharts: Set<string>;
 
   // Actions
   initFromConversation: (
@@ -51,7 +55,12 @@ type InsightsState = {
     orgId: string,
     orgDefaultCharts?: string[]
   ) => void;
-  initFromModel: (modelId: string) => void;
+  initFromModel: (
+    modelId: string,
+    model: ContextualSimilarityModel,
+    orgId: string,
+    csmChartIds: string[]
+  ) => void;
   clearModelScope: () => void;
   isChartHidden: (chartId: string) => boolean;
   hideChart: (chartId: string) => void;
@@ -190,6 +199,35 @@ function saveInsights(
   debouncedSaveInsights(conversationId, insights, orgId ?? undefined);
 }
 
+const debouncedSaveCsmInsights = debouncePromise(
+  async (modelId: string, insights: InsightEntry[], orgId?: string) => {
+    return API.saveCsmModelInsights(modelId, insights, orgId);
+  },
+  2000
+);
+
+function saveCsmInsights(
+  modelId: string | null,
+  orgId: string | null,
+  visibleCharts: Set<string>,
+  settings: Record<string, ChartSettings>
+) {
+  if (!modelId) return;
+  const insights = buildInsightsPayload(visibleCharts, settings);
+  // Optimistically seed the cached model so a remount (e.g. Back to grid)
+  // re-hydrates from the just-saved array instead of the pre-save snapshot.
+  if (orgId) {
+    queryClient.setQueryData<ContextualSimilarityModel | undefined>(
+      ["contextualSimilarityModel", modelId],
+      (old) =>
+        old
+          ? { ...old, insights: { ...(old.insights ?? {}), [orgId]: insights } }
+          : old
+    );
+  }
+  debouncedSaveCsmInsights(modelId, insights, orgId ?? undefined);
+}
+
 const initialState = {
   conversationId: null as string | null,
   orgId: null as string | null,
@@ -198,38 +236,10 @@ const initialState = {
   draftSettings: {} as Record<string, ChartSettings>,
   isInitialized: false,
   csmModelId: null as string | null,
+  csmOrgId: null as string | null,
   csmChartSettings: {} as Record<string, ChartSettings>,
+  csmVisibleCharts: new Set<string>(),
 };
-
-const csmSettingsStorageKey = (modelId: string) =>
-  `csm-insights-settings::${modelId}`;
-
-function readCsmSettingsFromStorage(
-  modelId: string
-): Record<string, ChartSettings> {
-  try {
-    const raw = localStorage.getItem(csmSettingsStorageKey(modelId));
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
-}
-
-function writeCsmSettingsToStorage(
-  modelId: string,
-  settings: Record<string, ChartSettings>
-) {
-  try {
-    localStorage.setItem(
-      csmSettingsStorageKey(modelId),
-      JSON.stringify(settings)
-    );
-  } catch {
-    // Storage may be full or disabled — silently ignore.
-  }
-}
 
 export const useInsightsStore = create<InsightsState>((set, get) => ({
   ...initialState,
@@ -293,54 +303,124 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
     });
   },
 
-  initFromModel: (modelId: string) => {
-    const { csmModelId } = get();
-    if (csmModelId === modelId) return;
+  initFromModel: (
+    modelId: string,
+    model: ContextualSimilarityModel,
+    orgId: string,
+    csmChartIds: string[]
+  ) => {
+    const { csmModelId, csmOrgId } = get();
+    if (csmModelId === modelId && csmOrgId === orgId) return;
+    const savedInsights = model.insights?.[orgId];
+
+    let csmVisibleCharts: Set<string>;
+    const csmChartSettings: Record<string, ChartSettings> = {};
+
+    if (savedInsights && savedInsights.length > 0) {
+      csmVisibleCharts = new Set(
+        savedInsights
+          .map((entry) => {
+            const chartId = VALUE_TO_CHART_MAP[entry.value];
+            if (chartId) {
+              const settings = insightEntryToChartSettings(entry);
+              if (Object.keys(settings).length > 0) {
+                csmChartSettings[chartId] = settings;
+              }
+            }
+            return chartId;
+          })
+          .filter(Boolean)
+      );
+    } else {
+      csmVisibleCharts = new Set(csmChartIds);
+    }
+
     set({
       csmModelId: modelId,
-      csmChartSettings: readCsmSettingsFromStorage(modelId),
+      csmOrgId: orgId,
+      csmVisibleCharts,
+      csmChartSettings,
+      draftSettings: {},
     });
   },
 
   clearModelScope: () => {
-    set({ csmModelId: null, csmChartSettings: {} });
+    set({
+      csmModelId: null,
+      csmOrgId: null,
+      csmVisibleCharts: new Set(),
+      csmChartSettings: {},
+      draftSettings: {},
+    });
   },
 
   isChartHidden: (chartId: string) => {
-    const { visibleCharts } = get();
+    const { csmModelId, csmVisibleCharts, visibleCharts } = get();
+    if (csmModelId) return !csmVisibleCharts.has(chartId);
     return !visibleCharts.has(chartId);
   },
 
   hideChart: (chartId: string) => {
-    const { visibleCharts, conversationId, orgId, chartSettings } = get();
-    const newVisibleCharts = new Set(visibleCharts);
-    newVisibleCharts.delete(chartId);
-
-    set({ visibleCharts: newVisibleCharts });
-    saveInsights(conversationId, orgId, newVisibleCharts, chartSettings);
+    const state = get();
+    if (state.csmModelId) {
+      const next = new Set(state.csmVisibleCharts);
+      next.delete(chartId);
+      set({ csmVisibleCharts: next });
+      saveCsmInsights(
+        state.csmModelId,
+        state.csmOrgId,
+        next,
+        state.csmChartSettings
+      );
+      return;
+    }
+    const next = new Set(state.visibleCharts);
+    next.delete(chartId);
+    set({ visibleCharts: next });
+    saveInsights(state.conversationId, state.orgId, next, state.chartSettings);
   },
 
   showChart: (chartId: string) => {
-    const { visibleCharts, conversationId, orgId, chartSettings } = get();
-    const newVisibleCharts = new Set(visibleCharts);
-    newVisibleCharts.add(chartId);
-
-    set({ visibleCharts: newVisibleCharts });
-    saveInsights(conversationId, orgId, newVisibleCharts, chartSettings);
+    const state = get();
+    if (state.csmModelId) {
+      const next = new Set(state.csmVisibleCharts);
+      next.add(chartId);
+      set({ csmVisibleCharts: next });
+      saveCsmInsights(
+        state.csmModelId,
+        state.csmOrgId,
+        next,
+        state.csmChartSettings
+      );
+      return;
+    }
+    const next = new Set(state.visibleCharts);
+    next.add(chartId);
+    set({ visibleCharts: next });
+    saveInsights(state.conversationId, state.orgId, next, state.chartSettings);
   },
 
   applyBulkChanges: (visibility: Record<string, boolean>) => {
-    const { conversationId, orgId, chartSettings } = get();
-    const newVisibleCharts = new Set<string>();
-
+    const state = get();
+    const next = new Set<string>();
     Object.entries(visibility).forEach(([chartId, isVisible]) => {
       if (isVisible && IMPLEMENTED_CHARTS.has(chartId)) {
-        newVisibleCharts.add(chartId);
+        next.add(chartId);
       }
     });
 
-    set({ visibleCharts: newVisibleCharts });
-    saveInsights(conversationId, orgId, newVisibleCharts, chartSettings);
+    if (state.csmModelId) {
+      set({ csmVisibleCharts: next });
+      saveCsmInsights(
+        state.csmModelId,
+        state.csmOrgId,
+        next,
+        state.csmChartSettings
+      );
+      return;
+    }
+    set({ visibleCharts: next });
+    saveInsights(state.conversationId, state.orgId, next, state.chartSettings);
   },
 
   getChartSettings: (chartId: string) => {
@@ -348,18 +428,6 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
   },
 
   updateDraftSettings: (chartId: string, settings: Partial<ChartSettings>) => {
-    const { csmModelId } = get();
-    if (csmModelId) {
-      set((state) => {
-        const merged = {
-          ...state.csmChartSettings,
-          [chartId]: { ...state.csmChartSettings[chartId], ...settings },
-        };
-        writeCsmSettingsToStorage(csmModelId, merged);
-        return { csmChartSettings: merged };
-      });
-      return;
-    }
     set((state) => ({
       draftSettings: {
         ...state.draftSettings,
@@ -369,14 +437,32 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
   },
 
   saveChartSettings: () => {
-    const { draftSettings, chartSettings, visibleCharts, conversationId, orgId } =
-      get();
-    // Merge draft into saved settings
+    const {
+      csmModelId,
+      csmOrgId,
+      csmVisibleCharts,
+      draftSettings,
+      csmChartSettings,
+      chartSettings,
+      visibleCharts,
+      conversationId,
+      orgId,
+    } = get();
+
+    if (csmModelId) {
+      const merged = { ...csmChartSettings };
+      for (const [chartId, settings] of Object.entries(draftSettings)) {
+        merged[chartId] = { ...merged[chartId], ...settings };
+      }
+      set({ csmChartSettings: merged, draftSettings: {} });
+      saveCsmInsights(csmModelId, csmOrgId, csmVisibleCharts, merged);
+      return;
+    }
+
     const merged = { ...chartSettings };
     for (const [chartId, settings] of Object.entries(draftSettings)) {
       merged[chartId] = { ...merged[chartId], ...settings };
     }
-
     set({ chartSettings: merged, draftSettings: {} });
     saveInsights(conversationId, orgId, visibleCharts, merged);
   },
@@ -397,6 +483,10 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
 
 const noop = () => {};
 
+// Per-tile visibility hook for the Conversation custom-insights grid only.
+// CSM tiles opt out via `useConversationStoreForVisibility: false` and drive
+// removals through `onRemoveFromLayout` → `hideChart` directly, so this hook
+// deliberately reads only `visibleCharts` (conversation scope).
 export function useChartVisibility(
   chartId: string,
   options?: { useConversationStore: boolean }

@@ -30,7 +30,7 @@ const copyToClipboard = (text: string) => {
   );
 };
 
-export function ClientCredentialsPage() {
+export function ApiKeysPage() {
   const queryClient = useQueryClient();
   const confirm = useConfirmDialog();
   const { currentOrganization: userCurrentOrg } = useUserStore();
@@ -182,8 +182,8 @@ export function ClientCredentialsPage() {
     <>
       <Navbar>
         <div className="flex items-center gap-2">
-          <h2 className="text-h5 sb">OAuth Client Credentials</h2>
-          <SimpleTooltip value="Client Credentials used for Oauth authentication.">
+          <h2 className="text-h5 sb">API Keys</h2>
+          <SimpleTooltip value="API keys used for OAuth authentication.">
             <Info className="cursor-help text-neutral-300" size={16} />
           </SimpleTooltip>
         </div>
@@ -196,7 +196,7 @@ export function ClientCredentialsPage() {
             <div className="flex flex-row items-center gap-2">
               {isAdmin && (
                 <Button preset="royal" onClick={handleGenerateClientKey}>
-                  Create New Client Credentials
+                  Create New API Key
                 </Button>
               )}
             </div>
@@ -213,7 +213,7 @@ export function ClientCredentialsPage() {
                   ? "There was an error while fetching client keys."
                   : undefined
               }
-              emptyMessage="No Client Credentials"
+              emptyMessage="No API Keys"
               onActionTrigger={handleActiveClientKeysActions}
             />
           </div>
@@ -227,7 +227,7 @@ export function ClientCredentialsPage() {
         }
         onGenerated={(key) => {
           setGeneratedClientKey(key);
-          toast.success("OAuth Client Credentials generated successfully.");
+          toast.success("API Key generated successfully.");
         }}
       />
       <ClientKeyDownloadModal

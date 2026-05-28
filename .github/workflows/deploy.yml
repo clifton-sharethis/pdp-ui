@@ -28,10 +28,9 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-      
-      - name: Configure token for submodules
-        run: |
-          git config --global url."https://${{ secrets.PDP_UI_HELP_SUBMODULE_PAT }}@github.com/".insteadOf "https://github.com/"
+        with:
+          token: ${{ secrets.PDP_UI_HELP_SUBMODULE_PAT }}
+          submodules: recursive
 
       - name: Use Node.js
         uses: actions/setup-node@v4
@@ -71,7 +70,6 @@ jobs:
       - name: Build SPA Project
         env:
           VITE_API_URL: ${{ env.api_url }}
-          VITE_SSO_URL: ${{ env.sso_url }}
         run: npm run build
 
       - name: Upload Build Artifacts

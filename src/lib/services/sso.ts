@@ -1,6 +1,7 @@
 import { request } from "./request";
 
-const baseUrl = import.meta.env.VITE_SSO_URL || "https://sso.sharethis.com/v2";
+// const baseUrl = "http://localhost:7000/v2";
+const baseUrl = "https://sso.sharethis.com/v2";
 
 export const SSO = {
   async register({ email, password }: { email: string; password: string }) {

@@ -1,5 +1,10 @@
 import { AccessKey } from "@/models/AccessKey";
 import { AudienceFiltersSchema } from "@/models/Audience/AudienceFiltersSchema";
+import { ClientKey } from "@/models/ClientKey";
+import {
+  ContextualSimilarityModel,
+  ContextualSimilarityModelPayload,
+} from "@/models/ContextualSimilarityModel";
 import {
   Conversation,
   ConversationReply,
@@ -33,7 +38,6 @@ import { PredictorAttribute } from "@/models/PredictorAttribute";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
-import { ClientKey } from "@/models/ClientKey";
 import {
   Taxonomy,
   TaxonomyNode,
@@ -42,10 +46,6 @@ import {
   UpdateTaxonomyConversationDeliveryParams,
   UpdateTaxonomyConversationDeliveryResponse,
 } from "@/models/Taxonomy";
-import {
-  ContextualSimilarityModel,
-  ContextualSimilarityModelPayload,
-} from "@/models/ContextualSimilarityModel";
 import { User } from "@/models/User";
 import type { InsightEntry } from "@/stores/use-insights-store";
 
@@ -1374,6 +1374,22 @@ export const API = {
       `${baseUrl}/contextual_similarity_models/${id}`,
       {
         method: "GET",
+        skipTransformPaths: ["insights"],
+      }
+    );
+  },
+
+  async saveCsmModelInsights(
+    modelId: string,
+    insights: InsightEntry[],
+    orgId?: string
+  ) {
+    return request<ContextualSimilarityModel>(
+      `${baseUrl}/contextual_similarity_models/${modelId}/insights`,
+      {
+        method: "PUT",
+        body: { insights, ...(orgId && { orgId }) },
+        skipTransformPaths: ["insights"],
       }
     );
   },
