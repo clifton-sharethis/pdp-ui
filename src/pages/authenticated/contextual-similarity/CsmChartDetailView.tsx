@@ -20,6 +20,7 @@ import type {
 import { useInsightsStore } from "@/stores/use-insights-store";
 import { useUserStore } from "@/stores/use-user-store";
 
+import { getCsmInsightsChartIds } from "./csmInsightChartIds";
 import { CsmModelHeader } from "./CsmModelHeader";
 import {
   CSM_INSIGHTS_BAR_FIELDS,
@@ -102,7 +103,7 @@ export function CsmChartDetailView() {
 
   useEffect(() => {
     if (!modelId || !model || !orgId) return;
-    initFromModel(modelId, model, orgId);
+    initFromModel(modelId, model, orgId, getCsmInsightsChartIds());
     return () => {
       clearModelScope();
     };
@@ -218,7 +219,7 @@ export function CsmChartDetailView() {
                       }
                       title={chartConfig.title}
                       description={chartConfig.description}
-                      chartId={`csm-${modelId}-${chartConfig.id}`}
+                      chartId={chartConfig.id}
                       detailView={true}
                       useConversationStoreForVisibility={false}
                     />
@@ -247,7 +248,7 @@ export function CsmChartDetailView() {
                       title={chartConfig.title}
                       description={chartConfig.description}
                       data={q.data as InsightsFieldResponse}
-                      chartId={`csm-${modelId}-bar-${chartConfig.field}`}
+                      chartId={chartConfig.id}
                       detailView={true}
                       useConversationStoreForVisibility={false}
                       categoryGraphReadOnly={chartConfig.field === "categories"}
@@ -277,7 +278,7 @@ export function CsmChartDetailView() {
                       title={chartConfig.title}
                       description={chartConfig.description}
                       data={csmFieldResponse(q.data)}
-                      chartId={`csm-${modelId}-geo-${chartConfig.field}`}
+                      chartId={chartConfig.id}
                       detailView={true}
                       useConversationStoreForVisibility={false}
                     />
