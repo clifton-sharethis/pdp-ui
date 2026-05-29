@@ -2,6 +2,7 @@ import {
   Clock,
   Crown,
   Database,
+  Home,
   LandPlot,
   Network,
   Link2,
@@ -28,7 +29,6 @@ import useRecentConversations from "@/hooks/useRecentConversations";
 import useWindowSize from "@/hooks/useWindowSize";
 import { API } from "@/lib/services/api";
 import { Dataset } from "@/models/Dataset";
-import NewDatasetModal from "@/pages/authenticated/NewDatasetModal";
 import { useDatasetsListQuery } from "@/queries/dataset";
 import { useOrgDataSourcesQuery } from "@/queries/org-data-sources";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
@@ -69,11 +69,13 @@ const settingsConfig = [
 ];
 
 const Sidebar = ({ logoSrc = "" }) => {
+  // MARK: resources
   const navigate = useNavigate();
   const location = useLocation();
-
   const mouseInside = useRef(false);
+  const navScrollRef = useRef<HTMLDivElement>(null);
 
+  // MARK: stores
   const { currentOrganization } = useUserStore();
   const { logout } = useAuth();
   const {
@@ -86,25 +88,18 @@ const Sidebar = ({ logoSrc = "" }) => {
     autoExpandLocked,
   } = useSidebarStore();
 
-  const { data: recentConversations, isLoading: isRecentLoading } =
-    useRecentConversations();
-  const { query: datasetsListQuery } = useDatasetsListQuery();
-
+  // MARK: state
   const [settingsOpen, setSettingsOpen] = useState(
     !!settingsConfig.find((setting) => setting.href === location.pathname)
   );
   const [isCreateLoading, setIsCreateLoading] = useState(false);
-
-  const [newDatasetModalOpen, setNewDatasetModalOpen] = useState(false);
-
-  //TODO: make it cleaner
-  const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
+const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
     "datasets" | "conversations" | "models" | null
   >(
     location.pathname.startsWith("/datasets")
       ? "datasets"
-      : location.pathname.startsWith("/lookalike-models") ||
-          location.pathname.startsWith("/contextual-similarity")
+      : location.pathname.startsWith("/contextual-similarity") ||
+          location.pathname.startsWith("/lookalike-models")
         ? "models"
         : location.pathname.startsWith("/conversations") ||
           location.pathname.startsWith("/deliveries") ||
@@ -113,31 +108,69 @@ const Sidebar = ({ logoSrc = "" }) => {
         ? "conversations"
         : null
   );
+
+  // MARK: memos
+  const isDynamic = mode === "dynamic";
+
+  // MARK: queries
+  const { data: recentConversations, isLoading: isRecentLoading } =
+    useRecentConversations();
+  const { query: datasetsListQuery } = useDatasetsListQuery();
   const { data: organizationData } = useCurrentOrganization();
   const featureFlags = useOrganizationFeatureFlags();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     organizationData?.organization?._id
   );
-
   const windowSize = useWindowSize();
 
-  useEffect(() => {
+  // MARK: effects
+  useEffect(function syncSidebarGroupToPathname() {
+    if (location.pathname.startsWith("/datasets")) {
+      setSidebarGroupOpen("datasets");
+    } else if (
+      location.pathname.startsWith("/contextual-similarity") ||
+      location.pathname.startsWith("/lookalike-models")
+    ) {
+      setSidebarGroupOpen("models");
+    } else if (
+      location.pathname.startsWith("/conversations") ||
+      location.pathname.startsWith("/deliveries") ||
+      location.pathname.startsWith("/taxonomy-management") ||
+      location.pathname === "/"
+    ) {
+      setSidebarGroupOpen("conversations");
+    }
+  }, [location.pathname]);
+
+  useEffect(function revealSettingsOnExpand() {
+    // Settings lives at the bottom of the scrollable nav; when it opens, its
+    // items render below the fold, so scroll them into view after the
+    // expand animation settles.
+    if (!settingsOpen) return;
+    const el = navScrollRef.current;
+    if (!el) return;
+    const id = setTimeout(() => {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }, 220);
+    return () => clearTimeout(id);
+  }, [settingsOpen]);
+
+  useEffect(function syncMobileState() {
     const newIsMobile = windowSize.width < 768;
     setIsMobile(newIsMobile);
   }, [windowSize.width, setIsMobile]);
 
-  const isDynamic = mode === "dynamic";
+  useEffect(function syncAutoExpandState() {
+    if (isDynamic && !isMobile && mouseInside.current === true && !autoExpandLocked) {
+      openSidebar();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoExpandLocked]);
 
+  // MARK: handlers
   const maybeClose = () => {
     if (isMobile) {
       closeSidebar();
-    }
-  };
-
-  const preventIfLocked = (e: React.MouseEvent) => {
-    if (autoExpandLocked) {
-      e.preventDefault();
-      e.stopPropagation();
     }
   };
 
@@ -189,18 +222,7 @@ const Sidebar = ({ logoSrc = "" }) => {
     }
   };
 
-  useEffect(() => {
-    if (
-      isDynamic &&
-      !isMobile &&
-      mouseInside.current === true &&
-      !autoExpandLocked
-    ) {
-      openSidebar();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoExpandLocked]);
-
+  // MARK: render
   const sidebarClasses = {
     mobile: {
       base: "fixed top-0 left-0 h-full z-20 w-[280px] transform transition-transform duration-200 ease-in-out",
@@ -223,7 +245,7 @@ const Sidebar = ({ logoSrc = "" }) => {
   const sidebarClassName = twMerge(
     classes.base,
     isOpen ? classes.open : classes.closed,
-    "grid grid-rows-[auto_1fr_auto] bg-white text-neutral-100 border-r overflow-hidden"
+    "grid grid-rows-[auto_auto_1fr_auto] bg-white text-neutral-100 border-r overflow-hidden"
   );
 
   return (
@@ -246,18 +268,30 @@ const Sidebar = ({ logoSrc = "" }) => {
         )}
       </div>
 
-      <div
-        className={twMerge(
-          "flex-1 overflow-y-auto overflow-x-hidden flex flex-col px-2 py-2 gap-2 min-h-0"
-        )}
-        data-state={isOpen ? "open" : "closed"}
-      >
+      <div className="px-2 pb-2">
         <SidebarButton
           icon={<PlusCircle size={24} />}
           label="Create Audience"
           loading={isCreateLoading}
           disabled={isCreateLoading || !currentOrganization?._id}
           onClick={handleCreateNewAudience}
+        />
+      </div>
+
+      <div
+        ref={navScrollRef}
+        className={twMerge(
+          "flex-1 overflow-y-auto overflow-x-hidden flex flex-col px-2 py-2 gap-2 min-h-0",
+          // Keep each nav item at its natural height; let the container scroll
+          // instead of letting flexbox squash the top/bottom items to min-content.
+          "[&>*]:shrink-0"
+        )}
+        data-state={isOpen ? "open" : "closed"}
+      >
+        <SidebarItem
+          icon={<Home size={24} />}
+          label="Home"
+          href="/home"
         />
         {featureFlags.data_onboarding === true && (
           <CollapsibleSidebarItem
@@ -279,8 +313,8 @@ const Sidebar = ({ logoSrc = "" }) => {
                 <SidebarGroupItem
                   variant="subitem"
                   className="italic"
+                  href="/datasets/new"
                   icon={<PlusCircle size={18} />}
-                  onClick={() => setNewDatasetModalOpen(true)}
                 >
                   New Dataset
                 </SidebarGroupItem>
@@ -288,6 +322,7 @@ const Sidebar = ({ logoSrc = "" }) => {
                   href="/datasets"
                   onClick={maybeClose}
                   icon={<Database size={18} />}
+                  exact={false}
                 >
                   All Datasets
                 </SidebarGroupItem>
@@ -458,64 +493,64 @@ const Sidebar = ({ logoSrc = "" }) => {
             )}
           </CollapsibleSidebarItem>
         )}
+        <div className="mt-auto flex flex-col gap-2 pt-2 border-t border-neutral-400/60">
+          {featureFlags.show_upgrade_plan === true && (
+            <SidebarItem
+              href="/upgrade-plan"
+              icon={
+                <Crown
+                  size={24}
+                  className="text-yellow-100"
+                  fill="currentColor"
+                />
+              }
+              label="Upgrade Plan"
+            />
+          )}
+
+          <SidebarItem
+            href="/help"
+            onClick={maybeClose}
+            icon={<CircleHelp size={24} />}
+            label="Help"
+          />
+
+          <CollapsibleSidebarItem
+            icon={<Settings size={24} />}
+            label="Settings"
+            isOpen={isOpen}
+            open={settingsOpen}
+            onOpenChange={setSettingsOpen}
+          >
+            <SidebarGroup>
+              <SidebarGroupContent>
+                {settingsConfig
+                  .filter(
+                    (setting) =>
+                      !setting.checkPermissions ||
+                      setting.checkPermissions(featureFlags)
+                  )
+                  .map((setting) => (
+                    <SidebarGroupItem
+                      onClick={maybeClose}
+                      key={setting.href}
+                      href={setting.href}
+                    >
+                      <span className="flex-1 truncate font-normal">
+                        {setting.title}
+                      </span>
+                    </SidebarGroupItem>
+                  ))}
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </CollapsibleSidebarItem>
+        </div>
       </div>
 
       <div
         className={twMerge("flex flex-col pb-4 px-2 gap-2")}
         data-state={isOpen ? "open" : "closed"}
       >
-        {featureFlags.show_upgrade_plan === true && (
-          <SidebarItem
-            href="/upgrade-plan"
-            icon={
-              <Crown
-                size={24}
-                className="text-yellow-100"
-                fill="currentColor"
-              />
-            }
-            label="Upgrade Plan"
-          />
-        )}
-
-        <SidebarItem
-          href="/help"
-          onClick={maybeClose}
-          icon={<CircleHelp size={24} />}
-          label="Help"
-        />
-
-        <CollapsibleSidebarItem
-          icon={<Settings size={24} />}
-          label="Settings"
-          isOpen={isOpen}
-          open={settingsOpen}
-          onOpenChange={setSettingsOpen}
-          onClick={preventIfLocked}
-        >
-          <SidebarGroup>
-            <SidebarGroupContent>
-              {settingsConfig
-                .filter(
-                  (setting) =>
-                    !setting.checkPermissions ||
-                    setting.checkPermissions(featureFlags)
-                )
-                .map((setting) => (
-                  <SidebarGroupItem
-                    onClick={maybeClose}
-                    key={setting.href}
-                    href={setting.href}
-                  >
-                    <span className="flex-1 truncate font-normal">
-                      {setting.title}
-                    </span>
-                  </SidebarGroupItem>
-                ))}
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </CollapsibleSidebarItem>
-
         <SidebarItem
           onClick={logout}
           icon={<LogOut size={24} />}
@@ -523,10 +558,6 @@ const Sidebar = ({ logoSrc = "" }) => {
         />
       </div>
 
-      <NewDatasetModal
-        open={newDatasetModalOpen}
-        onOpenChange={setNewDatasetModalOpen}
-      />
     </aside>
   );
 };
