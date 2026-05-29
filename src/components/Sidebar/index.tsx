@@ -88,6 +88,7 @@ const Sidebar = ({ logoSrc = "" }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const mouseInside = useRef(false);
+  const navScrollRef = useRef<HTMLDivElement>(null);
 
   // MARK: stores
   const { currentOrganization } = useUserStore();
@@ -156,6 +157,19 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
     }
   }, [location.pathname]);
 
+  useEffect(function revealSettingsOnExpand() {
+    // Settings lives at the bottom of the scrollable nav; when it opens, its
+    // items render below the fold, so scroll them into view after the
+    // expand animation settles.
+    if (!settingsOpen) return;
+    const el = navScrollRef.current;
+    if (!el) return;
+    const id = setTimeout(() => {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }, 220);
+    return () => clearTimeout(id);
+  }, [settingsOpen]);
+
   useEffect(function syncMobileState() {
     const newIsMobile = windowSize.width < 768;
     setIsMobile(newIsMobile);
@@ -172,13 +186,6 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
   const maybeClose = () => {
     if (isMobile) {
       closeSidebar();
-    }
-  };
-
-  const preventIfLocked = (e: React.MouseEvent) => {
-    if (autoExpandLocked) {
-      e.preventDefault();
-      e.stopPropagation();
     }
   };
 
@@ -253,7 +260,7 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
   const sidebarClassName = twMerge(
     classes.base,
     isOpen ? classes.open : classes.closed,
-    "grid grid-rows-[auto_1fr_auto] bg-white text-neutral-100 border-r overflow-hidden"
+    "grid grid-rows-[auto_auto_1fr_auto] bg-white text-neutral-100 border-r overflow-hidden"
   );
 
   return (
@@ -276,12 +283,7 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
         )}
       </div>
 
-      <div
-        className={twMerge(
-          "flex-1 overflow-y-auto overflow-x-hidden flex flex-col px-2 py-2 gap-2 min-h-0"
-        )}
-        data-state={isOpen ? "open" : "closed"}
-      >
+      <div className="px-2 pb-2">
         <SidebarButton
           icon={<PlusCircle size={24} />}
           label="Create Audience"
@@ -289,6 +291,18 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
           disabled={isCreateLoading || !currentOrganization?._id}
           onClick={handleCreateNewAudience}
         />
+      </div>
+
+      <div
+        ref={navScrollRef}
+        className={twMerge(
+          "flex-1 overflow-y-auto overflow-x-hidden flex flex-col px-2 py-2 gap-2 min-h-0",
+          // Keep each nav item at its natural height; let the container scroll
+          // instead of letting flexbox squash the top/bottom items to min-content.
+          "[&>*]:shrink-0"
+        )}
+        data-state={isOpen ? "open" : "closed"}
+      >
         <SidebarItem
           icon={<Home size={24} />}
           label="Home"
@@ -504,63 +518,65 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
             Applications
           </SidebarItem>
         )}
+
+        <div className="mt-auto flex flex-col gap-2 pt-2 border-t border-neutral-400/60">
+          {featureFlags.show_upgrade_plan === true && (
+            <SidebarItem
+              href="/upgrade-plan"
+              icon={
+                <Crown
+                  size={24}
+                  className="text-yellow-100"
+                  fill="currentColor"
+                />
+              }
+              label="Upgrade Plan"
+            />
+          )}
+
+          <SidebarItem
+            href="/help"
+            onClick={maybeClose}
+            icon={<CircleHelp size={24} />}
+            label="Help"
+          />
+
+          <CollapsibleSidebarItem
+            icon={<Settings size={24} />}
+            label="Settings"
+            isOpen={isOpen}
+            open={settingsOpen}
+            onOpenChange={setSettingsOpen}
+          >
+            <SidebarGroup>
+              <SidebarGroupContent>
+                {settingsConfig
+                  .filter(
+                    (setting) =>
+                      !setting.checkPermissions ||
+                      setting.checkPermissions(featureFlags)
+                  )
+                  .map((setting) => (
+                    <SidebarGroupItem
+                      onClick={maybeClose}
+                      key={setting.href}
+                      href={setting.href}
+                    >
+                      <span className="flex-1 truncate font-normal">
+                        {setting.title}
+                      </span>
+                    </SidebarGroupItem>
+                  ))}
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </CollapsibleSidebarItem>
+        </div>
       </div>
+
       <div
         className={twMerge("flex flex-col pb-4 px-2 gap-2")}
         data-state={isOpen ? "open" : "closed"}
       >
-        {featureFlags.show_upgrade_plan === true && (
-          <SidebarItem
-            href="/upgrade-plan"
-            icon={
-              <Crown
-                size={24}
-                className="text-yellow-100"
-                fill="currentColor"
-              />
-            }
-            label="Upgrade Plan"
-          />
-        )}
-
-        <SidebarItem
-          href="/help"
-          onClick={maybeClose}
-          icon={<CircleHelp size={24} />}
-          label="Help"
-        />
-
-        <CollapsibleSidebarItem
-          icon={<Settings size={24} />}
-          label="Settings"
-          isOpen={isOpen}
-          open={settingsOpen}
-          onOpenChange={setSettingsOpen}
-          onClick={preventIfLocked}
-        >
-          <SidebarGroup>
-            <SidebarGroupContent>
-              {settingsConfig
-                .filter(
-                  (setting) =>
-                    !setting.checkPermissions ||
-                    setting.checkPermissions(featureFlags)
-                )
-                .map((setting) => (
-                  <SidebarGroupItem
-                    onClick={maybeClose}
-                    key={setting.href}
-                    href={setting.href}
-                  >
-                    <span className="flex-1 truncate font-normal">
-                      {setting.title}
-                    </span>
-                  </SidebarGroupItem>
-                ))}
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </CollapsibleSidebarItem>
-
         <SidebarItem
           onClick={logout}
           icon={<LogOut size={24} />}
