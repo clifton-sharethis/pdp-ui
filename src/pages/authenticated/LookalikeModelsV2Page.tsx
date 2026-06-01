@@ -20,6 +20,7 @@ import {
 import type {
   LookalikeModelV2,
   LookalikeModelBatch,
+  LookalikeModelDeliveryV2,
 } from "@/models/LookalikeModelV2";
 
 import { CreateBatchModal } from "./lookalike-models-v2/CreateBatchModal";
@@ -219,10 +220,65 @@ function BatchesTab() {
 }
 
 function DeliveriesTab() {
+  const { data: rawData, isLoading, error } = useQuery({
+    queryKey: ["lookalike-model-deliveries-v2"],
+    queryFn: async () => {
+      const res = await API.listLookalikeModelDeliveriesV2();
+      return res.items ?? [];
+    },
+  });
+
+  const data = rawData
+    ? [...rawData].sort((a, b) => {
+        if (!a.createdAt) return 1;
+        if (!b.createdAt) return -1;
+        return b.createdAt.localeCompare(a.createdAt);
+      })
+    : rawData;
+
+  const columns: Column<LookalikeModelDeliveryV2>[] = [
+    {
+      key: "modelName",
+      label: "Model Name",
+      render: (value) => (value as string) || "—",
+    },
+    {
+      key: "percentile",
+      label: "Percentile",
+      render: (value) => (value != null ? `${value}%` : "—"),
+    },
+    {
+      key: "status",
+      label: "Status",
+      render: (value) => (
+        <StatusBadge intent={datasetStatusToIntent(value as string)}>
+          {(value as string) ?? "—"}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: "createdAt",
+      label: "Created",
+      render: (value) => formatDate(value as string),
+    },
+    {
+      key: "createdBy",
+      label: "Created By",
+      render: (value) => {
+        const v = value as { email?: string } | null | undefined;
+        return v?.email ?? "—";
+      },
+    },
+  ];
+
   return (
-    <div className="flex items-center justify-center h-48 text-sm text-neutral-300">
-      Deliveries coming soon.
-    </div>
+    <SimpleTable<LookalikeModelDeliveryV2>
+      columns={columns}
+      data={data}
+      loading={isLoading}
+      error={error?.message}
+      emptyMessage="No deliveries yet."
+    />
   );
 }
 
