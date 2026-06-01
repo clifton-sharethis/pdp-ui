@@ -118,11 +118,18 @@ export function CsmChartDetailView() {
     [model?.selectedUrls]
   );
 
+  // Detail view shows exactly one chart — only fetch data for that chart.
+  const singleChartSet = useMemo(
+    () => (chartId ? new Set([chartId]) : new Set<string>()),
+    [chartId]
+  );
+
   const { demographics, getBar, getGeo } = useContextualSimilarityInsights({
     modelId,
     candidateCanonicalUrls,
     selectedUrls,
     enabled: !!modelId,
+    visibleCharts: singleChartSet,
   });
 
   const chartConfig = useMemo(

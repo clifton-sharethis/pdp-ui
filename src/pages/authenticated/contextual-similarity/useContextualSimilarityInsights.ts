@@ -1,6 +1,7 @@
 import { useQueries, type QueryKey } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 
+import { MOCKED_GRAPHS } from "@/features/insights/chart-configs";
 import { API } from "@/lib/services/api";
 
 const SLOT_STAGGER_MS = 150;
@@ -20,6 +21,20 @@ export const CSM_INSIGHTS_BAR_FIELDS = [
 ] as const;
 
 export const CSM_INSIGHTS_GEO_FIELDS = ["geo_iso", "geo_subiso"] as const;
+
+// Resolve chart IDs from MOCKED_GRAPHS once at module level
+const CSM_DEMO_CHART_IDS = ["20-dashboard", "23-dashboard"];
+
+const CSM_BAR_CHART_IDS = CSM_INSIGHTS_BAR_FIELDS.map(
+  (field) =>
+    MOCKED_GRAPHS.find((x) => x.field === field && x.type === "bar")?.id ?? ""
+);
+
+const CSM_GEO_CHART_IDS = CSM_INSIGHTS_GEO_FIELDS.map(
+  (field) =>
+    MOCKED_GRAPHS.find((x) => x.field === field && x.type === "geo_map")?.id ??
+    ""
+);
 
 function useCsmSelection(
   candidateCanonicalUrls: string[],
@@ -46,11 +61,13 @@ export function useContextualSimilarityInsights({
   candidateCanonicalUrls,
   selectedUrls,
   enabled,
+  visibleCharts,
 }: {
   modelId: string | undefined;
   candidateCanonicalUrls: string[];
   selectedUrls: string[];
   enabled: boolean;
+  visibleCharts: Set<string>;
 }) {
   const { isBaseline, urls, urlsKey } = useCsmSelection(
     candidateCanonicalUrls,
@@ -103,7 +120,10 @@ export function useContextualSimilarityInsights({
           "demographics",
           urlsKey,
         ] as QueryKey,
-        enabled: baseEnabled && DEMO < slotsOpen,
+        enabled:
+          baseEnabled &&
+          DEMO < slotsOpen &&
+          CSM_DEMO_CHART_IDS.some((id) => visibleCharts.has(id)),
         staleTime: Infinity,
         queryFn: async (): Promise<unknown> =>
           API.postContextualSimilarityInsightsDemographics(modelId!, { urls }),
@@ -117,7 +137,10 @@ export function useContextualSimilarityInsights({
           isBaseline ? "baseline" : "enhanced",
           urlsKey,
         ] as QueryKey,
-        enabled: baseEnabled && BAR0 + i < slotsOpen,
+        enabled:
+          baseEnabled &&
+          BAR0 + i < slotsOpen &&
+          visibleCharts.has(CSM_BAR_CHART_IDS[i]),
         staleTime: Infinity,
         queryFn: async (): Promise<unknown> =>
           isBaseline
@@ -138,7 +161,10 @@ export function useContextualSimilarityInsights({
           field,
           urlsKey,
         ] as QueryKey,
-        enabled: baseEnabled && GEO0 + i < slotsOpen,
+        enabled:
+          baseEnabled &&
+          GEO0 + i < slotsOpen &&
+          visibleCharts.has(CSM_GEO_CHART_IDS[i]),
         staleTime: Infinity,
         queryFn: async (): Promise<unknown> =>
           API.postContextualSimilarityInsightsRaw(modelId!, {
