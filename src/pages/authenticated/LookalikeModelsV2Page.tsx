@@ -7,11 +7,13 @@ import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import ListViewPageLayout from "@/components/ListViewPageLayout";
+import SimplePagination from "@/components/SimplePagination";
 import SimpleTable, { type Column, type RowAction } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import { StatusBadge } from "@/components/StatusBadge";
 import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import useCrudQuery from "@/hooks/useCrudQuery";
 import { API } from "@/lib/services/api";
 import {
   lookalikeModelV2StatusToIntent,
@@ -48,13 +50,15 @@ function ModelsTab() {
   const confirm = useConfirmDialog();
   const navigate = useNavigate();
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["lookalike-models-v2"],
-    queryFn: async () => {
-      const res = await API.listLookalikeModelsV2();
-      return res.items ?? [];
-    },
-  });
+  const { query, page, setPage } = useCrudQuery<LookalikeModelV2>(
+    "lookalike_models",
+    { sortBy: { key: "createdAt", direction: "desc" } },
+    { keyPrefix: ["lookalike-models-v2"] }
+  );
+  const data = query.data?.items;
+  const isLoading = query.isLoading;
+  const error = query.error;
+  const totalPages = query.data?.numPages ?? 1;
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => API.deleteLookalikeModelV2(id),
@@ -135,6 +139,15 @@ function ModelsTab() {
         }}
       />
 
+      {totalPages > 1 && (
+        <SimplePagination
+          className="pb-4"
+          totalPages={totalPages}
+          currentPage={page}
+          onPageChange={setPage}
+        />
+      )}
+
       <CreateModelModal
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
@@ -147,13 +160,15 @@ function BatchesTab() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedBatch, setSelectedBatch] = useState<LookalikeModelBatch | null>(null);
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["lookalike-model-batches"],
-    queryFn: async () => {
-      const res = await API.listLookalikeModelBatches();
-      return res.items ?? [];
-    },
-  });
+  const { query, page, setPage } = useCrudQuery<LookalikeModelBatch>(
+    "lookalike_model_batches",
+    { sortBy: { key: "createdAt", direction: "desc" } },
+    { keyPrefix: ["lookalike-model-batches"] }
+  );
+  const data = query.data?.items;
+  const isLoading = query.isLoading;
+  const error = query.error;
+  const totalPages = query.data?.numPages ?? 1;
 
   const columns: Column<LookalikeModelBatch>[] = [
     {
@@ -209,6 +224,15 @@ function BatchesTab() {
         emptyMessage="No batches yet. Create one to get started."
         onRowClick={(row) => { setSelectedBatch(row); setIsModalOpen(true); }}
       />
+
+      {totalPages > 1 && (
+        <SimplePagination
+          className="pb-4"
+          totalPages={totalPages}
+          currentPage={page}
+          onPageChange={setPage}
+        />
+      )}
 
       <CreateBatchModal
         open={isModalOpen}
