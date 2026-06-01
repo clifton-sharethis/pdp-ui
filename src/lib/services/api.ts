@@ -1,5 +1,6 @@
 import { AccessKey } from "@/models/AccessKey";
 import type {
+  LookalikeInsightEntry,
   LookalikeModelV2,
   LookalikeModelBatch,
   LookalikeModelDeliveryV2,
@@ -1594,6 +1595,59 @@ export const API = {
     return request<LookalikeModelDeliveryV2>(
       `${baseUrl}/lookalike_model_deliveries`,
       { method: "POST", body }
+    );
+  },
+
+  // Lookalike Model v2 Insights
+  async postLookalikeModelInsightsDemographics(id: string) {
+    return request<unknown>(
+      `${baseUrl}/lookalike_models/${id}/demographic-insights`,
+      { method: "POST", body: {} }
+    );
+  },
+
+  async postLookalikeModelInsightsDataSourceComparison(
+    id: string,
+    body: { field: string; metric?: string; type?: string }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/lookalike_models/${id}/data-source-comparison`,
+      { method: "POST", body }
+    );
+  },
+
+  async postLookalikeModelInsightsEnhanced(
+    id: string,
+    body: { field: string; metric?: string; type?: string }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/lookalike_models/${id}/enhanced-insights`,
+      { method: "POST", body }
+    );
+  },
+
+  async postLookalikeModelInsightsRaw(
+    id: string,
+    body: { field: string; metric?: string; type?: string }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/lookalike_models/${id}/raw-insights`,
+      { method: "POST", body }
+    );
+  },
+
+  async saveLookalikeModelInsights(
+    id: string,
+    insights: LookalikeInsightEntry[],
+    orgId?: string
+  ) {
+    return request<LookalikeModelV2>(
+      `${baseUrl}/lookalike_models/${id}/insights`,
+      {
+        method: "PUT",
+        body: { insights, ...(orgId && { orgId }) },
+        skipTransformPaths: ["insights"],
+      }
     );
   },
 };

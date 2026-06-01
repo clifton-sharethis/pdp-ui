@@ -20,11 +20,24 @@ export type LookalikeModelV2 = {
   conversationId?: string;
   suppressSeed?: boolean;
   turbo?: boolean;
+  insights?: Record<string, LookalikeInsightEntry[]>;
   metadata?: Record<string, unknown>;
   createdAt?: string;
   createdBy?: { email?: string } | null;
   updatedAt?: string;
   updatedBy?: { email?: string } | null;
+};
+
+export type LookalikeInsightEntry = {
+  value: string;
+  metric?: string;
+  viewMode?: string;
+  sortBy?: string;
+  sortDir?: string;
+  title?: string;
+  description?: string;
+  interval?: string;
+  selectedKeys?: string[];
 };
 
 export type LookalikeModelBatch = {
