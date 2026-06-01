@@ -70,6 +70,9 @@ function audienceDetailHref(audience: Audience): string {
 
 export function RecentActivities() {
   const featureFlags = useOrganizationFeatureFlags();
+  // Conversations and Deliveries belong to the Audience Builder section; when
+  // it's disabled their routes are blocked, so hide those activity columns too.
+  const disableAudienceBuilder = featureFlags.disable_audience_builder === true;
 
   const conversationsQuery = useRecentConversations();
 
@@ -108,24 +111,26 @@ export function RecentActivities() {
   const columns = useMemo<Column[]>(() => {
     const list: Column[] = [];
 
-    list.push({
-      title: "Recent Conversations",
-      icon: MessageSquare,
-      iconColor: "text-pink-100",
-      href: "/conversations",
-      viewAllLabel: "View all conversations",
-      emptyText: "No recent conversations.",
-      items: (conversationsQuery.data ?? [])
-        .slice(0, RECENT_LIMIT)
-        .map((c) => ({
-          key: c._id ?? c.name ?? "",
-          name: c.name || "Untitled",
-          meta: c.updatedAt ? dayjs(c.updatedAt).fromNow() : "",
-          href: `/conversations/${c._id}/assistant`,
-        })),
-    });
+    if (!disableAudienceBuilder) {
+      list.push({
+        title: "Recent Conversations",
+        icon: MessageSquare,
+        iconColor: "text-pink-100",
+        href: "/conversations",
+        viewAllLabel: "View all conversations",
+        emptyText: "No recent conversations.",
+        items: (conversationsQuery.data ?? [])
+          .slice(0, RECENT_LIMIT)
+          .map((c) => ({
+            key: c._id ?? c.name ?? "",
+            name: c.name || "Untitled",
+            meta: c.updatedAt ? dayjs(c.updatedAt).fromNow() : "",
+            href: `/conversations/${c._id}/assistant`,
+          })),
+      });
+    }
 
-    if (featureFlags.audience_delivery_destination === true) {
+    if (featureFlags.audience_delivery_destination === true && !disableAudienceBuilder) {
       list.push({
         title: "Recent Deliveries",
         icon: Rocket,
@@ -227,6 +232,7 @@ export function RecentActivities() {
     contextualSimilarityQuery.data,
     datasetsQuery.query.data,
     featureFlags,
+    disableAudienceBuilder,
   ]);
 
   if (columns.length === 0) return null;
