@@ -31,7 +31,6 @@ import { DatasetsPage } from "./pages/authenticated/DatasetsPage";
 import { DataSources } from "./pages/authenticated/DataSources";
 import { Deliveries } from "./pages/authenticated/Deliveries";
 import { Destinations } from "./pages/authenticated/Destinations";
-import LookalikeModelsPage from "./pages/authenticated/LookalikeModelsPage";
 import LookalikeModelsV2Page from "./pages/authenticated/LookalikeModelsV2Page";
 import LookalikeModelV2DetailPage from "./pages/authenticated/lookalike-models-v2/LookalikeModelV2DetailPage";
 import Article from "./pages/authenticated/help/Article";
