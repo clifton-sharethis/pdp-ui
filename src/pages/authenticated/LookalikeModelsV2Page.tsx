@@ -113,7 +113,7 @@ function ModelsTab({ onDelete }: { onDelete?: () => void }) {
         loading={query.isLoading}
         error={query.error?.message}
         emptyMessage="No lookalike models yet. Create one to get started."
-        onRowClick={(row) => navigate(`/lookalike-models-v2/${row._id}`)}
+        onRowClick={(row) => navigate(`/lookalike-models/${row._id}`)}
         onActionTrigger={(actionId, row) => {
           if (actionId === "delete") {
             confirm({

@@ -426,29 +426,15 @@ const Sidebar = ({ logoSrc = "" }) => {
             }
           }}
         >
-          {featureFlags.lookalike_models === true && (
-            <SidebarGroup>
-              <SidebarGroupContent>
-                <SidebarGroupItem
-                  href="/lookalike-models"
-                  onClick={maybeClose}
-                  icon={<Link2 size={18} />}
-                  exact={false}
-                >
-                  Lookalike Models
-                </SidebarGroupItem>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarGroupItem
-                href="/lookalike-models-v2"
+                href="/lookalike-models"
                 onClick={maybeClose}
                 icon={<Link2 size={18} />}
                 exact={false}
               >
-                Lookalike Models v2
+                Lookalike Models
               </SidebarGroupItem>
             </SidebarGroupContent>
           </SidebarGroup>

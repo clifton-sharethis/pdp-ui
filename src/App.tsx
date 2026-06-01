@@ -499,25 +499,12 @@ function App() {
                                 Predactiv Data Platform - Lookalike Models
                               </title>
                             </Helmet>
-                            <LookalikeModelsPage />
-                          </>
-                        }
-                      />
-                      <Route
-                        path="/lookalike-models-v2"
-                        element={
-                          <>
-                            <Helmet>
-                              <title>
-                                Predactiv Data Platform - Lookalike Models
-                              </title>
-                            </Helmet>
                             <LookalikeModelsV2Page />
                           </>
                         }
                       />
                       <Route
-                        path="/lookalike-models-v2/:id"
+                        path="/lookalike-models/:id"
                         element={
                           <>
                             <Helmet>

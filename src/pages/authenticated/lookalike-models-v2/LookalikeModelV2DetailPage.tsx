@@ -108,7 +108,7 @@ export default function LookalikeModelV2DetailPage() {
   const header = model && (
     <div className="flex flex-row items-center gap-4 w-full overflow-x-auto scrollbar-none">
       <Link
-        to="/lookalike-models-v2"
+        to="/lookalike-models"
         className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition-colors shrink-0"
       >
         <ArrowLeft size={14} />
