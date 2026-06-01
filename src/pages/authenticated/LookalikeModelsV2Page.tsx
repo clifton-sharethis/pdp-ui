@@ -44,8 +44,7 @@ function formatDate(value?: string) {
   return d.isValid() ? d.format("MMM D, YYYY") : "—";
 }
 
-function ModelsTab() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+function ModelsTab({ onDelete }: { onDelete?: () => void }) {
   const queryClient = useQueryClient();
   const confirm = useConfirmDialog();
   const navigate = useNavigate();
@@ -56,8 +55,6 @@ function ModelsTab() {
     { keyPrefix: ["lookalike-models-v2"] }
   );
   const data = query.data?.items;
-  const isLoading = query.isLoading;
-  const error = query.error;
   const totalPages = query.data?.numPages ?? 1;
 
   const deleteMutation = useMutation({
@@ -65,8 +62,10 @@ function ModelsTab() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["lookalike-models-v2"] });
       toast.success("Model deleted.");
+      onDelete?.();
     },
-    onError: (err: Error) => toast.error(err.message || "Failed to delete model."),
+    onError: (err: Error) =>
+      toast.error(err.message || "Failed to delete model."),
   });
 
   const actions: RowAction<LookalikeModelV2>[] = [
@@ -79,14 +78,8 @@ function ModelsTab() {
   ];
 
   const columns: Column<LookalikeModelV2>[] = [
-    {
-      key: "name",
-      label: "Name",
-    },
-    {
-      key: "category",
-      label: "Category",
-    },
+    { key: "name", label: "Name" },
+    { key: "category", label: "Category" },
     {
       key: "status",
       label: "Status",
@@ -113,19 +106,12 @@ function ModelsTab() {
 
   return (
     <>
-      <div className="flex justify-end px-4 pt-4">
-        <Button onClick={() => setIsModalOpen(true)}>
-          <Plus size={16} className="mr-1.5" />
-          New Model
-        </Button>
-      </div>
-
       <SimpleTable<LookalikeModelV2>
         columns={columns}
         actions={actions}
         data={data}
-        loading={isLoading}
-        error={error?.message}
+        loading={query.isLoading}
+        error={query.error?.message}
         emptyMessage="No lookalike models yet. Create one to get started."
         onRowClick={(row) => navigate(`/lookalike-models-v2/${row._id}`)}
         onActionTrigger={(actionId, row) => {
@@ -138,7 +124,6 @@ function ModelsTab() {
           }
         }}
       />
-
       {totalPages > 1 && (
         <SimplePagination
           className="pb-4"
@@ -147,34 +132,25 @@ function ModelsTab() {
           onPageChange={setPage}
         />
       )}
-
-      <CreateModelModal
-        open={isModalOpen}
-        onOpenChange={setIsModalOpen}
-      />
     </>
   );
 }
 
-function BatchesTab() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedBatch, setSelectedBatch] = useState<LookalikeModelBatch | null>(null);
-
+function BatchesTab({
+  onRowClick,
+}: {
+  onRowClick: (batch: LookalikeModelBatch) => void;
+}) {
   const { query, page, setPage } = useCrudQuery<LookalikeModelBatch>(
     "lookalike_model_batches",
     { sortBy: { key: "createdAt", direction: "desc" } },
     { keyPrefix: ["lookalike-model-batches"] }
   );
   const data = query.data?.items;
-  const isLoading = query.isLoading;
-  const error = query.error;
   const totalPages = query.data?.numPages ?? 1;
 
   const columns: Column<LookalikeModelBatch>[] = [
-    {
-      key: "name",
-      label: "Name",
-    },
+    { key: "name", label: "Name" },
     {
       key: "status",
       label: "Status",
@@ -209,22 +185,14 @@ function BatchesTab() {
 
   return (
     <>
-      <div className="flex justify-end px-4 pt-4">
-        <Button onClick={() => { setSelectedBatch(null); setIsModalOpen(true); }}>
-          <Plus size={16} className="mr-1.5" />
-          New Batch
-        </Button>
-      </div>
-
       <SimpleTable<LookalikeModelBatch>
         columns={columns}
         data={data}
-        loading={isLoading}
-        error={error?.message}
+        loading={query.isLoading}
+        error={query.error?.message}
         emptyMessage="No batches yet. Create one to get started."
-        onRowClick={(row) => { setSelectedBatch(row); setIsModalOpen(true); }}
+        onRowClick={onRowClick}
       />
-
       {totalPages > 1 && (
         <SimplePagination
           className="pb-4"
@@ -233,12 +201,6 @@ function BatchesTab() {
           onPageChange={setPage}
         />
       )}
-
-      <CreateBatchModal
-        open={isModalOpen}
-        onOpenChange={(open) => { setIsModalOpen(open); if (!open) setSelectedBatch(null); }}
-        initialBatch={selectedBatch}
-      />
     </>
   );
 }
@@ -308,6 +270,19 @@ function DeliveriesTab() {
 
 export default function LookalikeModelsV2Page() {
   const [activeTab, setActiveTab] = useState<TabValue>("models");
+  const [isModelsModalOpen, setIsModelsModalOpen] = useState(false);
+  const [isBatchesModalOpen, setIsBatchesModalOpen] = useState(false);
+  const [selectedBatch, setSelectedBatch] = useState<LookalikeModelBatch | null>(null);
+
+  const handleBatchRowClick = (batch: LookalikeModelBatch) => {
+    setSelectedBatch(batch);
+    setIsBatchesModalOpen(true);
+  };
+
+  const handleBatchesModalOpenChange = (open: boolean) => {
+    setIsBatchesModalOpen(open);
+    if (!open) setSelectedBatch(null);
+  };
 
   return (
     <ListViewPageLayout
@@ -318,18 +293,37 @@ export default function LookalikeModelsV2Page() {
       }
     >
       <div className="flex flex-col h-full">
-        <div className="px-4 pt-4">
+        <div className="flex items-center justify-between px-4 pt-4">
           <SimpleTabs<TabValue>
             options={TAB_OPTIONS}
             active={activeTab}
             onClick={setActiveTab}
           />
+          {activeTab === "models" && (
+            <Button onClick={() => setIsModelsModalOpen(true)}>
+              <Plus size={16} className="mr-1.5" />
+              New Model
+            </Button>
+          )}
+          {activeTab === "batches" && (
+            <Button onClick={() => { setSelectedBatch(null); setIsBatchesModalOpen(true); }}>
+              <Plus size={16} className="mr-1.5" />
+              New Batch
+            </Button>
+          )}
         </div>
 
         {activeTab === "models" && <ModelsTab />}
-        {activeTab === "batches" && <BatchesTab />}
+        {activeTab === "batches" && <BatchesTab onRowClick={handleBatchRowClick} />}
         {activeTab === "deliveries" && <DeliveriesTab />}
       </div>
+
+      <CreateModelModal open={isModelsModalOpen} onOpenChange={setIsModelsModalOpen} />
+      <CreateBatchModal
+        open={isBatchesModalOpen}
+        onOpenChange={handleBatchesModalOpenChange}
+        initialBatch={selectedBatch}
+      />
     </ListViewPageLayout>
   );
 }
