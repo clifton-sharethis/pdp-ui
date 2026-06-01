@@ -107,6 +107,7 @@ export const OrganizationSchema = z.object({
     )
     .optional(),
   purchaseBasedData: z.boolean().optional(),
+  disableAudienceBuilder: z.boolean().optional(),
 });
 
 export const OrganizationRoleSchema = z.object({
