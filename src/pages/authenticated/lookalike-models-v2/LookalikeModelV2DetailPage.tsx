@@ -14,6 +14,8 @@ import { API } from "@/lib/services/api";
 import { lookalikeModelV2StatusToIntent } from "@/lib/statusIntentMaps";
 import triggerDownload from "@/lib/utils/triggerDownload";
 
+import { LookalikeModelInsightsPanel } from "./LookalikeModelInsightsPanel";
+
 type Tab = "configuration" | "reports" | "insights";
 
 export default function LookalikeModelV2DetailPage() {
@@ -260,8 +262,8 @@ export default function LookalikeModelV2DetailPage() {
             )}
 
             {activeTab === "insights" && (
-              <div className="border border-neutral-400 rounded-md p-6 mt-4 text-center">
-                <p className="text-small text-gray-500">Insights coming soon.</p>
+              <div className="mt-4 flex flex-col min-h-0">
+                <LookalikeModelInsightsPanel model={model} />
               </div>
             )}
           </>
