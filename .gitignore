@@ -26,3 +26,6 @@ dist-ssr
 
 .env
 public/images/help/*
+
+# Claude Code local instructions
+CLAUDE.local.md
