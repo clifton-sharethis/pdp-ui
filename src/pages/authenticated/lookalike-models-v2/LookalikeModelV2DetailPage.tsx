@@ -14,9 +14,10 @@ import { API } from "@/lib/services/api";
 import { lookalikeModelV2StatusToIntent } from "@/lib/statusIntentMaps";
 import triggerDownload from "@/lib/utils/triggerDownload";
 
+import { LookalikeModelDeliveryTab } from "./LookalikeModelDeliveryTab";
 import { LookalikeModelInsightsPanel } from "./LookalikeModelInsightsPanel";
 
-type Tab = "configuration" | "reports" | "insights";
+type Tab = "configuration" | "reports" | "insights" | "deliveries";
 
 export default function LookalikeModelV2DetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -145,6 +146,7 @@ export default function LookalikeModelV2DetailPage() {
                 { label: "Configuration", value: "configuration" },
                 { label: "Model Report", value: "reports" },
                 { label: "Insights", value: "insights" },
+                { label: "Deliveries", value: "deliveries" },
               ]}
               active={activeTab}
               onClick={setActiveTab}
@@ -265,6 +267,10 @@ export default function LookalikeModelV2DetailPage() {
               <div className="mt-4 flex flex-col min-h-0">
                 <LookalikeModelInsightsPanel model={model} />
               </div>
+            )}
+
+            {activeTab === "deliveries" && (
+              <LookalikeModelDeliveryTab model={model} />
             )}
           </>
         )}
