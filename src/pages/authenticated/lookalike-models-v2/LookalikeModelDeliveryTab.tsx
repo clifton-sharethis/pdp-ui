@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
-import { ExternalLink, Zap } from "lucide-react";
+import { ExternalLink, Loader2, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
@@ -220,12 +220,14 @@ function DeliveryForm({
   countries,
   onCountriesChange,
   estimatedSize,
+  estimatedSizeLoading,
 }: {
   topPct: number;
   onTopPctChange: (v: number) => void;
   countries: string[];
   onCountriesChange: (v: string[]) => void;
   estimatedSize: number;
+  estimatedSizeLoading: boolean;
 }) {
   return (
     <div className="bg-royal/5 rounded-xl p-4 flex flex-col gap-3">
@@ -252,9 +254,13 @@ function DeliveryForm({
       {/* Geo */}
       <GeoSelector value={countries} onChange={onCountriesChange} />
 
-      <p className="text-xs text-gray-500 text-right">
+      <p className="text-xs text-gray-500 text-right flex items-center justify-end gap-1.5">
         Estimated size:{" "}
-        <span className="font-semibold text-gray-700">{formatSize(estimatedSize)}</span>
+        {estimatedSizeLoading ? (
+          <Loader2 size={12} className="animate-spin text-royal" />
+        ) : (
+          <span className="font-semibold text-gray-700">{formatSize(estimatedSize)}</span>
+        )}
       </p>
     </div>
   );
@@ -262,19 +268,61 @@ function DeliveryForm({
 
 // ─── Hook: debounced size estimate ───────────────────────────────────────────
 
-function useEstimatedSize(topPct: number): number {
+function useEstimatedSize(
+  topPct: number,
+  countries: string[],
+  model: LookalikeModelV2,
+  dataSourceId: string | undefined
+): { size: number; isLoading: boolean } {
   const [size, setSize] = useState(() => calculateSizeFromPercentile(100 - topPct));
+  const [isLoading, setIsLoading] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const countriesKey = countries.join(",");
 
   useEffect(() => {
     clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      setSize(calculateSizeFromPercentile(100 - topPct));
-    }, 300);
+    setIsLoading(true);
+    timerRef.current = setTimeout(async () => {
+      if (!dataSourceId) {
+        setSize(calculateSizeFromPercentile(100 - topPct));
+        setIsLoading(false);
+        return;
+      }
+      try {
+        const result = await API.calculateScale({
+          audience: {
+            filters: { countries },
+            models: [
+              {
+                org_id: model.orgId ?? "",
+                dataset_id: model.datasetId ?? "",
+                name: model.name,
+                key: model.modelKey ?? "",
+                expected_size: calculateSizeFromPercentile(100 - topPct) * 1_000_000,
+                org_name: model.orgName ?? "",
+                seed_id: model.seedId ?? "",
+                percentile: 100 - topPct,
+              },
+            ],
+          },
+          data_source: dataSourceId,
+        });
+        if (result.value) {
+          setSize(result.value / 1_000_000);
+        } else if (countries.some((c) => c === "US" || c === "Global")) {
+          setSize(calculateSizeFromPercentile(100 - topPct));
+        }
+      } catch {
+        setSize(calculateSizeFromPercentile(100 - topPct));
+      } finally {
+        setIsLoading(false);
+      }
+    }, 500);
     return () => clearTimeout(timerRef.current);
-  }, [topPct]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topPct, countriesKey, model._id, dataSourceId]);
 
-  return size;
+  return { size, isLoading };
 }
 
 // ─── Quick Delivery modal ────────────────────────────────────────────────────
@@ -291,9 +339,10 @@ function QuickDeliveryModal({
   const queryClient = useQueryClient();
   const { data: orgData } = useCurrentOrganization();
   const defaultCountries = orgData?.organization?.audienceFeatures?.defaultCountries;
+  const dataSourceId = orgData?.organization?.defaultDataSource?._id;
   const [topPct, setTopPct] = useState<number>(10);
   const [countries, setCountries] = useState<string[]>(defaultCountries?.length ? defaultCountries : ["US"]);
-  const estimatedSize = useEstimatedSize(topPct);
+  const { size: estimatedSize, isLoading: estimatedSizeLoading } = useEstimatedSize(topPct, countries, model, dataSourceId);
 
   const reset = () => { setTopPct(10); setCountries(defaultCountries?.length ? defaultCountries : ["US"]); };
 
@@ -334,6 +383,7 @@ function QuickDeliveryModal({
           countries={countries}
           onCountriesChange={setCountries}
           estimatedSize={estimatedSize}
+          estimatedSizeLoading={estimatedSizeLoading}
         />
         <div className="flex justify-end gap-2">
           <ShadcnButton
@@ -369,9 +419,10 @@ function AudienceCreatorModal({
   const navigate = useNavigate();
   const { data: orgData } = useCurrentOrganization();
   const defaultCountries = orgData?.organization?.audienceFeatures?.defaultCountries;
+  const dataSourceId = orgData?.organization?.defaultDataSource?._id;
   const [topPct, setTopPct] = useState<number>(10);
   const [countries, setCountries] = useState<string[]>(defaultCountries?.length ? defaultCountries : ["US"]);
-  const estimatedSize = useEstimatedSize(topPct);
+  const { size: estimatedSize, isLoading: estimatedSizeLoading } = useEstimatedSize(topPct, countries, model, dataSourceId);
 
   const reset = () => { setTopPct(10); setCountries(defaultCountries?.length ? defaultCountries : ["US"]); };
 
@@ -435,6 +486,7 @@ function AudienceCreatorModal({
           countries={countries}
           onCountriesChange={setCountries}
           estimatedSize={estimatedSize}
+          estimatedSizeLoading={estimatedSizeLoading}
         />
         <div className="flex justify-end gap-2">
           <ShadcnButton
