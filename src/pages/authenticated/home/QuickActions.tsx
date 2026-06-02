@@ -132,6 +132,10 @@ const FEATURE_CARDS: FeatureCard[] = [
 export function QuickActions() {
   const navigate = useNavigate();
   const featureFlags = useOrganizationFeatureFlags();
+  // When Audience Builder is disabled for the org, Custom Audience creation
+  // (the /conversations flow) is blocked. Every feature card and the primary
+  // "Build Audience" pill funnel into that flow, so they're hidden here too.
+  const disableAudienceBuilder = featureFlags.disable_audience_builder === true;
   const { data: organizationData, isPending: flagsPending } = useCurrentOrganization();
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     organizationData?.organization?._id,
@@ -173,13 +177,21 @@ export function QuickActions() {
   const isEnabled = (flag: string | null) =>
     flag === null || featureFlags[flag] === true;
 
+  // Pills with an href navigate to standalone routes (datasets, models); the
+  // primary pill (no href) creates a conversation, which is blocked when
+  // Audience Builder is disabled. All feature cards create conversations.
+  const visiblePills = disableAudienceBuilder
+    ? PILLS.filter((pill) => pill.href !== undefined)
+    : PILLS;
+  const visibleCards = disableAudienceBuilder ? [] : FEATURE_CARDS;
+
   return (
     <section className="w-full mt-14">
       <h2 className="text-h5 sb text-neutral-100">Quick Actions</h2>
 
       {/* Pill buttons */}
       <div className="mt-4 flex flex-wrap gap-2">
-        {PILLS.map((pill) => {
+        {visiblePills.map((pill) => {
           const Icon = pill.icon;
           const enabled = isEnabled(pill.featureFlag);
 
@@ -218,13 +230,13 @@ export function QuickActions() {
       {/* Feature cards */}
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {flagsPending
-          ? Array.from({ length: FEATURE_CARDS.length }).map((_, i) => (
+          ? Array.from({ length: visibleCards.length }).map((_, i) => (
               <div
                 key={i}
                 className="rounded-xl border border-neutral-500 bg-neutral-white p-5 shadow-sm animate-pulse h-44"
               />
             ))
-          : FEATURE_CARDS.map((card) => {
+          : visibleCards.map((card) => {
           const Icon = card.icon;
           const available = isEnabled(card.featureFlag);
           const comingSoon = available && card.comingSoon === true;

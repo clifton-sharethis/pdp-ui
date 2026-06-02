@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 
 import { queryClient } from "@/lib/queryClient";
 
+import { BlockWhenFlag } from "./components/BlockWhenFlag";
 import { AuthProvider } from "./contexts/Auth";
 import { ConfirmDialogProvider } from "./contexts/ConfirmDialog";
 import { Invitations } from "./pages/auth/Invitations";
@@ -203,6 +204,11 @@ function App() {
                         <Route path="*" element={<Article />} />
                       </Route>
 
+                      <Route
+                        element={
+                          <BlockWhenFlag flag="disable_audience_builder" />
+                        }
+                      >
                       <Route path="/conversations">
                         <Route
                           index
@@ -275,6 +281,7 @@ function App() {
                           />
                         </Route>
                       </Route>
+                      </Route>
                       <Route
                         path="/organization"
                         element={
@@ -341,22 +348,28 @@ function App() {
                         }
                       />
                       <Route
-                        path="/deliveries"
                         element={
-                          <>
-                            <Helmet>
-                              <title>
-                                Predactiv Data Platform - Deliveries
-                              </title>
-                            </Helmet>
-                            <Deliveries />
-                          </>
+                          <BlockWhenFlag flag="disable_audience_builder" />
                         }
-                      />
-                      <Route
-                        path="/audience"
-                        element={<Navigate to="/deliveries" replace />}
-                      />
+                      >
+                        <Route
+                          path="/deliveries"
+                          element={
+                            <>
+                              <Helmet>
+                                <title>
+                                  Predactiv Data Platform - Deliveries
+                                </title>
+                              </Helmet>
+                              <Deliveries />
+                            </>
+                          }
+                        />
+                        <Route
+                          path="/audience"
+                          element={<Navigate to="/deliveries" replace />}
+                        />
+                      </Route>
 
                       <Route
                         path="/datasets"
@@ -391,6 +404,11 @@ function App() {
                           </>
                         }
                       />
+                      <Route
+                        element={
+                          <BlockWhenFlag flag="disable_audience_builder" />
+                        }
+                      >
                       <Route
                         path="/taxonomy-management"
                         element={
@@ -460,6 +478,7 @@ function App() {
                             </>
                           }
                         />
+                      </Route>
                       </Route>
 
                       <Route

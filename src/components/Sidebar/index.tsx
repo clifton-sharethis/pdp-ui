@@ -118,6 +118,10 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
   const { query: datasetsListQuery } = useDatasetsListQuery();
   const { data: organizationData } = useCurrentOrganization();
   const featureFlags = useOrganizationFeatureFlags();
+  // Org-level toggle for the controlled rollout: when set, the entire Audience
+  // Builder section (Custom Audiences, Audience Delivery, Taxonomy Management)
+  // is hidden. Used to restrict OPR agencies to Contextual Similarity only.
+  const disableAudienceBuilder = featureFlags.disable_audience_builder === true;
   const { data: orgDataSources } = useOrgDataSourcesQuery(
     organizationData?.organization?._id
   );
@@ -268,14 +272,20 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
         )}
       </div>
 
-      <div className="px-2 pb-2">
-        <SidebarButton
-          icon={<PlusCircle size={24} />}
-          label="Create Audience"
-          loading={isCreateLoading}
-          disabled={isCreateLoading || !currentOrganization?._id}
-          onClick={handleCreateNewAudience}
-        />
+      {/* Keep this grid slot present even when empty so the
+          grid-rows-[auto_auto_1fr_auto] layout stays aligned. The button
+          creates a Custom Audience, which is unavailable when Audience Builder
+          is disabled. */}
+      <div className={disableAudienceBuilder ? "" : "px-2 pb-2"}>
+        {!disableAudienceBuilder && (
+          <SidebarButton
+            icon={<PlusCircle size={24} />}
+            label="Create Audience"
+            loading={isCreateLoading}
+            disabled={isCreateLoading || !currentOrganization?._id}
+            onClick={handleCreateNewAudience}
+          />
+        )}
       </div>
 
       <div
@@ -362,6 +372,7 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
           </CollapsibleSidebarItem>
         )}
 
+        {!disableAudienceBuilder && (
         <CollapsibleSidebarItem
           icon={<UserRoundSearch size={24} />}
           label="Audience Builder"
@@ -376,18 +387,7 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
             }
           }}
         >
-          <SidebarGroup>
-            {/* <SidebarGroupContent>
-              <SidebarGroupItem
-                variant="subitem"
-                className="italic"
-                icon={<Plus size={16} />}
-                onClick={handleCreateNewAudience}
-              >
-                New Conversation
-              </SidebarGroupItem>
-            </SidebarGroupContent> */}
-          </SidebarGroup>
+
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarGroupItem
@@ -446,6 +446,7 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
               </>
             )}
         </CollapsibleSidebarItem>
+        )}
 
         {(featureFlags.contextual_similarity_models === true ||
           featureFlags.lookalike_models === true) && (
