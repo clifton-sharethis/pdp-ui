@@ -181,7 +181,7 @@ function QuickDeliveryModal({
 
   return (
     <Modal
-      title="Quick Delivery"
+      title="On Demand Delivery"
       description="Deliver this lookalike audience directly."
       open={open}
       onOpenChange={(next) => { onOpenChange(next); if (!next) reset(); }}
@@ -319,7 +319,7 @@ function AudienceCreatorModal({
 // ─── Main tab ────────────────────────────────────────────────────────────────
 
 export function LookalikeModelDeliveryTab({ model }: { model: LookalikeModelV2 }) {
-  const [quickDeliveryOpen, setQuickDeliveryOpen] = useState(false);
+  const [onDemandOpen, setOnDemandOpen] = useState(false);
   const [audienceCreatorOpen, setAudienceCreatorOpen] = useState(false);
 
   const { data: deliveries, isLoading, error } = useQuery({
@@ -376,20 +376,49 @@ export function LookalikeModelDeliveryTab({ model }: { model: LookalikeModelV2 }
   ];
 
   return (
-    <div className="mt-4 flex flex-col gap-6">
-      {/* Action buttons */}
-      <div className="flex items-center gap-3">
-        <Button
-          preset="royal"
-          className="gap-2"
-          onClick={() => setQuickDeliveryOpen(true)}
-        >
-          <Zap size={15} />
-          Quick Delivery
-        </Button>
+    <div className="mt-4 flex flex-col gap-4">
+      {/* On Demand Delivery section */}
+      <div className="flex flex-col">
+        <div className="flex items-start justify-between gap-8 px-4 mb-2">
+          <div>
+            <h3 className="text-sm font-semibold text-gray-800">On Demand Delivery</h3>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Deliver this lookalike audience at a selected percentile for the chosen countries.
+              This is a <span className="font-semibold text-gray-700">one-time, on-demand delivery</span> (typically
+              completed within 4–5 hours), unlike standard audience deliveries which run on a recurring overnight schedule.
+            </p>
+          </div>
+          <Button
+            preset="royal"
+            className="gap-2 shrink-0"
+            onClick={() => setOnDemandOpen(true)}
+          >
+            <Zap size={15} />
+            New On Demand Delivery
+          </Button>
+        </div>
+        <SimpleTable<LookalikeModelDeliveryV2>
+          columns={columns}
+          data={deliveries}
+          loading={isLoading}
+          error={error?.message}
+          emptyMessage="No on demand deliveries yet."
+        />
+      </div>
+
+      {/* Audience Creator section */}
+      <hr className="border-black/10 mx-4 mt-2" />
+      <div className="flex items-center justify-between px-4 pt-2">
+        <div>
+          <h3 className="text-sm font-semibold text-gray-800">Audience Creator</h3>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Build a full audience with this model pre-applied. Supports additional filters,
+            keywords, and demographic targeting.
+          </p>
+        </div>
         <Button
           preset="gray"
-          className="gap-2 border border-gray-300 bg-white"
+          className="gap-2 border border-gray-300 bg-white shrink-0"
           onClick={() => setAudienceCreatorOpen(true)}
         >
           Open in Audience Creator
@@ -397,18 +426,9 @@ export function LookalikeModelDeliveryTab({ model }: { model: LookalikeModelV2 }
         </Button>
       </div>
 
-      {/* Deliveries table */}
-      <SimpleTable<LookalikeModelDeliveryV2>
-        columns={columns}
-        data={deliveries}
-        loading={isLoading}
-        error={error?.message}
-        emptyMessage="No deliveries yet."
-      />
-
       <QuickDeliveryModal
-        open={quickDeliveryOpen}
-        onOpenChange={setQuickDeliveryOpen}
+        open={onDemandOpen}
+        onOpenChange={setOnDemandOpen}
         model={model}
       />
       <AudienceCreatorModal
