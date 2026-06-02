@@ -3,14 +3,15 @@ import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import { ExternalLink, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
 import Modal from "@/components/Modal";
-import SelectMultiFreeform from "@/components/SelectMultiFreeform";
 import SimpleTable, { type Column } from "@/components/SimpleTable";
 import { StatusBadge } from "@/components/StatusBadge";
+import PercentileSlider from "@/components/ui/PercentileSlider";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
 import { datasetStatusToIntent } from "@/lib/statusIntentMaps";
@@ -23,22 +24,161 @@ dayjs.extend(RelativeTime);
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
-const PERCENTILE_OPTIONS = [
-  { label: "Top 1%",  topPct: 1  },
-  { label: "Top 2%",  topPct: 2  },
-  { label: "Top 5%",  topPct: 5  },
-  { label: "Top 10%", topPct: 10 },
-  { label: "Top 20%", topPct: 20 },
-  { label: "Top 30%", topPct: 30 },
-  { label: "Top 40%", topPct: 40 },
-  { label: "Top 50%", topPct: 50 },
-];
+const SLIDER_LABELS = ["1%", "10%", "20%", "30%", "40%", "50% MAX"];
 
-const COUNTRY_OPTIONS = constants.countries.map((code) => ({
-  type: "select-option" as const,
+const COMMON_GEOS = ["Global", "US", "GB", "CA", "AU", "DE", "FR"];
+
+const ALL_COUNTRY_OPTIONS = constants.countries.map((code) => ({
+  code,
   label: code === "Global" ? "Global" : `${countryIsoA2ToName(code)} (${code})`,
-  value: code,
 }));
+
+// ─── GeoSelector ─────────────────────────────────────────────────────────────
+
+function GeoSelector({
+  value,
+  onChange,
+}: {
+  value: string[];
+  onChange: (v: string[]) => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [dropdownRect, setDropdownRect] = useState<DOMRect | null>(null);
+
+  const updateDropdownRect = () => {
+    if (searchRef.current) setDropdownRect(searchRef.current.getBoundingClientRect());
+  };
+
+  useEffect(() => {
+    if (!showSearch) return;
+    const handleMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        !searchRef.current?.contains(target) &&
+        !dropdownRef.current?.contains(target)
+      ) {
+        setShowSearch(false);
+        setSearch("");
+      }
+    };
+    document.addEventListener("mousedown", handleMouseDown);
+    return () => document.removeEventListener("mousedown", handleMouseDown);
+  }, [showSearch]);
+  const { data: orgData } = useCurrentOrganization();
+  const audienceFeatures = orgData?.organization?.audienceFeatures;
+
+  // Restrict to org-allowed countries if restrictions are enabled
+  const availableOptions =
+    audienceFeatures?.hasCountryRestrictions && audienceFeatures.allowedCountries?.length
+      ? ALL_COUNTRY_OPTIONS.filter((o) => audienceFeatures.allowedCountries.includes(o.code))
+      : ALL_COUNTRY_OPTIONS;
+
+  // Only show common geo pills that are actually available
+  const visibleCommonGeos = COMMON_GEOS.filter((code) =>
+    availableOptions.some((o) => o.code === code)
+  );
+
+  const isSelected = (code: string) => value.includes(code);
+
+  const toggle = (code: string) => {
+    onChange(
+      isSelected(code) ? value.filter((c) => c !== code) : [...value, code]
+    );
+  };
+
+  const extraSelected = value.filter((c) => !COMMON_GEOS.includes(c));
+
+  const searchResults = availableOptions.filter(
+    (o) =>
+      !value.includes(o.code) &&
+      o.label.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap gap-1.5">
+        {visibleCommonGeos.map((code) => (
+          <button
+            key={code}
+            type="button"
+            onClick={() => toggle(code)}
+            className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${
+              isSelected(code)
+                ? "bg-royal text-white"
+                : "bg-white/70 text-gray-600 hover:bg-white"
+            }`}
+          >
+            {code}
+          </button>
+        ))}
+        {extraSelected.map((code) => (
+          <button
+            key={code}
+            type="button"
+            onClick={() => toggle(code)}
+            className="px-2.5 py-1 rounded-full text-xs font-semibold bg-royal text-white"
+          >
+            {code} ×
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => {
+            setShowSearch((v) => !v);
+            setTimeout(() => {
+              searchRef.current?.focus();
+              updateDropdownRect();
+            }, 50);
+          }}
+          className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/70 text-gray-500 hover:bg-white"
+        >
+          + More
+        </button>
+      </div>
+
+      {showSearch && (
+        <input
+          ref={searchRef}
+          value={search}
+          onChange={(e) => { setSearch(e.target.value); updateDropdownRect(); }}
+          placeholder="Search countries…"
+          className="w-full rounded-lg border border-royal/20 bg-white/80 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-royal/30"
+        />
+      )}
+
+      {showSearch && dropdownRect && createPortal(
+        <div
+          style={{
+            position: "fixed",
+            top: dropdownRect.bottom + 4,
+            left: dropdownRect.left,
+            width: dropdownRect.width,
+            zIndex: 9999,
+          }}
+          ref={dropdownRef}
+          className="max-h-48 overflow-y-auto rounded-lg bg-white shadow-xl border border-royal/20"
+        >
+          {searchResults.length > 0 ? searchResults.map((o) => (
+            <button
+              key={o.code}
+              type="button"
+              onClick={() => { toggle(o.code); setSearch(""); }}
+              className="w-full px-3 py-2 text-left text-sm hover:bg-royal/5"
+            >
+              {o.label}
+            </button>
+          )) : (
+            <p className="px-3 py-2 text-sm text-gray-400">No matches</p>
+          )}
+        </div>,
+        document.body
+      )}
+    </div>
+  );
+}
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -81,56 +221,53 @@ function DeliveryForm({
   onCountriesChange,
   estimatedSize,
 }: {
-  topPct: number | null;
-  onTopPctChange: (v: number | null) => void;
+  topPct: number;
+  onTopPctChange: (v: number) => void;
   countries: string[];
   onCountriesChange: (v: string[]) => void;
-  estimatedSize: number | null;
+  estimatedSize: number;
 }) {
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium">Percentile</label>
-        <select
-          className="border border-neutral-400 rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-          value={topPct ?? ""}
-          onChange={(e) => onTopPctChange(e.target.value ? Number(e.target.value) : null)}
-        >
-          <option value="">Select percentile…</option>
-          {PERCENTILE_OPTIONS.map((o) => (
-            <option key={o.topPct} value={o.topPct}>{o.label}</option>
-          ))}
-        </select>
-        {estimatedSize !== null && (
-          <p className="text-xs text-gray-500 mt-0.5">
-            Estimated size:{" "}
-            <span className="font-semibold text-gray-700">{formatSize(estimatedSize)}</span>
-          </p>
-        )}
+    <div className="bg-royal/5 rounded-xl p-4 flex flex-col gap-3">
+      {/* Percentile */}
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-semibold text-gray-700">Top</span>
+        <span className="bg-white border border-royal/20 rounded-full px-3 py-0.5 text-sm font-bold text-royal tabular-nums">
+          {topPct}%
+        </span>
       </div>
+      <p className="text-xs text-gray-500 -mt-1">
+        To capture the most valuable customer segments. Maximum threshold is 50%.
+      </p>
+      <PercentileSlider
+        value={[topPct]}
+        min={1}
+        max={50}
+        labels={SLIDER_LABELS}
+        onValueChange={(vals) => onTopPctChange(vals[0])}
+      />
 
-      <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium">Geo</label>
-        <SelectMultiFreeform
-          value={countries}
-          options={COUNTRY_OPTIONS}
-          placeholder="Select countries…"
-          onValueChange={(vals) => onCountriesChange(vals.map(String))}
-        />
-      </div>
+      <hr className="border-royal/10" />
+
+      {/* Geo */}
+      <GeoSelector value={countries} onChange={onCountriesChange} />
+
+      <p className="text-xs text-gray-500 text-right">
+        Estimated size:{" "}
+        <span className="font-semibold text-gray-700">{formatSize(estimatedSize)}</span>
+      </p>
     </div>
   );
 }
 
 // ─── Hook: debounced size estimate ───────────────────────────────────────────
 
-function useEstimatedSize(topPct: number | null): number | null {
-  const [size, setSize] = useState<number | null>(null);
+function useEstimatedSize(topPct: number): number {
+  const [size, setSize] = useState(() => calculateSizeFromPercentile(100 - topPct));
   const timerRef = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
     clearTimeout(timerRef.current);
-    if (topPct === null) { setSize(null); return; }
     timerRef.current = setTimeout(() => {
       setSize(calculateSizeFromPercentile(100 - topPct));
     }, 300);
@@ -152,17 +289,19 @@ function QuickDeliveryModal({
   model: LookalikeModelV2;
 }) {
   const queryClient = useQueryClient();
-  const [topPct, setTopPct] = useState<number | null>(null);
-  const [countries, setCountries] = useState<string[]>(["US"]);
+  const { data: orgData } = useCurrentOrganization();
+  const defaultCountries = orgData?.organization?.audienceFeatures?.defaultCountries;
+  const [topPct, setTopPct] = useState<number>(10);
+  const [countries, setCountries] = useState<string[]>(defaultCountries?.length ? defaultCountries : ["US"]);
   const estimatedSize = useEstimatedSize(topPct);
 
-  const reset = () => { setTopPct(null); setCountries(["US"]); };
+  const reset = () => { setTopPct(10); setCountries(defaultCountries?.length ? defaultCountries : ["US"]); };
 
   const mutation = useMutation({
     mutationFn: () =>
       API.createLookalikeModelDeliveryV2({
         lookalikeModelId: model._id,
-        percentile: 100 - topPct!,
+        percentile: 100 - topPct,
         countries,
       }),
     onSuccess: async () => {
@@ -177,7 +316,7 @@ function QuickDeliveryModal({
       toast.error(err.message || "Failed to create delivery."),
   });
 
-  const canSubmit = topPct !== null && countries.length > 0;
+  const canSubmit = countries.length > 0;
 
   return (
     <Modal
@@ -229,18 +368,19 @@ function AudienceCreatorModal({
 }) {
   const navigate = useNavigate();
   const { data: orgData } = useCurrentOrganization();
-  const [topPct, setTopPct] = useState<number | null>(null);
-  const [countries, setCountries] = useState<string[]>(["US"]);
+  const defaultCountries = orgData?.organization?.audienceFeatures?.defaultCountries;
+  const [topPct, setTopPct] = useState<number>(10);
+  const [countries, setCountries] = useState<string[]>(defaultCountries?.length ? defaultCountries : ["US"]);
   const estimatedSize = useEstimatedSize(topPct);
 
-  const reset = () => { setTopPct(null); setCountries(["US"]); };
+  const reset = () => { setTopPct(10); setCountries(defaultCountries?.length ? defaultCountries : ["US"]); };
 
   const mutation = useMutation({
     mutationFn: async () => {
       const dataSource = orgData?.organization?.defaultDataSource ?? null;
       const conversation = await API.createConversation({ dataSource });
 
-      const percentile = 100 - topPct!;
+      const percentile = 100 - topPct;
       const lookalikeModel = {
         org_id: model.orgId ?? "",
         dataset_id: model.datasetId ?? "",
@@ -277,7 +417,7 @@ function AudienceCreatorModal({
       toast.error(err.message || "Failed to create audience."),
   });
 
-  const canSubmit = topPct !== null && countries.length > 0;
+  const canSubmit = countries.length > 0;
 
   return (
     <Modal
