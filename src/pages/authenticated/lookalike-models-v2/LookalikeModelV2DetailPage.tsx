@@ -130,16 +130,17 @@ export default function LookalikeModelV2DetailPage() {
 
   return (
     <ListViewPageLayout header={header ?? <div />}>
-      <div className="m-4">
+      <div>
         {isModelLoading ? (
-          <div className="flex items-center gap-2 text-small">
+          <div className="flex items-center gap-2 text-small px-4 pt-4">
             <Loader2 size={16} className="animate-spin" />
             Loading…
           </div>
         ) : !model ? (
-          <p className="text-small text-gray-500">Model not found.</p>
+          <p className="text-small text-gray-500 px-4 pt-4">Model not found.</p>
         ) : (
           <>
+            <div className="px-4 pt-4">
             <SimpleTabs<Tab>
               className="mt-2"
               options={[
@@ -151,9 +152,10 @@ export default function LookalikeModelV2DetailPage() {
               active={activeTab}
               onClick={setActiveTab}
             />
+            </div>
 
             {activeTab === "configuration" && model.datasetId && (
-              <div className="mt-4 border border-neutral-400 rounded-md divide-y divide-neutral-400">
+              <div className="mt-4 mx-4 border border-neutral-400 rounded-md divide-y divide-neutral-400">
                 {/* Dataset info — two-column grid */}
                 <div className="p-6 grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-small items-baseline">
                   <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Dataset</span>
@@ -236,7 +238,7 @@ export default function LookalikeModelV2DetailPage() {
             )}
 
             {activeTab === "reports" && (
-              <div className="mt-4">
+              <div className="mt-4 mx-4">
                 {!model?.seedId ? (
                   <p className="text-small text-gray-500">No seed ID associated with this model.</p>
                 ) : !hasModelReport ? (
@@ -264,7 +266,7 @@ export default function LookalikeModelV2DetailPage() {
             )}
 
             {activeTab === "insights" && (
-              <div className="mt-4 flex flex-col min-h-0">
+              <div className="mt-4 px-4 flex flex-col min-h-0">
                 <LookalikeModelInsightsPanel model={model} />
               </div>
             )}

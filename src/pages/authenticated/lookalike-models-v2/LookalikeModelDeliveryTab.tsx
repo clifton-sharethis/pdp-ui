@@ -609,8 +609,8 @@ export function LookalikeModelDeliveryTab({ model }: { model: LookalikeModelV2 }
           </p>
         </div>
         <Button
-          preset="gray"
-          className="gap-2 border border-gray-300 bg-white shrink-0"
+          preset="royal"
+          className="gap-2 shrink-0"
           onClick={() => setAudienceCreatorOpen(true)}
         >
           Open in Audience Creator
