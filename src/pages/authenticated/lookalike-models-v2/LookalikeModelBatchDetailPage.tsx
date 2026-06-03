@@ -3,15 +3,16 @@ import dayjs from "dayjs";
 import { ArrowLeft, CheckCircle, ChevronDown, ChevronUp, Loader2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 
 import ListViewPageLayout from "@/components/ListViewPageLayout";
+import SimpleTable, { type Column } from "@/components/SimpleTable";
 import { SimpleTabs } from "@/components/SimpleTabs";
 import { StatusBadge } from "@/components/StatusBadge";
 import UploadBox from "@/components/UploadBox";
 import { API } from "@/lib/services/api";
-import { datasetStatusToIntent } from "@/lib/statusIntentMaps";
-import type { LookalikeModelBatch } from "@/models/LookalikeModelV2";
+import { datasetStatusToIntent, lookalikeModelV2StatusToIntent } from "@/lib/statusIntentMaps";
+import type { LookalikeModelBatch, LookalikeModelV2 } from "@/models/LookalikeModelV2";
 
 type Tab = "configuration" | "taxonomy-audiences" | "models";
 
@@ -186,6 +187,49 @@ function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
   );
 }
 
+function ModelsTab({ batchId }: { batchId: string }) {
+  const navigate = useNavigate();
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["lookalike-models-v2", { batchId }],
+    queryFn: () => API.listLookalikeModelsV2({ batchId }),
+  });
+
+  const columns: Column<LookalikeModelV2>[] = [
+    { key: "name", label: "Name" },
+    { key: "category", label: "Category" },
+    {
+      key: "status",
+      label: "Status",
+      render: (value) => (
+        <StatusBadge intent={lookalikeModelV2StatusToIntent(String(value ?? ""))}>
+          {String(value ?? "—")}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: "createdAt",
+      label: "Created",
+      render: (value) => {
+        if (!value) return "—";
+        const d = dayjs(value as string);
+        return d.isValid() ? d.format("MMM D, YYYY") : "—";
+      },
+    },
+  ];
+
+  return (
+    <SimpleTable<LookalikeModelV2>
+      columns={columns}
+      data={data?.items}
+      loading={isLoading}
+      error={error?.message}
+      emptyMessage="No models linked to this batch yet."
+      onRowClick={(row) => navigate(`/lookalike-models/${row._id}`)}
+    />
+  );
+}
+
 export default function LookalikeModelBatchDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [activeTab, setActiveTab] = useState<Tab>("configuration");
@@ -248,11 +292,7 @@ export default function LookalikeModelBatchDetailPage() {
               </div>
             )}
 
-            {activeTab === "models" && (
-              <div className="mt-4 mx-4">
-                <p className="text-small text-gray-500">Coming soon.</p>
-              </div>
-            )}
+            {activeTab === "models" && <ModelsTab batchId={batch._id} />}
           </>
         )}
       </div>
