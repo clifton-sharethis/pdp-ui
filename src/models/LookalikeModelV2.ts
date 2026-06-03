@@ -20,6 +20,7 @@ export type LookalikeModelV2 = {
   conversationId?: string;
   suppressSeed?: boolean;
   turbo?: boolean;
+  dataSource?: { _id?: string; status?: string };
   insights?: Record<string, LookalikeInsightEntry[]>;
   metadata?: Record<string, unknown>;
   createdAt?: string;
