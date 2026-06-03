@@ -1,0 +1,261 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import dayjs from "dayjs";
+import { ArrowLeft, CheckCircle, ChevronDown, ChevronUp, Loader2, Upload } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Link, useParams } from "react-router";
+
+import ListViewPageLayout from "@/components/ListViewPageLayout";
+import { SimpleTabs } from "@/components/SimpleTabs";
+import { StatusBadge } from "@/components/StatusBadge";
+import UploadBox from "@/components/UploadBox";
+import { API } from "@/lib/services/api";
+import { datasetStatusToIntent } from "@/lib/statusIntentMaps";
+import type { LookalikeModelBatch } from "@/models/LookalikeModelV2";
+
+type Tab = "configuration" | "taxonomy-audiences" | "models";
+
+function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
+  const queryClient = useQueryClient();
+  const [showSeedUpload, setShowSeedUpload] = useState(false);
+
+  const metadataUploaded = (batch.taxonomyIds?.length ?? 0) > 0;
+
+  const { data: s3Size, isLoading: isS3SizeLoading } = useQuery({
+    queryKey: ["dataset-s3-size", batch.datasetId],
+    queryFn: () => API.getDatasetS3Size({ dataset_id: batch.datasetId! }),
+    enabled: !!batch.datasetId && metadataUploaded,
+  });
+
+  const hasUploadedSeedData = (s3Size?.bytes || 0) > 0;
+
+  useEffect(() => {
+    if (s3Size !== undefined && !hasUploadedSeedData) {
+      setShowSeedUpload(true);
+    }
+  }, [s3Size, hasUploadedSeedData]);
+
+  const taxonomyUploadMutation = useMutation({
+    mutationFn: ({ datasetId, file }: { datasetId: string; file: File }) =>
+      new Promise<void>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          try {
+            const csv = e.target?.result as string;
+            await API.uploadDatasetTaxonomyCsv(datasetId, csv);
+            resolve();
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = () => reject(new Error("Failed to read file."));
+        reader.readAsText(file);
+      }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["lookalike-model-batches"] }),
+        queryClient.invalidateQueries({ queryKey: ["lookalike-model-batch", batch._id] }),
+      ]);
+      toast.success("Metadata CSV uploaded. Models are being created.");
+    },
+    onError: (err: Error) => toast.error(err.message || "Failed to upload metadata CSV."),
+  });
+
+  const seedUploadMutation = useMutation({
+    mutationFn: ({ datasetId, file }: { datasetId: string; file: File }) =>
+      API.uploadDatasetFile(datasetId, file),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["dataset-s3-size", batch.datasetId] });
+      toast.success("Seed data uploaded successfully.");
+    },
+    onError: (err: Error) => toast.error(err.message || "Failed to upload seed data."),
+  });
+
+  return (
+    <div className="mt-4 mx-4 flex flex-col gap-4">
+      {/* Batch details */}
+      <div className="border border-neutral-400 rounded-md p-6 grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-small items-baseline">
+        <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Status</span>
+        <StatusBadge intent={datasetStatusToIntent(batch.status)}>{batch.status}</StatusBadge>
+
+        {batch.createdAt && (
+          <>
+            <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Created</span>
+            <span>{dayjs(batch.createdAt).format("MMM D, YYYY")}</span>
+          </>
+        )}
+
+        {batch.createdBy?.email && (
+          <>
+            <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Created By</span>
+            <span>{batch.createdBy.email}</span>
+          </>
+        )}
+      </div>
+
+      {/* Step 1 — Metadata CSV */}
+      {batch.datasetId && (
+        <div className="border border-neutral-400 rounded-md p-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">Step 1 — Upload Metadata CSV</p>
+            {metadataUploaded && (
+              <span className="flex items-center gap-1 text-xs text-green-600 font-medium">
+                <CheckCircle size={13} />
+                Uploaded
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-gray-500">
+            Upload the CSV mapping seeds to model names. This triggers model creation for each seed.
+          </p>
+          {metadataUploaded ? (
+            <p className="text-xs text-gray-400 italic">
+              To change the metadata, create a new batch.
+            </p>
+          ) : (
+            <UploadBox
+              loading={taxonomyUploadMutation.isPending}
+              supportedExtensions={["csv"]}
+              onSelect={(file) =>
+                taxonomyUploadMutation.mutate({ datasetId: batch.datasetId!, file })
+              }
+            />
+          )}
+        </div>
+      )}
+
+      {/* Step 2 — Seed Data */}
+      {batch.datasetId && (
+        <div
+          className={`border rounded-md divide-y transition-opacity ${
+            metadataUploaded
+              ? "border-neutral-400 divide-neutral-400"
+              : "border-neutral-300 divide-neutral-300 opacity-40 pointer-events-none select-none"
+          }`}
+        >
+          {/* Header row */}
+          <button
+            type="button"
+            onClick={() => setShowSeedUpload((v) => !v)}
+            className="flex items-center gap-3 p-6 text-left w-full outline-none"
+          >
+            <div className="flex items-center justify-center w-8 h-8 rounded-md border border-gray-300 shrink-0">
+              {isS3SizeLoading
+                ? <Loader2 size={15} className="animate-spin text-gray-400" />
+                : <Upload size={15} className="text-gray-500" />
+              }
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-medium text-small">
+                {hasUploadedSeedData ? "Upload Additional Seed Data" : "Step 2 — Upload Seed Data"}
+              </p>
+              <p className="text-xs text-gray-500 mt-0.5">
+                {isS3SizeLoading
+                  ? "Checking uploaded data…"
+                  : hasUploadedSeedData
+                  ? `${s3Size?.mb?.toFixed(2)} MB already uploaded — click to add more`
+                  : "Upload a file containing seed IDs for all seeds in this batch."
+                }
+              </p>
+            </div>
+            {!isS3SizeLoading && hasUploadedSeedData && (
+              <span className="flex items-center gap-1 text-xs text-green-600 font-medium shrink-0">
+                <CheckCircle size={13} />
+                Uploaded
+              </span>
+            )}
+            {showSeedUpload
+              ? <ChevronUp size={15} className="text-neutral-400 shrink-0" />
+              : <ChevronDown size={15} className="text-neutral-400 shrink-0" />
+            }
+          </button>
+
+          {showSeedUpload && (
+            <div className="px-6 pb-6 pt-4">
+              <UploadBox
+                loading={seedUploadMutation.isPending}
+                onSelect={(file) =>
+                  seedUploadMutation.mutate({ datasetId: batch.datasetId!, file })
+                }
+              />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function LookalikeModelBatchDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const [activeTab, setActiveTab] = useState<Tab>("configuration");
+
+  const { data: batch, isLoading } = useQuery({
+    queryKey: ["lookalike-model-batch", id],
+    queryFn: () => API.getLookalikeModelBatch(id!),
+    enabled: !!id,
+  });
+
+  const header = batch && (
+    <div className="flex flex-row items-center gap-4 w-full overflow-x-auto scrollbar-none">
+      <Link
+        to="/lookalike-models"
+        className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition-colors shrink-0"
+      >
+        <ArrowLeft size={14} />
+        Lookalike Models
+      </Link>
+      <span className="text-gray-300">/</span>
+      <span className="text-sm text-gray-500 shrink-0">Batches</span>
+      <span className="text-gray-300">/</span>
+      <h2 className="text-h4 whitespace-nowrap">{batch.name}</h2>
+      <StatusBadge intent={datasetStatusToIntent(batch.status)}>
+        {batch.status}
+      </StatusBadge>
+    </div>
+  );
+
+  return (
+    <ListViewPageLayout header={header ?? <div />}>
+      <div>
+        {isLoading ? (
+          <div className="flex items-center gap-2 text-small px-4 pt-4">
+            <Loader2 size={16} className="animate-spin" />
+            Loading…
+          </div>
+        ) : !batch ? (
+          <p className="text-small text-gray-500 px-4 pt-4">Batch not found.</p>
+        ) : (
+          <>
+            <div className="px-4 pt-4">
+              <SimpleTabs<Tab>
+                className="mt-2"
+                options={[
+                  { label: "Configuration", value: "configuration" },
+                  { label: "Taxonomy Audiences", value: "taxonomy-audiences" },
+                  { label: "Models", value: "models" },
+                ]}
+                active={activeTab}
+                onClick={setActiveTab}
+              />
+            </div>
+
+            {activeTab === "configuration" && <ConfigurationTab batch={batch} />}
+
+            {activeTab === "taxonomy-audiences" && (
+              <div className="mt-4 mx-4">
+                <p className="text-small text-gray-500">Coming soon.</p>
+              </div>
+            )}
+
+            {activeTab === "models" && (
+              <div className="mt-4 mx-4">
+                <p className="text-small text-gray-500">Coming soon.</p>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </ListViewPageLayout>
+  );
+}

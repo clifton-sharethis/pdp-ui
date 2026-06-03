@@ -269,20 +269,10 @@ function DeliveriesTab() {
 }
 
 export default function LookalikeModelsV2Page() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<TabValue>("models");
   const [isModelsModalOpen, setIsModelsModalOpen] = useState(false);
   const [isBatchesModalOpen, setIsBatchesModalOpen] = useState(false);
-  const [selectedBatch, setSelectedBatch] = useState<LookalikeModelBatch | null>(null);
-
-  const handleBatchRowClick = (batch: LookalikeModelBatch) => {
-    setSelectedBatch(batch);
-    setIsBatchesModalOpen(true);
-  };
-
-  const handleBatchesModalOpenChange = (open: boolean) => {
-    setIsBatchesModalOpen(open);
-    if (!open) setSelectedBatch(null);
-  };
 
   return (
     <ListViewPageLayout
@@ -306,7 +296,7 @@ export default function LookalikeModelsV2Page() {
             </Button>
           )}
           {activeTab === "batches" && (
-            <Button onClick={() => { setSelectedBatch(null); setIsBatchesModalOpen(true); }}>
+            <Button onClick={() => setIsBatchesModalOpen(true)}>
               <Plus size={16} className="mr-1.5" />
               New Batch
             </Button>
@@ -314,15 +304,16 @@ export default function LookalikeModelsV2Page() {
         </div>
 
         {activeTab === "models" && <ModelsTab />}
-        {activeTab === "batches" && <BatchesTab onRowClick={handleBatchRowClick} />}
+        {activeTab === "batches" && (
+          <BatchesTab onRowClick={(batch) => navigate(`/lookalike-models/batches/${batch._id}`)} />
+        )}
         {activeTab === "deliveries" && <DeliveriesTab />}
       </div>
 
       <CreateModelModal open={isModelsModalOpen} onOpenChange={setIsModelsModalOpen} />
       <CreateBatchModal
         open={isBatchesModalOpen}
-        onOpenChange={handleBatchesModalOpenChange}
-        initialBatch={selectedBatch}
+        onOpenChange={setIsBatchesModalOpen}
       />
     </ListViewPageLayout>
   );

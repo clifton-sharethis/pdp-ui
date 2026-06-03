@@ -32,6 +32,7 @@ import { DataSources } from "./pages/authenticated/DataSources";
 import { Deliveries } from "./pages/authenticated/Deliveries";
 import { Destinations } from "./pages/authenticated/Destinations";
 import LookalikeModelsV2Page from "./pages/authenticated/LookalikeModelsV2Page";
+import LookalikeModelBatchDetailPage from "./pages/authenticated/lookalike-models-v2/LookalikeModelBatchDetailPage";
 import LookalikeModelV2DetailPage from "./pages/authenticated/lookalike-models-v2/LookalikeModelV2DetailPage";
 import Article from "./pages/authenticated/help/Article";
 import GuidePage from "./pages/authenticated/help/index";
@@ -499,6 +500,19 @@ function App() {
                               </title>
                             </Helmet>
                             <LookalikeModelsV2Page />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/lookalike-models/batches/:id"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Lookalike Model Batch
+                              </title>
+                            </Helmet>
+                            <LookalikeModelBatchDetailPage />
                           </>
                         }
                       />
