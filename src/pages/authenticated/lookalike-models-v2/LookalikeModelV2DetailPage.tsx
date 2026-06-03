@@ -161,6 +161,23 @@ export default function LookalikeModelV2DetailPage() {
             {activeTab === "configuration" && model.datasetId && (
               model.category === "Multi Seed Data" ? (
                 <div className="mt-4 mx-4 border border-neutral-400 rounded-md p-6 grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-small items-baseline">
+                  <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Status</span>
+                  <span>{model.status}</span>
+
+                  {model.createdAt && (
+                    <>
+                      <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Created At</span>
+                      <span>{dayjs(model.createdAt).format("MMM D, YYYY")}</span>
+                    </>
+                  )}
+
+                  {model.createdBy?.email && (
+                    <>
+                      <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Created By</span>
+                      <span>{model.createdBy.email}</span>
+                    </>
+                  )}
+
                   <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Dataset</span>
                   <Link
                     to={`/datasets/${model.datasetId}`}
@@ -185,6 +202,23 @@ export default function LookalikeModelV2DetailPage() {
                 <div className="mt-4 mx-4 border border-neutral-400 rounded-md divide-y divide-neutral-400">
                   {/* Dataset info — two-column grid */}
                   <div className="p-6 grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-small items-baseline">
+                    <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Status</span>
+                    <span>{model.status}</span>
+
+                    {model.createdAt && (
+                      <>
+                        <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Created At</span>
+                        <span>{dayjs(model.createdAt).format("MMM D, YYYY")}</span>
+                      </>
+                    )}
+
+                    {model.createdBy?.email && (
+                      <>
+                        <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Created By</span>
+                        <span>{model.createdBy.email}</span>
+                      </>
+                    )}
+
                     <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Dataset</span>
                     <Link
                       to={`/datasets/${model.datasetId}`}

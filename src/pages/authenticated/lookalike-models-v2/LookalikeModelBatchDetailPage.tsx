@@ -78,11 +78,11 @@ function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
       {/* Batch details */}
       <div className="border border-neutral-400 rounded-md p-6 grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-small items-baseline">
         <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Status</span>
-        <StatusBadge intent={datasetStatusToIntent(batch.status)}>{batch.status}</StatusBadge>
+        <span>{batch.status}</span>
 
         {batch.createdAt && (
           <>
-            <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Created</span>
+            <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Created At</span>
             <span>{dayjs(batch.createdAt).format("MMM D, YYYY")}</span>
           </>
         )}
@@ -91,6 +91,15 @@ function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
           <>
             <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Created By</span>
             <span>{batch.createdBy.email}</span>
+          </>
+        )}
+
+        {batch.datasetId && (
+          <>
+            <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Dataset</span>
+            <Link to={`/datasets/${batch.datasetId}`} className="text-purple-500 hover:underline font-medium">
+              {batch.datasetId}
+            </Link>
           </>
         )}
       </div>
