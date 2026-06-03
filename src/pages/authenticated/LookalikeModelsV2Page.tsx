@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import { Plus, Trash2 } from "lucide-react";
@@ -35,7 +35,7 @@ type TabValue = "models" | "batches" | "deliveries";
 const TAB_OPTIONS = [
   { label: "Lookalike Models", value: "models" as const },
   { label: "Batch Processes", value: "batches" as const },
-  { label: "Deliveries", value: "deliveries" as const },
+  { label: "On Demand Deliveries", value: "deliveries" as const },
 ];
 
 function formatDate(value?: string) {
@@ -206,21 +206,13 @@ function BatchesTab({
 }
 
 function DeliveriesTab() {
-  const { data: rawData, isLoading, error } = useQuery({
-    queryKey: ["lookalike-model-deliveries-v2"],
-    queryFn: async () => {
-      const res = await API.listLookalikeModelDeliveriesV2();
-      return res.items ?? [];
-    },
-  });
-
-  const data = rawData
-    ? [...rawData].sort((a, b) => {
-        if (!a.createdAt) return 1;
-        if (!b.createdAt) return -1;
-        return b.createdAt.localeCompare(a.createdAt);
-      })
-    : rawData;
+  const { query, page, setPage } = useCrudQuery<LookalikeModelDeliveryV2>(
+    "lookalike_model_deliveries",
+    { sortBy: { key: "createdAt", direction: "desc" } },
+    { keyPrefix: ["lookalike-model-deliveries-v2"] }
+  );
+  const data = query.data?.items;
+  const totalPages = query.data?.numPages ?? 1;
 
   const columns: Column<LookalikeModelDeliveryV2>[] = [
     {
@@ -258,13 +250,23 @@ function DeliveriesTab() {
   ];
 
   return (
-    <SimpleTable<LookalikeModelDeliveryV2>
-      columns={columns}
-      data={data}
-      loading={isLoading}
-      error={error?.message}
-      emptyMessage="No deliveries yet."
-    />
+    <>
+      <SimpleTable<LookalikeModelDeliveryV2>
+        columns={columns}
+        data={data}
+        loading={query.isLoading}
+        error={query.error?.message}
+        emptyMessage="No deliveries yet."
+      />
+      {totalPages > 1 && (
+        <SimplePagination
+          className="pb-4"
+          totalPages={totalPages}
+          currentPage={page}
+          onPageChange={setPage}
+        />
+      )}
+    </>
   );
 }
 
