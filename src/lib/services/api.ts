@@ -446,6 +446,17 @@ export const API = {
     );
   },
 
+  async getConversationsByBatchId(batchId: string) {
+    const params = new URLSearchParams({
+      lookalike_model_batch_id: batchId,
+      find_taxonomy_audiences: "true",
+    });
+    return request<{ items: Conversation[] }>(
+      `${baseUrl}/conversations?${params.toString()}`,
+      { method: "GET" }
+    );
+  },
+
   async removeConversation(id: string) {
     return request(`${baseUrl}/conversations/${id}`, {
       method: "DELETE",

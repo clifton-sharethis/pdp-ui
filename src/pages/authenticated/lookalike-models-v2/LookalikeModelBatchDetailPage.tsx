@@ -12,6 +12,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import UploadBox from "@/components/UploadBox";
 import { API } from "@/lib/services/api";
 import { datasetStatusToIntent, lookalikeModelV2StatusToIntent } from "@/lib/statusIntentMaps";
+import type { Conversation } from "@/models/Conversation";
 import type { LookalikeModelBatch, LookalikeModelV2 } from "@/models/LookalikeModelV2";
 
 type Tab = "configuration" | "taxonomy-audiences" | "models";
@@ -187,6 +188,56 @@ function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
   );
 }
 
+function TaxonomyAudiencesTab({ batchId }: { batchId: string }) {
+  const navigate = useNavigate();
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["conversations", { batchId }],
+    queryFn: () => API.getConversationsByBatchId(batchId),
+  });
+
+  const columns: Column<Conversation>[] = [
+    { key: "name", label: "Name" },
+    {
+      key: "createdAt",
+      label: "Created",
+      render: (value) => {
+        const d = dayjs(value as string);
+        return d.isValid() ? d.format("MMM D, YYYY") : "—";
+      },
+    },
+    {
+      key: "createdBy",
+      label: "Created By",
+      render: (value) => (value as { email?: string } | null)?.email ?? "—",
+    },
+    {
+      key: "updatedAt",
+      label: "Updated",
+      render: (value) => {
+        const d = dayjs(value as string);
+        return d.isValid() ? d.format("MMM D, YYYY") : "—";
+      },
+    },
+    {
+      key: "updatedBy",
+      label: "Updated By",
+      render: (value) => (value as { email?: string } | null)?.email ?? "—",
+    },
+  ];
+
+  return (
+    <SimpleTable<Conversation>
+      columns={columns}
+      data={data?.items}
+      loading={isLoading}
+      error={error?.message}
+      emptyMessage="No taxonomy audiences linked to this batch yet."
+      onRowClick={(row) => navigate(`/conversations/${row._id}/assistant`)}
+    />
+  );
+}
+
 function ModelsTab({ batchId }: { batchId: string }) {
   const navigate = useNavigate();
 
@@ -286,11 +337,7 @@ export default function LookalikeModelBatchDetailPage() {
 
             {activeTab === "configuration" && <ConfigurationTab batch={batch} />}
 
-            {activeTab === "taxonomy-audiences" && (
-              <div className="mt-4 mx-4">
-                <p className="text-small text-gray-500">Coming soon.</p>
-              </div>
-            )}
+            {activeTab === "taxonomy-audiences" && <TaxonomyAudiencesTab batchId={batch._id} />}
 
             {activeTab === "models" && <ModelsTab batchId={batch._id} />}
           </>
