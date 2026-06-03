@@ -80,27 +80,25 @@ export default function LookalikeModelV2DetailPage() {
     }
   }, [s3Size, hasUploadedData]);
 
-  const REPORT_DATASET_ID = "69f4ec35cf5179af26cb1be7";
-
   const { data: reportDataset } = useQuery({
-    queryKey: ["dataset", REPORT_DATASET_ID],
-    queryFn: () => API.loadDataset(REPORT_DATASET_ID),
-    enabled: activeTab === "reports",
+    queryKey: ["dataset", model?.datasetId],
+    queryFn: () => API.loadDataset(model!.datasetId!),
+    enabled: activeTab === "reports" && !!model?.datasetId,
   });
 
-  // Use the first seed ID that has a completed report in the hardcoded dataset
-  const reportSeedId = Object.entries(
-    reportDataset?.metadata?.modelReportsGenerated ?? {}
-  ).find(([, done]) => done)?.[0];
+  const reportSeedId = model?.seedId &&
+    reportDataset?.metadata?.modelReportsGenerated?.[model.seedId]
+      ? model.seedId
+      : undefined;
 
   const hasModelReport = !!reportSeedId;
 
   const handleDownloadGain = async () => {
-    if (!reportSeedId) return;
+    if (!reportSeedId || !model?.datasetId) return;
     const toastId = "gain-download";
     try {
       toast.loading("Generating gain.csv…", { id: toastId });
-      const { blob, filename } = await API.downloadModelGainCsv(REPORT_DATASET_ID, reportSeedId);
+      const { blob, filename } = await API.downloadModelGainCsv(model.datasetId, reportSeedId);
       triggerDownload(blob, filename || "gain.csv");
       toast.success("Download started", { id: toastId });
     } catch (e) {
@@ -286,7 +284,7 @@ export default function LookalikeModelV2DetailPage() {
                       </button>
                     </div>
                     <ModelReportPlotGrid
-                      datasetId={REPORT_DATASET_ID}
+                      datasetId={model.datasetId!}
                       seedId={reportSeedId}
                       isExpanded={true}
                     />
