@@ -296,9 +296,17 @@ export default function LookalikeModelV2DetailPage() {
             )}
 
             {activeTab === "insights" && (
-              <div className="mt-4 px-4 flex flex-col min-h-0">
-                <LookalikeModelInsightsPanel model={model} />
-              </div>
+              model.category === "Multi Seed Data" ? (
+                <div className="mt-4 mx-4">
+                  <p className="text-small text-gray-500">
+                    Insights for models created through batch processes are unavailable. This functionality will be available in a future version.
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-4 px-4 flex flex-col min-h-0">
+                  <LookalikeModelInsightsPanel model={model} />
+                </div>
+              )
             )}
 
             {activeTab === "deliveries" && (
