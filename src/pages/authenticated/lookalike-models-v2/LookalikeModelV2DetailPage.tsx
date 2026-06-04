@@ -203,9 +203,9 @@ export default function LookalikeModelV2DetailPage() {
                   )}
                 </div>
               ) : (
-                <div className="mt-4 mx-4 border border-neutral-400 rounded-md divide-y divide-neutral-400">
-                  {/* Dataset info — two-column grid */}
-                  <div className="p-6 grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-small items-baseline">
+                <div className="mt-4 mx-4 flex flex-col gap-4">
+                  {/* Dataset info */}
+                  <div className="border border-neutral-400 rounded-md p-6 grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-small items-baseline">
                     <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Status</span>
                     <span>{model.status}</span>
 
@@ -230,15 +230,14 @@ export default function LookalikeModelV2DetailPage() {
                     >
                       {dataset?.name ?? model.datasetId}
                     </Link>
-
                   </div>
 
                   {/* Upload section */}
-                  <div className="flex flex-col">
+                  <div className="border border-neutral-400 rounded-md divide-y divide-neutral-400">
                     <button
                       type="button"
                       onClick={() => setShowUpload((v) => !v)}
-                      className="flex items-center gap-3 p-6 text-left outline-none"
+                      className="flex items-center gap-3 p-6 text-left w-full outline-none"
                     >
                       <div className="flex items-center justify-center w-8 h-8 rounded-md border border-gray-300 shrink-0">
                         {isS3SizeLoading
@@ -272,7 +271,7 @@ export default function LookalikeModelV2DetailPage() {
                     </button>
 
                     {showUpload && (
-                      <div className="px-6 pb-6 flex flex-col gap-4">
+                      <div className="px-6 pb-6 pt-4 flex flex-col gap-4">
                         {s3Path && (
                           <div className="flex flex-col gap-1.5">
                             <div className="flex items-center gap-2">
