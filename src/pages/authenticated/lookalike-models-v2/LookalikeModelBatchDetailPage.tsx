@@ -23,6 +23,16 @@ function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
 
   const metadataUploaded = (batch.taxonomyIds?.length ?? 0) > 0;
 
+  const { data: dataset } = useQuery({
+    queryKey: ["dataset", batch.datasetId],
+    queryFn: () => API.loadDataset(batch.datasetId!),
+    enabled: !!batch.datasetId,
+  });
+
+  const s3Path = dataset?.s3StorageLocation
+    ? dataset.s3StorageLocation.replace("YYYYMMDD", dayjs().format("YYYYMMDD"))
+    : undefined;
+
   const { data: s3Size, isLoading: isS3SizeLoading } = useQuery({
     queryKey: ["dataset-s3-size", batch.datasetId],
     queryFn: () => API.getDatasetS3Size({ dataset_id: batch.datasetId! }),
@@ -98,8 +108,15 @@ function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
           <>
             <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">Dataset</span>
             <Link to={`/datasets/${batch.datasetId}`} className="text-purple-500 hover:underline font-medium">
-              {batch.datasetId}
+              {dataset?.name ?? batch.datasetId}
             </Link>
+          </>
+        )}
+
+        {s3Path && (
+          <>
+            <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">S3 Path</span>
+            <span className="font-mono text-xs text-gray-700 truncate" title={s3Path}>{s3Path}</span>
           </>
         )}
       </div>
