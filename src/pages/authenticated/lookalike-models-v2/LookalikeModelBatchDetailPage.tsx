@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { ArrowLeft, CheckCircle, ChevronDown, ChevronUp, Loader2, Upload } from "lucide-react";
+import { ArrowLeft, CheckCircle, ChevronDown, ChevronUp, Copy, Loader2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
@@ -20,6 +20,16 @@ type Tab = "configuration" | "taxonomy-audiences" | "models";
 function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
   const queryClient = useQueryClient();
   const [showSeedUpload, setShowSeedUpload] = useState(false);
+
+  const copyToClipboard = async (text?: string) => {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("Copied to clipboard.");
+    } catch {
+      toast.error("Failed to copy.");
+    }
+  };
 
   const metadataUploaded = (batch.taxonomyIds?.length ?? 0) > 0;
 
@@ -113,22 +123,6 @@ function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
           </>
         )}
 
-        {s3Path && (
-          <>
-            <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">S3 Path</span>
-            <div className="flex flex-col gap-1 min-w-0">
-              <span className="font-mono text-xs text-gray-700 truncate" title={s3Path}>{s3Path}</span>
-              <div className="flex flex-col gap-1.5 text-xs text-gray-400">
-                {hasUploadedSeedData && (
-                  <span className="font-semibold">Seed data has already been uploaded — you don't need to upload more unless you'd like to add additional data.</span>
-                )}
-                <span>
-                  Upload your seed data files to this path. For example, if your file is named <code className="font-mono">my_ids.csv</code>, the full path would be <code className="font-mono">{s3Path}/my_ids.csv</code>.
-                </span>
-              </div>
-            </div>
-          </>
-        )}
       </div>
 
       {/* Step 1 — Metadata CSV */}
@@ -209,7 +203,30 @@ function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
           </button>
 
           {showSeedUpload && (
-            <div className="px-6 pb-6 pt-4">
+            <div className="px-6 pb-6 pt-4 flex flex-col gap-4">
+              {s3Path && (
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-gray-500 uppercase tracking-wide shrink-0">Upload Path</span>
+                    <span className="font-mono text-xs text-gray-700 truncate" title={s3Path}>{s3Path}</span>
+                    <button
+                      type="button"
+                      onClick={() => copyToClipboard(s3Path)}
+                      className="shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                      <Copy size={12} />
+                    </button>
+                  </div>
+                  <div className="flex flex-col gap-1.5 text-xs text-gray-400">
+                    {hasUploadedSeedData && (
+                      <span className="font-semibold">Seed data has already been uploaded — you don't need to upload more unless you'd like to add additional data.</span>
+                    )}
+                    <span>
+                      Upload your seed data files to this path. For example, if your file is named <code className="font-mono">my_ids.csv</code>, the full path would be <code className="font-mono">{s3Path}/my_ids.csv</code>.
+                    </span>
+                  </div>
+                </div>
+              )}
               <UploadBox
                 loading={seedUploadMutation.isPending}
                 onSelect={(file) =>
