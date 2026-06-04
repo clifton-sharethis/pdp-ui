@@ -408,7 +408,7 @@ function App() {
                         }
                       />
                       <Route
-                        path="/datasets/:id"
+                        path="/datasets/:id/:tab?"
                         element={
                           <>
                             <Helmet>

@@ -69,6 +69,7 @@ import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
 import {
   TabItem,
   TABS,
+  VALID_TABS,
   TAB_SETTINGS,
   TAB_COLUMNS,
   TAB_HISTORY,
@@ -269,7 +270,13 @@ const DatasetDetailPage: React.FC = () => {
   const [historyDetailOpen, setHistoryDetailOpen] = useState<number | null>(
     null
   );
-  const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
+  const effectiveTab: TabItem = VALID_TABS.includes(params.tab as TabItem)
+    ? (params.tab as TabItem)
+    : TAB_SETTINGS;
+  const tabHref = (next: TabItem) =>
+    next === TAB_SETTINGS
+      ? `/datasets/${datasetId}`
+      : `/datasets/${datasetId}/${next}`;
   const [datasetColumns, setDatasetColumns] = useState<Dataset["columns"]>([]);
   const [form, setForm] = useState<Dataset>(emptyDataset);
   const [taxonomyDataModalOpen, setTaxonomyDataModalOpen] = useState(false);
@@ -432,21 +439,25 @@ const DatasetDetailPage: React.FC = () => {
     }
   }, [dataset]);
 
-  useEffect(function resetDisabledActiveTab() {
+  useEffect(function redirectInvalidOrDisabledTab() {
     if (!dataset) return;
 
+    const invalid =
+      params.tab !== undefined && !VALID_TABS.includes(params.tab as TabItem);
     const tabs = getDatasetTabSettings(TABS, dataset, hasModelReports);
-    const activeTabState = tabs.find((tab) => tab.value === activeTab);
-    if (activeTabState?.disabled) {
-      setActiveTab(TABS[0].value);
+    const available = tabs.find(
+      (tab) => tab.value === effectiveTab && !tab.disabled
+    );
+    if (invalid || !available) {
+      navigate(`/datasets/${datasetId}`, { replace: true });
     }
-  }, [activeTab, dataset, form, hasModelReports]);
+  }, [params.tab, effectiveTab, dataset, hasModelReports, datasetId, navigate]);
 
   useEffect(function resetExpandedSeedOnTabChange() {
-    if (activeTab !== TAB_MODEL_REPORT) {
+    if (effectiveTab !== TAB_MODEL_REPORT) {
       setExpandedSeedId(undefined);
     }
-  }, [activeTab]);
+  }, [effectiveTab]);
 
   // MARK: handlers
   const isSourcePartnerAvailable = () => {
@@ -605,11 +616,11 @@ const DatasetDetailPage: React.FC = () => {
             <SimpleTabs<TabItem>
               className="mt-2"
               options={getDatasetTabSettings(TABS, dataset, hasModelReports)}
-              active={activeTab}
-              onClick={setActiveTab}
+              active={effectiveTab}
+              onClick={(next) => navigate(tabHref(next))}
             />
             <div className="w-full overflow-auto">
-              {activeTab === TAB_SETTINGS && (
+              {effectiveTab === TAB_SETTINGS && (
                 <div className="flex flex-col gap-4">
                   <form
                     className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-4"
@@ -840,7 +851,7 @@ const DatasetDetailPage: React.FC = () => {
                   )}
                 </div>
               )}
-              {activeTab === TAB_COLUMNS && (
+              {effectiveTab === TAB_COLUMNS && (
                 <div className="flex flex-col gap-4">
                   <div className="flex justify-end">
                     <Button
@@ -869,7 +880,7 @@ const DatasetDetailPage: React.FC = () => {
                   )}
                 </div>
               )}
-              {activeTab === TAB_HISTORY && (
+              {effectiveTab === TAB_HISTORY && (
                 <SimpleTable<Dataset["history"][number]>
                   columns={datasetHistoryColumns}
                   data={dataset?.history || []}
@@ -921,7 +932,7 @@ const DatasetDetailPage: React.FC = () => {
                   onRowDetailsOpenChange={setHistoryDetailOpen}
                 />
               )}
-              {activeTab === TAB_MODEL_REPORT && (
+              {effectiveTab === TAB_MODEL_REPORT && (
                 <div className="m-4 mb-auto px-0.5 py-0.5 border rounded-lg w-[calc(100%-2rem)] min-w-fit">
                   <table className="w-full caption-bottom text-sm">
                     <thead className="[&_tr]:border-b">
