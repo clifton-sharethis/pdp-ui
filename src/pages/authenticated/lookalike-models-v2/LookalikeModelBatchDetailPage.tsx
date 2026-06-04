@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { ArrowLeft, CheckCircle, ChevronDown, ChevronUp, Copy, Loader2, Upload } from "lucide-react";
+import { ArrowLeft, CheckCircle, ChevronDown, ChevronUp, Copy, Download, FileText, Loader2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
@@ -19,6 +19,8 @@ type Tab = "configuration" | "taxonomy-audiences" | "models";
 
 function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
   const queryClient = useQueryClient();
+  const metadataUploaded = (batch.taxonomyIds?.length ?? 0) > 0;
+  const [showMetadataUpload, setShowMetadataUpload] = useState(!metadataUploaded);
   const [showSeedUpload, setShowSeedUpload] = useState(false);
 
   const copyToClipboard = async (text?: string) => {
@@ -30,8 +32,6 @@ function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
       toast.error("Failed to copy.");
     }
   };
-
-  const metadataUploaded = (batch.taxonomyIds?.length ?? 0) > 0;
 
   const { data: dataset } = useQuery({
     queryKey: ["dataset", batch.datasetId],
@@ -77,8 +77,9 @@ function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["lookalike-model-batches"] }),
         queryClient.invalidateQueries({ queryKey: ["lookalike-model-batch", batch._id] }),
+        queryClient.invalidateQueries({ queryKey: ["dataset", batch.datasetId] }),
       ]);
-      toast.success("Metadata CSV uploaded. Models are being created.");
+      toast.success("Metadata CSV uploaded. Upload your seed data in the next step for the models to be processed.");
     },
     onError: (err: Error) => toast.error(err.message || "Failed to upload metadata CSV."),
   });
@@ -127,31 +128,108 @@ function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
 
       {/* Step 1 — Metadata CSV */}
       {batch.datasetId && (
-        <div className="border border-neutral-400 rounded-md p-6 space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium">Step 1 — Upload Metadata CSV</p>
+        <div className="border border-neutral-400 rounded-md divide-y divide-neutral-400">
+          <button
+            type="button"
+            onClick={() => setShowMetadataUpload((v) => !v)}
+            className="flex items-center gap-3 p-6 text-left w-full outline-none"
+          >
+            <div className="flex items-center justify-center w-8 h-8 rounded-md border border-gray-300 shrink-0">
+              <FileText size={15} className="text-gray-500" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-medium text-small">
+                {metadataUploaded ? "Metadata CSV" : "Step 1 — Upload Metadata CSV"}
+              </p>
+              <p className="text-xs text-gray-500 mt-0.5">
+                {metadataUploaded
+                  ? `${dataset?.taxonomyData?.length ?? batch.taxonomyIds?.length} seeds configured`
+                  : "Upload the CSV mapping seeds to model names."
+                }
+              </p>
+            </div>
             {metadataUploaded && (
-              <span className="flex items-center gap-1 text-xs text-green-600 font-medium">
+              <span className="flex items-center gap-1 text-xs text-green-600 font-medium shrink-0">
                 <CheckCircle size={13} />
                 Uploaded
               </span>
             )}
-          </div>
-          <p className="text-xs text-gray-500">
-            Upload the CSV mapping seeds to model names. This triggers model creation for each seed.
-          </p>
-          {metadataUploaded ? (
-            <p className="text-xs text-gray-400 italic">
-              To change the metadata, create a new batch.
-            </p>
-          ) : (
-            <UploadBox
-              loading={taxonomyUploadMutation.isPending}
-              supportedExtensions={["csv"]}
-              onSelect={(file) =>
-                taxonomyUploadMutation.mutate({ datasetId: batch.datasetId!, file })
-              }
-            />
+            {showMetadataUpload
+              ? <ChevronUp size={15} className="text-neutral-400 shrink-0" />
+              : <ChevronDown size={15} className="text-neutral-400 shrink-0" />
+            }
+          </button>
+
+          {showMetadataUpload && (
+            <div className="px-6 pb-6 pt-4 flex flex-col gap-2">
+              {metadataUploaded ? (
+                <>
+                  <p className="text-xs text-gray-400 italic">
+                    To change the metadata, create a new batch.
+                  </p>
+                  {dataset?.taxonomyData && dataset.taxonomyData.length > 0 && (
+                    <div className="-mx-4 -mt-2">
+                      <SimpleTable
+                        columns={[
+                          { key: "taxonomy", label: "Taxonomy" },
+                          { key: "seedId", label: "Seed ID" },
+                          { key: "modelName", label: "Model Name" },
+                          { key: "size", label: "Size", render: (v) => v ? Number(String(v).replace(/,/g, "")).toLocaleString() : "—" },
+                        ]}
+                        data={dataset.taxonomyData}
+                      />
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className="flex flex-col gap-2 text-xs text-gray-500">
+                    <p>Upload a CSV that maps each seed to a model name, audience size, and taxonomy category. Each row becomes a separate lookalike model.</p>
+                    <div className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1 mt-1">
+                      <span className="font-mono font-medium text-gray-700">seed_id</span>
+                      <span>A unique identifier for the seed (e.g. <span className="font-mono">10001</span>)</span>
+                      <span className="font-mono font-medium text-gray-700">model_name</span>
+                      <span>Display name for the model (e.g. <span className="font-mono">Auto Enthusiasts</span>)</span>
+                      <span className="font-mono font-medium text-gray-700">size</span>
+                      <span>Target audience size (e.g. <span className="font-mono">5000000</span>)</span>
+                      <span className="font-mono font-medium text-gray-700">taxonomy</span>
+                      <span>Category grouping for the model (e.g. <span className="font-mono">Auto</span>)</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const csv = [
+                          "seed_id,model_name,size,taxonomy",
+                          "10001,Auto Enthusiasts,5000000,Auto",
+                          "10002,Luxury Car Buyers,3000000,Auto",
+                          "10003,Frequent Travelers,8000000,Travel",
+                          "10004,Business Travelers,4000000,Travel",
+                          "10005,Tech Shoppers,6000000,Electronics",
+                        ].join("\n");
+                        const blob = new Blob([csv], { type: "text/csv" });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = "metadata_sample.csv";
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      }}
+                      className="flex items-center gap-1.5 w-fit text-purple-500 hover:text-purple-700 font-medium mt-1"
+                    >
+                      <Download size={13} />
+                      Download sample CSV
+                    </button>
+                  </div>
+                  <UploadBox
+                    loading={taxonomyUploadMutation.isPending}
+                    supportedExtensions={["csv"]}
+                    onSelect={(file) =>
+                      taxonomyUploadMutation.mutate({ datasetId: batch.datasetId!, file })
+                    }
+                  />
+                </>
+              )}
+            </div>
           )}
         </div>
       )}
@@ -179,7 +257,7 @@ function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
             </div>
             <div className="flex-1 min-w-0">
               <p className="font-medium text-small">
-                {hasUploadedSeedData ? "Upload Additional Seed Data" : "Step 2 — Upload Seed Data"}
+                {hasUploadedSeedData ? "Upload Additional Seed Data" : metadataUploaded ? "Next Step — Upload Seed Data" : "Step 2 — Upload Seed Data"}
               </p>
               <p className="text-xs text-gray-500 mt-0.5">
                 {isS3SizeLoading
