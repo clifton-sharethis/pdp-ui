@@ -469,14 +469,14 @@ const AutoscaleTopicsModal: React.FC<AutoscaleTopicsModalProps> = ({
           actions={[
             {
               id: "add-all",
-              label: "Add all",
+              label: "Add All",
               variant: "link-royal",
               onClick: handleAddAllTopics,
               disabled: allTopicsSelected || availableTopics.length === 0,
             },
             {
               id: "remove-all",
-              label: "Remove all",
+              label: "Remove All",
               variant: "link-royal",
               onClick: handleRemoveAllTopics,
               disabled: noTopicsSelected,

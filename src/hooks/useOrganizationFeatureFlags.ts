@@ -24,6 +24,13 @@ function useOrganizationFeatureFlags() {
       }, {} as FeatureFlags);
 
       featureFlags.purchase_based_data = curOrg?.purchaseBasedData ?? false;
+      featureFlags.syndicated_audiences = curOrg?.taxonomyFeatures?.enabled ?? false;
+      // Preferred source is the dedicated org-record field; fall back to the
+      // dynamic features array for backward compatibility.
+      featureFlags.disable_audience_builder =
+        curOrg?.disableAudienceBuilder ??
+        featureFlags.disable_audience_builder ??
+        false;
 
       return featureFlags;
     },

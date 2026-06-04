@@ -2,20 +2,18 @@ import { useQuery } from "@tanstack/react-query";
 import cookies from "js-cookie";
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { useEffect } from "react";
-import { Outlet, useNavigate } from "react-router";
+import { Navigate, Outlet } from "react-router";
 import { Toaster } from "sonner";
 
 import Sidebar from "@/components/Sidebar";
-import { getNextAuthStep, useAuth } from "@/contexts/Auth";
+import { useAuth } from "@/contexts/Auth";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
-import { User } from "@/models/User";
 import { useSidebarStore } from "@/stores/use-sidebar-store";
 import { useUserStore } from "@/stores/use-user-store";
 
 export function AuthenticatedLayout() {
-  const navigate = useNavigate();
   const {
     data,
     isLoading: isUserLoading,
@@ -27,31 +25,16 @@ export function AuthenticatedLayout() {
   const { logout } = useAuth();
   const { setUser } = useUserStore();
   const { data: orgData, isLoading: isOrgLoading } = useCurrentOrganization();
+  const {
+    data: pendingInvitations,
+    isLoading: isInvitationsLoading,
+  } = useQuery({
+    queryKey: ["pending-invitations"],
+    queryFn: API.getPendingInvitations,
+    enabled: !!data,
+  });
   const { mode, isOpen, isMobile } = useSidebarStore();
   const isDynamic = mode === "dynamic";
-
-  useEffect(() => {
-    const token = cookies.get("apa_token");
-    if (!token) {
-      navigate("/login");
-      return;
-    }
-
-    async function redirectToAuth(user: User) {
-      const authStep = await getNextAuthStep(user);
-      const isOnAuth = authStep !== "/conversations";
-
-      if (isOnAuth) {
-        navigate(authStep);
-        return;
-      }
-    }
-
-    if (data) {
-      setUser(data);
-      redirectToAuth(data);
-    }
-  }, [data, setUser, navigate]);
 
   useEffect(() => {
     if (data) {
@@ -59,7 +42,26 @@ export function AuthenticatedLayout() {
     }
   }, [data, setUser]);
 
-  if (isUserLoading || isOrgLoading) {
+  // Render-time guards: useEffect runs *after* the first paint, so any
+  // navigation done there briefly flashes the protected page. These guards
+  // redirect synchronously before <Outlet /> mounts.
+  if (!cookies.get("apa_token")) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (data && !data.name) {
+    return <Navigate to="/register/info" replace />;
+  }
+
+  if (data && !data.currentOrganization?._id) {
+    return <Navigate to="/not-authorized" replace />;
+  }
+
+  if (data && pendingInvitations && pendingInvitations.length > 0) {
+    return <Navigate to="/pending-invitations" replace />;
+  }
+
+  if (isUserLoading || isOrgLoading || (!!data && isInvitationsLoading)) {
     return (
       <div className="w-full h-full">
         <div className="grid place-items-center w-full h-full">

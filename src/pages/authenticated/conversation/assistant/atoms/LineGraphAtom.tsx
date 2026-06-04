@@ -19,15 +19,15 @@ type Interval = "daily" | "weekly" | "monthly";
 
 const INTERVAL_OPTIONS = [
   {
-    label: "Show monthly",
+    label: "Show Monthly",
     value: "monthly",
   },
   {
-    label: "Show weekly",
+    label: "Show Weekly",
     value: "weekly",
   },
   {
-    label: "Show daily",
+    label: "Show Daily",
     value: "daily",
   },
 ];

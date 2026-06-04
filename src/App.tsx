@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 
 import { queryClient } from "@/lib/queryClient";
 
+import { BlockWhenFlag } from "./components/BlockWhenFlag";
 import { AuthProvider } from "./contexts/Auth";
 import { ConfirmDialogProvider } from "./contexts/ConfirmDialog";
 import { Invitations } from "./pages/auth/Invitations";
@@ -37,6 +38,7 @@ import LookalikeModelV2DetailPage from "./pages/authenticated/lookalike-models-v
 import Article from "./pages/authenticated/help/Article";
 import GuidePage from "./pages/authenticated/help/index";
 import HelpLayout from "./pages/authenticated/help/Layout";
+import { Home } from "./pages/authenticated/Home";
 import { AuthenticatedLayout } from "./pages/authenticated/Layout";
 import { OrganizationsPage } from "./pages/authenticated/organization";
 import { TaxonomyDetailPage } from "./pages/authenticated/TaxonomyDetailPage";
@@ -91,7 +93,7 @@ function App() {
                           <Helmet>
                             <title>Predactiv Data Platform - Home</title>
                           </Helmet>
-                          <Navigate to="/conversations" replace />
+                          <Navigate to="/home" replace />
                         </>
                       }
                     />
@@ -198,11 +200,17 @@ function App() {
                     />
 
                     <Route element={<AuthenticatedLayout />}>
+                      <Route path="/home" element={<Home />} />
                       <Route path="/help/*" element={<HelpLayout />}>
                         <Route index element={<GuidePage />} />
                         <Route path="*" element={<Article />} />
                       </Route>
 
+                      <Route
+                        element={
+                          <BlockWhenFlag flag="disable_audience_builder" />
+                        }
+                      >
                       <Route path="/conversations">
                         <Route
                           index
@@ -275,6 +283,7 @@ function App() {
                           />
                         </Route>
                       </Route>
+                      </Route>
                       <Route
                         path="/organization"
                         element={
@@ -341,22 +350,28 @@ function App() {
                         }
                       />
                       <Route
-                        path="/deliveries"
                         element={
-                          <>
-                            <Helmet>
-                              <title>
-                                Predactiv Data Platform - Deliveries
-                              </title>
-                            </Helmet>
-                            <Deliveries />
-                          </>
+                          <BlockWhenFlag flag="disable_audience_builder" />
                         }
-                      />
-                      <Route
-                        path="/audience"
-                        element={<Navigate to="/deliveries" replace />}
-                      />
+                      >
+                        <Route
+                          path="/deliveries"
+                          element={
+                            <>
+                              <Helmet>
+                                <title>
+                                  Predactiv Data Platform - Deliveries
+                                </title>
+                              </Helmet>
+                              <Deliveries />
+                            </>
+                          }
+                        />
+                        <Route
+                          path="/audience"
+                          element={<Navigate to="/deliveries" replace />}
+                        />
+                      </Route>
 
                       <Route
                         path="/datasets"
@@ -366,6 +381,17 @@ function App() {
                               <title>Predactiv Data Platform - Data</title>
                             </Helmet>
                             <DatasetsPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/datasets/new"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>Predactiv Data Platform - Data</title>
+                            </Helmet>
+                            <DatasetsPage initialCreateOpen />
                           </>
                         }
                       />
@@ -380,6 +406,11 @@ function App() {
                           </>
                         }
                       />
+                      <Route
+                        element={
+                          <BlockWhenFlag flag="disable_audience_builder" />
+                        }
+                      >
                       <Route
                         path="/taxonomy-management"
                         element={
@@ -450,6 +481,7 @@ function App() {
                           }
                         />
                       </Route>
+                      </Route>
 
                       <Route
                         path="/contextual-similarity"
@@ -461,6 +493,19 @@ function App() {
                               </title>
                             </Helmet>
                             <ContextualSimilarityPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/contextual-similarity/new"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Contextual Similarity
+                              </title>
+                            </Helmet>
+                            <ContextualSimilarityPage initialCreateOpen />
                           </>
                         }
                       />
@@ -526,6 +571,19 @@ function App() {
                               </title>
                             </Helmet>
                             <LookalikeModelV2DetailPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/lookalike-models/new"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Lookalike Models
+                              </title>
+                            </Helmet>
+                            <LookalikeModelsPage initialCreateOpen />
                           </>
                         }
                       />
