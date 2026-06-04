@@ -230,17 +230,27 @@ export default function LookalikeModelV2DetailPage() {
                     {s3Path && (
                       <>
                         <span className="text-gray-500 font-medium uppercase tracking-wide text-xs">S3 Path</span>
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="font-mono text-xs text-gray-700 truncate" title={s3Path}>
-                            {s3Path}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => copyToClipboard(s3Path)}
-                            className="shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
-                          >
-                            <Copy size={12} />
-                          </button>
+                        <div className="flex flex-col gap-1.5 min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono text-xs text-gray-700 truncate" title={s3Path}>
+                              {s3Path}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => copyToClipboard(s3Path)}
+                              className="shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
+                            >
+                              <Copy size={12} />
+                            </button>
+                          </div>
+                          <div className="flex flex-col gap-1.5 text-xs text-gray-400">
+                            {hasUploadedData && (
+                              <span className="font-semibold">Seed data has already been uploaded — you don't need to upload more unless you'd like to add additional data.</span>
+                            )}
+                            <span>
+                              Upload your seed data files to this path. For example, if your file is named <code className="font-mono">my_ids.csv</code>, the full path would be <code className="font-mono">{s3Path}/my_ids.csv</code>.
+                            </span>
+                          </div>
                         </div>
                       </>
                     )}
