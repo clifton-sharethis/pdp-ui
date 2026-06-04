@@ -583,7 +583,7 @@ function App() {
                                 Predactiv Data Platform - Lookalike Models
                               </title>
                             </Helmet>
-                            <LookalikeModelsPage initialCreateOpen />
+                            <LookalikeModelsV2Page />
                           </>
                         }
                       />
