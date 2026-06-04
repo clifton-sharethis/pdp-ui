@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
 import ListViewPageLayout from "@/components/ListViewPageLayout";
@@ -44,14 +44,14 @@ function formatDate(value?: string) {
   return d.isValid() ? d.format("MMM D, YYYY") : "—";
 }
 
-function ModelsTab({ onDelete }: { onDelete?: () => void }) {
+function ModelsTab({ onDelete, fromTab, initialPage, onPageChange }: { onDelete?: () => void; fromTab: TabValue; initialPage: number; onPageChange: (p: number) => void }) {
   const queryClient = useQueryClient();
   const confirm = useConfirmDialog();
   const navigate = useNavigate();
 
   const { query, page, setPage } = useCrudQuery<LookalikeModelV2>(
     "lookalike_models",
-    { sortBy: { key: "createdAt", direction: "desc" } },
+    { sortBy: { key: "createdAt", direction: "desc" }, page: initialPage },
     { keyPrefix: ["lookalike-models-v2"] }
   );
   const data = query.data?.items;
@@ -113,7 +113,7 @@ function ModelsTab({ onDelete }: { onDelete?: () => void }) {
         loading={query.isLoading}
         error={query.error?.message}
         emptyMessage="No lookalike models yet. Create one to get started."
-        onRowClick={(row) => navigate(`/lookalike-models/${row._id}`)}
+        onRowClick={(row) => navigate(`/lookalike-models/${row._id}`, { state: { fromTab, fromPage: page } })}
         onActionTrigger={(actionId, row) => {
           if (actionId === "delete") {
             confirm({
@@ -129,7 +129,7 @@ function ModelsTab({ onDelete }: { onDelete?: () => void }) {
           className="pb-4"
           totalPages={totalPages}
           currentPage={page}
-          onPageChange={setPage}
+          onPageChange={(p) => { setPage(p); onPageChange(p); }}
         />
       )}
     </>
@@ -138,12 +138,16 @@ function ModelsTab({ onDelete }: { onDelete?: () => void }) {
 
 function BatchesTab({
   onRowClick,
+  initialPage,
+  onPageChange,
 }: {
   onRowClick: (batch: LookalikeModelBatch) => void;
+  initialPage: number;
+  onPageChange: (p: number) => void;
 }) {
   const { query, page, setPage } = useCrudQuery<LookalikeModelBatch>(
     "lookalike_model_batches",
-    { sortBy: { key: "createdAt", direction: "desc" } },
+    { sortBy: { key: "createdAt", direction: "desc" }, page: initialPage },
     { keyPrefix: ["lookalike-model-batches"] }
   );
   const data = query.data?.items;
@@ -198,17 +202,17 @@ function BatchesTab({
           className="pb-4"
           totalPages={totalPages}
           currentPage={page}
-          onPageChange={setPage}
+          onPageChange={(p) => { setPage(p); onPageChange(p); }}
         />
       )}
     </>
   );
 }
 
-function DeliveriesTab() {
+function DeliveriesTab({ initialPage, onPageChange }: { initialPage: number; onPageChange: (p: number) => void }) {
   const { query, page, setPage } = useCrudQuery<LookalikeModelDeliveryV2>(
     "lookalike_model_deliveries",
-    { sortBy: { key: "createdAt", direction: "desc" } },
+    { sortBy: { key: "createdAt", direction: "desc" }, page: initialPage },
     { keyPrefix: ["lookalike-model-deliveries-v2"] }
   );
   const data = query.data?.items;
@@ -263,7 +267,7 @@ function DeliveriesTab() {
           className="pb-4"
           totalPages={totalPages}
           currentPage={page}
-          onPageChange={setPage}
+          onPageChange={(p) => { setPage(p); onPageChange(p); }}
         />
       )}
     </>
@@ -272,7 +276,19 @@ function DeliveriesTab() {
 
 export default function LookalikeModelsV2Page() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<TabValue>("models");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = (searchParams.get("tab") as TabValue) ?? "models";
+  const modelsPage = parseInt(searchParams.get("modelsPage") ?? "1", 10);
+  const batchesPage = parseInt(searchParams.get("batchesPage") ?? "1", 10);
+  const deliveriesPage = parseInt(searchParams.get("deliveriesPage") ?? "1", 10);
+
+  const updateParams = (updates: Record<string, string>) => {
+    const next = new URLSearchParams(searchParams);
+    Object.entries(updates).forEach(([k, v]) => next.set(k, v));
+    setSearchParams(next, { replace: true });
+  };
+
+  const setActiveTab = (tab: TabValue) => updateParams({ tab });
   const [isModelsModalOpen, setIsModelsModalOpen] = useState(false);
   const [isBatchesModalOpen, setIsBatchesModalOpen] = useState(false);
 
@@ -305,11 +321,26 @@ export default function LookalikeModelsV2Page() {
           )}
         </div>
 
-        {activeTab === "models" && <ModelsTab />}
-        {activeTab === "batches" && (
-          <BatchesTab onRowClick={(batch) => navigate(`/lookalike-models/batches/${batch._id}`)} />
+        {activeTab === "models" && (
+          <ModelsTab
+            fromTab={activeTab}
+            initialPage={modelsPage}
+            onPageChange={(p) => updateParams({ modelsPage: String(p) })}
+          />
         )}
-        {activeTab === "deliveries" && <DeliveriesTab />}
+        {activeTab === "batches" && (
+          <BatchesTab
+            onRowClick={(batch) => navigate(`/lookalike-models/batches/${batch._id}`, { state: { fromTab: activeTab, fromPage: batchesPage } })}
+            initialPage={batchesPage}
+            onPageChange={(p) => updateParams({ batchesPage: String(p) })}
+          />
+        )}
+        {activeTab === "deliveries" && (
+          <DeliveriesTab
+            initialPage={deliveriesPage}
+            onPageChange={(p) => updateParams({ deliveriesPage: String(p) })}
+          />
+        )}
       </div>
 
       <CreateModelModal open={isModelsModalOpen} onOpenChange={setIsModelsModalOpen} />

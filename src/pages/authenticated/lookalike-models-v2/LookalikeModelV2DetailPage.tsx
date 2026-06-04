@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import { ArrowLeft, CheckCircle, ChevronDown, ChevronUp, Copy, Download, Loader2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 
 import ListViewPageLayout from "@/components/ListViewPageLayout";
 import { ModelReportPlotGrid } from "@/components/ModelReportPlotGrid";
@@ -21,6 +21,10 @@ type Tab = "configuration" | "reports" | "insights" | "deliveries";
 
 export default function LookalikeModelV2DetailPage() {
   const { id } = useParams<{ id: string }>();
+  const location = useLocation();
+  const navState = location.state as { fromTab?: string; fromPage?: number } | null;
+  const fromTab = navState?.fromTab;
+  const fromPage = navState?.fromPage;
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<Tab>("configuration");
   const [showUpload, setShowUpload] = useState(false);
@@ -113,7 +117,7 @@ export default function LookalikeModelV2DetailPage() {
   const header = model && (
     <div className="flex flex-row items-center gap-4 w-full overflow-x-auto scrollbar-none">
       <Link
-        to="/lookalike-models"
+        to={fromTab ? `/lookalike-models?tab=${fromTab}${fromPage && fromPage > 1 ? `&modelsPage=${fromPage}` : ""}` : "/lookalike-models"}
         className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition-colors shrink-0"
       >
         <ArrowLeft size={14} />
