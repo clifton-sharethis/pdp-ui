@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import Button from "@/components/Button";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import { useHiddenInsightChartIds } from "@/hooks/useHiddenInsightChartIds";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { useExportInsightsPptx } from "@/features/insights/hooks/useExportInsightsPptx";
@@ -41,6 +42,7 @@ export const CustomInsights: React.FC = () => {
   const featureFlags = useOrganizationFeatureFlags();
   const { data: orgData } = useCurrentOrganization();
   const audienceInsights = orgData?.organization?.audienceInsights;
+  const hiddenChartIds = useHiddenInsightChartIds();
   const { onUpdateAudience } = useOutletContext<ConversationOutletContext>();
 
   // MARK: stores
@@ -88,9 +90,12 @@ export const CustomInsights: React.FC = () => {
   const graphsToDisplay = useMemo(
     () =>
       allGraphs.filter(
-        (g) => IMPLEMENTED_CHARTS.has(g.id) && !disabledChartIds.has(g.id)
+        (g) =>
+          IMPLEMENTED_CHARTS.has(g.id) &&
+          !disabledChartIds.has(g.id) &&
+          !hiddenChartIds.has(g.id)
       ),
-    [allGraphs, disabledChartIds]
+    [allGraphs, disabledChartIds, hiddenChartIds]
   );
 
   // MARK: queries
@@ -157,7 +162,9 @@ export const CustomInsights: React.FC = () => {
               onToggle={() => setIsAudiencePanelOpen(!isAudiencePanelOpen)}
             />
             <EditInsightsPopover
-              chartIds={allGraphs.map((g) => g.id)}
+              chartIds={allGraphs
+                .filter((g) => !hiddenChartIds.has(g.id))
+                .map((g) => g.id)}
               audienceInsights={audienceInsights}
             />
           </div>
