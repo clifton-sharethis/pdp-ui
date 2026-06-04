@@ -7,6 +7,7 @@ import Button from "@/components/Button";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import { useHiddenInsightChartIds } from "@/hooks/useHiddenInsightChartIds";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
@@ -35,6 +36,7 @@ export function ChartDetailView() {
   const user = useUserStore();
   const { data: orgData } = useCurrentOrganization();
   const audienceInsights = orgData?.organization?.audienceInsights;
+  const hiddenChartIds = useHiddenInsightChartIds();
   const isEmptyConversation = useIsEmptyConversation(
     conversation,
     featureFlags?.predictors
@@ -94,7 +96,10 @@ export function ChartDetailView() {
       : MOCKED_GRAPHS;
 
   const chartConfig = allGraphs.find(
-    (g) => g.id === chartId && IMPLEMENTED_CHARTS.has(g.id)
+    (g) =>
+      g.id === chartId &&
+      IMPLEMENTED_CHARTS.has(g.id) &&
+      !hiddenChartIds.has(g.id)
   );
 
   if (!chartConfig) {
