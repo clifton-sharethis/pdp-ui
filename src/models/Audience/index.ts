@@ -63,6 +63,10 @@ export const AudienceSchema = z
     status: z
       .enum(["draft", "approved", "submitted", "processed", "archived"])
       .optional(),
+    // Datasphere custom-audience record id, written back onto the embedded
+    // audience by apa-api's syncAudience. This (not `_id`) is the id accepted
+    // by GET organizations/audiences/:id.
+    datasphere_id: z.string().optional(),
     smart_definition: z.boolean().optional(),
     suggested_keywords: z.array(z.string()).optional(),
     apa: z
