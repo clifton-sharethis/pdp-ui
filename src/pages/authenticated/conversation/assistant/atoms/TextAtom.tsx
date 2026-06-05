@@ -1,5 +1,5 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { Repeat } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
@@ -7,9 +7,9 @@ import { twMerge } from "tailwind-merge";
 import IconButton from "@/components/IconButton";
 import { useConversationUIStore } from "@/contexts/Conversation";
 import { useConversationAction } from "@/contexts/ConversationAction";
+import { useApplyConversationChanges } from "@/hooks/useApplyConversationChanges";
 import { useConversationRoute } from "@/hooks/useConversationRoute";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
-import { useRefreshConversation } from "@/hooks/useRefreshConversation";
 import { snakeCaseToCamelCase } from "@/lib/caseUtils";
 import { getInitials } from "@/lib/getInitials";
 import { areKeywordsEqual } from "@/lib/keywordUtils";
@@ -41,7 +41,7 @@ const TextAtom = ({
   const navigate = useNavigate();
   const { data: conversation } = useCurrentConversation();
   const { getQueryKey } = useConversationRoute();
-  const refreshConversation = useRefreshConversation();
+  const { applyChanges } = useApplyConversationChanges();
 
   // MARK: stores
   const { name, currentOrganization } = useUserStore();
@@ -166,13 +166,11 @@ const TextAtom = ({
     setApplyingActionId(action.actionId);
 
     try {
-      await API.applyConversationAction(conversation._id, {
+      await applyChanges({
         thread: action.thread,
         action_id: action.actionId,
         auto_apply: true,
       });
-
-      await refreshConversation(conversation._id);
 
       toast.success("Action applied successfully");
     } catch {

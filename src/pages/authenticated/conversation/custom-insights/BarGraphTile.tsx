@@ -1,13 +1,16 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { HorizontalBarChart } from "@/components/charts/HorizontalBarChart";
 import TableData from "@/components/charts/TableData";
+import { useApplyConversationChanges } from "@/hooks/useApplyConversationChanges";
+import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { formatCategories } from "@/lib/categories";
 import { createLabelFormatter } from "@/lib/chartUtils";
 import formatMetric from "@/lib/formatMetric";
 import { BarGraph, GraphMetric } from "@/models/HistoryItem/Graph";
-import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { useChartSettings } from "@/stores/use-chart-settings-store";
 import { useChartVisibility } from "@/stores/use-insights-store";
 
@@ -47,11 +50,15 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   useConversationStoreForVisibility = true,
   onRemoveFromLayout,
 }) => {
+  const queryClient = useQueryClient();
   const { data: conversation } = useCurrentConversation();
+  const { applyChanges } = useApplyConversationChanges();
+
   const { isHidden, remove } = useChartVisibility(chartId, {
     useConversationStore: useConversationStoreForVisibility,
   });
   const handleRemove = onRemoveFromLayout ?? remove;
+
   const { savedSettings: saved, update: updateSettings } = useChartSettings(
     conversation?._id,
     chartId
@@ -84,10 +91,31 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
     },
   ];
 
-  const addTopicAsKeyword = (topic: string) => {
+  const addTopicAsKeyword = async (topic: string) => {
     if (onAddTopicAsKeywordProp) {
       onAddTopicAsKeywordProp(topic);
       return;
+    }
+    if (!conversation) return;
+
+    const existingKeywords = conversation.audience?.keywords || [];
+
+    if (existingKeywords.includes(topic)) {
+      toast.warning(`Topic "${topic}" is already a keyword.`);
+      return;
+    }
+
+    try {
+      await applyChanges({ thread: "keywords", delta: { additions: [topic] } });
+      queryClient.invalidateQueries({
+        queryKey: ["suggested-predictors", conversation._id],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["keywordSizes", conversation._id],
+      });
+      toast.success(`Topic "${topic}" added as a keyword.`);
+    } catch {
+      toast.error(`Failed to add topic "${topic}" as a keyword.`);
     }
   };
 
@@ -145,15 +173,17 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
       width,
       formatLabel: (name) =>
         shouldFormatLabels ? formatCategories(name) : name,
-      actions: onAddTopicAsKeywordProp
-        ? [
-            {
-              icon: <Plus className="text-purple-700" size={18} />,
-              onClick: (name) => addTopicAsKeyword(name),
-              className: "p-0 remove-from-png",
-            },
-          ]
-        : [],
+      actions:
+        field === "concepts" &&
+        (onAddTopicAsKeywordProp || conversation)
+          ? [
+              {
+                icon: <Plus className="text-purple-700" size={18} />,
+                onClick: (name) => void addTopicAsKeyword(name),
+                className: "p-0 remove-from-png",
+              },
+            ]
+          : [],
     });
 
   if (isHidden) {

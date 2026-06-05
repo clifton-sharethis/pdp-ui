@@ -6,10 +6,8 @@ import { InsightsFieldBody } from "@/features/insights/components/InsightsFieldB
 import { useConversationFieldInsightsQuery } from "@/features/insights/hooks/useConversationFieldInsightsQuery";
 import { useCurrentConversationMutation } from "@/hooks/useCurrentConversationMutation";
 import { Conversation } from "@/models/Conversation";
-import {
-  GraphMetric,
-  GraphType,
-} from "@/models/HistoryItem/Graph";
+import { GraphMetric, GraphType } from "@/models/HistoryItem/Graph";
+import { useChartVisibility } from "@/stores/use-insights-store";
 
 interface DashboardTileProps {
   field: string;
@@ -37,6 +35,7 @@ const DashboardTile = ({
   detailView = false,
 }: DashboardTileProps) => {
   const { mutate } = useCurrentConversationMutation();
+  const { isHidden } = useChartVisibility(chartId);
 
   const onAddTopicAsKeyword = useCallback(
     (topic: string) => {
@@ -65,6 +64,10 @@ const DashboardTile = ({
     isEmptyConversation,
     chartId,
   });
+
+  if (isHidden) {
+    return null;
+  }
 
   if (isLoading) {
     return (
