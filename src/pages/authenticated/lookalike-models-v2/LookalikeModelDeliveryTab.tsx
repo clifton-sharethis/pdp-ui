@@ -453,7 +453,7 @@ function AudienceCreatorModal({
           filters: {
             ...conversation.audience.filters,
             countries,
-          } as AudienceFilters,
+          } as unknown as AudienceFilters,
         },
       });
 
