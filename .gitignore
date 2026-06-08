@@ -32,6 +32,7 @@ CLAUDE.local.md
 
 # Playwright e2e
 .env.e2e
+.playwright-mcp/
 /test-results/
 /playwright-report/
 /blob-report/
