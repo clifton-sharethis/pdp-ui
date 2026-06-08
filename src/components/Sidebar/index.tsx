@@ -66,6 +66,10 @@ const settingsConfig = [
     checkPermissions: (featureFlags: FeatureFlags) =>
       featureFlags.show_my_organization,
   },
+  {
+    title: "API Keys",
+    href: "/api-keys",
+  },
 ];
 
 const Sidebar = ({ logoSrc = "" }) => {
