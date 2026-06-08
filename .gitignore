@@ -26,3 +26,4 @@ dist-ssr
 
 .env
 public/images/help/*
+.claude/settings.json
