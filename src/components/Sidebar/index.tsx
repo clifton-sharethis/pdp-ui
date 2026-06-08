@@ -116,7 +116,7 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
       : location.pathname.startsWith("/contextual-similarity") ||
           location.pathname.startsWith("/lookalike-models")
         ? "models"
-      : location.pathname.startsWith("/conversations") ||
+        : location.pathname.startsWith("/conversations") ||
           location.pathname.startsWith("/deliveries") ||
           location.pathname.startsWith("/taxonomy-management") ||
           location.pathname === "/"
@@ -463,8 +463,8 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
         </CollapsibleSidebarItem>
         )}
 
-        {(featureFlags.contextual_similarity_models === true
-        || featureFlags.lookalike_models === true) && (
+        {(featureFlags.contextual_similarity_models === true ||
+          featureFlags.lookalike_models === true) && (
           <CollapsibleSidebarItem
             icon={<Network size={24} />}
             label="Models"

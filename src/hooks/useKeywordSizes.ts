@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
@@ -31,6 +31,7 @@ export const useKeywordSizes = (
   options?: UseKeywordSizesOptions
 ) => {
   const { showToast = true, requireConversation = true } = options || {};
+  const queryClient = useQueryClient();
   const { data: conversation } = useCurrentConversation();
 
   const uniqueKeywords = useMemo(
@@ -45,12 +46,11 @@ export const useKeywordSizes = (
     isError,
     isLoading,
   } = useQuery({
-    queryKey: getKeywordSizesQueryKey(conversationId!, uniqueKeywords),
+    queryKey: getKeywordSizesQueryKey(conversationId!),
     queryFn: () => API.getKeywordSizes(conversationId!, uniqueKeywords),
     enabled: requireConversation
       ? !!conversationId && uniqueKeywords.length > 0
       : uniqueKeywords.length > 0,
-    placeholderData: (previousData) => previousData,
   });
 
   useEffect(
@@ -62,6 +62,21 @@ export const useKeywordSizes = (
       }
     },
     [isError, showToast]
+  );
+
+  const prevKeywordsRef = useRef(uniqueKeywords);
+  useEffect(
+    function invalidateOnKeywordChange() {
+      if (prevKeywordsRef.current === uniqueKeywords) return;
+      prevKeywordsRef.current = uniqueKeywords;
+
+      if (conversationId) {
+        queryClient.invalidateQueries({
+          queryKey: getKeywordSizesQueryKey(conversationId),
+        });
+      }
+    },
+    [uniqueKeywords, conversationId, queryClient]
   );
 
   const keywordSizes = keywordSizesData?.sizes || {};

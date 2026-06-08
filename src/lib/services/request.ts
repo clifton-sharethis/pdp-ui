@@ -121,7 +121,17 @@ async function handleError<T>(
   requestFn: Function
 ): Promise<T | undefined> {
   const path = response.url;
-  const data = await response.json();
+
+  if (response.status === 504) {
+    throw new Error("The server took too long to respond. Please try again.");
+  }
+
+  let data: Record<string, string> = {};
+  try {
+    data = await response.json();
+  } catch {
+    // Non-JSON body
+  }
 
   if (response.status === 401) {
     if (data.message === "Token expired") {
@@ -163,7 +173,14 @@ export async function request<T>(
   options: ConfigInit
 ): Promise<T> {
   const config = getConfig(options);
-  const response = await fetch(`${path}`, config);
+  let response: Response;
+  try {
+    response = await fetch(`${path}`, config);
+  } catch {
+    throw new Error(
+      "Network error. Please check your connection and try again."
+    );
+  }
 
   if (!response.ok) {
     const errorHandled = await handleError<T>(response, config, request);
