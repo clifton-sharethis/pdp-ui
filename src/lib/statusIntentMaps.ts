@@ -1,3 +1,4 @@
+import type { LookalikeModelV2Status } from "@/models/LookalikeModelV2";
 import type { ContextualSimilarityModelStatus } from "@/models/ContextualSimilarityModel";
 import type { StatusIntent } from "@/components/StatusBadge";
 import type {
@@ -53,6 +54,21 @@ export function contextualSimilarityInsightsStatusToIntent(
   if (key === "processing") return "inProgress";
   if (key === "processed") return "succeeded";
   if (key === "error") return "needsAttention";
+  return "unknown";
+}
+
+/** Lookalike Model v2 statuses → chip intent. */
+export function lookalikeModelV2StatusToIntent(
+  status: LookalikeModelV2Status | string | undefined | null
+): StatusIntent {
+  if (status == null) return "unknown";
+  const key = String(status).trim().toLowerCase();
+  if (!key) return "unknown";
+  if (key === "created") return "idle";
+  if (key === "processing") return "inProgress";
+  if (key === "models_scored") return "succeeded";
+  if (key === "deleting") return "inProgress";
+  if (key === "deleted") return "inactive";
   return "unknown";
 }
 
