@@ -1,6 +1,5 @@
 import { request } from "./request";
 
-// const baseUrl = "http://localhost:7000/v2";
 const baseUrl = import.meta.env.VITE_SSO_URL || "https://sso.sharethis.com/v2";
 
 export const SSO = {

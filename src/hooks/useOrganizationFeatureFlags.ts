@@ -11,6 +11,7 @@ function useOrganizationFeatureFlags() {
     queryKey: ["organizations", userId],
     queryFn: () => API.getOrganizations(),
     enabled: !!userId,
+    staleTime: 5 * 60 * 1000,
     select: (data) => {
       const curOrg = data.items?.find(
         (org) => org._id === currentOrganization?._id

@@ -24,6 +24,7 @@ import {
 import Button, { ButtonProps } from "./ui/ShadcnButton";
 
 export interface Column<T, K extends keyof T = keyof T> {
+  id?: string;
   key: string;
   sortable?: boolean;
   label?: string;
@@ -120,12 +121,12 @@ export default function SimpleTable<T extends Record<string, unknown>>({
             {rowDetailsConfig?.render && <TableHead className="w-10" />}
             {columns.map((column) => (
               <TableHead
-                key={column.key}
+                key={column.id ?? column.key}
                 className={twMerge(
                   "font-semibold whitespace-nowrap",
                   column.headClassName
                 )}
-                data-testid={`column-header-${column.key}`}
+                data-testid={`column-header-${column.id ?? column.key}`}
               >
                 <div className="flex items-center gap-2">
                   {column.label || column.key}{" "}
@@ -205,21 +206,28 @@ export default function SimpleTable<T extends Record<string, unknown>>({
           {loading ? (
             new Array(loadingSkeletonCount || 10).fill(0).map((_, index) => (
               <TableRow key={index}>
+                {rowDetailsConfig?.render && (
+                  <TableCell className="w-10">
+                    <Skeleton className="w-5 h-5 rounded-full" />
+                  </TableCell>
+                )}
                 {columns.map((column) => {
                   return (
                     <TableCell
-                      key={column.key}
+                      key={column.id ?? column.key}
                       className={column.cellClassName}
                     >
                       <Skeleton className="w-full h-8" />
                     </TableCell>
                   );
                 })}
-                <TableCell className="flex gap-2">
-                  {actions?.map((_action, index) => (
-                    <Skeleton key={index} className="w-8 h-8" />
-                  ))}
-                </TableCell>
+                {actions && (
+                  <TableCell className="flex gap-2">
+                    {actions.map((_action, index) => (
+                      <Skeleton key={index} className="w-8 h-8" />
+                    ))}
+                  </TableCell>
+                )}
               </TableRow>
             ))
           ) : error ? (
@@ -241,6 +249,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                 !!renderRowDetails && !rowDetailsDisabled?.includes(index);
               const isExpanded =
                 isExpansionEnabled && rowDetailsOpen === index;
+              const isLastRow = index === data.length - 1;
 
               return (
               <React.Fragment key={index}>
@@ -248,7 +257,8 @@ export default function SimpleTable<T extends Record<string, unknown>>({
                 className={cn(
                   "group/row align-middle",
                   onRowClick && "cursor-pointer",
-                  isExpanded && "border-b-0"
+                  isExpanded && "border-b-0",
+                  isLastRow && !isExpanded && "border-b-0"
                 )}
                 onClick={onRowClick && (() => onRowClick(row))}
                 data-testid={`table-row-${index}`}
@@ -292,7 +302,7 @@ export default function SimpleTable<T extends Record<string, unknown>>({
 
                   return (
                     <TableCell
-                      key={column.key}
+                      key={column.id ?? column.key}
                       className={twMerge(
                         "whitespace-nowrap align-top pt-5",
                         column.cellClassName

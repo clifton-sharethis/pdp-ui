@@ -6,6 +6,7 @@ import type {
   LookalikeModelDeliveryV2,
 } from "@/models/LookalikeModelV2";
 import { AudienceFiltersSchema } from "@/models/Audience/AudienceFiltersSchema";
+import { ClientKey } from "@/models/ClientKey";
 import {
   ContextualSimilarityModel,
   ContextualSimilarityModelPayload,
@@ -897,6 +898,47 @@ export const API = {
       `${baseUrl}/organizations/${organizationId}/s3-access-keys`,
       {
         method: "POST",
+      }
+    );
+  },
+
+  async getOrganizationClientKeys(organizationId: string, clientType?: string) {
+    const queryParams = new URLSearchParams();
+    if (clientType) {
+      queryParams.set("client_type", clientType);
+    }
+    const queryString = queryParams.toString();
+    return request<ClientKey[]>(
+      `${baseUrl}/organizations/${organizationId}/client-keys${queryString ? `?${queryString}` : ""}`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async generateOrganizationClientKey(
+    organizationId: string,
+    name: string,
+    createdBy: string,
+    clientType: string = "confidential"
+  ) {
+    return request<ClientKey>(
+      `${baseUrl}/organizations/${organizationId}/client-keys`,
+      {
+        body: { name, created_by: createdBy, client_type: clientType },
+        method: "POST",
+      }
+    );
+  },
+
+  async deleteOrganizationClientKey(
+    clientKeyId: string,
+    organizationId: string
+  ) {
+    return request<any>(
+      `${baseUrl}/organizations/${organizationId}/client-keys/${clientKeyId}`,
+      {
+        method: "DELETE",
       }
     );
   },

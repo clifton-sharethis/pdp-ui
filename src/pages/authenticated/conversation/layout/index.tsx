@@ -83,14 +83,19 @@ export function ConversationLayout() {
 
   useEffect(() => {
     if (conversation && featureFlagsLoaded && tabs.length > 0 && !tabs.includes(currentTab)) {
-      navigate(tabs[0], { replace: true });
+      const isNonCreator = conversation.createdBy?.email !== email;
+      const target =
+        isNonCreator && tabs.includes("custom-insights")
+          ? "custom-insights"
+          : tabs[0];
+      navigate(target, { replace: true });
     }
-  }, [conversation, featureFlagsLoaded, tabs, currentTab, navigate]);
+  }, [conversation, featureFlagsLoaded, tabs, currentTab, navigate, email]);
 
   if (
     isLoading ||
     !featureFlagsLoaded ||
-    (tabs.length > 0 && !tabs.includes(currentTab))
+    (conversation && !tabs.includes(currentTab))
   ) {
     return (
       <div className="w-full h-full">

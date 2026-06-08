@@ -84,7 +84,7 @@ export function ChartDetailView() {
     }
   };
 
-  if (!conversation || !chartId) {
+  if (!conversation || !chartId || !featureFlags.show_custom_insights) {
     return null;
   }
 

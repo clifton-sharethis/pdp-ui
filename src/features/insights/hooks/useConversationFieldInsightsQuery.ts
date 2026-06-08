@@ -37,33 +37,30 @@ export function useConversationFieldInsightsQuery({
       conversation?.updatedAt,
     ],
     queryFn: async () => {
-      // Geo fields only support total metric, never overindex
-      const effectiveMetric = isGeoChart ? "total" : metric;
+      if (isGeoChart) {
+        const response = await API.queryConversation(conversation._id, {
+          field,
+          metric,
+          type,
+        });
+        return { data: response, selectedData: [] };
+      }
 
-      if (isEmptyConversation && !isGeoChart) {
+      if (isEmptyConversation) {
         const response = await API.getDataSourceInsightsQuery(
           conversation._id,
           {
             field,
-            metric: effectiveMetric,
+            metric,
             type,
           }
         );
         return response;
       }
 
-      if (isGeoChart) {
-        const response = await API.queryConversation(conversation._id, {
-          field,
-          metric: effectiveMetric,
-          type,
-        });
-        return { data: response, selectedData: [] };
-      }
-
       const response = await API.getEnhancedQuery(conversation._id, {
         field,
-        metric: effectiveMetric,
+        metric,
         type,
       });
       return response;

@@ -79,26 +79,16 @@ export const InsightsFieldBody = memo(function InsightsFieldBody({
 
   const withVisibility = { ...base, useConversationStoreForVisibility };
 
-  const geoTileProps = {
-    ...(withVisibility as ComponentProps<typeof GeoMapTile>),
-    onRemoveFromLayout,
-  };
-
   if (field === "geo_iso" && type === "geo_map") {
-    return <GeoMapTile {...geoTileProps} />;
+    return <GeoMapTile {...(withVisibility as ComponentProps<typeof GeoMapTile>)} />;
   }
 
   if (isWorldMapGraph(base)) {
-    return <GeoMapTile {...geoTileProps} />;
+    return <GeoMapTile {...(withVisibility as ComponentProps<typeof GeoMapTile>)} />;
   }
 
   if (isSubISOGraph(base)) {
-    return (
-      <USStatesTile
-        {...(withVisibility as ComponentProps<typeof USStatesTile>)}
-        onRemoveFromLayout={onRemoveFromLayout}
-      />
-    );
+    return <USStatesTile {...(withVisibility as ComponentProps<typeof USStatesTile>)} />;
   }
 
   if (isLineGraph(base)) {

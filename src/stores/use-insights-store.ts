@@ -489,17 +489,17 @@ const noop = () => {};
 // deliberately reads only `visibleCharts` (conversation scope).
 export function useChartVisibility(
   chartId: string,
-  options?: { useConversationStore?: boolean }
+  options?: { useConversationStore: boolean }
 ) {
-  const useConversationStore = options?.useConversationStore !== false;
+  const useStore = options?.useConversationStore !== false;
 
-  const isHiddenFromConversationStore = useInsightsStore((state) =>
+  const isHiddenFromStore = useInsightsStore((state) =>
     state.isInitialized ? !state.visibleCharts.has(chartId) : true
   );
   const hideChart = useInsightsStore((state) => state.hideChart);
   const showChart = useInsightsStore((state) => state.showChart);
 
-  if (!useConversationStore) {
+  if (!useStore) {
     return {
       isHidden: false,
       remove: noop,
@@ -508,7 +508,7 @@ export function useChartVisibility(
   }
 
   return {
-    isHidden: isHiddenFromConversationStore,
+    isHidden: isHiddenFromStore,
     remove: () => hideChart(chartId),
     restore: () => showChart(chartId),
   };

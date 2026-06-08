@@ -135,7 +135,7 @@ export const CustomInsights: React.FC = () => {
   };
 
   // MARK: render
-  if (!conversation) {
+  if (!conversation || !featureFlags.show_custom_insights) {
     return null;
   }
 

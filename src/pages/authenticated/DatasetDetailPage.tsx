@@ -25,7 +25,7 @@ import React, {
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/Badge";
+import { Badge, type BadgeProps } from "@/components/Badge";
 import { StatusBadge } from "@/components/StatusBadge";
 import { datasetStatusToIntent } from "@/lib/statusIntentMaps";
 import Checkbox from "@/components/Checkbox";
@@ -64,17 +64,18 @@ import {
 import { useUserStore } from "@/stores/use-user-store";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 
+import DatasetDeletionDialog from "./DatasetDeletionDialog";
 import { Category, CATEGORY_OPTIONS } from "./DatasetDescriptionForm";
 import {
   TabItem,
   TABS,
+  VALID_TABS,
   TAB_SETTINGS,
   TAB_COLUMNS,
   TAB_HISTORY,
   TAB_MODEL_REPORT,
 } from "./DatasetDetailTabs.config";
 import DatasetsLayout from "./DatasetsLayout";
-import DatasetDeletionDialog from "./DatasetDeletionDialog";
 
 type ModelReportRow = {
   seedId: string;
@@ -269,7 +270,13 @@ const DatasetDetailPage: React.FC = () => {
   const [historyDetailOpen, setHistoryDetailOpen] = useState<number | null>(
     null
   );
-  const [activeTab, setActiveTab] = useState<TabItem>(TAB_SETTINGS);
+  const effectiveTab: TabItem = VALID_TABS.includes(params.tab as TabItem)
+    ? (params.tab as TabItem)
+    : TAB_SETTINGS;
+  const tabHref = (next: TabItem) =>
+    next === TAB_SETTINGS
+      ? `/datasets/${datasetId}`
+      : `/datasets/${datasetId}/${next}`;
   const [datasetColumns, setDatasetColumns] = useState<Dataset["columns"]>([]);
   const [form, setForm] = useState<Dataset>(emptyDataset);
   const [taxonomyDataModalOpen, setTaxonomyDataModalOpen] = useState(false);
@@ -432,21 +439,25 @@ const DatasetDetailPage: React.FC = () => {
     }
   }, [dataset]);
 
-  useEffect(function resetDisabledActiveTab() {
+  useEffect(function redirectInvalidOrDisabledTab() {
     if (!dataset) return;
 
+    const invalid =
+      params.tab !== undefined && !VALID_TABS.includes(params.tab as TabItem);
     const tabs = getDatasetTabSettings(TABS, dataset, hasModelReports);
-    const activeTabState = tabs.find((tab) => tab.value === activeTab);
-    if (activeTabState?.disabled) {
-      setActiveTab(TABS[0].value);
+    const available = tabs.find(
+      (tab) => tab.value === effectiveTab && !tab.disabled
+    );
+    if (invalid || !available) {
+      navigate(`/datasets/${datasetId}`, { replace: true });
     }
-  }, [activeTab, dataset, form, hasModelReports]);
+  }, [params.tab, effectiveTab, dataset, hasModelReports, datasetId, navigate]);
 
   useEffect(function resetExpandedSeedOnTabChange() {
-    if (activeTab !== TAB_MODEL_REPORT) {
+    if (effectiveTab !== TAB_MODEL_REPORT) {
       setExpandedSeedId(undefined);
     }
-  }, [activeTab]);
+  }, [effectiveTab]);
 
   // MARK: handlers
   const isSourcePartnerAvailable = () => {
@@ -584,22 +595,6 @@ const DatasetDetailPage: React.FC = () => {
   }
 
   // MARK: render
-  const header = !isLoading && dataset && (
-    <>
-      <div className="flex flex-row items-center justify-start gap-4 w-full overflow-x-auto scrollbar-none">
-        <h2 className="text-h4 whitespace-nowrap">{`My Data > ${dataset.name}`}</h2>
-        <div className="flex flex-row items-center gap-2">
-          <Badge
-            className="flex flex-row items-center gap-1 py-1.5 whitespace-nowrap"
-            variant="gray"
-          >
-            <StyledDateFromNow value={dayjs(dataset?.createdAt).toDate()} />
-          </Badge>
-          <StorageUsageBadge usedBytes={calcDatasetSize(dataset)} />
-        </div>
-      </div>
-    </>
-  );
 
   return (
     <DatasetsLayout
@@ -607,6 +602,7 @@ const DatasetDetailPage: React.FC = () => {
         <DatasetDetailPageHeader
           isAdmin={isAdmin}
           handleDataSetActions={handleDataSetActions}
+          dataset={dataset}
         />
       }
     >
@@ -617,15 +613,14 @@ const DatasetDetailPage: React.FC = () => {
         )}
         {!isLoading && dataset && (
           <>
-            {header}
             <SimpleTabs<TabItem>
               className="mt-2"
               options={getDatasetTabSettings(TABS, dataset, hasModelReports)}
-              active={activeTab}
-              onClick={setActiveTab}
+              active={effectiveTab}
+              onClick={(next) => navigate(tabHref(next))}
             />
             <div className="w-full overflow-auto">
-              {activeTab === TAB_SETTINGS && (
+              {effectiveTab === TAB_SETTINGS && (
                 <div className="flex flex-col gap-4">
                   <form
                     className="border border-neutral-400 rounded-md flex p-6 pb-2 flex-col gap-4"
@@ -856,7 +851,7 @@ const DatasetDetailPage: React.FC = () => {
                   )}
                 </div>
               )}
-              {activeTab === TAB_COLUMNS && (
+              {effectiveTab === TAB_COLUMNS && (
                 <div className="flex flex-col gap-4">
                   <div className="flex justify-end">
                     <Button
@@ -885,7 +880,7 @@ const DatasetDetailPage: React.FC = () => {
                   )}
                 </div>
               )}
-              {activeTab === TAB_HISTORY && (
+              {effectiveTab === TAB_HISTORY && (
                 <SimpleTable<Dataset["history"][number]>
                   columns={datasetHistoryColumns}
                   data={dataset?.history || []}
@@ -937,7 +932,7 @@ const DatasetDetailPage: React.FC = () => {
                   onRowDetailsOpenChange={setHistoryDetailOpen}
                 />
               )}
-              {activeTab === TAB_MODEL_REPORT && (
+              {effectiveTab === TAB_MODEL_REPORT && (
                 <div className="m-4 mb-auto px-0.5 py-0.5 border rounded-lg w-[calc(100%-2rem)] min-w-fit">
                   <table className="w-full caption-bottom text-sm">
                     <thead className="[&_tr]:border-b">
@@ -1059,16 +1054,44 @@ const DatasetDetailPage: React.FC = () => {
 function DatasetDetailPageHeader({
   isAdmin,
   handleDataSetActions,
+  dataset,
 }: {
   isAdmin: boolean;
   handleDataSetActions: () => void;
+  dataset?: Dataset;
 }) {
+  const status = dataset?.history?.[0]?.status ?? "";
+
   return (
     <div className="flex flex-row items-center justify-between gap-4 w-full">
-      <h2 className="text-h5 sb flex flex-row items-center gap-2">
-        <Database />
-        Dataset
-      </h2>
+      <div className="flex flex-row items-center gap-2 overflow-x-auto scrollbar-none">
+        <h2 className="text-h5 sb flex flex-row items-center gap-2 whitespace-nowrap">
+          <Database className="shrink-0" />
+          {dataset ? `My Data > ${dataset.name}` : "Dataset"}
+        </h2>
+        {dataset && (
+          <div className="flex flex-row items-center gap-2">
+            {status && (
+              <Badge
+                variant={
+                  status.toLowerCase() as BadgeProps["variant"]
+                }
+              >
+                {status}
+              </Badge>
+            )}
+            <Badge
+              className="flex flex-row items-center gap-1 py-1.5 whitespace-nowrap"
+              variant="gray"
+            >
+              <StyledDateFromNow
+                value={dayjs(dataset.createdAt).toDate()}
+              />
+            </Badge>
+            <StorageUsageBadge usedBytes={calcDatasetSize(dataset)} />
+          </div>
+        )}
+      </div>
       {isAdmin && (
         <div className="flex ml-auto">
           <Button

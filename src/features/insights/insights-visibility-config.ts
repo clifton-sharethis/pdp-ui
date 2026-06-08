@@ -29,6 +29,16 @@ export const INSIGHTS_CHART_LABELS: Record<string, string> = {
   "30-dashboard": "Political Party",
   "14-dashboard": "Postal Code",
   "32-dashboard": "State",
+  "33-dashboard": "Amex Card Ownership",
+  "34-dashboard": "Cat Ownership",
+  "35-dashboard": "Household with Children",
+  "36-dashboard": "Credit Card Ownership",
+  "37-dashboard": "Dog Ownership",
+  "38-dashboard": "Investment Ownership",
+  "39-dashboard": "Pet Ownership",
+  "40-dashboard": "Premium Amex Card Ownership",
+  "41-dashboard": "Premium Credit Card Ownership",
+  "42-dashboard": "Stocks & Bonds Ownership",
 };
 
 export const INSIGHTS_CATEGORY_FLAG_MAP: Record<string, keyof AudienceInsightsFlags> =
@@ -68,6 +78,16 @@ export const INSIGHTS_CHART_CATEGORIES: { name: string; chartIds: string[] }[] =
         "28-dashboard",
         "29-dashboard",
         "30-dashboard",
+        "33-dashboard",
+        "34-dashboard",
+        "35-dashboard",
+        "36-dashboard",
+        "37-dashboard",
+        "38-dashboard",
+        "39-dashboard",
+        "40-dashboard",
+        "41-dashboard",
+        "42-dashboard",
       ],
     },
     {

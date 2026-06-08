@@ -28,10 +28,9 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-      
-      - name: Configure token for submodules
-        run: |
-          git config --global url."https://${{ secrets.PDP_UI_HELP_SUBMODULE_PAT }}@github.com/".insteadOf "https://github.com/"
+        with:
+          token: ${{ secrets.PDP_UI_HELP_SUBMODULE_PAT }}
+          submodules: recursive
 
       - name: Use Node.js
         uses: actions/setup-node@v4
@@ -56,10 +55,22 @@ jobs:
           else
             echo "api_url=${{ secrets.PROD_API_URL }}" >> $GITHUB_ENV
           fi
+      
+      - name: Set SSO URL
+        id: set-sso-url
+        run: |
+          if [ "${{ matrix.environment }}" = "dev" ]; then
+            echo "sso_url=https://sso-dev.sharethis.com/v2" >> $GITHUB_ENV
+          elif [ "${{ matrix.environment }}" = "staging" ]; then
+            echo "sso_url=https://sso.sharethis.com/v2" >> $GITHUB_ENV
+          else
+            echo "sso_url=https://sso.sharethis.com/v2" >> $GITHUB_ENV
+          fi
 
       - name: Build SPA Project
         env:
           VITE_API_URL: ${{ env.api_url }}
+          VITE_SSO_URL: ${{ env.sso_url }}
         run: npm run build
 
       - name: Upload Build Artifacts

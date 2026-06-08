@@ -63,11 +63,11 @@ const GeoMapTile: React.FC<GeoMapTileProps> = ({
   useConversationStoreForVisibility = true,
   onRemoveFromLayout,
 }) => {
+  const { data: conversation } = useCurrentConversation();
   const { isHidden, remove } = useChartVisibility(chartId, {
     useConversationStore: useConversationStoreForVisibility,
   });
   const handleRemove = onRemoveFromLayout ?? remove;
-  const { data: conversation } = useCurrentConversation();
   const { savedSettings: saved, update: updateSettings } = useChartSettings(
     conversation?._id,
     chartId
