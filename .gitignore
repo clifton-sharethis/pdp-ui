@@ -29,7 +29,6 @@ public/images/help/*
 
 # Claude Code local instructions
 CLAUDE.local.md
-.claude/settings.json
 
 # Playwright e2e
 .env.e2e
