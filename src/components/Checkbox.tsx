@@ -53,7 +53,7 @@ const Checkbox = ({
       >
         <div
           className={cn(
-            "w-5 h-5 border border-gray-400 rounded-sm grid place-items-center text-white",
+            "w-5 h-5 shrink-0 border border-gray-400 rounded-sm grid place-items-center text-white",
             { "border-royal bg-royal": checked }
           )}
           style={
@@ -67,7 +67,7 @@ const Checkbox = ({
         >
           {checked && <Check size={18} />}
         </div>
-        <span className="text-p whitespace-nowrap">{label}</span>
+        <span className="text-p">{label}</span>
       </div>
     </label>
   );

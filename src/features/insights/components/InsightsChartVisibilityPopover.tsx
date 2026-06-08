@@ -15,6 +15,10 @@ import {
   INSIGHTS_CHART_LABELS,
   type AudienceInsightsFlags,
 } from "@/features/insights/insights-visibility-config";
+import { cn } from "@/lib/utils";
+
+/** Categories with more items than this render their list in two columns. */
+const TWO_COLUMN_THRESHOLD = 12;
 
 export interface InsightsChartVisibilityPopoverProps {
   chartIds: string[];
@@ -112,24 +116,39 @@ export function InsightsChartVisibilityPopover({
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent align="start" className="w-[720px] p-0">
-        <div className="grid grid-cols-3 gap-4 p-4">
-          {categories.map((cat) => (
-            <div key={cat.name} className="flex flex-col gap-2">
-              <span className="text-sm font-bold text-neutral-50">
-                {cat.name}
-              </span>
-              {cat.items.map(({ id, label }) => (
-                <Checkbox
-                  key={id}
-                  label={label}
-                  checked={localVisibility[id] ?? true}
-                  disabled={!IMPLEMENTED_CHARTS.has(id)}
-                  onChange={(e) => handleCheckboxChange(id, e.target.checked)}
-                />
-              ))}
-            </div>
-          ))}
+      <PopoverContent align="start" className="w-[940px] p-0">
+        <div className="flex gap-4 p-4">
+          {categories.map((cat) => {
+            const isWide = cat.items.length > TWO_COLUMN_THRESHOLD;
+            return (
+              <div
+                key={cat.name}
+                className={cn("flex flex-col gap-2", isWide ? "flex-[2]" : "flex-1")}
+              >
+                <span className="text-sm font-bold text-neutral-50">
+                  {cat.name}
+                </span>
+                <div
+                  className={cn(
+                    "grid gap-x-4 gap-y-2",
+                    isWide ? "grid-cols-2" : "grid-cols-1"
+                  )}
+                >
+                  {cat.items.map(({ id, label }) => (
+                    <Checkbox
+                      key={id}
+                      label={label}
+                      checked={localVisibility[id] ?? true}
+                      disabled={!IMPLEMENTED_CHARTS.has(id)}
+                      onChange={(e) =>
+                        handleCheckboxChange(id, e.target.checked)
+                      }
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         <div className="bg-neutral-600 p-3 flex justify-between items-center">
