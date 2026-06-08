@@ -17,6 +17,7 @@ import { API } from "@/lib/services/api";
 import { datasetStatusToIntent } from "@/lib/statusIntentMaps";
 import { countryIsoA2ToName } from "@/lib/valueFormatters";
 import * as constants from "@/models/Audience/constants";
+import type { AudienceFilters } from "@/models/Audience";
 import type { LookalikeModelDeliveryV2, LookalikeModelV2 } from "@/models/LookalikeModelV2";
 import ShadcnButton from "@/components/ui/ShadcnButton";
 
@@ -452,7 +453,7 @@ function AudienceCreatorModal({
           filters: {
             ...conversation.audience.filters,
             countries,
-          },
+          } as AudienceFilters,
         },
       });
 
