@@ -360,6 +360,20 @@ export const IMPLEMENTED_CHARTS = new Set([
   "42-dashboard",
 ]);
 
+// Org-level feature flag (snake_case, as stored/served by the backend) that,
+// when enabled, hides the insight charts whose underlying data is pending a
+// fix. See DATASPHERE-4772.
+export const HIDE_PENDING_DATA_INSIGHTS_FLAG = "hide_pending_data_insights";
+
+// Chart IDs hidden while HIDE_PENDING_DATA_INSIGHTS_FLAG is enabled, until the
+// underlying data-quality issues for these fields are resolved.
+export const PENDING_DATA_CHART_IDS = new Set([
+  "12-dashboard", // ASN Org
+  "18-dashboard", // Device Type
+  "17-dashboard", // Language
+  "19-dashboard", // OS
+]);
+
 // Mapping from chart ID to semantic value (uses field name)
 export const CHART_VALUE_MAP: Record<string, string> = {
   "1-dashboard": "categories",

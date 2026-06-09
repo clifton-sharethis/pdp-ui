@@ -190,6 +190,7 @@ export const API = {
       "models",
       "purchase_based_data",
       "disable_audience_builder",
+      "hide_pending_data_insights",
     ];
 
     const queryParams = new URLSearchParams({
