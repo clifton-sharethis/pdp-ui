@@ -63,7 +63,7 @@ jobs:
           if [ "${{ matrix.environment }}" = "dev" ]; then
             echo "sso_url=https://sso-dev.sharethis.com/v2" >> $GITHUB_ENV
           elif [ "${{ matrix.environment }}" = "staging" ]; then
-            echo "sso_url=https://sso.sharethis.com/v2" >> $GITHUB_ENV
+            echo "sso_url=https://sso-dev.sharethis.com/v2" >> $GITHUB_ENV
           else
             echo "sso_url=https://sso.sharethis.com/v2" >> $GITHUB_ENV
           fi
