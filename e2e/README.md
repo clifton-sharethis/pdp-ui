@@ -127,6 +127,7 @@ E2E_BASE_URL=https://platform-dev.predactiv.com npm run e2e    # deployed dev
 | `audience-taxonomy.spec.ts` | The **Add to Taxonomy** modal is wired (select a taxonomy → folder/name/submit present). Cancels without submitting to avoid creating persistent shared-taxonomy nodes. |
 | `lookalike-delivery.spec.ts` | One-time **Lookalike Model delivery** — gated by the `lookalike_model_deliveries` org flag; **auto-skips** when the section isn't rendered (it is off for this account). |
 | `insights-editor.spec.ts` | The **Insights editor**: add/remove a chart (Edit Insights → Apply), and a full **chart detail** pass — change metric, show data table, **Download CSV + PNG**, **filter by bar + Clear**, **sort + rename + Save** — plus **Export to PPTX**. Cleaned up via Delete. |
+| `insights-demographics.spec.ts` | **Demographics insights persistence**: (1) a new audience's visible charts equal the org's `audience_insights.default_charts` (read from the captured `/organizations` response + the JWT's current org), not the all-charts fallback — asserted via the Edit Insights popover's checked state; (2) a **demographic chart drill-down** metric change **Saves and survives a reload**; (3) an **Edit Insights** visibility toggle **survives a reload** (grid + popover agree). Auto-skips a chart whose category is disabled for the org. Cleaned up via Delete. |
 | `audience-create.spec.ts` | Create an audience, fill **custom fields** + Name/Tags/Destination, **Submit**, verify the status leaves draft (Save + Archive appear), then **Archive** to clean up. |
 | `contextual-similarity.spec.ts` | **Models → Contextual Similarity** (/contextual-similarity): list renders, search narrows it, open a model's detail, and the 3-step create wizard modal opens (cancelled — submitting starts real ML processing). |
 | `lookalike-models.spec.ts` | **Models → Lookalike Models** (/lookalike-models): the Models + Audience Deliveries sections render, models-list pagination advances, and the create modal opens (cancelled — submitting starts model processing). |
@@ -171,6 +172,16 @@ E2E_BASE_URL=https://platform-dev.predactiv.com npm run e2e    # deployed dev
 - **Country filter (`addCountryFilter`):** click the `Country:` chip, click a
   country name, Apply. Do this *before* defining keywords so the popover's "Apply"
   is the only one on the page.
+- **Insights persistence (`insights-demographics.spec.ts`):** both the Edit
+  Insights "Apply" (`setChartVisibility`) and the chart-detail "Save" persist via
+  a **debounced** `PUT /conversations/:id/insights` (~2s after the change), so a
+  reload can race it — `waitForInsightsSaved` awaits that request before
+  reloading. The **org's configured defaults** live on
+  `audience_insights.default_charts`; the current org is identified from the
+  **`apa_user_token`** JWT cookie (`current_organization._id`) — the `apa_token`
+  cookie only carries an `org` slug, not the id. The Edit Insights checkboxes are
+  read by exact label text (`readEditInsightsState`), since "Amex Card Ownership"
+  is a substring of "Premium Amex Card Ownership".
 - **Delivery custom fields (`fillDeliveryCustomField`):** the "Enter Custom
   Fields" popover has `Enter value...` inputs (no Apply button — values apply on
   input); the last one is Campaign Details.

@@ -905,3 +905,197 @@ export async function deleteCurrentAudience(page: Page): Promise<void> {
   // The conversation view goes away after a successful delete.
   await expect(dialog).toBeHidden({ timeout: 20_000 });
 }
+
+// --- Insights visibility / persistence (demographics charts) -----------------
+
+/** The endpoint that persists a conversation's insights (visibility + per-chart settings). */
+const INSIGHTS_SAVE_URL = /\/conversations\/[^/]+\/insights$/;
+
+/**
+ * Runs `action` and waits for the resulting insights save to reach the backend.
+ * Both the Edit Insights "Apply" and the chart-detail "Save" persist via a
+ * **debounced** `PUT /conversations/:id/insights` (~2s after the change), so a
+ * plain reload can race the request — callers that intend to reload must await
+ * this first.
+ */
+export async function waitForInsightsSaved(
+  page: Page,
+  action: () => Promise<void>
+): Promise<void> {
+  await Promise.all([
+    page.waitForResponse(
+      (r) =>
+        INSIGHTS_SAVE_URL.test(r.url()) && r.request().method() === "PUT",
+      { timeout: 30_000 }
+    ),
+    action(),
+  ]);
+}
+
+/** Opens the Edit Insights popover and returns its dialog locator. */
+export async function openEditInsights(page: Page) {
+  await page
+    .getByRole("heading", { name: /^Top Topics for/ })
+    .first()
+    .waitFor({ state: "visible", timeout: 30_000 });
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.getByRole("button", { name: /Edit Insights/ }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Apply" }).waitFor({
+    state: "visible",
+    timeout: 15_000,
+  });
+  return dialog;
+}
+
+/** The checkbox <input> for a chart label inside the Edit Insights popover. */
+function editInsightsCheckbox(
+  dialog: ReturnType<Page["getByRole"]>,
+  label: string
+) {
+  return dialog
+    .locator("label", { has: dialog.page().getByText(label, { exact: true }) })
+    .locator('input[type="checkbox"]');
+}
+
+/**
+ * Clicks the popover's Apply and waits for the save. The popover footer can sit
+ * below a maximized viewport's fold in watch mode, so this mirrors
+ * `customizeInsights`' zoom fallback.
+ */
+async function applyEditInsights(
+  page: Page,
+  dialog: ReturnType<Page["getByRole"]>
+): Promise<void> {
+  const applyBtn = dialog.getByRole("button", { name: "Apply" });
+  await applyBtn.scrollIntoViewIfNeeded().catch(() => {});
+  await waitForInsightsSaved(page, async () => {
+    try {
+      await applyBtn.click({ timeout: 5_000 });
+    } catch {
+      await page.evaluate(() => (document.documentElement.style.zoom = "0.6"));
+      await page.waitForTimeout(300);
+      await applyBtn.click();
+      await page.evaluate(() => (document.documentElement.style.zoom = ""));
+    }
+  });
+}
+
+/**
+ * Reads the Edit Insights popover state: which chart labels are shown and which
+ * are checked (visible). Closes the popover via Cancel without mutating anything.
+ */
+export async function readEditInsightsState(
+  page: Page
+): Promise<{ checked: Set<string>; shown: Set<string> }> {
+  const dialog = await openEditInsights(page);
+  const rows = dialog.locator('label:has(input[type="checkbox"])');
+  const count = await rows.count();
+  const checked = new Set<string>();
+  const shown = new Set<string>();
+  for (let i = 0; i < count; i++) {
+    const row = rows.nth(i);
+    const text = (await row.locator("span").first().innerText()).trim();
+    if (!text) continue;
+    shown.add(text);
+    if (await row.locator('input[type="checkbox"]').isChecked()) {
+      checked.add(text);
+    }
+  }
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  return { checked, shown };
+}
+
+/**
+ * Sets a chart's visibility via the Edit Insights popover and persists it.
+ * No-op (Cancel) when the chart is already in the desired state. Throws if the
+ * chart isn't shown in the popover (e.g. its category is disabled for the org).
+ * Returns true if a change was applied.
+ */
+export async function setChartVisibility(
+  page: Page,
+  label: string,
+  visible: boolean
+): Promise<boolean> {
+  const dialog = await openEditInsights(page);
+  const checkbox = editInsightsCheckbox(dialog, label);
+  await checkbox.waitFor({ state: "attached", timeout: 10_000 });
+  const isChecked = await checkbox.isChecked();
+  if (isChecked === visible) {
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    return false;
+  }
+  await dialog.getByText(label, { exact: true }).click();
+  await applyEditInsights(page, dialog);
+  return true;
+}
+
+/** Reads the current org's `audience_insights` from a captured /organizations response. */
+export function captureOrganizations(page: Page): { body?: AnyJson } {
+  const state: { body?: AnyJson } = {};
+  page.on("response", async (r) => {
+    if (
+      r.request().method() === "GET" &&
+      /\/organizations\?/.test(r.url()) &&
+      !state.body
+    ) {
+      try {
+        state.body = (await r.json()) as AnyJson;
+      } catch {
+        // non-JSON / aborted — ignore, another response will populate it
+      }
+    }
+  });
+  return state;
+}
+
+// The /organizations response and JWT payload are read structurally; their full
+// shapes aren't modeled here (the e2e suite is intentionally decoupled from src).
+type AnyJson = Record<string, unknown> & { items?: OrgRecord[] };
+type OrgRecord = {
+  _id?: string;
+  audience_insights?: {
+    default_charts?: string[];
+    online_behavior?: boolean;
+    demographics?: boolean;
+    geographics?: boolean;
+  };
+};
+
+/**
+ * The current organization id, decoded from the `apa_user_token` JWT cookie.
+ * (Note: the `apa_token` cookie only carries an `org` slug — the org `_id` lives
+ * in `apa_user_token.current_organization._id`.)
+ */
+export async function readCurrentOrgId(page: Page): Promise<string | undefined> {
+  const cookies = await page.context().cookies();
+  const token = cookies.find((c) => c.name === "apa_user_token")?.value;
+  const payload = token?.split(".")[1];
+  if (!payload) return undefined;
+  try {
+    const json = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    return json?.current_organization?._id;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Resolves the current org's insights defaults from a captured /organizations
+ * response (matched against the JWT's current organization, falling back to the
+ * sole org).
+ */
+export async function currentOrgInsightsDefaults(
+  page: Page,
+  capture: { body?: AnyJson }
+): Promise<{ defaultCharts: string[]; flags: OrgRecord["audience_insights"] }> {
+  const items = capture.body?.items ?? [];
+  const orgId = await readCurrentOrgId(page);
+  const org = items.find((o) => o._id === orgId) ?? items[0];
+  return {
+    defaultCharts: org?.audience_insights?.default_charts ?? [],
+    flags: org?.audience_insights,
+  };
+}
