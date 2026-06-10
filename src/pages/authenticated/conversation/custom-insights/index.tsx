@@ -1,4 +1,4 @@
-import { useIsFetching } from "@tanstack/react-query";
+ import { useIsFetching } from "@tanstack/react-query";
 import { Download, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router";
@@ -11,6 +11,7 @@ import { useHiddenInsightChartIds } from "@/hooks/useHiddenInsightChartIds";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { useExportInsightsPptx } from "@/features/insights/hooks/useExportInsightsPptx";
+import { useTrackPageView } from "@/features/insights/hooks/useTrackPageView";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
 import { ConversationOutletContext } from "@/pages/authenticated/conversation/layout";
 import { useInsightsStore } from "@/stores/use-insights-store";
@@ -37,6 +38,7 @@ const ONE_TIME_INDEX = "one_time";
 export const CustomInsights: React.FC = () => {
   // MARK: resources
   const containerRef = useRef<HTMLDivElement>(null);
+  const hasTrackedView = useRef(false);
   const { data: conversation } = useCurrentConversation();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const featureFlags = useOrganizationFeatureFlags();
@@ -48,6 +50,7 @@ export const CustomInsights: React.FC = () => {
   // MARK: stores
   const user = useUserStore();
   const exportPptx = useExportInsightsPptx();
+  const trackPageView = useTrackPageView();
   const initFromConversation = useInsightsStore(
     (state) => state.initFromConversation
   );
@@ -126,6 +129,21 @@ export const CustomInsights: React.FC = () => {
       audienceInsights?.defaultCharts,
       initFromConversation,
     ]
+  );
+
+  useEffect(
+    function trackCustomInsightsView() {
+      // Record one access per page mount. The ref guards against React's
+      // double-invoked effects (and re-renders) firing it more than once for
+      // the same mount; a genuine remount resets the ref and counts again.
+      if (hasTrackedView.current || !conversation?._id) return;
+      hasTrackedView.current = true;
+      trackPageView({
+        eventName: "custom_insights_viewed",
+        conversationId: conversation._id,
+      });
+    },
+    [conversation?._id, trackPageView]
   );
 
   // MARK: handlers
