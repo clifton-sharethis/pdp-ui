@@ -1546,4 +1546,11 @@ export const API = {
       { method: "POST", body }
     );
   },
+
+    async getOpenApiSpec() {
+    return request<object>(`${baseUrl}/docs/openapi.json`, {
+      method: "GET",
+      transformPayload: false,
+    });
+  },
 };

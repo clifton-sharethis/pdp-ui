@@ -18,6 +18,7 @@ import { RecoverPassword } from "./pages/auth/RecoverPassword";
 import { Register } from "./pages/auth/Register";
 import { RegisterInfo } from "./pages/auth/RegisterInfo";
 import { ResetPassword } from "./pages/auth/ResetPassword";
+import { ApiDocsPage } from "./pages/authenticated/api-docs";
 import { ApiKeysPage } from "./pages/authenticated/api-keys";
 import { CsmChartDetailView } from "./pages/authenticated/contextual-similarity/CsmChartDetailView";
 import { ContextualSimilarityDetailPage } from "./pages/authenticated/ContextualSimilarityDetailPage";
@@ -570,6 +571,19 @@ function App() {
                               </title>
                             </Helmet>
                             <LookalikeModelsPage initialCreateOpen />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/api-docs"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - API Documentation
+                              </title>
+                            </Helmet>
+                            <ApiDocsPage />
                           </>
                         }
                       />
