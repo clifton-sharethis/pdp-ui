@@ -70,6 +70,10 @@ const settingsConfig = [
     title: "API Keys",
     href: "/api-keys",
   },
+  {
+    title: "API Documentation",
+    href: "/api-docs",
+  },
 ];
 
 const Sidebar = ({ logoSrc = "" }) => {

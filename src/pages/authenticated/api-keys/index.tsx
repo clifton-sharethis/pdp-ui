@@ -5,15 +5,18 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Copy, Info, Trash } from "lucide-react";
+import { BookOpen, Copy, Download, Info, Server, Trash } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
 import Navbar from "@/components/Navbar";
 import SimpleTable from "@/components/SimpleTable";
+import SimpleTooltip from "@/components/SimpleTooltip";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import { useDownloadApiSpec } from "@/hooks/useDownloadApiSpec";
 import { API } from "@/lib/services/api";
 import { ClientKey } from "@/models/ClientKey";
 import { ROLE_ADMIN } from "@/models/Organization";
@@ -21,7 +24,6 @@ import { useUserStore } from "@/stores/use-user-store";
 
 import ClientKeyDownloadModal from "../organization/ClientKeyDownloadModal";
 import GenerateClientKeyModal from "../organization/GenerateClientKeyModal";
-import SimpleTooltip from "@/components/SimpleTooltip";
 
 const copyToClipboard = (text: string) => {
   navigator.clipboard.writeText(text).then(
@@ -38,6 +40,7 @@ export function ApiKeysPage() {
     useState(false);
   const [generatedClientKey, setGeneratedClientKey] =
     useState<ClientKey | null>(null);
+  const { handleDownload, isDownloading } = useDownloadApiSpec();
 
   const { data } = useCurrentOrganization();
   const currentOrganization = data?.organization;
@@ -107,6 +110,7 @@ export function ApiKeysPage() {
   const handleGenerateClientKey = async () => {
     setGenerateClientKeyModalOpen(true);
   };
+
 
   if (!currentOrganization) {
     return null;
@@ -181,18 +185,50 @@ export function ApiKeysPage() {
   return (
     <>
       <Navbar>
-        <div className="flex items-center gap-2">
-          <h2 className="text-h5 sb">API Keys</h2>
-          <SimpleTooltip value="API keys used for OAuth authentication.">
-            <Info className="cursor-help text-neutral-300" size={16} />
-          </SimpleTooltip>
+        <div className="flex w-full items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="text-h5 sb">API Keys</h2>
+            <SimpleTooltip value="API keys used for OAuth authentication.">
+              <Info className="cursor-help text-neutral-300" size={16} />
+            </SimpleTooltip>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link
+              to="/api-docs"
+              className="flex items-center gap-1 text-sm text-royal hover:underline"
+            >
+              <BookOpen size={14} />
+              API Documentation
+            </Link>
+            <SimpleTooltip value="Download openapi.json">
+              <button
+                onClick={handleDownload}
+                disabled={isDownloading}
+                className="flex items-center gap-1 text-sm text-royal hover:underline disabled:opacity-50"
+              >
+                <Download size={14} />
+                {isDownloading ? "Downloading..." : "Download API Spec"}
+              </button>
+            </SimpleTooltip>
+            <a
+              href="https://mcp.predactiv.com"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-1 text-sm text-royal hover:underline"
+            >
+              <Server size={14} />
+              MCP Server
+            </a>
+          </div>
         </div>
       </Navbar>
 
       <div className="px-7 py-8 space-y-4">
         <div className="border border-neutral-400 rounded-lg p-6 space-y-4">
           <div className="flex flex-row gap-8 items-start m-4 px-0.5">
-            <div className="flex-1" />
+            <div className="flex-1">
+              <h2 className="text-h5 sb">List of API Keys</h2>
+            </div>
             <div className="flex flex-row items-center gap-2">
               {isAdmin && (
                 <Button preset="royal" onClick={handleGenerateClientKey}>
