@@ -1714,4 +1714,11 @@ export const API = {
   async trackEvent(body: { eventName: string; conversationId?: string }) {
     return request<void>(`${baseUrl}/events`, { method: "POST", body });
   },
+
+  async getOpenApiSpec() {
+    return request<object>(`${baseUrl}/docs/openapi.json`, {
+      method: "GET",
+      transformPayload: false,
+    });
+  },
 };
