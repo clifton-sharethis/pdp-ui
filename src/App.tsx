@@ -1,9 +1,12 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle } from "lucide-react";
 import { HelmetProvider, Helmet } from "react-helmet-async";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
 
+import { queryClient } from "@/lib/queryClient";
+
+import { BlockWhenFlag } from "./components/BlockWhenFlag";
 import { AuthProvider } from "./contexts/Auth";
 import { ConfirmDialogProvider } from "./contexts/ConfirmDialog";
 import { Invitations } from "./pages/auth/Invitations";
@@ -15,6 +18,10 @@ import { RecoverPassword } from "./pages/auth/RecoverPassword";
 import { Register } from "./pages/auth/Register";
 import { RegisterInfo } from "./pages/auth/RegisterInfo";
 import { ResetPassword } from "./pages/auth/ResetPassword";
+import { ApiKeysPage } from "./pages/authenticated/api-keys";
+import { CsmChartDetailView } from "./pages/authenticated/contextual-similarity/CsmChartDetailView";
+import { ContextualSimilarityDetailPage } from "./pages/authenticated/ContextualSimilarityDetailPage";
+import { ContextualSimilarityPage } from "./pages/authenticated/ContextualSimilarityPage";
 import { Assistant } from "./pages/authenticated/conversation/assistant";
 import { AudienceDelivery } from "./pages/authenticated/conversation/audience-delivery";
 import { CustomInsights } from "./pages/authenticated/conversation/custom-insights";
@@ -26,10 +33,13 @@ import { DatasetsPage } from "./pages/authenticated/DatasetsPage";
 import { DataSources } from "./pages/authenticated/DataSources";
 import { Deliveries } from "./pages/authenticated/Deliveries";
 import { Destinations } from "./pages/authenticated/Destinations";
-import LookalikeModelsPage from "./pages/authenticated/LookalikeModelsPage";
+import LookalikeModelsV2Page from "./pages/authenticated/LookalikeModelsV2Page";
+import LookalikeModelBatchDetailPage from "./pages/authenticated/lookalike-models-v2/LookalikeModelBatchDetailPage";
+import LookalikeModelV2DetailPage from "./pages/authenticated/lookalike-models-v2/LookalikeModelV2DetailPage";
 import Article from "./pages/authenticated/help/Article";
 import GuidePage from "./pages/authenticated/help/index";
 import HelpLayout from "./pages/authenticated/help/Layout";
+import { Home } from "./pages/authenticated/Home";
 import { AuthenticatedLayout } from "./pages/authenticated/Layout";
 import { OrganizationsPage } from "./pages/authenticated/organization";
 import { TaxonomyDetailPage } from "./pages/authenticated/TaxonomyDetailPage";
@@ -42,15 +52,6 @@ import { RequestEnterprise } from "./pages/RequestEnterprise";
 import { RequestEnterpriseSuccess } from "./pages/RequestEnterpriseSuccess";
 import { TrialExpired } from "./pages/TrialExpired";
 import { MDXContentProvider } from "./providers/MDXProvider";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnReconnect: false,
-      retry: 2,
-    },
-  },
-});
 
 function App() {
   return (
@@ -93,7 +94,7 @@ function App() {
                           <Helmet>
                             <title>Predactiv Data Platform - Home</title>
                           </Helmet>
-                          <Navigate to="/conversations" replace />
+                          <Navigate to="/home" replace />
                         </>
                       }
                     />
@@ -200,11 +201,17 @@ function App() {
                     />
 
                     <Route element={<AuthenticatedLayout />}>
+                      <Route path="/home" element={<Home />} />
                       <Route path="/help/*" element={<HelpLayout />}>
                         <Route index element={<GuidePage />} />
                         <Route path="*" element={<Article />} />
                       </Route>
 
+                      <Route
+                        element={
+                          <BlockWhenFlag flag="disable_audience_builder" />
+                        }
+                      >
                       <Route path="/conversations">
                         <Route
                           index
@@ -277,6 +284,7 @@ function App() {
                           />
                         </Route>
                       </Route>
+                      </Route>
                       <Route
                         path="/organization"
                         element={
@@ -287,6 +295,19 @@ function App() {
                               </title>
                             </Helmet>
                             <OrganizationsPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/api-keys"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - API Keys
+                              </title>
+                            </Helmet>
+                            <ApiKeysPage />
                           </>
                         }
                       />
@@ -343,22 +364,28 @@ function App() {
                         }
                       />
                       <Route
-                        path="/deliveries"
                         element={
-                          <>
-                            <Helmet>
-                              <title>
-                                Predactiv Data Platform - Deliveries
-                              </title>
-                            </Helmet>
-                            <Deliveries />
-                          </>
+                          <BlockWhenFlag flag="disable_audience_builder" />
                         }
-                      />
-                      <Route
-                        path="/audience"
-                        element={<Navigate to="/deliveries" replace />}
-                      />
+                      >
+                        <Route
+                          path="/deliveries"
+                          element={
+                            <>
+                              <Helmet>
+                                <title>
+                                  Predactiv Data Platform - Deliveries
+                                </title>
+                              </Helmet>
+                              <Deliveries />
+                            </>
+                          }
+                        />
+                        <Route
+                          path="/audience"
+                          element={<Navigate to="/deliveries" replace />}
+                        />
+                      </Route>
 
                       <Route
                         path="/datasets"
@@ -372,7 +399,18 @@ function App() {
                         }
                       />
                       <Route
-                        path="/datasets/:id"
+                        path="/datasets/new"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>Predactiv Data Platform - Data</title>
+                            </Helmet>
+                            <DatasetsPage initialCreateOpen />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/datasets/:id/:tab?"
                         element={
                           <>
                             <Helmet>
@@ -382,6 +420,11 @@ function App() {
                           </>
                         }
                       />
+                      <Route
+                        element={
+                          <BlockWhenFlag flag="disable_audience_builder" />
+                        }
+                      >
                       <Route
                         path="/taxonomy-management"
                         element={
@@ -452,6 +495,60 @@ function App() {
                           }
                         />
                       </Route>
+                      </Route>
+
+                      <Route
+                        path="/contextual-similarity"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Contextual Similarity
+                              </title>
+                            </Helmet>
+                            <ContextualSimilarityPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/contextual-similarity/new"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Contextual Similarity
+                              </title>
+                            </Helmet>
+                            <ContextualSimilarityPage initialCreateOpen />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/contextual-similarity/:id/insights/:chartId"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Contextual Similarity
+                              </title>
+                            </Helmet>
+                            <CsmChartDetailView />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/contextual-similarity/:id/:tab?"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Contextual Similarity
+                              </title>
+                            </Helmet>
+                            <ContextualSimilarityDetailPage />
+                          </>
+                        }
+                      />
                       <Route
                         path="/lookalike-models"
                         element={
@@ -461,7 +558,46 @@ function App() {
                                 Predactiv Data Platform - Lookalike Models
                               </title>
                             </Helmet>
-                            <LookalikeModelsPage />
+                            <LookalikeModelsV2Page />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/lookalike-models/batches/:id"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Lookalike Model Batch
+                              </title>
+                            </Helmet>
+                            <LookalikeModelBatchDetailPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/lookalike-models/:id"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Lookalike Model
+                              </title>
+                            </Helmet>
+                            <LookalikeModelV2DetailPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/lookalike-models/new"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Lookalike Models
+                              </title>
+                            </Helmet>
+                            <LookalikeModelsV2Page />
                           </>
                         }
                       />

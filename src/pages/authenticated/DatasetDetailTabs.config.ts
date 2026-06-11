@@ -15,3 +15,5 @@ export const TABS: SimpleTabOption[] = [
 ];
 
 export type TabItem = (typeof TABS)[number]["value"];
+
+export const VALID_TABS: TabItem[] = TABS.map((tab) => tab.value);

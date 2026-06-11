@@ -11,6 +11,7 @@ function useOrganizationFeatureFlags() {
     queryKey: ["organizations", userId],
     queryFn: () => API.getOrganizations(),
     enabled: !!userId,
+    staleTime: 5 * 60 * 1000,
     select: (data) => {
       const curOrg = data.items?.find(
         (org) => org._id === currentOrganization?._id
@@ -24,6 +25,17 @@ function useOrganizationFeatureFlags() {
       }, {} as FeatureFlags);
 
       featureFlags.purchase_based_data = curOrg?.purchaseBasedData ?? false;
+      featureFlags.syndicated_audiences = curOrg?.taxonomyFeatures?.enabled ?? false;
+      // Preferred source is the dedicated org-record field; fall back to the
+      // dynamic features array for backward compatibility.
+      featureFlags.disable_audience_builder =
+        curOrg?.disableAudienceBuilder ??
+        featureFlags.disable_audience_builder ??
+        false;
+      featureFlags.hide_pending_data_insights =
+        curOrg?.hidePendingDataInsights ??
+        featureFlags.hide_pending_data_insights ??
+        false;
 
       return featureFlags;
     },

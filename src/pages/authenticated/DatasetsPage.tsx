@@ -1,12 +1,11 @@
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Database, FileDigit, Trash, User } from "lucide-react";
+import { Database, FileDigit, Plus, Trash, User } from "lucide-react";
 import prettyBytes from "pretty-bytes";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
-import { BadgeProps, Badge } from "@/components/Badge";
 import { Input } from "@/components/Input";
 import Select from "@/components/Select";
 import SimplePagination from "@/components/SimplePagination";
@@ -14,10 +13,13 @@ import SimpleTable, {
   type Column,
   type SortBy,
 } from "@/components/SimpleTable";
+import { StatusBadge } from "@/components/StatusBadge";
 import StorageUsageBadge from "@/components/StorageUsageBadge";
+import Button from "@/components/ui/ShadcnButton";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { calcDatasetSize } from "@/lib/data-onboarding/calcDatasetSize";
 import { API } from "@/lib/services/api";
+import { datasetStatusToIntent } from "@/lib/statusIntentMaps";
 import { Dataset } from "@/models/Dataset";
 import { ROLE_ADMIN } from "@/models/Organization";
 import {
@@ -29,6 +31,7 @@ import { useUserStore } from "@/stores/use-user-store";
 
 import DatasetDeletionDialog from "./DatasetDeletionDialog";
 import DatasetsLayout from "./DatasetsLayout";
+import NewDatasetModal from "./NewDatasetModal";
 
 export enum Category {
   AUDIENCE_DATA = "Audience Data",
@@ -53,22 +56,22 @@ const columns: Column<Dataset>[] = [
     cellClassName: "w-full",
   },
   {
+    id: "status",
     key: "history",
     label: "Status",
     sortable: true,
     format: (value: unknown) => {
       const history = value as Dataset["history"];
-      return  history[0] ? history[0]['status'] : "";
+      return history[0] ? history[0]["status"] : "";
     },
     render: (_value: unknown, formatted: string) => (
-      <Badge
-        variant={new String(formatted).toLocaleLowerCase() as BadgeProps["variant"]}
-      >
+      <StatusBadge intent={datasetStatusToIntent(String(formatted))}>
         {String(formatted)}
-      </Badge>
+      </StatusBadge>
     ),
   },
   {
+    id: "size",
     key: "history",
     label: "Size",
     sortable: true,
@@ -126,7 +129,11 @@ const columns: Column<Dataset>[] = [
   },
 ];
 
-export function DatasetsPage() {
+export function DatasetsPage({
+  initialCreateOpen = false,
+}: {
+  initialCreateOpen?: boolean;
+}) {
   const {
     query: datasetsQuery,
     sortBy,
@@ -141,6 +148,7 @@ export function DatasetsPage() {
   const [deletionRequestModalOpen, setDeletionRequestModalOpen] =
     useState(false);
   const [datasetToDelete, setDatasetToDelete] = useState<Dataset | null>(null);
+  const [newDatasetOpen, setNewDatasetOpen] = useState(initialCreateOpen);
 
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -272,6 +280,15 @@ export function DatasetsPage() {
             totalBytes={Math.pow(1000, 4)}
           />
         </div>
+        <Button
+          variant="default"
+          size="sm"
+          className="ml-auto"
+          onClick={() => navigate("/datasets/new")}
+        >
+          <Plus size={12} />
+          New Dataset
+        </Button>
       </div>
 
       <SimpleTable<Dataset>
@@ -304,6 +321,7 @@ export function DatasetsPage() {
           datasetName={datasetToDelete.name}
         />
       )}
+      <NewDatasetModal open={newDatasetOpen} onOpenChange={setNewDatasetOpen} />
     </DatasetsLayout>
   );
 }

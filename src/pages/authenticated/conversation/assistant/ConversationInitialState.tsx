@@ -1,5 +1,6 @@
 import { Dices, SendHorizonal } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 import IconButton from "@/components/IconButton";
@@ -79,13 +80,19 @@ const ConversationInitialState: React.FC<ConversationInitialStateProps> = ({
   conversation,
 }) => {
   const [randomItem, setRandomItem] = useState("energy drinks");
+  const location = useLocation();
+  const { onReply } = useReplyMessage(conversation);
+
+  useEffect(() => {
+    const msg = (location.state as { initialMessage?: string } | null)?.initialMessage;
+    if (msg) onReply(msg);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleRandomize = () => {
     setRandomItem(
       RANDOM_ITEMS[Math.floor(Math.random() * RANDOM_ITEMS.length)]
     );
   };
-  const { onReply } = useReplyMessage(conversation);
 
   return (
     <div className="grid w-full h-full place-items-center overflow-auto">
@@ -98,10 +105,11 @@ const ConversationInitialState: React.FC<ConversationInitialStateProps> = ({
         <h1 className="text-h3 sm:text-h2 font-semibold mb-6 sm:mb-12 text-center">
           How can I help you today?
         </h1>
+
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 pb-2">
           {ITEMS.map((item) => (
             <div
-              key={`${item.title}`}
+              key={item.title}
               className="bg-neutral-600 border border-neutral-400 rounded-lg p-4 pb-8 text-left relative group overflow-hidden"
             >
               <div className="flex gap-2 items-center mb-4">

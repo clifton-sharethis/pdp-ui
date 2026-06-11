@@ -307,7 +307,12 @@ export function TaxonomyManagementPage() {
               onRowClick={(row) => {
                 navigate(`/taxonomy-management/${row._id}`);
               }}
-              actions={[{}, {}]}
+              actions={
+                deliveryActions.length
+                  ? [...Array(adminActions.length).fill({}), ...deliveryActions]
+                  : [{}, {}]
+              }
+              onActionTrigger={handleTaxonomyActions}
             />
           </div>
         )}

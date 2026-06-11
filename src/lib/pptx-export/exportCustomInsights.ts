@@ -17,14 +17,16 @@ function getBase64FromImg(img: HTMLImageElement): string {
   return canvas.toDataURL("image/png");
 }
 
+export type CustomInsightsPptxMetadata = {
+  reportTitle: string;
+  userName: string;
+  email: string;
+  orgName: string;
+};
+
 async function exportCustomInsights(
   el: HTMLElement,
-  metadata: {
-    conversationName: string;
-    userName: string;
-    email: string;
-    orgName: string;
-  }
+  metadata: CustomInsightsPptxMetadata
 ) {
   const presentation = new pptx();
   const graphs = el.querySelectorAll("[data-graph-component='container']");
@@ -77,7 +79,7 @@ async function exportCustomInsights(
     valign: "middle",
   });
 
-  introSlide.addText(metadata.conversationName, {
+  introSlide.addText(metadata.reportTitle, {
     y: 2.38,
     x: 1.26,
     h: 0.92,
@@ -329,8 +331,9 @@ async function exportCustomInsights(
   });
 
   // TODO: Add date
+  const safeName = metadata.reportTitle.replace(/[/\\?%*:|"<>]/g, "-");
   presentation.writeFile({
-    fileName: `${metadata.conversationName}`,
+    fileName: safeName,
   });
 }
 

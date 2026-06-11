@@ -62,7 +62,7 @@ export default function StackedChangeLogs({ entries }: StackedChangeLogsProps) {
               }}
               className="absolute -bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-royal text-white rounded-full px-2 py-0.5 text-xs font-medium hover:bg-royal/90 transition-colors shadow-sm z-10 whitespace-nowrap"
             >
-              <span>{isExpanded ? "Show less" : `+${hiddenCount}`}</span>
+              <span>{isExpanded ? "Show Less" : `+${hiddenCount}`}</span>
               <ChevronDown
                 className={`w-3 h-3 transition-transform duration-200 ${
                   isExpanded ? "rotate-180" : ""

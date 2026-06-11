@@ -1,33 +1,38 @@
-import { useEffect, useMemo, useState, Component, type ReactNode } from "react";
-import type { ErrorInfo } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { API } from "@/lib/services/api";
-import { useTaxonomiesQuery } from "@/queries/taxonomy";
-import { Taxonomy } from "@/models/Taxonomy";
-import Navbar from "@/components/Navbar";
-import { SearchInput } from "@/components/SearchInput";
-import Button from "@/components/ui/ShadcnButton";
-import {
-  AlertCircle,
-  ArrowUpDown,
-  Download,
-  Loader2,
-  Plus,
-  X,
-} from "lucide-react";
-import SimplePagination from "@/components/SimplePagination";
-import SimpleTooltip from "@/components/SimpleTooltip";
 import dayjs from "dayjs";
-import { Audience } from "@/models/Audience";
-import { formatHumanReadableNumber } from "@/lib/valueFormatters";
 import { decamelize } from "humps";
+import { ArrowUpDown, Download, Plus, Users, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
+import { toast } from "sonner";
+
+import { AudienceDeliveryCardProps } from "@/components/AudienceDeliveryCard";
+import AudienceFiltersPopover, {
+  AudienceListFilters,
+} from "@/components/AudienceFiltersPopover";
+import AudienceSortPopover, {
+  AudienceSort,
+} from "@/components/AudienceSortPopover";
+import { Badge } from "@/components/Badge";
+import ListViewPageLayout from "@/components/ListViewPageLayout";
+import { SearchInput } from "@/components/SearchInput";
+import SimplePagination from "@/components/SimplePagination";
+import SimpleTable, { Column } from "@/components/SimpleTable";
+import SimpleTooltip from "@/components/SimpleTooltip";
+import { StatusBadge } from "@/components/StatusBadge";
+import Button from "@/components/ui/ShadcnButton";
+import { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { exportToCSV } from "@/lib/csv-export";
-import { toast } from "sonner";
+import { API } from "@/lib/services/api";
+import { audienceDeliveryStatusToIntent } from "@/lib/statusIntentMaps";
+import { formatHumanReadableNumber } from "@/lib/valueFormatters";
+import { Audience } from "@/models/Audience";
+import { Taxonomy } from "@/models/Taxonomy";
+import { useTaxonomiesQuery } from "@/queries/taxonomy";
 
 type Option = { label: string; value: string };
 
-// Static filter maps/constants
 export const STATUS_OPTIONS: ReadonlyArray<Option> = [
   { label: "All", value: "" },
   { label: "Approved", value: "approved" },
@@ -36,7 +41,6 @@ export const STATUS_OPTIONS: ReadonlyArray<Option> = [
   { label: "Deleted", value: "deleted" },
 ] as const;
 
-// Helpers
 function mapStringsToOptions(values: string[] = []): Option[] {
   return values.map((v) => ({ label: v, value: v }));
 }
@@ -45,7 +49,6 @@ function mapTaxonomiesToOptions(values: Taxonomy[] = []): Option[] {
   return values.map((t) => ({ label: t.name, value: t._id }));
 }
 
-// Dedicated query methods for filters
 export function useCreatedByOptions() {
   return useQuery<Option[]>({
     queryKey: ["audiences", "createdByOptions"],
@@ -77,7 +80,6 @@ export function useTaxonomyOptions() {
   return { options: combined, isLoading, isError };
 }
 
-// Dedicated query method for main content (paginated)
 function useAudiencesContent({
   page,
   limit,
@@ -109,7 +111,6 @@ function useAudiencesContent({
   });
 }
 
-// Projection fields used by both cards and CSV
 const AUDIENCE_FIELDS_CAMEL = [
   "name",
   "destinations",
@@ -157,13 +158,11 @@ function buildAudienceApiParams({
     "apa.tags": filters?.tags?.length ? filters?.tags?.join(",") : undefined,
   };
 
-  // Pagination if provided
   if (page !== undefined && limit !== undefined) {
     params.limit = limit;
     params.skip = (page - 1) * limit;
   }
 
-  // Custom fields (free-form)
   const customFieldParams = Object.entries(filters?.customFields ?? {}).reduce<
     Record<string, string>
   >((acc, [key, val]) => {
@@ -198,7 +197,6 @@ async function fetchAudiences({
 }
 
 function mapAudienceToCardProps(audience: Audience): AudienceDeliveryCardProps {
-  // Build "Segment ID" display from destinations list
   const segmentDisplay = audience?.destinations
     ?.map(
       (d: any) => `${d?.name ?? ""}: ${d?.externalId ?? d?.external_id ?? ""}`
@@ -208,7 +206,6 @@ function mapAudienceToCardProps(audience: Audience): AudienceDeliveryCardProps {
   const isTaxonomy = Boolean(audience?.apa?.taxonomy?._id);
   const typeLabel = isTaxonomy ? "Taxonomy" : "Custom";
 
-  // Estimated sizes: match destinationSizes keys to destination slugs (robust matching)
   const destinationSizes = (audience as any)?.destinationSizes ?? {};
   const estimatedSizes: string[] = (() => {
     if (!audience?.destinations || !destinationSizes) return [];
@@ -220,8 +217,8 @@ function mapAudienceToCardProps(audience: Audience): AudienceDeliveryCardProps {
     return entries.map(([key, value]) => {
       const matched = audience.destinations?.find(
         (dest: any) =>
-          normalize(dest?.slug) === normalize(key) || // slug vs key
-          normalize(dest?.name) === normalize(key) // name vs key as fallback
+          normalize(dest?.slug) === normalize(key) ||
+          normalize(dest?.name) === normalize(key)
       );
       const displayName = matched?.name ?? key;
       return `${displayName}: ${formatHumanReadableNumber(value)}`;
@@ -284,7 +281,6 @@ async function downloadAudiencesCsv(args: {
     transformPayload: false,
   });
 
-  // CSV config
   const csvConfig = [
     { key: "name", label: "Name" },
     {
@@ -335,7 +331,6 @@ async function downloadAudiencesCsv(args: {
     },
   ];
 
-  // Dynamic custom fields
   const csvConfigsWithCustomDeliveryFields =
     audienceDeliveryFields?.map((field) => ({
       label: field.label,
@@ -360,59 +355,43 @@ async function downloadAudiencesCsv(args: {
   );
 }
 
-class CardErrorBoundary extends Component<
-  { audienceId?: string; children: ReactNode },
-  { hasError: boolean }
-> {
-  constructor(props: { audienceId?: string; children: ReactNode }) {
-    super(props);
-    this.state = { hasError: false };
-  }
-  static getDerivedStateFromError(): { hasError: boolean } {
-    return { hasError: true };
-  }
-  componentDidCatch(_error: Error, _info: ErrorInfo) {
-    // Intentionally no-op. We only need a per-card fallback UI.
-  }
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-sm"
-        >
-          <div className="font-semibold">Unable to display this audience.</div>
-          <div>ID: {String(this.props.audienceId ?? "unknown")}</div>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
+type AudienceRow = AudienceDeliveryCardProps;
 
-function BrokenAudiencePlaceholder({ audienceId }: { audienceId?: string }) {
+function renderAudienceDetails(row: AudienceRow) {
+  const hasFields = (row.customFields?.length ?? 0) > 0;
+  const hasTags = row.tags.length > 0;
+
+  if (!hasFields && !hasTags) {
+    return (
+      <span className="italic text-neutral-300 text-sm">
+        No additional details.
+      </span>
+    );
+  }
+
   return (
-    <div
-      role="alert"
-      className="rounded-lg border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-sm"
-    >
-      <div className="font-semibold">Unable to display this audience.</div>
-      <div>ID: {String(audienceId ?? "unknown")}</div>
+    <div className="flex flex-wrap items-start gap-x-8 gap-y-3 py-2 text-xs">
+      {row.customFields?.map((cf, idx) => (
+        <div key={`${cf.label}-${idx}`} className="flex flex-col">
+          <span className="font-semibold text-neutral-900">{cf.label}</span>
+          <span>{cf.value}</span>
+        </div>
+      ))}
+      {hasTags && (
+        <div className="flex flex-col gap-1">
+          <span className="font-semibold text-neutral-900">Tags</span>
+          <div className="flex flex-wrap gap-1">
+            {row.tags.map((tag, idx) => (
+              <Badge key={`${tag}-${idx}`} variant="gray">
+                {tag}
+              </Badge>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-
-import AudienceDeliveryCard, {
-  AudienceDeliveryCardProps,
-} from "@/components/AudienceDeliveryCard";
-import AudienceFiltersPopover, {
-  AudienceListFilters,
-} from "@/components/AudienceFiltersPopover";
-import AudienceSortPopover, {
-  AudienceSort,
-} from "@/components/AudienceSortPopover";
-
-import { ROWS_PER_PAGE } from "@/hooks/useCrudQuery";
 
 export function Deliveries() {
   const [page, setPage] = useState<number>(1);
@@ -421,7 +400,7 @@ export function Deliveries() {
   const [filters, setFilters] = useState<AudienceListFilters>({});
   const [sort, setSort] = useState<AudienceSort>({
     key: "updatedAt",
-    direction: -1, // new first
+    direction: -1,
   });
   const { data: organizationData } = useCurrentOrganization();
   const audiencesQuery = useAudiencesContent({
@@ -434,31 +413,28 @@ export function Deliveries() {
   const taxonomyOptionsQ = useTaxonomyOptions();
   const createdByOptionsQ = useCreatedByOptions();
 
-  const items: Audience[] = audiencesQuery.data?.items ?? [];
+  const items: Audience[] = useMemo(
+    () => audiencesQuery.data?.items ?? [],
+    [audiencesQuery.data?.items]
+  );
   const totalCount = audiencesQuery.data?.count ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalCount / limit));
 
-  const cardEntries = items.map((audience) => {
-    const audienceId =
-      (audience as any)?._id ?? (audience as any)?.id ?? undefined;
-    try {
-      const props = mapAudienceToCardProps(audience);
-      return {
-        kind: "ok" as const,
-        audienceId: props.id ?? audienceId,
-        props,
-      };
-    } catch (_err) {
-      return {
-        kind: "error" as const,
-        audienceId,
-      };
-    }
-  });
+  const rows: AudienceRow[] = useMemo(
+    () => items.map(mapAudienceToCardProps),
+    [items]
+  );
+
+  const [openRow, setOpenRow] = useState<number | null>(null);
 
   useEffect(() => {
     setPage(1);
-  }, [filters, sort]);
+    setOpenRow(null);
+  }, [filters, sort, search]);
+
+  useEffect(() => {
+    setOpenRow(null);
+  }, [page]);
 
   const chips = useMemo(() => {
     const result: {
@@ -484,7 +460,6 @@ export function Deliveries() {
     (filters.tags ?? []).forEach((v) => {
       result.push({ key: "tags", value: v, label: v, source: "Tag" });
     });
-    // Custom fields chips (value is the typed input, tooltip shows field label)
     const fieldLabelByKey = new Map<string, string>();
     organizationData?.organization?.audienceDeliveryFields?.forEach((f) => {
       const k = f.label.toLowerCase().replace(/\s+/g, "_");
@@ -495,7 +470,7 @@ export function Deliveries() {
         const src = fieldLabelByKey.get(k) ?? "Custom Field";
         result.push({
           key: "customFields",
-          value: k, // used for removal
+          value: k,
           label: String(v),
           source: src,
         });
@@ -548,163 +523,198 @@ export function Deliveries() {
       toast.error("Failed to generate CSV. Please try again.");
     }
   }
-  return (
-    <>
-      <Navbar className="sticky top-0 left-0 z-30">
-        <div className="flex items-center justify-between w-full gap-4">
-          <h2 className="text-h5 sb flex flex-row items-center gap-2">
-            Audiences
-          </h2>
-          <div className="flex flex-row items-center gap-2 min-w-0">
-            <div className="w-[280px] max-w-[40vw]">
-              <SearchInput
-                placeholder="Search audiences..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onClear={() => setSearch("")}
-              />
-            </div>
-            <SimpleTooltip value="Download CSV" side="bottom">
-              <Button
-                variant="outline"
-                className="flex items-center gap-2"
-                onClick={handleDownloadAsCSV}
-                title="Download CSV"
-                aria-label="Download CSV"
-              >
-                <Download size={16} />
-                <span className="hidden sm:inline">Download CSV</span>
-              </Button>
-            </SimpleTooltip>
-          </div>
-        </div>
-      </Navbar>
-      <div className="mx-4 my-2">
-        <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-3 py-2 pb-0">
-          <div
-            className="flex items-center gap-2 flex-wrap"
-            style={{ minHeight: "40px" }}
+
+  const columns: Column<AudienceRow>[] = [
+    {
+      key: "name",
+      label: "Audience",
+      sortable: true,
+      render: (_value, _formatted, row) =>
+        row.link ? (
+          <Link
+            to={row.link}
+            className="text-neutral-900 font-semibold hover:underline"
           >
-            <AudienceSortPopover
-              trigger={
-                <Button
-                  variant="ghost"
-                  className="rounded-lg h-8 w-8 p-0 grid place-items-center hover:bg-royal/90 hover:text-white text-royal"
-                  title="Sort"
-                  aria-label="Sort"
-                >
-                  <ArrowUpDown size={16} />
-                </Button>
-              }
-              value={sort}
-              onChange={setSort}
-            />
-            <AudienceFiltersPopover
-              trigger={
-                <Button className="rounded-lg h-8 px-3 py-0 bg-royal hover:bg-royal/90 text-white flex items-center gap-1.5 text-sm">
-                  <span>Filter</span>
-                  <Plus size={14} />
-                </Button>
-              }
-              value={filters}
-              onChange={(v) => setFilters(v ?? {})}
-              statusOptions={STATUS_OPTIONS.filter((o) => o.value)}
-            />
-            {chips.map((chip, idx) => (
-              <SimpleTooltip
-                key={`${chip.key}-${chip.value}-${idx}`}
-                value={chip.source}
-                side="bottom"
-              >
-                <span className="inline-flex items-center gap-2 h-8 px-3 rounded-lg bg-royal/10 text-royal text-sm">
-                  <span className="font-semibold">{chip.label}</span>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${chip.label}`}
-                    className="text-royal hover:text-royal/80"
-                    onClick={() => removeChip(chip.key, chip.value)}
-                  >
-                    <X size={16} />
-                  </button>
-                </span>
-              </SimpleTooltip>
+            {row.name}
+          </Link>
+        ) : (
+          <span className="text-neutral-900 font-semibold">{row.name}</span>
+        ),
+    },
+    {
+      key: "createdByEmail",
+      label: "Author",
+      sortable: false,
+      render: (_value, _formatted, row) => (
+        <span className="text-sm text-neutral-700">{row.createdByEmail}</span>
+      ),
+    },
+    {
+      key: "segmentDisplay",
+      label: "ID",
+      sortable: false,
+      render: (_value, _formatted, row) =>
+        row.segmentDisplay ? (
+          <span className="text-xs text-neutral-700 whitespace-pre-wrap break-words">
+            {row.segmentDisplay}
+          </span>
+        ) : (
+          <span className="text-neutral-300">—</span>
+        ),
+    },
+    {
+      key: "status",
+      label: "Status",
+      sortable: false,
+      render: (_value, _formatted, row) => (
+        <StatusBadge intent={audienceDeliveryStatusToIntent(row.status)}>
+          {row.status ?? "-"}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: "updatedAt",
+      label: "Updated",
+      sortable: true,
+    },
+    {
+      key: "country",
+      label: "Country",
+      sortable: false,
+    },
+    {
+      key: "estimatedSize",
+      label: "Est. Size",
+      sortable: false,
+      render: (_value, _formatted, row) =>
+        row.estimatedSizes.length > 0 ? (
+          <div className="flex flex-col text-xs">
+            {row.estimatedSizes.map((line, idx) => (
+              <span key={idx}>{line}</span>
             ))}
           </div>
-          <div className="mt-2 lg:mt-0">
-            {totalPages > 1 && (
-              <SimplePagination
-                totalPages={totalPages}
-                currentPage={page}
-                onPageChange={(newPage) => setPage(newPage)}
-              />
-            )}
-          </div>
+        ) : (
+          <span className="text-neutral-300">—</span>
+        ),
+    },
+  ];
+
+  const header = (
+    <div className="flex items-center justify-between w-full gap-4">
+      <h2 className="text-h5 sb flex flex-row items-center gap-2">
+        <Users />
+        Audiences
+      </h2>
+      <div className="flex flex-row items-center gap-2 min-w-0">
+        <div className="w-[280px] max-w-[40vw]">
+          <SearchInput
+            placeholder="Search audiences..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onClear={() => setSearch("")}
+          />
         </div>
+        <SimpleTooltip value="Download CSV" side="bottom">
+          <Button
+            variant="outline"
+            className="flex items-center gap-2"
+            onClick={handleDownloadAsCSV}
+            title="Download CSV"
+            aria-label="Download CSV"
+          >
+            <Download size={16} />
+            <span className="hidden sm:inline">Download CSV</span>
+          </Button>
+        </SimpleTooltip>
       </div>
-      <div className="px-4 py-3 pt-0 space-y-3">
-        {audiencesQuery.isLoading && (
-          <div className="flex items-center justify-center min-h-[220px]">
-            <div className="flex flex-col items-center gap-3">
-              <Loader2 className="animate-spin" size={28} />
-              <div className="text-base font-medium">Loading audiences</div>
-            </div>
-          </div>
-        )}
-        {audiencesQuery.isError && (
-          <div className="flex items-center justify-center min-h-[220px]">
-            <div className="flex flex-col items-center gap-3">
-              <AlertCircle size={28} />
-              <div className="text-base font-semibold">
-                We couldn’t load audiences
-              </div>
-              <div className="text-sm">Please try again in a moment.</div>
-              <Button
-                variant="outline"
-                className="mt-1"
-                onClick={() => audiencesQuery.refetch()}
+    </div>
+  );
+
+  const footer = totalPages > 1 && (
+    <SimplePagination
+      totalPages={totalPages}
+      currentPage={page}
+      onPageChange={(newPage) => setPage(newPage)}
+    />
+  );
+
+  return (
+    <ListViewPageLayout header={header} footer={footer || undefined}>
+      <div
+        className="my-4 px-4 flex items-center gap-2 flex-wrap"
+        style={{ minHeight: "40px" }}
+      >
+        <AudienceSortPopover
+          trigger={
+            <Button
+              variant="ghost"
+              className="rounded-lg h-8 w-8 p-0 grid place-items-center hover:bg-royal/90 hover:text-white text-royal"
+              title="Sort"
+              aria-label="Sort"
+            >
+              <ArrowUpDown size={16} />
+            </Button>
+          }
+          value={sort}
+          onChange={setSort}
+        />
+        <AudienceFiltersPopover
+          trigger={
+            <Button className="rounded-lg h-8 px-3 py-0 bg-royal hover:bg-royal/90 text-white flex items-center gap-1.5 text-sm">
+              <span>Filter</span>
+              <Plus size={14} />
+            </Button>
+          }
+          value={filters}
+          onChange={(v) => setFilters(v ?? {})}
+          statusOptions={STATUS_OPTIONS.filter((o) => o.value)}
+        />
+        {chips.map((chip, idx) => (
+          <SimpleTooltip
+            key={`${chip.key}-${chip.value}-${idx}`}
+            value={chip.source}
+            side="bottom"
+          >
+            <span className="inline-flex items-center gap-2 h-8 px-3 rounded-lg bg-royal/10 text-royal text-sm">
+              <span className="font-semibold">{chip.label}</span>
+              <button
+                type="button"
+                aria-label={`Remove ${chip.label}`}
+                className="text-royal hover:text-royal/80"
+                onClick={() => removeChip(chip.key, chip.value)}
               >
-                Retry
-              </Button>
-            </div>
-          </div>
-        )}
-        {!audiencesQuery.isLoading &&
-          !audiencesQuery.isError &&
-          items.length === 0 && (
-            <div className="flex items-center justify-center min-h-[220px]">
-              <div className="flex flex-col items-center gap-2">
-                <div className="text-base font-semibold">
-                  No audiences found
-                </div>
-                <div className="text-sm text-center">
-                  Try adjusting filters or your search terms.
-                </div>
-              </div>
-            </div>
-          )}
-        {!audiencesQuery.isLoading &&
-          !audiencesQuery.isError &&
-          items.length > 0 &&
-          cardEntries.map((entry, idx) => {
-            if (entry.kind === "error") {
-              return (
-                <BrokenAudiencePlaceholder
-                  key={`broken-${entry.audienceId ?? idx}`}
-                  audienceId={entry.audienceId}
-                />
-              );
-            }
-            const card = entry.props;
-            return (
-              <CardErrorBoundary
-                key={card.id ?? card.name ?? idx}
-                audienceId={entry.audienceId ?? card.id}
-              >
-                <AudienceDeliveryCard {...card} />
-              </CardErrorBoundary>
-            );
-          })}
+                <X size={16} />
+              </button>
+            </span>
+          </SimpleTooltip>
+        ))}
       </div>
-    </>
+      <SimpleTable<AudienceRow>
+        headerClassName="sticky top-[54px] z-10"
+        columns={columns}
+        data={rows}
+        loading={audiencesQuery.isLoading}
+        error={
+          audiencesQuery.isError
+            ? "We couldn't load audiences. Please try again."
+            : undefined
+        }
+        emptyMessage="No audiences found. Try adjusting filters or your search terms."
+        sortedBy={{
+          key: sort.key,
+          direction: sort.direction === 1 ? "asc" : "desc",
+        }}
+        onSortedByChange={(s) => {
+          if (s.key !== "name" && s.key !== "updatedAt") return;
+          setSort({
+            key: s.key,
+            direction: s.direction === "asc" ? 1 : -1,
+          });
+        }}
+        rowDetailsConfig={{ render: renderAudienceDetails }}
+        rowDetailsOpen={openRow}
+        onRowDetailsOpenChange={(idx, open) => setOpenRow(open ? idx : null)}
+      />
+    </ListViewPageLayout>
   );
 }

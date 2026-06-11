@@ -7,6 +7,7 @@ import { Bar } from "@visx/shape";
 import { withTooltip, TooltipWithBounds, defaultStyles } from "@visx/tooltip";
 import { ScaleBand, ScaleLinear } from "d3-scale";
 import defaultsDeep from "lodash.defaultsdeep";
+import { Loader2 } from "lucide-react";
 import { useMemo } from "react";
 
 import { getTextWidth } from "@/lib/chartUtils";
@@ -90,6 +91,13 @@ const BarChartComponent = withTooltip<BarChartComponentProps, TooltipData>(
     return (
       <ParentSize>
         {({ width, height }) => {
+          if (width === 0) {
+            return (
+              <div className="w-full h-full grid place-items-center min-h-[300px]">
+                <Loader2 size={24} className="animate-spin text-royal" />
+              </div>
+            );
+          }
           // Calculate dynamic bottom margin for vertical charts based on longest label
           let dynamicMargin = horizontal
             ? horizontalMarginDefault
