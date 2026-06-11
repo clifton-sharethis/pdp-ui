@@ -241,7 +241,9 @@ export function ApiKeysPage() {
       <div className="px-7 py-8 space-y-4">
         <div className="border border-neutral-400 rounded-lg p-6 space-y-4">
           <div className="flex flex-row gap-8 items-start m-4 px-0.5">
-            <div className="flex-1" />
+            <div className="flex-1">
+              <h2 className="text-h5 sb">List of API Keys</h2>
+            </div>
             <div className="flex flex-row items-center gap-2">
               {isAdmin && (
                 <Button preset="royal" onClick={handleGenerateClientKey}>
