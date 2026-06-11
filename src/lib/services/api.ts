@@ -1547,7 +1547,7 @@ export const API = {
     );
   },
 
-    async getOpenApiSpec() {
+  async getOpenApiSpec() {
     return request<object>(`${baseUrl}/docs/openapi.json`, {
       method: "GET",
       transformPayload: false,
