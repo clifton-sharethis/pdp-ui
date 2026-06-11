@@ -31,6 +31,10 @@ function useOrganizationFeatureFlags() {
         curOrg?.disableAudienceBuilder ??
         featureFlags.disable_audience_builder ??
         false;
+      featureFlags.hide_pending_data_insights =
+        curOrg?.hidePendingDataInsights ??
+        featureFlags.hide_pending_data_insights ??
+        false;
 
       return featureFlags;
     },

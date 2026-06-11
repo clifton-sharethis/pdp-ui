@@ -184,6 +184,7 @@ export const API = {
       "models",
       "purchase_based_data",
       "disable_audience_builder",
+      "hide_pending_data_insights",
     ];
 
     const queryParams = new URLSearchParams({
@@ -1545,6 +1546,15 @@ export const API = {
       `${baseUrl}/contextual_similarity_models/${id}/raw-insights`,
       { method: "POST", body }
     );
+  },
+
+  /**
+   * Records a UI analytics event. Org/user identity is derived from the bearer
+   * token server-side; only the event name and optional context are sent. Body
+   * keys are decamelized to snake_case by the request wrapper.
+   */
+  async trackEvent(body: { eventName: string; conversationId?: string }) {
+    return request<void>(`${baseUrl}/events`, { method: "POST", body });
   },
 
   async getOpenApiSpec() {

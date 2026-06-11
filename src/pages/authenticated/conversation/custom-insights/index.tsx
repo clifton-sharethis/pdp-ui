@@ -1,4 +1,4 @@
-import { useIsFetching } from "@tanstack/react-query";
+ import { useIsFetching } from "@tanstack/react-query";
 import { Download, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router";
@@ -7,9 +7,11 @@ import { toast } from "sonner";
 import Button from "@/components/Button";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import { useHiddenInsightChartIds } from "@/hooks/useHiddenInsightChartIds";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { useExportInsightsPptx } from "@/features/insights/hooks/useExportInsightsPptx";
+import { useTrackPageView } from "@/features/insights/hooks/useTrackPageView";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
 import { ConversationOutletContext } from "@/pages/authenticated/conversation/layout";
 import { useInsightsStore } from "@/stores/use-insights-store";
@@ -36,16 +38,19 @@ const ONE_TIME_INDEX = "one_time";
 export const CustomInsights: React.FC = () => {
   // MARK: resources
   const containerRef = useRef<HTMLDivElement>(null);
+  const hasTrackedView = useRef(false);
   const { data: conversation } = useCurrentConversation();
   const { isPublicTaxonomy } = useIsCurrentAudiencePublicTaxonomy();
   const featureFlags = useOrganizationFeatureFlags();
   const { data: orgData } = useCurrentOrganization();
   const audienceInsights = orgData?.organization?.audienceInsights;
+  const hiddenChartIds = useHiddenInsightChartIds();
   const { onUpdateAudience } = useOutletContext<ConversationOutletContext>();
 
   // MARK: stores
   const user = useUserStore();
   const exportPptx = useExportInsightsPptx();
+  const trackPageView = useTrackPageView();
   const initFromConversation = useInsightsStore(
     (state) => state.initFromConversation
   );
@@ -88,9 +93,12 @@ export const CustomInsights: React.FC = () => {
   const graphsToDisplay = useMemo(
     () =>
       allGraphs.filter(
-        (g) => IMPLEMENTED_CHARTS.has(g.id) && !disabledChartIds.has(g.id)
+        (g) =>
+          IMPLEMENTED_CHARTS.has(g.id) &&
+          !disabledChartIds.has(g.id) &&
+          !hiddenChartIds.has(g.id)
       ),
-    [allGraphs, disabledChartIds]
+    [allGraphs, disabledChartIds, hiddenChartIds]
   );
 
   // MARK: queries
@@ -121,6 +129,21 @@ export const CustomInsights: React.FC = () => {
       audienceInsights?.defaultCharts,
       initFromConversation,
     ]
+  );
+
+  useEffect(
+    function trackCustomInsightsView() {
+      // Record one access per page mount. The ref guards against React's
+      // double-invoked effects (and re-renders) firing it more than once for
+      // the same mount; a genuine remount resets the ref and counts again.
+      if (hasTrackedView.current || !conversation?._id) return;
+      hasTrackedView.current = true;
+      trackPageView({
+        eventName: "custom_insights_viewed",
+        conversationId: conversation._id,
+      });
+    },
+    [conversation?._id, trackPageView]
   );
 
   // MARK: handlers
@@ -157,7 +180,9 @@ export const CustomInsights: React.FC = () => {
               onToggle={() => setIsAudiencePanelOpen(!isAudiencePanelOpen)}
             />
             <EditInsightsPopover
-              chartIds={allGraphs.map((g) => g.id)}
+              chartIds={allGraphs
+                .filter((g) => !hiddenChartIds.has(g.id))
+                .map((g) => g.id)}
               audienceInsights={audienceInsights}
             />
           </div>
