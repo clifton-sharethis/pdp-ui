@@ -5,8 +5,9 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Copy, Info, Trash } from "lucide-react";
+import { BookOpen, Copy, FileJson, Info, Trash } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
@@ -38,6 +39,7 @@ export function ApiKeysPage() {
     useState(false);
   const [generatedClientKey, setGeneratedClientKey] =
     useState<ClientKey | null>(null);
+  const [isLoadingSpec, setIsLoadingSpec] = useState(false);
 
   const { data } = useCurrentOrganization();
   const currentOrganization = data?.organization;
@@ -106,6 +108,21 @@ export function ApiKeysPage() {
 
   const handleGenerateClientKey = async () => {
     setGenerateClientKeyModalOpen(true);
+  };
+
+  const handleOpenApiSpec = async () => {
+    setIsLoadingSpec(true);
+    try {
+      const spec = await API.getOpenApiSpec();
+      const blob = new Blob([JSON.stringify(spec, null, 2)], {
+        type: "application/json",
+      });
+      window.open(URL.createObjectURL(blob), "_blank");
+    } catch {
+      toast.error("Failed to load OpenAPI spec.");
+    } finally {
+      setIsLoadingSpec(false);
+    }
   };
 
   if (!currentOrganization) {
@@ -181,11 +198,30 @@ export function ApiKeysPage() {
   return (
     <>
       <Navbar>
-        <div className="flex items-center gap-2">
-          <h2 className="text-h5 sb">API Keys</h2>
-          <SimpleTooltip value="API keys used for OAuth authentication.">
-            <Info className="cursor-help text-neutral-300" size={16} />
-          </SimpleTooltip>
+        <div className="flex w-full items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="text-h5 sb">API Keys</h2>
+            <SimpleTooltip value="API keys used for OAuth authentication.">
+              <Info className="cursor-help text-neutral-300" size={16} />
+            </SimpleTooltip>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link
+              to="/api-docs"
+              className="flex items-center gap-1 text-sm text-royal hover:underline"
+            >
+              <BookOpen size={14} />
+              API Documentation
+            </Link>
+            <button
+              onClick={handleOpenApiSpec}
+              disabled={isLoadingSpec}
+              className="flex items-center gap-1 text-sm text-royal hover:underline disabled:opacity-50"
+            >
+              <FileJson size={14} />
+              {isLoadingSpec ? "Loading..." : "OpenAPI Spec"}
+            </button>
+          </div>
         </div>
       </Navbar>
 
