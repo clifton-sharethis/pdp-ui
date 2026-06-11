@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { BookOpen, Copy, FileJson, Info, Trash } from "lucide-react";
+import { BookOpen, Copy, Download, Info, Server, Trash } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
@@ -13,16 +13,17 @@ import { toast } from "sonner";
 import Button from "@/components/Button";
 import Navbar from "@/components/Navbar";
 import SimpleTable from "@/components/SimpleTable";
+import SimpleTooltip from "@/components/SimpleTooltip";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { API } from "@/lib/services/api";
+import triggerDownload from "@/lib/utils/triggerDownload";
 import { ClientKey } from "@/models/ClientKey";
 import { ROLE_ADMIN } from "@/models/Organization";
 import { useUserStore } from "@/stores/use-user-store";
 
 import ClientKeyDownloadModal from "../organization/ClientKeyDownloadModal";
 import GenerateClientKeyModal from "../organization/GenerateClientKeyModal";
-import SimpleTooltip from "@/components/SimpleTooltip";
 
 const copyToClipboard = (text: string) => {
   navigator.clipboard.writeText(text).then(
@@ -39,7 +40,7 @@ export function ApiKeysPage() {
     useState(false);
   const [generatedClientKey, setGeneratedClientKey] =
     useState<ClientKey | null>(null);
-  const [isLoadingSpec, setIsLoadingSpec] = useState(false);
+  const [isDownloadingSpec, setIsDownloadingSpec] = useState(false);
 
   const { data } = useCurrentOrganization();
   const currentOrganization = data?.organization;
@@ -110,20 +111,21 @@ export function ApiKeysPage() {
     setGenerateClientKeyModalOpen(true);
   };
 
-  const handleOpenApiSpec = async () => {
-    setIsLoadingSpec(true);
+  const handleDownloadSpec = async () => {
+    setIsDownloadingSpec(true);
     try {
       const spec = await API.getOpenApiSpec();
       const blob = new Blob([JSON.stringify(spec, null, 2)], {
         type: "application/json",
       });
-      window.open(URL.createObjectURL(blob), "_blank");
+      triggerDownload(blob, "openapi.json");
     } catch {
-      toast.error("Failed to load OpenAPI spec.");
+      toast.error("Failed to download OpenAPI spec.");
     } finally {
-      setIsLoadingSpec(false);
+      setIsDownloadingSpec(false);
     }
   };
+
 
   if (!currentOrganization) {
     return null;
@@ -213,14 +215,25 @@ export function ApiKeysPage() {
               <BookOpen size={14} />
               API Documentation
             </Link>
-            <button
-              onClick={handleOpenApiSpec}
-              disabled={isLoadingSpec}
-              className="flex items-center gap-1 text-sm text-royal hover:underline disabled:opacity-50"
+            <SimpleTooltip value="Download openapi.json">
+              <button
+                onClick={handleDownloadSpec}
+                disabled={isDownloadingSpec}
+                className="flex items-center gap-1 text-sm text-royal hover:underline disabled:opacity-50"
+              >
+                <Download size={14} />
+                {isDownloadingSpec ? "Downloading..." : "Download API Spec"}
+              </button>
+            </SimpleTooltip>
+            <a
+              href="https://mcp.predactiv.com"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-1 text-sm text-royal hover:underline"
             >
-              <FileJson size={14} />
-              {isLoadingSpec ? "Loading..." : "OpenAPI Spec"}
-            </button>
+              <Server size={14} />
+              MCP Server
+            </a>
           </div>
         </div>
       </Navbar>
