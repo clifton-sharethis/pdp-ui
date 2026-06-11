@@ -16,8 +16,8 @@ import SimpleTable from "@/components/SimpleTable";
 import SimpleTooltip from "@/components/SimpleTooltip";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import { useDownloadApiSpec } from "@/hooks/useDownloadApiSpec";
 import { API } from "@/lib/services/api";
-import triggerDownload from "@/lib/utils/triggerDownload";
 import { ClientKey } from "@/models/ClientKey";
 import { ROLE_ADMIN } from "@/models/Organization";
 import { useUserStore } from "@/stores/use-user-store";
@@ -40,7 +40,7 @@ export function ApiKeysPage() {
     useState(false);
   const [generatedClientKey, setGeneratedClientKey] =
     useState<ClientKey | null>(null);
-  const [isDownloadingSpec, setIsDownloadingSpec] = useState(false);
+  const { handleDownload, isDownloading } = useDownloadApiSpec();
 
   const { data } = useCurrentOrganization();
   const currentOrganization = data?.organization;
@@ -109,21 +109,6 @@ export function ApiKeysPage() {
 
   const handleGenerateClientKey = async () => {
     setGenerateClientKeyModalOpen(true);
-  };
-
-  const handleDownloadSpec = async () => {
-    setIsDownloadingSpec(true);
-    try {
-      const spec = await API.getOpenApiSpec();
-      const blob = new Blob([JSON.stringify(spec, null, 2)], {
-        type: "application/json",
-      });
-      triggerDownload(blob, "openapi.json");
-    } catch {
-      toast.error("Failed to download OpenAPI spec.");
-    } finally {
-      setIsDownloadingSpec(false);
-    }
   };
 
 
@@ -217,12 +202,12 @@ export function ApiKeysPage() {
             </Link>
             <SimpleTooltip value="Download openapi.json">
               <button
-                onClick={handleDownloadSpec}
-                disabled={isDownloadingSpec}
+                onClick={handleDownload}
+                disabled={isDownloading}
                 className="flex items-center gap-1 text-sm text-royal hover:underline disabled:opacity-50"
               >
                 <Download size={14} />
-                {isDownloadingSpec ? "Downloading..." : "Download API Spec"}
+                {isDownloading ? "Downloading..." : "Download API Spec"}
               </button>
             </SimpleTooltip>
             <a
