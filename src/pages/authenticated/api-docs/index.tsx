@@ -1,38 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { Download, KeyRound, Server } from "lucide-react";
-import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router";
-import { toast } from "sonner";
 import SwaggerUI from "swagger-ui-react";
 import "swagger-ui-react/swagger-ui.css";
 
 import Navbar from "@/components/Navbar";
 import SimpleTooltip from "@/components/SimpleTooltip";
+import { useDownloadApiSpec } from "@/hooks/useDownloadApiSpec";
 import { API } from "@/lib/services/api";
-import triggerDownload from "@/lib/utils/triggerDownload";
 
-export function ApiDocsPage() {
+export default function ApiDocsPage() {
   const { data: spec, isLoading } = useQuery({
     queryKey: ["openapi-spec"],
     queryFn: () => API.getOpenApiSpec(),
   });
 
-  const [isDownloadingSpec, setIsDownloadingSpec] = useState(false);
-
-  const handleDownloadSpec = async () => {
-    setIsDownloadingSpec(true);
-    try {
-      const blob = new Blob([JSON.stringify(spec, null, 2)], {
-        type: "application/json",
-      });
-      triggerDownload(blob, "openapi.json");
-    } catch {
-      toast.error("Failed to download OpenAPI spec.");
-    } finally {
-      setIsDownloadingSpec(false);
-    }
-  };
+  const { handleDownload, isDownloading } = useDownloadApiSpec();
 
   return (
     <>
@@ -52,12 +36,12 @@ export function ApiDocsPage() {
             </Link>
             <SimpleTooltip value="Download openapi.json">
               <button
-                onClick={handleDownloadSpec}
-                disabled={isDownloadingSpec || !spec}
+                onClick={handleDownload}
+                disabled={isDownloading || !spec}
                 className="flex items-center gap-1 text-sm text-royal hover:underline disabled:opacity-50"
               >
                 <Download size={14} />
-                {isDownloadingSpec ? "Downloading..." : "Download API Spec"}
+                {isDownloading ? "Downloading..." : "Download API Spec"}
               </button>
             </SimpleTooltip>
             <a
