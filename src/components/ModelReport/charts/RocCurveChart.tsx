@@ -1,11 +1,11 @@
 import { AxisBottom, AxisLeft } from "@visx/axis";
+import { curveLinear } from "@visx/curve";
 import { LinearGradient } from "@visx/gradient";
 import { GridColumns, GridRows } from "@visx/grid";
 import { Group } from "@visx/group";
 import { ParentSize } from "@visx/responsive";
 import { scaleLinear } from "@visx/scale";
 import { AreaClosed, Line, LinePath } from "@visx/shape";
-import { curveLinear } from "@visx/curve";
 
 import type { EvalDict } from "../types";
 import { chartTheme } from "./chartTheme";

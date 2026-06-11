@@ -1,10 +1,10 @@
 import { AxisBottom, AxisLeft } from "@visx/axis";
+import { curveLinear } from "@visx/curve";
 import { LinearGradient } from "@visx/gradient";
 import { GridRows } from "@visx/grid";
 import { ParentSize } from "@visx/responsive";
 import { scaleLinear } from "@visx/scale";
 import { AreaClosed, Circle, LinePath } from "@visx/shape";
-import { curveLinear } from "@visx/curve";
 
 import { chartTheme } from "./chartTheme";
 
