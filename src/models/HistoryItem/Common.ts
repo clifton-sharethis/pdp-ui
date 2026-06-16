@@ -179,7 +179,7 @@ const CommonSchema = z
     thread: z.string().optional(),
     delta: ActionDeltaSchema.optional(),
     contentType: z.enum(["change_log"]).optional(),
-    actionId: z.string().optional(),
+    actionId: z.string().nullish(),
     displayThreads: z.array(z.string()).optional(),
     // Won't come from backend but will be used in the frontend
     historyIndex: z.coerce.string().optional(),
