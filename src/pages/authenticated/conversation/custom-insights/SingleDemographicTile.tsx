@@ -317,19 +317,19 @@ const SingleDemographicTile = ({
       key: "name" as const,
     },
     {
-      label: "Value",
+      label: "Total",
       key: "value" as const,
       format: (value: number) => formatMetric(value, "total"),
+    },
+    {
+      label: "Index",
+      key: "overindex" as const,
+      format: (value: number) => formatMetric(value, "overindex"),
     },
     {
       label: "Percentage",
       key: "percentage" as const,
       format: (value: number) => formatMetric(value, "percentage"),
-    },
-    {
-      label: "Overindex",
-      key: "overindex" as const,
-      format: (value: number) => formatMetric(value, "overindex"),
     },
   ];
 
@@ -351,7 +351,7 @@ const SingleDemographicTile = ({
   const handleDownloadCSV = () => {
     if (isEmpty(chartData)) return;
 
-    const csvHeaders = ["Name", "Total", "Percentage", "Index"];
+    const csvHeaders = ["Name", "Total", "Index", "Percentage"];
 
     const orderedKeys = chartOrder?.length
       ? chartOrder
@@ -359,8 +359,8 @@ const SingleDemographicTile = ({
     const csvData = orderedKeys.map((key) => [
       prettyLabel(demographicType, key),
       chartData[key].value,
-      chartData[key].percentage,
       chartData[key].overindex,
+      chartData[key].percentage,
     ]);
 
     const chartLabel = CHART_TYPE_LABELS[demographicType];

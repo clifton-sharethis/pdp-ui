@@ -99,7 +99,7 @@ const FEATURE_CARDS: FeatureCard[] = [
   {
     title: "URL Audience",
     description:
-      "Create audience based on users who visited URLs in previous 90 days from 3000+ sites.",
+      "Create audience based on users who visited contextually relevant web pages.",
     icon: Globe,
     iconBg: "bg-pink-300",
     iconColor: "text-pink-50",
@@ -120,7 +120,7 @@ const FEATURE_CARDS: FeatureCard[] = [
   {
     title: "Purchase-Based Audience",
     description:
-      "Build audiences using purchase transaction data from debit and credit card across brands, categories, and store segments.",
+      "Apply purchase-based data powered by Affinity Solutions to include verified purchase signals.",
     icon: ShoppingCart,
     iconBg: "bg-yellow-200",
     iconColor: "text-yellow-50",
