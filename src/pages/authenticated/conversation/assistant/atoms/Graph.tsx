@@ -155,10 +155,16 @@ Graph.Actions = function GraphActions({
   );
 };
 
-Graph.CapturePNG = function GraphCapturePNG() {
+Graph.CapturePNG = function GraphCapturePNG({
+  onClick,
+}: {
+  onClick?: () => void;
+} = {}) {
   const { containerRef } = useGraphContext();
 
   const handleClick = () => {
+    onClick?.();
+
     if (!containerRef.current) {
       return;
     }
