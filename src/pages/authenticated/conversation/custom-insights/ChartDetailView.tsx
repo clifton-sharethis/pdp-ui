@@ -4,7 +4,9 @@ import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
+import { ChartDownloadTrackingProvider } from "@/contexts/ChartDownloadTracking";
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
+import { useInsightsDownloadTracker } from "@/features/insights/hooks/useInsightsDownloadTracker";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useHiddenInsightChartIds } from "@/hooks/useHiddenInsightChartIds";
@@ -37,6 +39,7 @@ export function ChartDetailView() {
   const { data: orgData } = useCurrentOrganization();
   const audienceInsights = orgData?.organization?.audienceInsights;
   const hiddenChartIds = useHiddenInsightChartIds();
+  const trackDownload = useInsightsDownloadTracker(conversation?._id);
   const isEmptyConversation = useIsEmptyConversation(
     conversation,
     featureFlags?.predictors
@@ -117,61 +120,63 @@ export function ChartDetailView() {
   }
 
   return (
-    <div className="flex flex-col h-full overflow-auto custom-scrollbar">
-      {/* Header */}
-      <div className="bg-white p-4 pb-0 sticky top-0 z-10 flex items-center justify-between">
-        <button
-          onClick={handleBack}
-          className="flex items-center gap-2 text-royal hover:text-royal-dark group"
-        >
-          <ArrowLeft
-            size={20}
-            className="group-hover:-translate-x-1 transition-transform"
-          />
-          <span>Back to Insights</span>
-        </button>
-        <Button
-          preset="royal"
-          onClick={handleSaveSettings}
-          className="gap-2"
-          disabled={!isDirty()}
-          data-testid="save-settings"
-        >
-          <Save size={20} />
-          <span>Save</span>
-        </Button>
-      </div>
+    <ChartDownloadTrackingProvider value={trackDownload}>
+      <div className="flex flex-col h-full overflow-auto custom-scrollbar">
+        {/* Header */}
+        <div className="bg-white p-4 pb-0 sticky top-0 z-10 flex items-center justify-between">
+          <button
+            onClick={handleBack}
+            className="flex items-center gap-2 text-royal hover:text-royal-dark group"
+          >
+            <ArrowLeft
+              size={20}
+              className="group-hover:-translate-x-1 transition-transform"
+            />
+            <span>Back to Insights</span>
+          </button>
+          <Button
+            preset="royal"
+            onClick={handleSaveSettings}
+            className="gap-2"
+            disabled={!isDirty()}
+            data-testid="save-settings"
+          >
+            <Save size={20} />
+            <span>Save</span>
+          </Button>
+        </div>
 
-      {/* Chart content */}
-      <div className="flex-1 p-4">
-        <div className="max-w-7xl mx-auto">
-          {chartConfig.type === "demographics" ? (
-            <SingleDemographicTile
-              conversation={conversation}
-              audienceLabel={conversation.name}
-              demographicType={chartConfig.field as DemographicChartType}
-              title={chartConfig.title}
-              description={chartConfig.description}
-              disabled={isPublicTaxonomy}
-              chartId={chartConfig.id}
-              detailView={true}
-            />
-          ) : (
-            <DashboardTile
-              field={chartConfig.field}
-              metric={chartConfig.metric}
-              type={chartConfig.type}
-              title={chartConfig.title}
-              description={chartConfig.description}
-              conversation={conversation}
-              isEmptyConversation={isEmptyConversation}
-              disabled={isPublicTaxonomy}
-              chartId={chartConfig.id}
-              detailView={true}
-            />
-          )}
+        {/* Chart content */}
+        <div className="flex-1 p-4">
+          <div className="max-w-7xl mx-auto">
+            {chartConfig.type === "demographics" ? (
+              <SingleDemographicTile
+                conversation={conversation}
+                audienceLabel={conversation.name}
+                demographicType={chartConfig.field as DemographicChartType}
+                title={chartConfig.title}
+                description={chartConfig.description}
+                disabled={isPublicTaxonomy}
+                chartId={chartConfig.id}
+                detailView={true}
+              />
+            ) : (
+              <DashboardTile
+                field={chartConfig.field}
+                metric={chartConfig.metric}
+                type={chartConfig.type}
+                title={chartConfig.title}
+                description={chartConfig.description}
+                conversation={conversation}
+                isEmptyConversation={isEmptyConversation}
+                disabled={isPublicTaxonomy}
+                chartId={chartConfig.id}
+                detailView={true}
+              />
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </ChartDownloadTrackingProvider>
   );
 }

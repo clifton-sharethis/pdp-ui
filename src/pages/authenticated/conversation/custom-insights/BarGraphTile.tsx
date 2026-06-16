@@ -5,7 +5,6 @@ import { toast } from "sonner";
 
 import { HorizontalBarChart } from "@/components/charts/HorizontalBarChart";
 import TableData from "@/components/charts/TableData";
-import { useTrackPageView } from "@/features/insights/hooks/useTrackPageView";
 import { useApplyConversationChanges } from "@/hooks/useApplyConversationChanges";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import { formatCategories } from "@/lib/categories";
@@ -54,7 +53,6 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
   const queryClient = useQueryClient();
   const { data: conversation } = useCurrentConversation();
   const { applyChanges } = useApplyConversationChanges();
-  const trackEvent = useTrackPageView();
 
   const { isHidden, remove } = useChartVisibility(chartId, {
     useConversationStore: useConversationStoreForVisibility,
@@ -217,23 +215,8 @@ const BarGraphTile: React.FC<BarGraphAtomProps> = ({
               onClear={() => setSearchTerm("")}
             />
           )}
-          <Graph.CapturePNG
-            onClick={() =>
-              trackEvent({
-                eventName: "insights-png-download",
-                conversationId: conversation?._id,
-              })
-            }
-          />
-          <Graph.DownloadCSV
-            onClick={() => {
-              onDownloadCSV?.();
-              trackEvent({
-                eventName: "insights-csv-download",
-                conversationId: conversation?._id,
-              });
-            }}
-          />
+          <Graph.CapturePNG />
+          <Graph.DownloadCSV onClick={onDownloadCSV} />
           {selectedKeys.length > 0 && (
             <Graph.ClearFilters onClick={onClearFilters} />
           )}
