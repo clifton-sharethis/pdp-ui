@@ -473,7 +473,7 @@ function AudienceCreatorModal({
 
   return (
     <Modal
-      title="Open in Audience Creator"
+      title="Open in Audience Builder"
       description="Create a new audience with this model pre-applied."
       open={open}
       onOpenChange={(next) => { onOpenChange(next); if (!next) reset(); }}
@@ -614,7 +614,7 @@ export function LookalikeModelDeliveryTab({ model }: { model: LookalikeModelV2 }
           className="gap-2 shrink-0"
           onClick={() => setAudienceCreatorOpen(true)}
         >
-          Open in Audience Creator
+          Open in Audience Builder
           <ExternalLink size={14} />
         </Button>
       </div>
