@@ -35,7 +35,7 @@ type TabValue = "models" | "batches" | "deliveries";
 const TAB_OPTIONS = [
   { label: "Lookalike Models", value: "models" as const },
   { label: "Batch Processes", value: "batches" as const },
-  { label: "On Demand Deliveries", value: "deliveries" as const },
+  { label: "One Time Deliveries", value: "deliveries" as const },
 ];
 
 function formatDate(value?: string) {

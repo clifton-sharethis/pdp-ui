@@ -370,7 +370,7 @@ function QuickDeliveryModal({
 
   return (
     <Modal
-      title="On Demand Delivery"
+      title="One Time Delivery"
       description="Deliver this lookalike audience directly."
       open={open}
       onOpenChange={(next) => { onOpenChange(next); if (!next) reset(); }}
@@ -574,10 +574,10 @@ export function LookalikeModelDeliveryTab({ model }: { model: LookalikeModelV2 }
       <div className="flex flex-col">
         <div className="flex items-start justify-between gap-8 px-4 mb-2">
           <div>
-            <h3 className="text-sm font-semibold text-gray-800">On Demand Delivery</h3>
+            <h3 className="text-sm font-semibold text-gray-800">One Time Delivery</h3>
             <p className="text-xs text-gray-500 mt-0.5">
               Deliver this lookalike audience at a selected percentile for the chosen countries.
-              This is a <span className="font-semibold text-gray-700">one-time, on-demand delivery</span> (typically
+              This is a <span className="font-semibold text-gray-700">one-time delivery</span> (typically
               completed within 4–5 hours), unlike standard audience deliveries which run on a recurring overnight schedule.
             </p>
           </div>
@@ -587,7 +587,7 @@ export function LookalikeModelDeliveryTab({ model }: { model: LookalikeModelV2 }
             onClick={() => setOnDemandOpen(true)}
           >
             <Zap size={15} />
-            New On Demand Delivery
+            New One Time Delivery
           </Button>
         </div>
         <SimpleTable<LookalikeModelDeliveryV2>
@@ -595,7 +595,7 @@ export function LookalikeModelDeliveryTab({ model }: { model: LookalikeModelV2 }
           data={deliveries}
           loading={isLoading}
           error={error?.message}
-          emptyMessage="No on demand deliveries yet."
+          emptyMessage="No one time deliveries yet."
         />
       </div>
 
