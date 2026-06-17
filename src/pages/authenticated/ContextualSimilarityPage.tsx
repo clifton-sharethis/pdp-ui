@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
-import { Link2, Loader2, Trash2 } from "lucide-react";
+import { GitCompare, Loader2, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
@@ -259,7 +259,7 @@ export function ContextualSimilarityPage({ initialCreateOpen = false }: { initia
             to="/contextual-similarity"
             className="text-h5 sb flex flex-row items-center gap-2 hover:text-royal-100 transition-colors no-underline"
           >
-            <Link2 />
+            <GitCompare />
             Contextual Similarity
           </Link>
           <div className="flex-1 flex flex-row justify-end">

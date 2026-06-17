@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import RelativeTime from "dayjs/plugin/relativeTime";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -295,8 +295,11 @@ export default function LookalikeModelsV2Page() {
   return (
     <ListViewPageLayout
       header={
-        <div className="flex items-center justify-between px-4 py-4">
-          <h1 className="text-2xl font-semibold">Lookalike Models</h1>
+        <div className="flex flex-row items-center justify-between gap-4 w-full">
+          <h2 className="text-h5 sb flex flex-row items-center gap-2">
+            <UsersRound />
+            Lookalike Models
+          </h2>
         </div>
       }
     >
