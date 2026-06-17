@@ -5,7 +5,8 @@ import {
   Home,
   LandPlot,
   Network,
-  Link2,
+  UsersRound,
+  GitCompare,
   LogOut,
   PlusCircle,
   Settings,
@@ -470,7 +471,7 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
                   <SidebarGroupItem
                     href="/lookalike-models"
                     onClick={maybeClose}
-                    icon={<Link2 size={18} />}
+                    icon={<UsersRound size={18} />}
                     exact={false}
                   >
                     Lookalike Models
@@ -484,7 +485,7 @@ const [sidebarGroupOpen, setSidebarGroupOpen] = useState<
                   <SidebarGroupItem
                     href="/contextual-similarity"
                     onClick={maybeClose}
-                    icon={<Link2 size={18} />}
+                    icon={<GitCompare size={18} />}
                     exact={false}
                   >
                     Contextual Similarity
