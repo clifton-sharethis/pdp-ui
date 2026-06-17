@@ -603,7 +603,7 @@ export function LookalikeModelDeliveryTab({ model }: { model: LookalikeModelV2 }
       <hr className="border-black/10 mx-4 mt-2" />
       <div className="flex items-center justify-between px-4 pt-2">
         <div>
-          <h3 className="text-sm font-semibold text-gray-800">Audience Creator</h3>
+          <h3 className="text-sm font-semibold text-gray-800">Standard Daily Delivery</h3>
           <p className="text-xs text-gray-500 mt-0.5">
             Build a full audience with this model pre-applied. Supports additional filters,
             keywords, and demographic targeting.
