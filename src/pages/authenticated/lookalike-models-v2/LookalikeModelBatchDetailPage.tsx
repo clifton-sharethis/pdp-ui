@@ -462,8 +462,8 @@ export default function LookalikeModelBatchDetailPage() {
                 className="mt-2"
                 options={[
                   { label: "Configuration", value: "configuration" },
-                  { label: "Taxonomy Audiences", value: "taxonomy-audiences" },
                   { label: "Models", value: "models" },
+                  { label: "Audiences", value: "taxonomy-audiences" },
                 ]}
                 active={activeTab}
                 onClick={setActiveTab}
