@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
-import evalDictFixture from "./__fixtures__/evalDict.json";
+import { API } from "@/lib/services/api";
+
 import featureImportanceFixture from "./__fixtures__/featureImportance.json";
 import gainFixture from "./__fixtures__/gain.json";
 import predictionsFixture from "./__fixtures__/predictions.json";
 import type {
-  EvalDict,
   FeatureImportanceRow,
   GainRow,
   ModelReportData,
@@ -24,40 +24,43 @@ interface UseModelReportDataResult {
   error: string | null;
 }
 
-/**
- * Loads model-report chart data.
- *
- * TODO: swap fixture loading for real API calls once the backend exposes
- * raw eval data (currently only SVGs are served via
- * `API.downloadModelPlotSvg`). Keeping the hook signature stable so callers
- * don't need to change when that lands.
- */
 export function useModelReportData({
+  datasetId,
+  seedId,
   enabled,
 }: UseModelReportDataOptions): UseModelReportDataResult {
-  const [state, setState] = useState<UseModelReportDataResult>({
-    data: null,
-    loading: true,
-    error: null,
+  const {
+    data: evalDict,
+    isPending,
+    error,
+  } = useQuery({
+    queryKey: ["modelReportEvalDict", datasetId, seedId],
+    queryFn: () => API.getModelReportEvalDict(datasetId, seedId),
+    enabled,
   });
 
-  useEffect(() => {
-    if (!enabled) {
-      setState({ data: null, loading: true, error: null });
-      return;
-    }
+  if (enabled && isPending) {
+    return { data: null, loading: true, error: null };
+  }
 
-    setState({
-      data: {
-        evalDict: evalDictFixture as unknown as EvalDict,
-        gain: gainFixture as GainRow[],
-        featureImportance: featureImportanceFixture as FeatureImportanceRow[],
-        predictions: predictionsFixture as PredictionRow[],
-      },
+  if (error) {
+    return {
+      data: null,
       loading: false,
-      error: null,
-    });
-  }, [enabled]);
+      error: (error as Error).message || "Failed to load",
+    };
+  }
 
-  return state;
+  return {
+    data: evalDict
+      ? {
+          evalDict,
+          gain: gainFixture as GainRow[],
+          featureImportance: featureImportanceFixture as FeatureImportanceRow[],
+          predictions: predictionsFixture as PredictionRow[],
+        }
+      : null,
+    loading: false,
+    error: null,
+  };
 }

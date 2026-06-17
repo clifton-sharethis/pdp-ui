@@ -1,4 +1,5 @@
 import { AccessKey } from "@/models/AccessKey";
+import type { EvalDict } from "@/components/ModelReport/types";
 import type {
   LookalikeInsightEntry,
   LookalikeModelV2,
@@ -254,6 +255,13 @@ export const API = {
   ) {
     const url = `${baseUrl}/datasets/${datasetId}/${seedId}/plots/${plotName}?mode=inline`;
     return requestBlob(url, { method: "GET" });
+  },
+
+  async getModelReportEvalDict(datasetId: string, seedId: string) {
+    return request<EvalDict>(
+      `${baseUrl}/datasets/${datasetId}/${seedId}/eval-dict`,
+      { method: "GET" }
+    );
   },
 
   async getOrganization(orgId: string) {

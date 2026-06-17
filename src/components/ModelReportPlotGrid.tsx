@@ -119,11 +119,11 @@ function ModelReportVisxGrid({
     },
     {
       key: "feature_importance",
-      label: data?.evalDict.feature_importance?.title ?? "Feature Importance",
+      label: data?.evalDict.featureImportance?.title ?? "Feature Importance",
       node: data ? (
         <FeatureImportanceChart
           data={data.featureImportance}
-          xLabel={data.evalDict.feature_importance?.xlabel ?? "Importance Score"}
+          xLabel={data.evalDict.featureImportance?.xlabel ?? "Importance Score"}
         />
       ) : null,
     },

@@ -5,8 +5,8 @@ export interface EvalDict {
   ap?: number;
   precision?: number[];
   recall?: number[];
-  tjur_rsq?: number;
-  feature_importance?: { title?: string; xlabel?: string };
+  tjurRsq?: number;
+  featureImportance?: { title?: string; xlabel?: string };
 }
 
 export interface GainRow {
