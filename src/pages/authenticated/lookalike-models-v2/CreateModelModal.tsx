@@ -233,6 +233,9 @@ export function CreateModelModal({
                 </p>
                 {s3Path && (
                   <div className="flex flex-col gap-1.5">
+                    <p className="text-sm font-medium text-gray-700">
+                      Upload your seed data directly to the S3 path, or use the file selector below.
+                    </p>
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-medium text-gray-500 uppercase tracking-wide shrink-0">Upload Path</span>
                       <span className="font-mono text-xs text-gray-700 truncate" title={s3Path}>{s3Path}</span>
@@ -245,7 +248,7 @@ export function CreateModelModal({
                       </button>
                     </div>
                     <span className="text-xs text-gray-400">
-                      You have two options: upload your seed data files directly to this S3 path — for example, if your file is named <code className="font-mono">my_ids.csv</code>, the full path would be <code className="font-mono">{s3Path}/my_ids.csv</code> — or use the file selector below to choose a file from your computer.
+                      To upload manually, add your seed data files to this S3 path. For example, if your file is named <code className="font-mono">my_ids.csv</code>, the full path would be <code className="font-mono">{s3Path}/my_ids.csv</code>.
                     </span>
                   </div>
                 )}
