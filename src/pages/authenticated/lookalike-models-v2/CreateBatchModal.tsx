@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import dayjs from "dayjs";
 import { CheckCircle, Copy, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -40,6 +41,16 @@ export function CreateBatchModal({
 
   const activeBatch = liveBatch ?? staleBatch;
   const activeStep: Step = activeBatch ? "upload" : step;
+
+  const { data: dataset } = useQuery({
+    queryKey: ["dataset", activeBatch?.datasetId],
+    queryFn: () => API.loadDataset(activeBatch!.datasetId!),
+    enabled: open && !!activeBatch?.datasetId,
+  });
+
+  const s3Path = dataset?.s3StorageLocation
+    ? dataset.s3StorageLocation.replace("YYYYMMDD", dayjs().format("YYYYMMDD"))
+    : undefined;
 
   const reset = () => {
     setName("");
@@ -246,6 +257,24 @@ export function CreateBatchModal({
                 <p className="text-xs text-neutral-300">
                   Upload a file containing seed IDs for all seeds in this batch.
                 </p>
+                {s3Path && (
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-medium text-gray-500 uppercase tracking-wide shrink-0">Upload Path</span>
+                      <span className="font-mono text-xs text-gray-700 truncate" title={s3Path}>{s3Path}</span>
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(s3Path)}
+                        className="shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
+                      >
+                        <Copy size={12} />
+                      </button>
+                    </div>
+                    <span className="text-xs text-gray-400">
+                      You have two options: upload your seed data files directly to this S3 path — for example, if your file is named <code className="font-mono">my_ids.csv</code>, the full path would be <code className="font-mono">{s3Path}/my_ids.csv</code> — or use the file selector below to choose a file from your computer.
+                    </span>
+                  </div>
+                )}
                 <UploadBox
                   loading={seedUploadMutation.isPending}
                   onSelect={(file) =>
