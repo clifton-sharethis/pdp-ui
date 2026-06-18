@@ -13,6 +13,7 @@ import {
 } from "@/features/insights/InsightsPanelGrid";
 import type { InsightsFieldResponse } from "@/features/insights/components/InsightsFieldBody";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
+import { useHiddenInsightChartIds } from "@/hooks/useHiddenInsightChartIds";
 import { API } from "@/lib/services/api";
 import type {
   DemographicChartType,
@@ -60,24 +61,28 @@ export function CsmInsightsPanel({
   const audienceInsights = orgData?.organization?.audienceInsights;
   const user = useUserStore();
   const orgId = user.currentOrganization?._id;
+  const hiddenChartIds = useHiddenInsightChartIds();
 
   const disabledChartIds = useMemo(() => {
-    if (!audienceInsights) return new Set<string>();
-    const disabled = new Set<string>();
-    const flagMap: Record<string, boolean | undefined> = {
-      onlineBehavior: audienceInsights.onlineBehavior,
-      demographics: audienceInsights.demographics,
-      geographics: audienceInsights.geographics,
-    };
-    for (const [key, enabled] of Object.entries(flagMap)) {
-      if (enabled === false && CATEGORY_CHART_IDS[key]) {
-        for (const id of CATEGORY_CHART_IDS[key]) {
-          disabled.add(id);
+    // Seed with charts hidden by the data-quality feature flag so every render
+    // block and the visibility popover (all keyed on disabledChartIds) skip them.
+    const disabled = new Set<string>(hiddenChartIds);
+    if (audienceInsights) {
+      const flagMap: Record<string, boolean | undefined> = {
+        onlineBehavior: audienceInsights.onlineBehavior,
+        demographics: audienceInsights.demographics,
+        geographics: audienceInsights.geographics,
+      };
+      for (const [key, enabled] of Object.entries(flagMap)) {
+        if (enabled === false && CATEGORY_CHART_IDS[key]) {
+          for (const id of CATEGORY_CHART_IDS[key]) {
+            disabled.add(id);
+          }
         }
       }
     }
     return disabled;
-  }, [audienceInsights]);
+  }, [audienceInsights, hiddenChartIds]);
 
   const csmChartIds = useMemo(
     () => getCsmInsightsChartIds().filter((id) => !disabledChartIds.has(id)),

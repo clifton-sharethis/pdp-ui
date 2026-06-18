@@ -43,6 +43,7 @@ import { PredictorAttribute } from "@/models/PredictorAttribute";
 import { QueryOptions } from "@/models/QueryOptions";
 import { QueryResult } from "@/models/QueryResult";
 import { S3AccessKey } from "@/models/S3AccessKey";
+import { ClientKey } from "@/models/ClientKey";
 import {
   Taxonomy,
   TaxonomyNode,
@@ -189,6 +190,7 @@ export const API = {
       "models",
       "purchase_based_data",
       "disable_audience_builder",
+      "hide_pending_data_insights",
     ];
 
     const queryParams = new URLSearchParams({
@@ -897,6 +899,47 @@ export const API = {
       `${baseUrl}/organizations/${organizationId}/s3-access-keys`,
       {
         method: "POST",
+      }
+    );
+  },
+
+  async getOrganizationClientKeys(organizationId: string, clientType?: string) {
+    const queryParams = new URLSearchParams();
+    if (clientType) {
+      queryParams.set("client_type", clientType);
+    }
+    const queryString = queryParams.toString();
+    return request<ClientKey[]>(
+      `${baseUrl}/organizations/${organizationId}/client-keys${queryString ? `?${queryString}` : ""}`,
+      {
+        method: "GET",
+      }
+    );
+  },
+
+  async generateOrganizationClientKey(
+    organizationId: string,
+    name: string,
+    createdBy: string,
+    clientType: string = "confidential"
+  ) {
+    return request<ClientKey>(
+      `${baseUrl}/organizations/${organizationId}/client-keys`,
+      {
+        body: { name, created_by: createdBy, client_type: clientType },
+        method: "POST",
+      }
+    );
+  },
+
+  async deleteOrganizationClientKey(
+    clientKeyId: string,
+    organizationId: string
+  ) {
+    return request<any>(
+      `${baseUrl}/organizations/${organizationId}/client-keys/${clientKeyId}`,
+      {
+        method: "DELETE",
       }
     );
   },
@@ -1661,5 +1704,21 @@ export const API = {
         skipTransformPaths: ["insights"],
       }
     );
+  },
+
+  /**
+   * Records a UI analytics event. Org/user identity is derived from the bearer
+   * token server-side; only the event name and optional context are sent. Body
+   * keys are decamelized to snake_case by the request wrapper.
+   */
+  async trackEvent(body: { eventName: string; conversationId?: string }) {
+    return request<void>(`${baseUrl}/events`, { method: "POST", body });
+  },
+
+  async getOpenApiSpec() {
+    return request<object>(`${baseUrl}/docs/openapi.json`, {
+      method: "GET",
+      transformPayload: false,
+    });
   },
 };

@@ -12,6 +12,7 @@ import {
   InsightsFieldBody,
   type InsightsFieldResponse,
 } from "@/features/insights/components/InsightsFieldBody";
+import { useHiddenInsightChartIds } from "@/hooks/useHiddenInsightChartIds";
 import { API } from "@/lib/services/api";
 import type {
   DemographicChartType,
@@ -132,10 +133,11 @@ export function CsmChartDetailView() {
     visibleCharts: singleChartSet,
   });
 
-  const chartConfig = useMemo(
-    () => MOCKED_GRAPHS.find((g) => g.id === chartId),
-    [chartId]
-  );
+  const hiddenChartIds = useHiddenInsightChartIds();
+  const chartConfig = useMemo(() => {
+    const g = MOCKED_GRAPHS.find((graph) => graph.id === chartId);
+    return g && !hiddenChartIds.has(g.id) ? g : undefined;
+  }, [chartId, hiddenChartIds]);
 
   const handleSaveSettings = () => {
     saveChartSettings();

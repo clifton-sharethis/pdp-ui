@@ -1,5 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { HelmetProvider, Helmet } from "react-helmet-async";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
@@ -18,6 +19,8 @@ import { RecoverPassword } from "./pages/auth/RecoverPassword";
 import { Register } from "./pages/auth/Register";
 import { RegisterInfo } from "./pages/auth/RegisterInfo";
 import { ResetPassword } from "./pages/auth/ResetPassword";
+const ApiDocsPage = lazy(() => import("./pages/authenticated/api-docs"));
+import { ApiKeysPage } from "./pages/authenticated/api-keys";
 import { CsmChartDetailView } from "./pages/authenticated/contextual-similarity/CsmChartDetailView";
 import { ContextualSimilarityDetailPage } from "./pages/authenticated/ContextualSimilarityDetailPage";
 import { ContextualSimilarityPage } from "./pages/authenticated/ContextualSimilarityPage";
@@ -294,6 +297,19 @@ function App() {
                               </title>
                             </Helmet>
                             <OrganizationsPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/api-keys"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - API Keys
+                              </title>
+                            </Helmet>
+                            <ApiKeysPage />
                           </>
                         }
                       />
@@ -585,6 +601,23 @@ function App() {
                             </Helmet>
                             <LookalikeModelsV2Page />
                           </>
+                        }
+                      />
+                      <Route
+                        path="/api-docs"
+                        element={
+                          <Suspense
+                            fallback={<div className="p-6">Loading...</div>}
+                          >
+                            <>
+                              <Helmet>
+                                <title>
+                                  Predactiv Data Platform - API Documentation
+                                </title>
+                              </Helmet>
+                              <ApiDocsPage />
+                            </>
+                          </Suspense>
                         }
                       />
                     </Route>
