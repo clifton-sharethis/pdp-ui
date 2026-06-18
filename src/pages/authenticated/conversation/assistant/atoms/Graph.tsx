@@ -20,6 +20,7 @@ import IconButton from "@/components/IconButton";
 import { SearchInput } from "@/components/SearchInput";
 import Select from "@/components/Select";
 import TitleEditor from "@/components/TitleEditor";
+import { useChartDownloadTracking } from "@/contexts/ChartDownloadTracking";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { GraphMetric } from "@/models/HistoryItem/Graph";
 
@@ -157,8 +158,11 @@ Graph.Actions = function GraphActions({
 
 Graph.CapturePNG = function GraphCapturePNG() {
   const { containerRef } = useGraphContext();
+  const trackDownload = useChartDownloadTracking();
 
   const handleClick = () => {
+    trackDownload?.("png");
+
     if (!containerRef.current) {
       return;
     }
@@ -204,15 +208,21 @@ Graph.DownloadCSV = function GraphDownloadCSV({
   onClick?: () => void;
 }) {
   const featureFlags = useOrganizationFeatureFlags();
+  const trackDownload = useChartDownloadTracking();
 
   if (!onClick) {
     return null;
   }
 
+  const handleClick = () => {
+    trackDownload?.("csv");
+    onClick();
+  };
+
   return (
     featureFlags.show_chart_action_bar && (
       <IconButton
-        onClick={onClick}
+        onClick={handleClick}
         className="self-center"
         tooltip="Download CSV"
       >
