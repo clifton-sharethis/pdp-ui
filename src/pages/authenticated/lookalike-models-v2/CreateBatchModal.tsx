@@ -52,6 +52,14 @@ export function CreateBatchModal({
     ? dataset.s3StorageLocation.replace("YYYYMMDD", dayjs().format("YYYYMMDD"))
     : undefined;
 
+  const { data: s3Size, isLoading: isS3SizeLoading } = useQuery({
+    queryKey: ["dataset-s3-size", activeBatch?.datasetId],
+    queryFn: () => API.getDatasetS3Size({ dataset_id: activeBatch!.datasetId! }),
+    enabled: open && !!activeBatch?.datasetId,
+  });
+
+  const hasUploadedSeedData = (s3Size?.bytes || 0) > 0;
+
   const reset = () => {
     setName("");
     setSuppressSeed(true);
@@ -79,7 +87,12 @@ export function CreateBatchModal({
   const seedUploadMutation = useMutation({
     mutationFn: ({ datasetId, file }: { datasetId: string; file: File }) =>
       API.uploadDatasetFile(datasetId, file),
-    onSuccess: () => toast.success("Seed data uploaded."),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["dataset-s3-size", activeBatch?.datasetId],
+      });
+      toast.success("Seed data uploaded.");
+    },
     onError: (err: Error) => toast.error(err.message || "Failed to upload seed data."),
   });
 
@@ -183,43 +196,8 @@ export function CreateBatchModal({
         </form>
       ) : (
         <div className="flex flex-col gap-5">
-          <div className="rounded-lg border border-neutral-400 p-4 space-y-2 text-sm">
-            <div>
-              <span className="font-semibold">Name:</span> {activeBatch?.name}
-            </div>
-            <div>
-              <span className="font-semibold">Status:</span>{" "}
-              {activeBatch?.status}
-            </div>
-            {activeBatch?.lookalikeModelIds?.length ? (
-              <div>
-                <span className="font-semibold">Models:</span>{" "}
-                {activeBatch.lookalikeModelIds.length}
-              </div>
-            ) : null}
-          </div>
-
           {activeBatch?.datasetId && (
             <>
-              <div className="rounded-lg border border-neutral-400 p-4 space-y-2">
-                <p className="text-sm font-medium">Dataset ID</p>
-                <div className="flex items-center gap-2">
-                  <Input
-                    name="dataset_id"
-                    value={activeBatch.datasetId}
-                    disabled
-                    className="flex-1"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => copyToClipboard(activeBatch.datasetId)}
-                    className="shrink-0"
-                  >
-                    <Copy size={18} />
-                  </button>
-                </div>
-              </div>
-
               <div className="rounded-lg border border-neutral-400 p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium">Step 1 — Upload Metadata CSV</p>
@@ -257,6 +235,21 @@ export function CreateBatchModal({
                 <p className="text-xs text-neutral-300">
                   Upload a file containing seed IDs for all seeds in this batch.
                 </p>
+                {isS3SizeLoading ? (
+                  <p className="flex items-center gap-1.5 text-xs text-gray-400">
+                    <Loader2 size={13} className="animate-spin" />
+                    Checking uploaded data…
+                  </p>
+                ) : hasUploadedSeedData ? (
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-green-600">
+                    <CheckCircle size={13} />
+                    Data uploaded ({s3Size?.mb?.toFixed(2)} MB) — upload more to add to it.
+                  </p>
+                ) : (
+                  <p className="text-xs font-medium text-amber-700">
+                    No data uploaded yet.
+                  </p>
+                )}
                 {s3Path && (
                   <div className="flex flex-col gap-1.5">
                     <p className="text-sm font-medium text-gray-700">
