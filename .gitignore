@@ -27,8 +27,9 @@ dist-ssr
 .env
 public/images/help/*
 
-# Claude Code local instructions
+# Claude Code local
 CLAUDE.local.md
+settings.local.json
 
 # Playwright e2e
 .env.e2e
@@ -38,4 +39,3 @@ CLAUDE.local.md
 /blob-report/
 /e2e/.auth/
 .playwright/.cache/
-

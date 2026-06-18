@@ -24,6 +24,7 @@ import type {
 import type { LookalikeInsightEntry, LookalikeModelV2 } from "@/models/LookalikeModelV2";
 import { useUserStore } from "@/stores/use-user-store";
 
+import { LookalikeModelChartDetailView } from "./LookalikeModelChartDetailView";
 import {
   LAM_INSIGHTS_BAR_FIELDS,
   LAM_INSIGHTS_GEO_FIELDS,
@@ -77,6 +78,7 @@ export function LookalikeModelInsightsPanel({
   model: LookalikeModelV2;
 }) {
   const modelId = model._id;
+  const [maximizedChartId, setMaximizedChartId] = useState<string | null>(null);
   const { data: orgData } = useCurrentOrganization();
   const audienceInsights = orgData?.organization?.audienceInsights;
   const orgId = useUserStore((s) => s.currentOrganization?._id);
@@ -253,9 +255,20 @@ export function LookalikeModelInsightsPanel({
     }
   );
 
+  if (maximizedChartId) {
+    return (
+      <LookalikeModelChartDetailView
+        model={model}
+        chartId={maximizedChartId}
+        onBack={() => setMaximizedChartId(null)}
+      />
+    );
+  }
+
   return (
     <InsightsPanelGrid
       modelDisplayName={model.name}
+      onChartClick={setMaximizedChartId}
       isFetching={isDataFetching > 0}
       chartIds={allChartIds}
       audienceInsights={audienceInsights}

@@ -115,22 +115,34 @@ export default function LookalikeModelV2DetailPage() {
     : undefined;
 
   const header = model && (
-    <div className="flex flex-row items-center gap-4 w-full overflow-x-auto scrollbar-none">
-      <Link
-        to={fromTab ? `/lookalike-models?tab=${fromTab}${fromPage && fromPage > 1 ? `&modelsPage=${fromPage}` : ""}` : "/lookalike-models"}
-        className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition-colors shrink-0"
-      >
-        <ArrowLeft size={14} />
-        Lookalike Models
-      </Link>
-      <span className="text-gray-300">/</span>
-      <h2 className="text-h4 whitespace-nowrap">{model.name}</h2>
-      <div className="flex items-center gap-2">
-        <StatusBadge intent={lookalikeModelV2StatusToIntent(model.status)}>
+    <div className="flex flex-row items-center gap-3 w-full flex-wrap">
+      <div className="flex flex-row items-center gap-2 flex-wrap min-w-0">
+        <Link
+          to={fromTab ? `/lookalike-models?tab=${fromTab}${fromPage && fromPage > 1 ? `&modelsPage=${fromPage}` : ""}` : "/lookalike-models"}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-gray-50 text-neutral-300 hover:text-neutral-100 transition-colors shrink-0"
+          aria-label="Back to Lookalike Models list"
+          title="Back"
+        >
+          <ArrowLeft className="h-5 w-5" aria-hidden />
+        </Link>
+        <span className="text-h5 sb shrink-0">Lookalike Models</span>
+        <span className="shrink-0 text-neutral-300" aria-hidden>
+          &gt;
+        </span>
+        <span
+          className="min-w-0 truncate text-h5 sb text-neutral-100"
+          title={model.name}
+        >
+          {model.name}
+        </span>
+        <StatusBadge
+          intent={lookalikeModelV2StatusToIntent(model.status)}
+          className="shrink-0"
+        >
           {model.status}
         </StatusBadge>
         {model.category && (
-          <span className="text-sm text-gray-500">{model.category}</span>
+          <span className="shrink-0 text-sm text-gray-500">{model.category}</span>
         )}
       </div>
     </div>
@@ -274,6 +286,9 @@ export default function LookalikeModelV2DetailPage() {
                       <div className="px-6 pb-6 pt-4 flex flex-col gap-4">
                         {s3Path && (
                           <div className="flex flex-col gap-1.5">
+                            <p className="text-sm font-medium text-gray-700">
+                              Upload your seed data directly to the S3 path, or use the file selector below.
+                            </p>
                             <div className="flex items-center gap-2">
                               <span className="text-xs font-medium text-gray-500 uppercase tracking-wide shrink-0">Upload Path</span>
                               <span className="font-mono text-xs text-gray-700 truncate" title={s3Path}>
@@ -292,7 +307,7 @@ export default function LookalikeModelV2DetailPage() {
                                 <span className="font-semibold">Seed data has already been uploaded — you don't need to upload more unless you'd like to add additional data.</span>
                               )}
                               <span>
-                                Upload your seed data files to this path. For example, if your file is named <code className="font-mono">my_ids.csv</code>, the full path would be <code className="font-mono">{s3Path}/my_ids.csv</code>.
+                                To upload manually, add your seed data files to this S3 path. For example, if your file is named <code className="font-mono">my_ids.csv</code>, the full path would be <code className="font-mono">{s3Path}/my_ids.csv</code>.
                               </span>
                             </div>
                           </div>
