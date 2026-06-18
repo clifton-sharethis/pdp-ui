@@ -47,6 +47,8 @@ export type InsightsPanelGridProps = {
   modelDisplayName: string;
   /** Optional — if provided, tiles navigate to this href on click. */
   getDetailHref?: (chartId: string) => string;
+  /** Optional — if provided (and no detail href), tiles call this on click. */
+  onChartClick?: (chartId: string) => void;
   isFetching: boolean;
   chartIds: string[];
   audienceInsights?: AudienceInsightsFlags;
@@ -88,13 +90,15 @@ function tileError(key: string) {
 
 function InsightsChartGridItem({
   detailHref,
+  onSelect,
   children,
 }: {
   detailHref?: string;
+  onSelect?: () => void;
   children: React.ReactNode;
 }) {
   const navigate = useNavigate();
-  if (!detailHref) return <>{children}</>;
+  if (!detailHref && !onSelect) return <>{children}</>;
   const handleClick = (e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
     if (
@@ -103,7 +107,11 @@ function InsightsChartGridItem({
     ) {
       return;
     }
-    navigate(detailHref);
+    if (detailHref) {
+      navigate(detailHref);
+    } else {
+      onSelect?.();
+    }
   };
   return (
     <div
@@ -118,6 +126,7 @@ function InsightsChartGridItem({
 export function InsightsPanelGrid({
   modelDisplayName,
   getDetailHref,
+  onChartClick,
   isFetching,
   chartIds,
   audienceInsights,
@@ -216,6 +225,7 @@ export function InsightsPanelGrid({
               <InsightsChartGridItem
                 key={chartId}
                 detailHref={getDetailHref?.(chartId)}
+                onSelect={onChartClick ? () => onChartClick(chartId) : undefined}
               >
                 <SingleDemographicTile
                   externalDemographicsData={demoBlob}
@@ -242,6 +252,9 @@ export function InsightsPanelGrid({
               <InsightsChartGridItem
                 key={item.field}
                 detailHref={getDetailHref?.(item.graph.id)}
+                onSelect={
+                  onChartClick ? () => onChartClick(item.graph.id) : undefined
+                }
               >
                 <InsightsFieldBody
                   field={item.graph.field}
@@ -270,6 +283,9 @@ export function InsightsPanelGrid({
               <InsightsChartGridItem
                 key={item.field}
                 detailHref={getDetailHref?.(item.graph.id)}
+                onSelect={
+                  onChartClick ? () => onChartClick(item.graph.id) : undefined
+                }
               >
                 <InsightsFieldBody
                   field={item.graph.field}
