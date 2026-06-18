@@ -2,15 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { API } from "@/lib/services/api";
 
-import featureImportanceFixture from "./__fixtures__/featureImportance.json";
-import gainFixture from "./__fixtures__/gain.json";
-import predictionsFixture from "./__fixtures__/predictions.json";
-import type {
-  FeatureImportanceRow,
-  GainRow,
-  ModelReportData,
-  PredictionRow,
-} from "./types";
+import type { ModelReportData } from "./types";
 
 interface UseModelReportDataOptions {
   datasetId: string;
@@ -31,18 +23,52 @@ export function useModelReportData({
 }: UseModelReportDataOptions): UseModelReportDataResult {
   const {
     data: evalDict,
-    isPending,
-    error,
+    isPending: evalDictPending,
+    error: evalDictError,
   } = useQuery({
     queryKey: ["modelReportEvalDict", datasetId, seedId],
     queryFn: () => API.getModelReportEvalDict(datasetId, seedId),
     enabled,
   });
 
-  if (enabled && isPending) {
+  const {
+    data: predictions,
+    isPending: predictionsPending,
+    error: predictionsError,
+  } = useQuery({
+    queryKey: ["modelReportPredictions", datasetId, seedId],
+    queryFn: () => API.getModelReportPredictions(datasetId, seedId),
+    enabled,
+  });
+
+  const {
+    data: featureImportance,
+    isPending: featureImportancePending,
+    error: featureImportanceError,
+  } = useQuery({
+    queryKey: ["modelReportFeatureImportance", datasetId, seedId],
+    queryFn: () => API.getModelReportFeatureImportance(datasetId, seedId),
+    enabled,
+  });
+
+  const {
+    data: gain,
+    isPending: gainPending,
+    error: gainError,
+  } = useQuery({
+    queryKey: ["modelReportGain", datasetId, seedId],
+    queryFn: () => API.getModelReportGain(datasetId, seedId),
+    enabled,
+  });
+
+  if (
+    enabled &&
+    (evalDictPending || predictionsPending || featureImportancePending || gainPending)
+  ) {
     return { data: null, loading: true, error: null };
   }
 
+  const error = evalDictError || predictionsError || featureImportanceError || gainError;
   if (error) {
     return {
       data: null,
@@ -52,13 +78,8 @@ export function useModelReportData({
   }
 
   return {
-    data: evalDict
-      ? {
-          evalDict,
-          gain: gainFixture as GainRow[],
-          featureImportance: featureImportanceFixture as FeatureImportanceRow[],
-          predictions: predictionsFixture as PredictionRow[],
-        }
+    data: evalDict && predictions && featureImportance && gain
+      ? { evalDict, gain, featureImportance, predictions }
       : null,
     loading: false,
     error: null,

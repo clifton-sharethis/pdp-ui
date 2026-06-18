@@ -53,10 +53,10 @@ export function ProbabilityByLabelChart({
 }: ProbabilityByLabelChartProps) {
   const label0 = predictions
     .filter((p) => p.label === 0)
-    .map((p) => p.prediction_probability);
+    .map((p) => p.predictionProbability);
   const label1 = predictions
     .filter((p) => p.label === 1)
-    .map((p) => p.prediction_probability);
+    .map((p) => p.predictionProbability);
 
   const { colors } = chartTheme;
   const boxes = [

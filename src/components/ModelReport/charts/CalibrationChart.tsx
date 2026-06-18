@@ -17,12 +17,12 @@ export function CalibrationChart({ gain }: CalibrationChartProps) {
         {
           label: "Avg Predicted Probability",
           color: chartTheme.colors.primary,
-          values: sorted.map((r) => r.avg_pred_prob),
+          values: sorted.map((r) => r.avgPredProb),
         },
         {
           label: "Observed Positive Rate",
           color: chartTheme.colors.secondary,
-          values: sorted.map((r) => r.obs_pos_rate),
+          values: sorted.map((r) => r.obsPosRate),
           dashed: true,
         },
       ]}

@@ -1,5 +1,5 @@
+import type { EvalDict, FeatureImportanceRow, GainRow, PredictionRow } from "@/components/ModelReport/types";
 import { AccessKey } from "@/models/AccessKey";
-import type { EvalDict } from "@/components/ModelReport/types";
 import type {
   LookalikeInsightEntry,
   LookalikeModelV2,
@@ -260,6 +260,27 @@ export const API = {
   async getModelReportEvalDict(datasetId: string, seedId: string) {
     return request<EvalDict>(
       `${baseUrl}/datasets/${datasetId}/${seedId}/eval-dict`,
+      { method: "GET" }
+    );
+  },
+
+  async getModelReportPredictions(datasetId: string, seedId: string) {
+    return request<PredictionRow[]>(
+      `${baseUrl}/datasets/${datasetId}/${seedId}/predictions`,
+      { method: "GET" }
+    );
+  },
+
+  async getModelReportFeatureImportance(datasetId: string, seedId: string) {
+    return request<FeatureImportanceRow[]>(
+      `${baseUrl}/datasets/${datasetId}/${seedId}/feature-importance`,
+      { method: "GET" }
+    );
+  },
+
+  async getModelReportGain(datasetId: string, seedId: string) {
+    return request<GainRow[]>(
+      `${baseUrl}/datasets/${datasetId}/${seedId}/gain-data`,
       { method: "GET" }
     );
   },

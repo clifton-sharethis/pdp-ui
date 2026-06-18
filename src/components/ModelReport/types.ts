@@ -13,8 +13,8 @@ export interface GainRow {
   decile: number;
   gain: number;
   random: number;
-  avg_pred_prob: number;
-  obs_pos_rate: number;
+  avgPredProb: number;
+  obsPosRate: number;
   lift?: number;
 }
 
@@ -24,7 +24,7 @@ export interface FeatureImportanceRow {
 }
 
 export interface PredictionRow {
-  prediction_probability: number;
+  predictionProbability: number;
   label: 0 | 1;
 }
 
