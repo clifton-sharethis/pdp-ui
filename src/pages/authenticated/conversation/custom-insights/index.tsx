@@ -5,14 +5,13 @@ import { useOutletContext } from "react-router";
 import { toast } from "sonner";
 
 import Button from "@/components/Button";
-import { useExportInsightsPptx } from "@/features/insights/hooks/useExportInsightsPptx";
-import { useInsightsDownloadTracker } from "@/features/insights/hooks/useInsightsDownloadTracker";
-import { useTrackPageView } from "@/features/insights/hooks/useTrackPageView";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import { useHiddenInsightChartIds } from "@/hooks/useHiddenInsightChartIds";
 import { useIsCurrentAudiencePublicTaxonomy } from "@/hooks/useIsCurrentAudiencePublicTaxonomy";
 import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
+import { useExportInsightsPptx } from "@/features/insights/hooks/useExportInsightsPptx";
+import { useTrackPageView } from "@/features/insights/hooks/useTrackPageView";
 import { DemographicChartType } from "@/models/DemographicsInsightsData";
 import { ConversationOutletContext } from "@/pages/authenticated/conversation/layout";
 import { useInsightsStore } from "@/stores/use-insights-store";
@@ -52,7 +51,6 @@ export const CustomInsights: React.FC = () => {
   const user = useUserStore();
   const exportPptx = useExportInsightsPptx();
   const trackPageView = useTrackPageView();
-  const trackDownload = useInsightsDownloadTracker(conversation?._id);
   const initFromConversation = useInsightsStore(
     (state) => state.initFromConversation
   );
@@ -156,7 +154,6 @@ export const CustomInsights: React.FC = () => {
       );
       return;
     }
-    trackDownload("pptx");
     exportPptx(containerRef.current, conversation.name);
   };
 
