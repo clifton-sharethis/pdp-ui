@@ -300,7 +300,7 @@ function ConfigurationTab({ batch }: { batch: LookalikeModelBatch }) {
                       <span className="font-semibold">Seed data has already been uploaded — you don't need to upload more unless you'd like to add additional data.</span>
                     )}
                     <span>
-                      Upload your seed data files to this path. For example, if your file is named <code className="font-mono">my_ids.csv</code>, the full path would be <code className="font-mono">{s3Path}/my_ids.csv</code>.
+                      You have two options: upload your seed data files directly to this S3 path — for example, if your file is named <code className="font-mono">my_ids.csv</code>, the full path would be <code className="font-mono">{s3Path}/my_ids.csv</code> — or use the file selector below to choose a file from your computer.
                     </span>
                   </div>
                 </div>
