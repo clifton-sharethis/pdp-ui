@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useQuery } from "@tanstack/react-query";
 import { ListFilterPlus } from "lucide-react";
 import { FormEventHandler, useState, useEffect, useMemo, useRef } from "react";
 import { useOutletContext, useParams } from "react-router";
@@ -16,7 +15,6 @@ import Button from "@/components/ui/ShadcnButton";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganization from "@/hooks/useCurrentOrganization";
 import useOrganizationDestinations from "@/hooks/useOrganizationDestinations";
-import useOrganizationFeatureFlags from "@/hooks/useOrganizationFeatureFlags";
 import { API } from "@/lib/services/api";
 import { cn } from "@/lib/utils";
 import { uppercaseFirstLetter } from "@/lib/valueFormatters";
@@ -51,7 +49,6 @@ const CustomAudienceDelivery = () => {
   const { onUpdateAudience } = useOutletContext<ConversationOutletContext>();
   const audience = conversation?.audience;
   const destinations = useOrganizationDestinations();
-  const featureFlags = useOrganizationFeatureFlags();
 
   const { mutateAsync } = useMutation({
     mutationFn: (newConversation: Conversation) =>
@@ -68,67 +65,8 @@ const CustomAudienceDelivery = () => {
     },
   });
 
-  const { data: lookalikeModelDeliveries = [] } = useQuery({
-    queryKey: ["lookalike-model-deliveries", conversationId],
-    queryFn: async () => {
-      const response = await API.getLookalikeModelDeliveriesForConversation({
-        conversation_id: conversationId,
-      });
-
-      return response?.items || [];
-    },
-    enabled: !!conversationId,
-  });
-
-  const [selectedLookalikeModelKey, setSelectedLookalikeModelKey] = useState<
-    string | undefined
-  >(audience?.models?.[0]?.key);
-
-  useEffect(() => {
-    if (!audience?.models?.length) {
-      setSelectedLookalikeModelKey(undefined);
-      return;
-    }
-
-    const selectedModelStillExists = audience.models.some(
-      (model) => model.key === selectedLookalikeModelKey
-    );
-
-    if (!selectedModelStillExists) {
-      setSelectedLookalikeModelKey(audience.models[0].key);
-    }
-  }, [audience?.models, selectedLookalikeModelKey]);
-
-  const { mutateAsync: submitLookalikeModelDelivery } = useMutation({
-    mutationFn: async ({
-      modelKey,
-      percentile,
-    }: {
-      modelKey: string;
-      percentile: number;
-    }) => {
-      return API.submitLookalikeModelDelivery({
-        model_key: modelKey,
-        conversation_id: conversationId,
-        percentile,
-      });
-    },
-    mutationKey: ["lookalike-model-delivery", conversationId],
-    onError: (error: Error) => {
-      toast.error(error.message || "Failed to submit lookalike model delivery");
-    },
-    onSuccess: async () => {
-      toast.success("Lookalike model delivery submitted successfully");
-      await queryClient.invalidateQueries({
-        queryKey: ["lookalike-model-deliveries", conversationId],
-      });
-    },
-  });
-
   const [isArchiveLoading, setIsArchiveLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLookalikeModelSubmitting, setIsLookalikeModelSubmitting] =
-    useState(false);
 
   const [form, setForm] = useState<AudienceDeliveryForm>(
     existingDraft?.form ?? { name: "", tags: [], destinations: [] }
@@ -154,12 +92,6 @@ const CustomAudienceDelivery = () => {
     tags: null,
     destinations: null,
   });
-
-  const hasLookalikeModel = useMemo(() => {
-    return (
-      Array.isArray(audience?.models) && (audience?.models?.length || 0) > 0
-    );
-  }, [audience?.models]);
 
   const destinationFields = useMemo(
     () =>
@@ -210,34 +142,6 @@ const CustomAudienceDelivery = () => {
       ...prev,
       [name]: newValue,
     }));
-  };
-
-  const handleLookalikeModelDeliverySubmit = async (modelKey?: string) => {
-    if (!modelKey) {
-      toast.error("Please select a model");
-      return;
-    }
-
-    const selectedModel = audience?.models?.find(
-      (model) => model.key === modelKey
-    );
-
-    const percentile = selectedModel?.percentile;
-
-    if (!selectedModel || percentile === undefined) {
-      toast.error("Model percentile is missing");
-      return;
-    }
-
-    setIsLookalikeModelSubmitting(true);
-    try {
-      await submitLookalikeModelDelivery({
-        modelKey,
-        percentile,
-      });
-    } finally {
-      setIsLookalikeModelSubmitting(false);
-    }
   };
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = async (e) => {
@@ -443,12 +347,6 @@ const CustomAudienceDelivery = () => {
     return null;
   }
 
-  const lookalikeModelOptions =
-    audience.models?.map((model) => ({
-      label: model.name || model.key,
-      value: model.key,
-    })) || [];
-
   return (
     <div className="flex flex-row flex-1 h-full">
       <div className="flex-0 w-80 lg:w-[36rem] h-full max-md:hidden">
@@ -469,98 +367,6 @@ const CustomAudienceDelivery = () => {
           </StatusBadge>
 
           <form className="grid gap-4" onSubmit={handleSubmit}>
-            {hasLookalikeModel &&
-              featureFlags.lookalike_model_deliveries === true && (
-                <div className="rounded-md border border-gray-300 bg-white p-4">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex flex-col gap-2">
-                      <div className="text-medium sb">
-                        One Time On Demand Lookalike Audience Delivery
-                      </div>
-
-                      {audience.models?.length === 1 ? (
-                        <div className="mt-1 text-sm">
-                          Deliver the selected lookalike model at its configured
-                          percentile for the selected countries. This is a{" "}
-                          <b>one-time, on-demand delivery</b> (typically
-                          completed within 4-5 hours), unlike standard audience
-                          deliveries which run on a recurring overnight
-                          schedule.
-                        </div>
-                      ) : (
-                        <div className="flex flex-col gap-1">
-                          <span className="text-sm">Select Model</span>
-                          <Select
-                            name="lookalike_model"
-                            value={
-                              lookalikeModelOptions.find(
-                                (option) =>
-                                  option.value === selectedLookalikeModelKey
-                              ) || null
-                            }
-                            options={lookalikeModelOptions}
-                            onChange={(
-                              val: { label: string; value: string } | null
-                            ) => setSelectedLookalikeModelKey(val?.value)}
-                            menu={{ width: "100%" }}
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    <Button
-                      type="button"
-                      onClick={() =>
-                        handleLookalikeModelDeliverySubmit(
-                          selectedLookalikeModelKey
-                        )
-                      }
-                      disabled={isLookalikeModelSubmitting}
-                      loading={isLookalikeModelSubmitting}
-                    >
-                      Submit
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-            {lookalikeModelDeliveries?.length > 0 &&
-              featureFlags.lookalike_model_deliveries === true && (
-                <div className="rounded-md border border-gray-300 bg-white p-4">
-                  <div className="text-medium sb mb-3">
-                    Lookalike Audience Deliveries
-                  </div>
-
-                  {/* column headers */}
-                  <div className="grid grid-cols-3 text-xs font-semibold text-gray-500 border-b border-gray-200 pb-2 mb-2">
-                    <div>Model Name</div>
-                    <div>Percentile</div>
-                    <div>Status</div>
-                  </div>
-
-                  {/* rows */}
-                  <div className="flex flex-col gap-2">
-                    {lookalikeModelDeliveries.map(
-                      (delivery: {
-                        modelKey: string;
-                        modelName: string;
-                        percentile: number;
-                        status: string;
-                      }) => (
-                        <div
-                          key={delivery.modelKey}
-                          className="grid grid-cols-3 text-sm border-b border-gray-200 pb-2"
-                        >
-                          <div>{delivery.modelName || "Unnamed Model"}</div>
-                          <div>{delivery.percentile}%</div>
-                          <div className="capitalize">{delivery.status}</div>
-                        </div>
-                      )
-                    )}
-                  </div>
-                </div>
-              )}
-
             <div className="rounded-md border border-gray-300 bg-white p-6 space-y-4">
               <div className="text-medium sb mb-3">
                 Standard Audience Delivery

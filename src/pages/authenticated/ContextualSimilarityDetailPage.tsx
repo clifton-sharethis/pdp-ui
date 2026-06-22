@@ -749,7 +749,7 @@ export function ContextualSimilarityDetailPage() {
                 modelDisplayName={getDisplayModelName(form.name)}
                 candidateCanonicalUrls={candidateCanonicalUrls}
                 selectedUrls={form.selectedUrls}
-                enabled
+                enabled={effectiveTab === TAB_INSIGHTS}
               />
             </div>
           )}

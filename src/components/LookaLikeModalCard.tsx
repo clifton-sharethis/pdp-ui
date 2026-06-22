@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import {
   ChevronDown,
   HelpCircle,
@@ -17,9 +18,10 @@ import {
 import { useConfirmDialog } from "@/contexts/ConfirmDialog";
 import { useCurrentConversation } from "@/hooks/useCurrentConversation";
 import useCurrentOrganizationUntransformed from "@/hooks/useCurrentOrganizationUntransformed";
+import { API } from "@/lib/services/api";
+import { LookaLikeModel } from "@/models/Audience";
 import { useLookalikeModelModalStore } from "@/stores/use-lookalike-model-modal-store";
 
-import { LookaLikeModel } from "@/models/Audience";
 
 import EnumEditorPopover from "./EnumEditorPopover";
 import { SectionHeaderAction } from "./SectionHeader";
@@ -74,24 +76,46 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
   const { data: { organization: currentOrganization } = {} } =
     useCurrentOrganizationUntransformed();
 
-  const lookaLikeModelsSchema = useMemo(() => {
-    if (!currentOrganization?.models || !conversationQuery.data) return null;
+  const { data: v2ModelsData } = useQuery({
+    queryKey: ["lookalike-models-v2"],
+    queryFn: async () => {
+      const res = await API.listLookalikeModelsV2();
+      return res.items ?? [];
+    },
+  });
 
-    const modelValues = Object.values(currentOrganization.models);
-    if (modelValues.length === 0) return null;
+  const lookaLikeModelsSchema = useMemo(() => {
+    if (!conversationQuery.data) return null;
+
+    // Legacy org-level models
+    const orgModelOptions = currentOrganization?.models
+      ? Object.values(currentOrganization.models).map((attr) => ({
+          value: attr.key,
+          label: attr.name,
+          disabled: false,
+        }))
+      : [];
+
+    // v2 API models (only "models_scored" are ready to use)
+    const v2ModelOptions = (v2ModelsData ?? [])
+      .filter((m) => m.status === "models_scored" && m.modelKey)
+      .map((m) => ({
+        value: m.modelKey!,
+        label: m.name,
+        disabled: false,
+      }));
+
+    const allOptions = [...orgModelOptions, ...v2ModelOptions];
+    if (allOptions.length === 0) return null;
 
     return {
       key: "looka_like_models",
       label: "Look-a-Like Models",
-      options: modelValues.map((attr) => ({
-        value: attr.key,
-        label: attr.name,
-        disabled: false,
-      })),
+      options: allOptions,
       disabled: false,
       sortOptions: true,
     };
-  }, [currentOrganization?.models, conversationQuery]);
+  }, [currentOrganization?.models, v2ModelsData, conversationQuery]);
 
   const handleClearAll = () => {
     if (!value || value?.length === 0) {
@@ -144,25 +168,40 @@ const LookaLikeModalCard: React.FC<LookaLikeModalCard> = ({
               openSignal={openSignal}
               onOpenSignalHandled={resetOpenSignal}
               onChange={(newFilterKeys) => {
-                const modelValues = Object.values(
+                const orgModelValues = Object.values(
                   currentOrganization?.models || {}
                 );
 
-                // 1. Map the keys to the full model objects
+                // 1. Map keys to full model objects (org models first, then v2 models)
                 const toSetValue = newFilterKeys
                   ?.map((key) => {
-                    const attr = modelValues.find((ca) => ca.key === key);
-                    return attr
-                      ? {
-                          org_id: attr.org_id,
-                          dataset_id: attr.dataset_id,
-                          name: attr.name,
-                          key: attr.key,
-                          expected_size: attr.expected_size,
-                          org_name: attr.org_name,
-                          seed_id: attr.seed_id,
-                        }
-                      : null;
+                    const orgAttr = orgModelValues.find((ca) => ca.key === key);
+                    if (orgAttr) {
+                      return {
+                        org_id: orgAttr.org_id,
+                        dataset_id: orgAttr.dataset_id,
+                        name: orgAttr.name,
+                        key: orgAttr.key,
+                        expected_size: orgAttr.expected_size,
+                        org_name: orgAttr.org_name,
+                        seed_id: orgAttr.seed_id,
+                      } as LookaLikeModel;
+                    }
+                    const v2Model = (v2ModelsData ?? []).find(
+                      (m) => m.modelKey === key
+                    );
+                    if (v2Model) {
+                      return {
+                        org_id: v2Model.orgId ?? "",
+                        dataset_id: v2Model.datasetId ?? "",
+                        name: v2Model.name,
+                        key: v2Model.modelKey!,
+                        expected_size: 0,
+                        org_name: v2Model.orgName ?? "",
+                        seed_id: v2Model.seedId ?? "",
+                      } as LookaLikeModel;
+                    }
+                    return null;
                   })
                   .filter((attr): attr is LookaLikeModel => attr !== null);
 

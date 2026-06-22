@@ -1,4 +1,10 @@
 import { AccessKey } from "@/models/AccessKey";
+import type {
+  LookalikeInsightEntry,
+  LookalikeModelV2,
+  LookalikeModelBatch,
+  LookalikeModelDeliveryV2,
+} from "@/models/LookalikeModelV2";
 import { AudienceFiltersSchema } from "@/models/Audience/AudienceFiltersSchema";
 import {
   ContextualSimilarityModel,
@@ -440,6 +446,17 @@ export const API = {
       {
         method: "GET",
       }
+    );
+  },
+
+  async getConversationsByBatchId(batchId: string) {
+    const params = new URLSearchParams({
+      lookalike_model_batch_id: batchId,
+      find_taxonomy_audiences: "true",
+    });
+    return request<{ items: Conversation[] }>(
+      `${baseUrl}/conversations?${params.toString()}`,
+      { method: "GET" }
     );
   },
 
@@ -1545,6 +1562,147 @@ export const API = {
     return request<unknown>(
       `${baseUrl}/contextual_similarity_models/${id}/raw-insights`,
       { method: "POST", body }
+    );
+  },
+
+  // Lookalike Models v2
+  async listLookalikeModelsV2(params?: { batchId?: string }) {
+    const url = new URL(`${baseUrl}/lookalike_models`);
+    if (params?.batchId) url.searchParams.set("batch_id", params.batchId);
+    return request<{ items: LookalikeModelV2[] }>(url.toString(), {
+      method: "GET",
+    });
+  },
+
+  async getLookalikeModelV2(id: string) {
+    return request<LookalikeModelV2>(`${baseUrl}/lookalike_models/${id}`, {
+      method: "GET",
+    });
+  },
+
+  async createLookalikeModelV2(body: {
+    name: string;
+    suppressSeed: boolean;
+    turbo: boolean;
+  }) {
+    return request<LookalikeModelV2>(`${baseUrl}/lookalike_models`, {
+      method: "POST",
+      body,
+    });
+  },
+
+  async deleteLookalikeModelV2(id: string) {
+    return request<void>(`${baseUrl}/lookalike_models/${id}`, {
+      method: "DELETE",
+    });
+  },
+
+  async updateLookalikeModelV2(
+    id: string,
+    body: { name?: string; suppressSeed?: boolean }
+  ) {
+    return request<LookalikeModelV2>(`${baseUrl}/lookalike_models/${id}`, {
+      method: "PUT",
+      body,
+    });
+  },
+
+  async listLookalikeModelBatches() {
+    return request<{ items: LookalikeModelBatch[] }>(
+      `${baseUrl}/lookalike_model_batches`,
+      { method: "GET" }
+    );
+  },
+
+  async getLookalikeModelBatch(id: string) {
+    return request<LookalikeModelBatch>(
+      `${baseUrl}/lookalike_model_batches/${id}`,
+      { method: "GET" }
+    );
+  },
+
+  async createLookalikeModelBatch(body: {
+    name: string;
+    suppressSeed: boolean;
+  }) {
+    return request<LookalikeModelBatch>(`${baseUrl}/lookalike_model_batches`, {
+      method: "POST",
+      body,
+    });
+  },
+
+  async listLookalikeModelDeliveriesV2(params?: { lookalikeModelId?: string }) {
+    const url = new URL(`${baseUrl}/lookalike_model_deliveries`);
+    if (params?.lookalikeModelId)
+      url.searchParams.set("lookalike_model_id", params.lookalikeModelId);
+    return request<{ items: LookalikeModelDeliveryV2[] }>(url.toString(), {
+      method: "GET",
+    });
+  },
+
+  async createLookalikeModelDeliveryV2(body: {
+    lookalikeModelId: string;
+    percentile: number;
+    countries: string[];
+    name?: string;
+    conversationId?: string;
+  }) {
+    return request<LookalikeModelDeliveryV2>(
+      `${baseUrl}/lookalike_model_deliveries`,
+      { method: "POST", body }
+    );
+  },
+
+  // Lookalike Model v2 Insights
+  async postLookalikeModelInsightsDemographics(id: string) {
+    return request<unknown>(
+      `${baseUrl}/lookalike_models/${id}/demographic-insights`,
+      { method: "POST", body: {} }
+    );
+  },
+
+  async postLookalikeModelInsightsDataSourceComparison(
+    id: string,
+    body: { field: string; metric?: string; type?: string }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/lookalike_models/${id}/data-source-comparison`,
+      { method: "POST", body }
+    );
+  },
+
+  async postLookalikeModelInsightsEnhanced(
+    id: string,
+    body: { field: string; metric?: string; type?: string }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/lookalike_models/${id}/enhanced-insights`,
+      { method: "POST", body }
+    );
+  },
+
+  async postLookalikeModelInsightsRaw(
+    id: string,
+    body: { field: string; metric?: string; type?: string }
+  ) {
+    return request<unknown>(
+      `${baseUrl}/lookalike_models/${id}/raw-insights`,
+      { method: "POST", body }
+    );
+  },
+
+  async saveLookalikeModelInsights(
+    id: string,
+    insights: LookalikeInsightEntry[],
+    orgId?: string
+  ) {
+    return request<LookalikeModelV2>(
+      `${baseUrl}/lookalike_models/${id}/insights`,
+      {
+        method: "PUT",
+        body: { insights, ...(orgId && { orgId }) },
+        skipTransformPaths: ["insights"],
+      }
     );
   },
 

@@ -123,14 +123,18 @@ const UploadBox: React.FC<UploadBoxProps> = ({
           </p>
         </div>
       </div>
-      <Button
-        type="button"
-        disabled={!selectedFile}
-        loading={loading}
-        onClick={() => onSelect(selectedFile as File)}
-      >
-        Submit
-      </Button>
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          preset="royal"
+          disabled={!selectedFile}
+          loading={loading}
+          onClick={() => onSelect(selectedFile as File)}
+          className="w-auto px-6"
+        >
+          Submit
+        </Button>
+      </div>
     </form>
   );
 };

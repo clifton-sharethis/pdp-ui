@@ -35,12 +35,14 @@ import { DatasetsPage } from "./pages/authenticated/DatasetsPage";
 import { DataSources } from "./pages/authenticated/DataSources";
 import { Deliveries } from "./pages/authenticated/Deliveries";
 import { Destinations } from "./pages/authenticated/Destinations";
+import LookalikeModelsV2Page from "./pages/authenticated/LookalikeModelsV2Page";
+import LookalikeModelBatchDetailPage from "./pages/authenticated/lookalike-models-v2/LookalikeModelBatchDetailPage";
+import LookalikeModelV2DetailPage from "./pages/authenticated/lookalike-models-v2/LookalikeModelV2DetailPage";
 import Article from "./pages/authenticated/help/Article";
 import GuidePage from "./pages/authenticated/help/index";
 import HelpLayout from "./pages/authenticated/help/Layout";
 import { Home } from "./pages/authenticated/Home";
 import { AuthenticatedLayout } from "./pages/authenticated/Layout";
-import LookalikeModelsPage from "./pages/authenticated/LookalikeModelsPage";
 import { OrganizationsPage } from "./pages/authenticated/organization";
 import { TaxonomyDetailPage } from "./pages/authenticated/TaxonomyDetailPage";
 import { TaxonomyManagementPage } from "./pages/authenticated/TaxonomyManagementPage";
@@ -558,7 +560,33 @@ function App() {
                                 Predactiv Data Platform - Lookalike Models
                               </title>
                             </Helmet>
-                            <LookalikeModelsPage />
+                            <LookalikeModelsV2Page />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/lookalike-models/batches/:id"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Lookalike Model Batch
+                              </title>
+                            </Helmet>
+                            <LookalikeModelBatchDetailPage />
+                          </>
+                        }
+                      />
+                      <Route
+                        path="/lookalike-models/:id"
+                        element={
+                          <>
+                            <Helmet>
+                              <title>
+                                Predactiv Data Platform - Lookalike Model
+                              </title>
+                            </Helmet>
+                            <LookalikeModelV2DetailPage />
                           </>
                         }
                       />
@@ -571,7 +599,7 @@ function App() {
                                 Predactiv Data Platform - Lookalike Models
                               </title>
                             </Helmet>
-                            <LookalikeModelsPage initialCreateOpen />
+                            <LookalikeModelsV2Page />
                           </>
                         }
                       />
