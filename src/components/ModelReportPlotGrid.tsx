@@ -1,4 +1,5 @@
 import { ParentSize } from "@visx/responsive";
+import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import React, { memo, useEffect, useRef, useState } from "react";
 
@@ -37,7 +38,20 @@ export const ModelReportPlotGrid = memo(function ModelReportPlotGrid({
     return stored === "svg" ? "svg" : "visx";
   });
 
+  const queryClient = useQueryClient();
+
   const updateMode = (next: PlotMode) => {
+    if (mode === "visx" && next === "svg") {
+      // Clear the visx chart cache so switching back to visx always shows loading
+      [
+        "modelReportEvalDict",
+        "modelReportGain",
+        "modelReportPredictions",
+        "modelReportFeatureImportance",
+      ].forEach((key) =>
+        queryClient.removeQueries({ queryKey: [key, datasetId, seedId] })
+      );
+    }
     setMode(next);
     localStorage.setItem(PLOT_MODE_STORAGE_KEY, next);
   };
