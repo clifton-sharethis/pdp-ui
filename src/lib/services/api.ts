@@ -364,7 +364,7 @@ export const API = {
 
   async getAudience(id: string): Promise<Audience> {
     const response = await request<Audience>(
-      `${baseUrl}/organizations/audiences/${id}`,
+      `${baseUrl}/conversations/audiences/${id}`,
       {
         method: "GET",
       }
