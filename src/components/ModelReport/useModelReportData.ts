@@ -2,7 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 
 import { API } from "@/lib/services/api";
 
-import type { ModelReportData } from "./types";
+import type {
+  EvalDict,
+  FeatureImportanceRow,
+  GainRow,
+  ModelReportData,
+  PredictionRow,
+} from "./types";
 
 interface UseModelReportDataOptions {
   datasetId: string;
@@ -10,10 +16,22 @@ interface UseModelReportDataOptions {
   enabled: boolean;
 }
 
-interface UseModelReportDataResult {
+export interface UseModelReportDataResult {
   data: ModelReportData | null;
   loading: boolean;
   error: string | null;
+  evalDict: EvalDict | undefined;
+  evalDictLoading: boolean;
+  evalDictError: string | null;
+  gain: GainRow[] | undefined;
+  gainLoading: boolean;
+  gainError: string | null;
+  predictions: PredictionRow[] | undefined;
+  predictionsLoading: boolean;
+  predictionsError: string | null;
+  featureImportance: FeatureImportanceRow[] | undefined;
+  featureImportanceLoading: boolean;
+  featureImportanceError: string | null;
 }
 
 export function useModelReportData({
@@ -24,7 +42,7 @@ export function useModelReportData({
   const {
     data: evalDict,
     isPending: evalDictPending,
-    error: evalDictError,
+    error: evalDictErr,
   } = useQuery({
     queryKey: ["modelReportEvalDict", datasetId, seedId],
     queryFn: () => API.getModelReportEvalDict(datasetId, seedId),
@@ -34,7 +52,7 @@ export function useModelReportData({
   const {
     data: predictions,
     isPending: predictionsPending,
-    error: predictionsError,
+    error: predictionsErr,
   } = useQuery({
     queryKey: ["modelReportPredictions", datasetId, seedId],
     queryFn: () => API.getModelReportPredictions(datasetId, seedId),
@@ -44,7 +62,7 @@ export function useModelReportData({
   const {
     data: featureImportance,
     isPending: featureImportancePending,
-    error: featureImportanceError,
+    error: featureImportanceErr,
   } = useQuery({
     queryKey: ["modelReportFeatureImportance", datasetId, seedId],
     queryFn: () => API.getModelReportFeatureImportance(datasetId, seedId),
@@ -54,34 +72,55 @@ export function useModelReportData({
   const {
     data: gain,
     isPending: gainPending,
-    error: gainError,
+    error: gainErr,
   } = useQuery({
     queryKey: ["modelReportGain", datasetId, seedId],
     queryFn: () => API.getModelReportGain(datasetId, seedId),
     enabled,
   });
 
-  if (
+  const anyPending =
     enabled &&
-    (evalDictPending || predictionsPending || featureImportancePending || gainPending)
-  ) {
-    return { data: null, loading: true, error: null };
-  }
+    (evalDictPending ||
+      predictionsPending ||
+      featureImportancePending ||
+      gainPending);
 
-  const error = evalDictError || predictionsError || featureImportanceError || gainError;
-  if (error) {
-    return {
-      data: null,
-      loading: false,
-      error: (error as Error).message || "Failed to load",
-    };
-  }
+  const firstError =
+    evalDictErr || predictionsErr || featureImportanceErr || gainErr;
 
   return {
-    data: evalDict && predictions && featureImportance && gain
-      ? { evalDict, gain, featureImportance, predictions }
+    data:
+      evalDict && predictions && featureImportance && gain
+        ? { evalDict, gain, featureImportance, predictions }
+        : null,
+    loading: anyPending,
+    error: firstError
+      ? (firstError as Error).message || "Failed to load"
       : null,
-    loading: false,
-    error: null,
+
+    evalDict,
+    evalDictLoading: enabled && evalDictPending,
+    evalDictError: evalDictErr
+      ? (evalDictErr as Error).message || "Failed to load"
+      : null,
+
+    gain,
+    gainLoading: enabled && gainPending,
+    gainError: gainErr
+      ? (gainErr as Error).message || "Failed to load"
+      : null,
+
+    predictions,
+    predictionsLoading: enabled && predictionsPending,
+    predictionsError: predictionsErr
+      ? (predictionsErr as Error).message || "Failed to load"
+      : null,
+
+    featureImportance,
+    featureImportanceLoading: enabled && featureImportancePending,
+    featureImportanceError: featureImportanceErr
+      ? (featureImportanceErr as Error).message || "Failed to load"
+      : null,
   };
 }

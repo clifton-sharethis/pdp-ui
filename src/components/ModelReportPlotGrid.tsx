@@ -83,49 +83,86 @@ export const ModelReportPlotGrid = memo(function ModelReportPlotGrid({
   );
 });
 
+function ChartSkeleton({ error }: { error?: string | null }) {
+  if (error) return <p className="text-sm text-red-500">{error}</p>;
+  return <Loader2 className="h-8 w-8 animate-spin text-royal" />;
+}
+
 function ModelReportVisxGrid({
   datasetId,
   seedId,
   isExpanded,
 }: ModelReportPlotGridProps) {
-  const { data, loading, error } = useModelReportData({
+  const {
+    evalDict,
+    evalDictLoading,
+    evalDictError,
+    gain,
+    gainLoading,
+    gainError,
+    predictions,
+    predictionsLoading,
+    predictionsError,
+    featureImportance,
+    featureImportanceLoading,
+    featureImportanceError,
+  } = useModelReportData({
     datasetId,
     seedId,
     enabled: isExpanded,
   });
 
-  const plots: { key: string; label: string; node: React.ReactNode }[] = [
+  const plots: {
+    key: string;
+    label: string;
+    loading: boolean;
+    error: string | null;
+    node: React.ReactNode;
+  }[] = [
     {
       key: "auc",
       label: "Receiver Operating Characteristic (ROC)",
-      node: data ? <RocCurveChart evalDict={data.evalDict} /> : null,
+      loading: evalDictLoading,
+      error: evalDictError,
+      node: evalDict ? <RocCurveChart evalDict={evalDict} /> : null,
     },
     {
       key: "calibration",
       label: "Calibration Plot",
-      node: data ? <CalibrationChart gain={data.gain} /> : null,
+      loading: gainLoading,
+      error: gainError,
+      node: gain ? <CalibrationChart gain={gain} /> : null,
     },
     {
       key: "gain",
       label: "Gain Chart",
-      node: data ? <GainChart gain={data.gain} /> : null,
+      loading: gainLoading,
+      error: gainError,
+      node: gain ? <GainChart gain={gain} /> : null,
     },
     {
       key: "probability_by_label_box",
       label: "Prediction Probability Distribution by Label",
-      node: data ? (
-        <ProbabilityByLabelChart predictions={data.predictions} />
+      loading: predictionsLoading,
+      error: predictionsError,
+      node: predictions ? (
+        <ProbabilityByLabelChart predictions={predictions} />
       ) : null,
     },
     {
       key: "feature_importance",
-      label: data?.evalDict.featureImportance?.title ?? "Feature Importance",
-      node: data ? (
-        <FeatureImportanceChart
-          data={data.featureImportance}
-          xLabel={data.evalDict.featureImportance?.xlabel ?? "Importance Score"}
-        />
-      ) : null,
+      label: evalDict?.featureImportance?.title ?? "Feature Importance",
+      loading: featureImportanceLoading || evalDictLoading,
+      error: featureImportanceError ?? evalDictError,
+      node:
+        featureImportance && evalDict ? (
+          <FeatureImportanceChart
+            data={featureImportance}
+            xLabel={
+              evalDict.featureImportance?.xlabel ?? "Importance Score"
+            }
+          />
+        ) : null,
     },
   ];
 
@@ -139,10 +176,10 @@ function ModelReportVisxGrid({
           className="aspect-square overflow-hidden"
           contentClassName="flex-1 flex items-center justify-center overflow-hidden p-2 px-2"
         >
-          {loading ? (
-            <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
-          ) : error ? (
-            <p className="text-sm text-red-500">{error}</p>
+          {plot.loading || (!plot.node && !plot.error) ? (
+            <ChartSkeleton />
+          ) : plot.error ? (
+            <ChartSkeleton error={plot.error} />
           ) : (
             plot.node
           )}
