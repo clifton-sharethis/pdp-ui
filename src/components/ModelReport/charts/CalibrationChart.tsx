@@ -12,6 +12,7 @@ export function CalibrationChart({ gain }: CalibrationChartProps) {
     <DecileLineChart
       xAxisLabel="User Deciles (1 = highest likelihood)"
       yAxisLabel="Positive Rate"
+      yAutoScale
       legendPosition="top-right"
       series={[
         {

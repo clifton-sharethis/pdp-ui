@@ -21,12 +21,14 @@ interface DecileLineChartProps {
   xAxisLabel: string;
   yAxisLabel: string;
   yDomain?: [number, number];
+  yAutoScale?: boolean;
+  xTickFormat?: (v: number) => string;
   legendPosition?: "top-left" | "top-right";
 }
 
 /**
  * Shared decile-axis line chart used by Gain and Calibration plots.
- * X axis is fixed to deciles 1..10; Y defaults to [0, 1].
+ * X axis is fixed to deciles 1..10; Y defaults to [0, 1] unless yAutoScale is true.
  */
 export function DecileLineChart(props: DecileLineChartProps) {
   return (
@@ -46,18 +48,29 @@ function DecileLineChartInner({
   series,
   xAxisLabel,
   yAxisLabel,
-  yDomain = [0, 1],
+  yDomain,
+  yAutoScale = false,
+  xTickFormat = (v) => `${v}`,
   legendPosition = "top-left",
 }: DecileLineChartProps & { width: number; height: number }) {
   const { margin, axisStroke, gridStroke, tickLabel, axisLabel } = chartTheme;
+
+  const computedYDomain: [number, number] = yAutoScale
+    ? (() => {
+        const allVals = series.flatMap((s) => s.values).filter((v) => v != null && isFinite(v));
+        const max = Math.max(...allVals, 0);
+        return [0, max * 1.05];
+      })()
+    : yDomain ?? [0, 1];
 
   const xScale = scaleLinear({
     domain: [1, 10],
     range: [margin.left, width - margin.right],
   });
   const yScale = scaleLinear({
-    domain: yDomain,
+    domain: computedYDomain,
     range: [height - margin.bottom, margin.top],
+    nice: true,
   });
 
   const deciles = Array.from({ length: 10 }, (_, i) => i + 1);
@@ -120,7 +133,7 @@ function DecileLineChartInner({
         top={height - margin.bottom}
         scale={xScale}
         numTicks={10}
-        tickFormat={(v) => `${v}`}
+        tickFormat={(v) => xTickFormat(v as number)}
         stroke={axisStroke}
         tickStroke={axisStroke}
         tickLabelProps={() => ({ ...tickLabel, textAnchor: "middle" as const, dy: "0.25em" })}

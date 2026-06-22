@@ -144,7 +144,8 @@ function ProbabilityByLabelInner({
               width={bandWidth}
               height={Math.max(q1Y - q3Y, 1)}
               fill={b.color}
-              stroke="#333"
+              fillOpacity={0.6}
+              stroke={b.color}
               rx={2}
             />
             {/* median */}

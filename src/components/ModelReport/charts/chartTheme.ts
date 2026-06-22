@@ -12,8 +12,8 @@ export const chartTheme = {
     negative: "#dc2626",
     gradientStart: "#270041",
     gradientEnd: "#5F009F",
-    boxLabel0: "rgba(99, 5, 224, 0.4)",
-    boxLabel1: "rgba(95, 0, 159, 0.6)",
+    boxLabel0: "#00B8D9",
+    boxLabel1: "#ff7f0e",
   },
   areaOpacity: 0.15,
   tooltipStyle: {

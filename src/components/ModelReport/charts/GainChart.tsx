@@ -12,6 +12,7 @@ export function GainChart({ gain }: GainChartProps) {
     <DecileLineChart
       xAxisLabel="Percentage of Users Targeted (Highest → Lowest)"
       yAxisLabel="% of Actual Positives Captured"
+      xTickFormat={(v) => (v / 10).toFixed(1)}
       series={[
         {
           label: "Model",

@@ -80,12 +80,6 @@ function FeatureImportanceInner({
 
   return (
     <svg width={width} height={height}>
-      <defs>
-        <linearGradient id="fi-positive-gradient" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0%" stopColor={colors.gradientStart} />
-          <stop offset="100%" stopColor={colors.gradientEnd} />
-        </linearGradient>
-      </defs>
       <GridColumns
         scale={xScale}
         top={margin.top}
@@ -105,11 +99,7 @@ function FeatureImportanceInner({
               y={barY}
               width={Math.max(barWidth, 1)}
               height={barHeight}
-              fill={
-                d.importance >= 0
-                  ? "url(#fi-positive-gradient)"
-                  : colors.negative
-              }
+              fill={d.importance >= 0 ? colors.positive : colors.negative}
               rx={2}
             />
           );
@@ -155,6 +145,13 @@ function FeatureImportanceInner({
         {...axisLabel}
       >
         {xLabel}
+      </text>
+      <text
+        transform={`translate(10, ${(margin.top + height - margin.bottom) / 2}) rotate(-90)`}
+        textAnchor="middle"
+        {...axisLabel}
+      >
+        Feature Name
       </text>
     </svg>
   );
