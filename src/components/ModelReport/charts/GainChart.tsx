@@ -22,7 +22,7 @@ export function GainChart({ gain }: GainChartProps) {
         {
           label: "Random",
           color: chartTheme.colors.reference,
-          values: sorted.map((r) => r.random),
+          values: sorted.map((r) => r.decile / 10),
           dashed: true,
         },
       ]}

@@ -12,9 +12,9 @@ export interface EvalDict {
 export interface GainRow {
   decile: number;
   gain: number;
-  random: number;
-  avgPredProb: number;
-  obsPosRate: number;
+  cumulativePositives: number;
+  avgPredictedProbability: number;
+  observedPositiveRate: number;
   lift?: number;
 }
 
