@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ListFilterPlus } from "lucide-react";
 import { FormEventHandler, useState, useEffect, useMemo, useRef } from "react";
 import { useOutletContext, useParams } from "react-router";
@@ -64,6 +65,13 @@ const CustomAudienceDelivery = () => {
       });
     },
   });
+    const { data: datasphereAudience } = useQuery({
+        queryKey: ["audience", audience?.datasphere_id],
+        queryFn: () => API.getAudience(audience!.datasphere_id as string),
+        enabled: !!audience?.datasphere_id,
+    });
+
+    const deliveryStatus = datasphereAudience?.status ?? audience?.status;
 
   const [isArchiveLoading, setIsArchiveLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -358,12 +366,10 @@ const CustomAudienceDelivery = () => {
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-7xl mx-auto p-4">
           <StatusBadge
-            intent={audienceDeliveryStatusToIntent(
-              audience.status || "draft"
-            )}
+            intent={audienceDeliveryStatusToIntent(deliveryStatus || "draft")}
             className="mb-4"
           >
-            {uppercaseFirstLetter(audience.status || "draft")}
+            {uppercaseFirstLetter(deliveryStatus || "draft")}
           </StatusBadge>
 
           <form className="grid gap-4" onSubmit={handleSubmit}>

@@ -5,6 +5,7 @@ import type {
   LookalikeModelBatch,
   LookalikeModelDeliveryV2,
 } from "@/models/LookalikeModelV2";
+import { Audience, AudienceSchema } from "@/models/Audience";
 import { AudienceFiltersSchema } from "@/models/Audience/AudienceFiltersSchema";
 import { ClientKey } from "@/models/ClientKey";
 import {
@@ -359,6 +360,17 @@ export const API = {
     return request<string[]>(`${baseUrl}/datasets/enum/created_by.email`, {
       method: "GET",
     });
+  },
+
+  async getAudience(id: string): Promise<Audience> {
+    const response = await request<Audience>(
+      `${baseUrl}/conversations/audiences/${id}`,
+      {
+        method: "GET",
+      }
+    );
+
+    return validate(AudienceSchema, response);
   },
 
   async getAudienceTagOptions() {
