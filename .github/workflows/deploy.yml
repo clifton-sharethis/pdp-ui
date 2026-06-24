@@ -13,7 +13,10 @@ on:
       - master
 
 jobs:
-  build:
+  # Single job: build and deploy on the same runner.
+  # No build artifacts are produced — dist/ is synced straight to S3 from disk.
+  # On pull_request the deploy steps are skipped, so the job is a build/validation check.
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -35,9 +38,8 @@ jobs:
         run: |
           git submodule update --init --remote --recursive
 
-      # Build once, for the environment that matches the branch being built.
-      # On a push this is the pushed branch; on a PR it is the target (base) branch
-      # and the build is validation-only (no artifact is uploaded — see below).
+      # Resolve every environment-specific value from the branch in one place.
+      # On a push this is the pushed branch; on a PR it is the target (base) branch.
       - name: Resolve target environment
         id: env
         run: |
@@ -48,17 +50,24 @@ jobs:
           fi
 
           if [ "$BRANCH" = "dev" ]; then
-            echo "environment=dev" >> $GITHUB_OUTPUT
+            echo "name=Dev" >> $GITHUB_OUTPUT
             echo "api_url=${{ secrets.DEV_API_URL }}" >> $GITHUB_ENV
             echo "sso_url=https://sso-dev.sharethis.com/v2" >> $GITHUB_ENV
+            echo "s3_bucket=platform-dev.predactiv.com" >> $GITHUB_OUTPUT
+            echo "cloudfront_id=${{ secrets.DEV_CLOUDFRONT_DISTRIBUTION_ID }}" >> $GITHUB_OUTPUT
           elif [ "$BRANCH" = "staging" ]; then
-            echo "environment=staging" >> $GITHUB_OUTPUT
+            echo "name=Staging" >> $GITHUB_OUTPUT
             echo "api_url=${{ secrets.STAGING_API_URL }}" >> $GITHUB_ENV
             echo "sso_url=https://sso-dev.sharethis.com/v2" >> $GITHUB_ENV
+            echo "s3_bucket=platform-stage.predactiv.com" >> $GITHUB_OUTPUT
+            echo "cloudfront_id=${{ secrets.STAGE_CLOUDFRONT_DISTRIBUTION_ID }}" >> $GITHUB_OUTPUT
           else
-            echo "environment=prod" >> $GITHUB_OUTPUT
+            echo "name=Production" >> $GITHUB_OUTPUT
             echo "api_url=${{ secrets.PROD_API_URL }}" >> $GITHUB_ENV
             echo "sso_url=https://sso.sharethis.com/v2" >> $GITHUB_ENV
+            echo "s3_bucket=platform-prod.predactiv.com" >> $GITHUB_OUTPUT
+            echo "s3_bucket_west=platform-prod-us-west-2.predactiv.com" >> $GITHUB_OUTPUT
+            echo "cloudfront_id=${{ secrets.PROD_CLOUDFRONT_DISTRIBUTION_ID }}" >> $GITHUB_OUTPUT
           fi
 
       - name: Build SPA Project
@@ -67,29 +76,9 @@ jobs:
           VITE_SSO_URL: ${{ env.sso_url }}
         run: npm run build
 
-      # Only push events deploy, so only push events need an artifact.
-      # retention-days: 1 — this is a job-to-job hand-off, not a deliverable.
-      - name: Upload Build Artifacts
+      # Everything below runs only on push — PRs stop here as a build check.
+      - name: Configure AWS credentials with Github Secrets
         if: github.event_name == 'push'
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-artifacts-${{ steps.env.outputs.environment }}
-          path: dist
-          retention-days: 1
-
-  deploy-dev:
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
-
-    steps:
-      - name: Download Build Artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: build-artifacts-dev
-          path: dist
-
-      - name: Configure AWS credentials with Github Secrets
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-region: ${{ secrets.AWS_REGION }}
@@ -97,169 +86,49 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
 
       - name: Deploy to S3
-        id: deploy-s3
+        if: github.event_name == 'push'
         run: |
-          echo "Deploying to dev environment..."
-          if ! aws s3 sync dist/ s3://platform-dev.predactiv.com --delete; then
+          echo "Deploying to ${{ steps.env.outputs.name }} environment..."
+          if ! aws s3 sync dist/ s3://${{ steps.env.outputs.s3_bucket }} --delete; then
             echo "Failed to sync to S3"
             exit 1
           fi
+          if [ -n "${{ steps.env.outputs.s3_bucket_west }}" ]; then
+            echo "Deploying to ${{ steps.env.outputs.name }} environment - us-west-2..."
+            if ! aws s3 sync dist/ s3://${{ steps.env.outputs.s3_bucket_west }} --delete; then
+              echo "Failed to sync to S3 (us-west-2)"
+              exit 1
+            fi
+          fi
 
       - name: Invalidate CloudFront
-        id: invalidate-cf
+        if: github.event_name == 'push'
         run: |
           echo "Invalidating CloudFront distribution..."
-          if ! aws cloudfront create-invalidation --distribution-id ${{ secrets.DEV_CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"; then
+          if ! aws cloudfront create-invalidation --distribution-id ${{ steps.env.outputs.cloudfront_id }} --paths "/*"; then
             echo "Failed to invalidate CloudFront"
             exit 1
           fi
 
       - name: Send Slack Success Notification
-        if: success()
+        if: success() && github.event_name == 'push'
         uses: slackapi/slack-github-action@v2.0.0
         with:
           payload: |
             {
-              "text": "✅ Deployment to Dev Environment Successful!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}"
+              "text": "✅ Deployment to ${{ steps.env.outputs.name }} Environment Successful!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}"
             }
           webhook-type: incoming-webhook
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
       - name: Send Slack Failure Notification
-        if: failure()
+        if: failure() && github.event_name == 'push'
         uses: slackapi/slack-github-action@v2.0.0
         with:
           payload: |
             {
-              "text": "❌ Deployment to Dev Environment Failed!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}\nSee details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            }
-          webhook-type: incoming-webhook
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-
-  deploy-staging:
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
-
-    steps:
-      - name: Download Build Artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: build-artifacts-staging
-          path: dist
-
-      - name: Configure AWS credentials with Github Secrets
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-region: ${{ secrets.AWS_REGION }}
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-
-      - name: Deploy to S3
-        id: deploy-s3
-        run: |
-          echo "Deploying to staging environment..."
-          if ! aws s3 sync dist/ s3://platform-stage.predactiv.com --delete; then
-            echo "Failed to sync to S3"
-            exit 1
-          fi
-
-      - name: Invalidate CloudFront
-        id: invalidate-cf
-        run: |
-          echo "Invalidating CloudFront distribution..."
-          if ! aws cloudfront create-invalidation --distribution-id ${{ secrets.STAGE_CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"; then
-            echo "Failed to invalidate CloudFront"
-            exit 1
-          fi
-
-      - name: Send Slack Success Notification
-        if: success()
-        uses: slackapi/slack-github-action@v2.0.0
-        with:
-          payload: |
-            {
-              "text": "✅ Deployment to Staging Environment Successful!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}"
-            }
-          webhook-type: incoming-webhook
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-
-      - name: Send Slack Failure Notification
-        if: failure()
-        uses: slackapi/slack-github-action@v2.0.0
-        with:
-          payload: |
-            {
-              "text": "❌ Deployment to Staging Environment Failed!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}\nSee details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            }
-          webhook-type: incoming-webhook
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-
-  deploy-prod:
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-
-    steps:
-      - name: Download Build Artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: build-artifacts-prod
-          path: dist
-
-      - name: Configure AWS credentials with Github Secrets
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-region: ${{ secrets.AWS_REGION }}
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-
-      - name: Deploy to S3
-        id: deploy-s3
-        run: |
-          echo "Deploying to production environment - us-east-1..."
-          if ! aws s3 sync dist/ s3://platform-prod.predactiv.com --delete; then
-            echo "Failed to sync to S3"
-            exit 1
-          fi
-          echo "Deploying to production environment - us-west-2..."
-          if ! aws s3 sync dist/ s3://platform-prod-us-west-2.predactiv.com --delete; then
-            echo "Failed to sync to S3"
-            exit 1
-          fi
-
-      - name: Invalidate CloudFront
-        id: invalidate-cf
-        run: |
-          echo "Invalidating CloudFront distribution..."
-          if ! aws cloudfront create-invalidation --distribution-id ${{ secrets.PROD_CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"; then
-            echo "Failed to invalidate CloudFront"
-            exit 1
-          fi
-
-      - name: Send Slack Success Notification
-        if: success()
-        uses: slackapi/slack-github-action@v2.0.0
-        with:
-          payload: |
-            {
-              "text": "✅ Deployment to Production Environment Successful!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}"
-            }
-          webhook-type: incoming-webhook
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-
-      - name: Send Slack Failure Notification
-        if: failure()
-        uses: slackapi/slack-github-action@v2.0.0
-        with:
-          payload: |
-            {
-              "text": "❌ Deployment to Production Environment Failed!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}\nSee details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              "text": "❌ Deployment to ${{ steps.env.outputs.name }} Environment Failed!\nRepository: ${{ github.repository }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}\nTrigger: ${{ github.actor }}\nSee details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             }
           webhook-type: incoming-webhook
         env:
